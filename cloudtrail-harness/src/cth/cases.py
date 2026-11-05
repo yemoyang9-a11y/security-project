@@ -2,10 +2,12 @@ import copy
 import itertools
 import math
 import random
+import re
 from datetime import datetime, timedelta, timezone
 from typing import Literal
 
 from cth.io import sha256_json
+from cth.pool import is_service_name
 
 WINDOW_START = datetime(2025, 9, 1, tzinfo=timezone.utc)
 WINDOW_END = datetime(2025, 10, 31, 23, 59, 59, tzinfo=timezone.utc)
@@ -14,6 +16,7 @@ GAP_SIGMA = 1.0
 GAP_MIN_SECONDS = 0.2
 GAP_MAX_SECONDS = 300.0
 TIME_FORMAT = "%Y-%m-%dT%H:%M:%SZ"
+REWRITE_EXEMPT_FIELDS = frozenset({"userIdentity", "userAgent", "sourceIPAddress", "awsRegion", "recipientAccountId"})
 
 
 def draw_start(rng: random.Random) -> datetime:
@@ -58,14 +61,70 @@ def is_acting_principal(event: dict) -> bool:
     return identity.get("type") != "AWSService" and not identity.get("invokedBy")
 
 
+def is_actor_event(event: dict) -> bool:
+    return is_acting_principal(event) and not is_service_name(event.get("userAgent"))
+
+
+def reference_event(events: list[dict]) -> dict | None:
+    for qualifies in (is_actor_event, is_acting_principal):
+        for event in events:
+            if qualifies(event):
+                return event
+    return None
+
+
 def unify_principal(events: list[dict], rng: random.Random) -> list[dict]:
-    principal = next((e["userIdentity"] for e in events if is_acting_principal(e)), None)
-    if principal is None:
+    reference = reference_event(events)
+    if reference is None:
         return [dict(event) for event in events]
     return [
-        {**event, "userIdentity": copy.deepcopy(principal)} if is_acting_principal(event) else dict(event)
+        {**event, "userIdentity": copy.deepcopy(reference["userIdentity"])} if is_acting_principal(event) else dict(event)
         for event in events
     ]
+
+
+def is_text(value) -> bool:
+    return isinstance(value, str) and bool(value)
+
+
+def rewrite_text(node, patterns: list[tuple[re.Pattern, object]]):
+    if isinstance(node, str):
+        for pattern, replacement in patterns:
+            node = pattern.sub(replacement, node)
+        return node
+    if isinstance(node, list):
+        return [rewrite_text(item, patterns) for item in node]
+    if isinstance(node, dict):
+        return {key: rewrite_text(item, patterns) for key, item in node.items()}
+    return node
+
+
+def align_origin(event: dict, region, account, address) -> dict:
+    changed = dict(event)
+    patterns = []
+    old_region = event.get("awsRegion")
+    if is_text(region) and is_text(old_region) and old_region != region:
+        pattern = re.compile(rf"(?<![A-Za-z0-9]){re.escape(old_region)}([a-z])?(?![A-Za-z0-9])")
+        patterns.append((pattern, lambda match: region + (match.group(1) or "")))
+        changed["awsRegion"] = region
+    old_account = event.get("recipientAccountId")
+    if is_text(account) and is_text(old_account) and old_account != account:
+        patterns.append((re.compile(rf"(?<!\d){re.escape(old_account)}(?!\d)"), lambda match: account))
+        changed["recipientAccountId"] = account
+    own_address = event.get("sourceIPAddress")
+    if is_actor_event(event) and is_text(address) and not is_service_name(address) and is_text(own_address) and not is_service_name(own_address):
+        changed["sourceIPAddress"] = address
+    if not patterns:
+        return changed
+    return {key: item if key in REWRITE_EXEMPT_FIELDS else rewrite_text(item, patterns) for key, item in changed.items()}
+
+
+def unify_origin(events: list[dict]) -> list[dict]:
+    if not events:
+        return []
+    reference = reference_event(events) or events[0]
+    region, account, address = reference.get("awsRegion"), reference.get("recipientAccountId"), reference.get("sourceIPAddress")
+    return [align_origin(event, region, account, address) for event in events]
 
 
 def case_id_of(events: list[dict]) -> str:
@@ -90,22 +149,31 @@ def make_answer(case_id, label, subset, technique, incident_id, gold, submap) ->
     }
 
 
-def sanitize_copy(records_events: list[dict], rng: random.Random, pools) -> tuple[list[dict], dict]:
+def sanitize_copy(records_events: list[dict], rng: random.Random, pools, event_version=None) -> tuple[list[dict], dict]:
     from cth.sanitize import sanitize_unit
 
-    return sanitize_unit([copy.deepcopy(event) for event in records_events], rng, pools)
+    return sanitize_unit([copy.deepcopy(event) for event in records_events], rng, pools, event_version=event_version)
 
 
-def build_attack_case(unit_records: list[dict], gold: dict, rng: random.Random, pools) -> tuple[dict, dict]:
+def build_attack_case(
+    unit_records: list[dict], gold: dict, rng: random.Random, pools, event_version=None
+) -> tuple[dict, dict]:
     technique = unit_records[0]["unit"]
-    events, submap = sanitize_copy([record["event"] for record in unit_records], rng, pools)
+    events, submap = sanitize_copy([record["event"] for record in unit_records], rng, pools, event_version)
     case = make_case(relay_timeline(events, "original", rng))
     answer = make_answer(case["case_id"], "attack", "stratus", technique, technique, gold[technique], submap)
     return case, answer
 
 
+def build_benign_case(records: list[dict], subset: str, rng: random.Random, pools, event_version=None) -> tuple[dict, dict]:
+    events, submap = sanitize_copy([record["event"] for record in records], rng, pools, event_version)
+    events = relay_timeline(unify_origin(unify_principal(events, rng)), "shuffle", rng)
+    case = make_case(events)
+    return case, make_answer(case["case_id"], "benign", subset, None, case["case_id"], None, submap)
+
+
 def build_benign_cases(
-    pool: list[dict], sizes: list[int], subset: str, rng: random.Random, pools
+    pool: list[dict], sizes: list[int], subset: str, rng: random.Random, pools, event_version=None
 ) -> list[tuple[dict, dict]]:
     if sizes and max(sizes) > len(pool):
         raise ValueError(f"case size {max(sizes)} exceeds pool size {len(pool)}")
@@ -122,8 +190,31 @@ def build_benign_cases(
             if index not in taken:
                 taken.add(index)
                 picked.append(index)
-        events, submap = sanitize_copy([pool[index]["event"] for index in picked], rng, pools)
-        events = relay_timeline(unify_principal(events, rng), "shuffle", rng)
-        case = make_case(events)
-        built.append((case, make_answer(case["case_id"], "benign", subset, None, case["case_id"], None, submap)))
+        built.append(build_benign_case([pool[index] for index in picked], subset, rng, pools, event_version))
+    return built
+
+
+def aux_case_sizes(attack_sizes: list[int], pool_size: int, rng: random.Random) -> list[int]:
+    order = list(attack_sizes)
+    rng.shuffle(order)
+    remaining = pool_size
+    chosen = []
+    for size in order:
+        if size <= remaining:
+            chosen.append(size)
+            remaining -= size
+    return chosen
+
+
+def build_aux_cases(
+    pool: list[dict], attack_sizes: list[int], subset: str, rng: random.Random, pools, event_version=None
+) -> list[tuple[dict, dict]]:
+    sizes = aux_case_sizes(attack_sizes, len(pool), rng)
+    order = list(range(len(pool)))
+    rng.shuffle(order)
+    built = []
+    start = 0
+    for size in sizes:
+        built.append(build_benign_case([pool[index] for index in order[start:start + size]], subset, rng, pools, event_version))
+        start += size
     return built

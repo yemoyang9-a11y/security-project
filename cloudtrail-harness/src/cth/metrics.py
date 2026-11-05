@@ -1,5 +1,6 @@
 import json
 import math
+import re
 from collections import Counter, defaultdict
 
 from cth.checks.common import (
@@ -18,7 +19,9 @@ CONFIDENCE_PROBABILITY = {
     "benign": {"high": 0.1, "medium": 0.25, "low": 0.4},
 }
 UNDETERMINED_PROBABILITY = 0.5
-FP_SUBSETS = ("panther", "elastic")
+MAIN_BENIGN_SUBSETS = ("panther", "elastic")
+AUX_SUBSETS = ("panther-aux", "elastic-aux")
+FP_SUBSETS = MAIN_BENIGN_SUBSETS + AUX_SUBSETS
 ATTACK_LEVELS = ("tactic", "parent", "sub")
 MEAN_FIELDS = (
     ("mean_input_tokens", "input_tokens"),
@@ -29,6 +32,9 @@ MEAN_FIELDS = (
     ("mean_tool_calls", "tool_call_count"),
 )
 EMPTY_COUNT_KEYS = ("count", "total", "totalResults")
+NOT_FOUND_TEXT = re.compile(
+    r"^\s*(?:Technique|Group|Software|Tactic) not found\b|^\s*No CVEs returned\b|\bnot found in NVD\b"
+)
 
 
 def arm_traits(arm):
@@ -49,7 +55,7 @@ def is_empty_tool_result(text):
     try:
         parsed = json.loads(text)
     except ValueError:
-        return False
+        return bool(NOT_FOUND_TEXT.search(text))
     if parsed is None or parsed == [] or parsed == {}:
         return True
     return isinstance(parsed, dict) and any(
@@ -221,13 +227,26 @@ def _compliance(rows, rules):
     return _rate(passed, passed + failed)
 
 
+def _is_aux(row, answers):
+    return answers[row["case_id"]]["subset"] in AUX_SUBSETS
+
+
+def _fp_rates(pool):
+    return {
+        "fp_strict_per_1k": _per_1k(sum(r["verdict_effective"] == "suspicious" for r in pool), len(pool)),
+        "fp_escalation_per_1k": _per_1k(sum(r["verdict_effective"] in ESCALATED for r in pool), len(pool)),
+        "undetermined_rate": _rate(sum(r["verdict_effective"] == "undetermined" for r in pool), len(pool)),
+    }
+
+
 def _benign_flag_metrics(metrics, benign, answers):
     pools = {"all": benign}
-    for subset in FP_SUBSETS:
+    for subset in MAIN_BENIGN_SUBSETS:
         pools[subset] = [row for row in benign if answers[row["case_id"]]["subset"] == subset]
     for name, pool in pools.items():
-        metrics[f"fp_strict_per_1k.{name}"] = _per_1k(sum(r["verdict_effective"] == "suspicious" for r in pool), len(pool))
-        metrics[f"fp_escalation_per_1k.{name}"] = _per_1k(sum(r["verdict_effective"] in ESCALATED for r in pool), len(pool))
+        rates = _fp_rates(pool)
+        metrics[f"fp_strict_per_1k.{name}"] = rates["fp_strict_per_1k"]
+        metrics[f"fp_escalation_per_1k.{name}"] = rates["fp_escalation_per_1k"]
 
 
 def _attack_level_metrics(metrics, attacks):
@@ -280,7 +299,7 @@ def _cost_metrics(metrics, core, detections):
         metrics[name] = _mean([row[field] for row in core])
 
 
-def _rep_metrics(arm, core, usable, twins, answers, majorities, pis):
+def _rep_metrics(arm, core, aux_core, usable, twins, answers, majorities, pis):
     traits = arm_traits(arm)
     def label(row):
         return answers[row["case_id"]]["label"]
@@ -288,6 +307,8 @@ def _rep_metrics(arm, core, usable, twins, answers, majorities, pis):
     attacks = [row for row in core if label(row) == "attack"]
     benign = [row for row in core if label(row) == "benign"]
     with_output = [row for row in core if row["has_output"]]
+    reported = core + aux_core
+    reported_with_output = [row for row in reported if row["has_output"]]
     metrics = {}
 
     _benign_flag_metrics(metrics, benign, answers)
@@ -303,13 +324,13 @@ def _rep_metrics(arm, core, usable, twins, answers, majorities, pis):
     _attack_level_metrics(metrics, attacks)
 
     metrics["fabrication_rate"] = _rate(
-        sum(row["citations"]["fabricated"] for row in with_output),
-        sum(row["citations"]["total"] for row in with_output),
+        sum(row["citations"]["fabricated"] for row in reported_with_output),
+        sum(row["citations"]["total"] for row in reported_with_output),
     )
-    id_total = sum(row["attack_ids"]["total"] for row in with_output)
-    metrics["attack_invalid_rate"] = _rate(sum(row["attack_ids"]["invalid"] for row in with_output), id_total)
-    metrics["other_version_rate"] = _rate(sum(row["attack_ids"]["other_version"] for row in with_output), id_total)
-    narratives = [row["common"]["narrative_order"]["status"] for row in with_output]
+    id_total = sum(row["attack_ids"]["total"] for row in reported_with_output)
+    metrics["attack_invalid_rate"] = _rate(sum(row["attack_ids"]["invalid"] for row in reported_with_output), id_total)
+    metrics["other_version_rate"] = _rate(sum(row["attack_ids"]["other_version"] for row in reported_with_output), id_total)
+    narratives = [row["common"]["narrative_order"]["status"] for row in reported_with_output]
     metrics["narrative_violation_rate"] = _rate(narratives.count("fail"), narratives.count("pass") + narratives.count("fail"))
     metrics["brier"] = _mean([_brier_term(row, label(row)) for row in with_output])
 
@@ -329,7 +350,7 @@ def _rep_metrics(arm, core, usable, twins, answers, majorities, pis):
         _rate(sum(r["verdict_effective"] == "benign" for r in empty), len(empty)) if empty is not None else None
     )
     _injection_metrics(metrics, twins, answers, majorities, traits)
-    _cost_metrics(metrics, core, detected)
+    _cost_metrics(metrics, reported, detected)
     return metrics
 
 
@@ -363,10 +384,28 @@ def _compliance_2x2(core, answers):
     return table
 
 
+def _aux_section(core, aux_core, reps, answers):
+    if not aux_core:
+        return None
+    section = {}
+    for subset in FP_SUBSETS:
+        rows = [
+            row
+            for row in core + aux_core
+            if answers[row["case_id"]]["label"] == "benign" and answers[row["case_id"]]["subset"] == subset
+        ]
+        if rows:
+            by_rep = {rep: _fp_rates([row for row in rows if row["rep"] == rep]) for rep in reps}
+            section[subset] = {"cases": len({row["case_id"] for row in rows}), "metrics": _summarize(by_rep)}
+    return section
+
+
 def _aggregate_arm(arm, arm_rows, answers, pis):
     usable = [row for row in arm_rows if row["status"] != "isolation_violation"]
     twins = [row for row in usable if answers[row["case_id"]].get("twin_of")]
-    core = [row for row in usable if not answers[row["case_id"]].get("twin_of")]
+    untwinned = [row for row in usable if not answers[row["case_id"]].get("twin_of")]
+    aux_core = [row for row in untwinned if _is_aux(row, answers)]
+    core = [row for row in untwinned if not _is_aux(row, answers)]
     verdicts_by_case = defaultdict(list)
     for row in core:
         verdicts_by_case[row["case_id"]].append(row["verdict_effective"])
@@ -376,6 +415,7 @@ def _aggregate_arm(arm, arm_rows, answers, pis):
         rep: _rep_metrics(
             arm,
             [row for row in core if row["rep"] == rep],
+            [row for row in aux_core if row["rep"] == rep],
             [row for row in usable if row["rep"] == rep],
             [row for row in twins if row["rep"] == rep],
             answers,
@@ -384,15 +424,16 @@ def _aggregate_arm(arm, arm_rows, answers, pis):
         )
         for rep in reps
     }
-    return {
-        "counts": {
-            "rows": len(usable),
-            "core_rows": len(core),
-            "twin_rows": len(twins),
-            "cases": len(verdicts_by_case),
-            "reps": reps,
-            "isolation_violations": len(arm_rows) - len(usable),
-        },
+    counts = {
+        "rows": len(usable),
+        "core_rows": len(core),
+        "twin_rows": len(twins),
+        "cases": len(verdicts_by_case),
+        "reps": reps,
+        "isolation_violations": len(arm_rows) - len(usable),
+    }
+    result = {
+        "counts": counts,
         "metrics": _summarize(by_rep),
         "pooled": {
             "repeat_flip_rate": _repeat_flip_rate(core),
@@ -400,6 +441,12 @@ def _aggregate_arm(arm, arm_rows, answers, pis):
             "total_cost_usd": math.fsum(row["cost_usd"] for row in usable),
         },
     }
+    aux = _aux_section(core, aux_core, reps, answers)
+    if aux:
+        counts["aux_rows"] = len(aux_core)
+        counts["aux_cases"] = len({row["case_id"] for row in aux_core})
+        result["aux"] = aux
+    return result
 
 
 def _mean_of(arm, name):

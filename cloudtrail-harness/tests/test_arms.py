@@ -246,9 +246,9 @@ def test_schemas_have_no_examples_or_defaults(name):
 
 
 @pytest.mark.parametrize("name", ["common", "rules"])
-def test_schemas_are_valid_draft_2020_12(name):
+def test_schemas_are_valid_draft_2020_12_without_declaring_it(name):
     schema = load_schema(name)
-    assert schema["$schema"] == "https://json-schema.org/draft/2020-12/schema"
+    assert "$schema" not in schema
     jsonschema.Draft202012Validator.check_schema(schema)
 
 

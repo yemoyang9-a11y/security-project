@@ -105,7 +105,7 @@ def test_account_ids_consistent_within_unit_and_distinct_external(pools):
         assert event["recipientAccountId"] == home
         assert event["userIdentity"]["arn"].startswith(f"arn:aws:iam::{home}:")
     assert out[0]["requestParameters"]["sourceAccount"] == external
-    assert out[0]["requestParameters"]["roleArn"] == f"arn:aws:iam::{external}:role/cross"
+    assert out[0]["requestParameters"]["roleArn"] == f"arn:aws:iam::{external}:role/{submap['resource_name']['cross']}"
     assert out[0]["resources"][0]["accountId"] == external
     assert "210987654321" not in dumps(out) and "444455556666" not in dumps(out)
 
@@ -189,7 +189,7 @@ def test_region_replaced_in_arn_hostname_and_az(pools):
     assert new in pools.regions and other in pools.regions and new != other
     assert out[0]["awsRegion"] == new
     params = out[0]["requestParameters"]
-    assert params["host"] == f"bucket.s3.{new}.amazonaws.com"
+    assert params["host"] == f"{submap['resource_name']['bucket']}.s3.{new}.amazonaws.com"
     assert params["az"] == f"{new}b"
     assert params["arn"].startswith(f"arn:aws:sns:{new}:")
     assert params["plain"] == new
@@ -558,7 +558,11 @@ def test_top_level_key_order_is_canonical_for_api_events(pools):
 
 
 def test_replacement_resource_names_do_not_share_a_small_vocabulary(pools):
-    originals = [f"stratus-red-team-item-{index}" for index in range(400)]
+    words = random.Random("vocabulary")
+    originals = [
+        "stratus-red-team-" + "-".join("".join(words.choice("abcdefghijklmnopqrstuvwxyz") for _ in range(6)) for _ in range(2))
+        for _ in range(400)
+    ]
     event = user_event(requestParameters={"names": originals})
 
     out, submap = run([event], pools)
@@ -566,9 +570,9 @@ def test_replacement_resource_names_do_not_share_a_small_vocabulary(pools):
     names = out[0]["requestParameters"]["names"]
     assert len(set(names)) == 400
     tokens = [token for name in names for token in name.split("-")]
-    assert len(tokens) == 1200
+    assert len(tokens) == 800
     assert len(set(tokens)) > 0.9 * len(tokens)
-    assert all(re.fullmatch(r"[a-z]+-[a-z]+-[0-9a-f]{6}", name) for name in names)
+    assert all(re.fullmatch(r"[a-z]{6}-[a-z]{6}", name) for name in names)
     assert set(submap["stratus_name"]) == set(originals)
 
 
@@ -600,3 +604,509 @@ def test_present_origin_fields_not_overwritten(pools):
 
     assert out[0]["requestParameters"] == {"a": 1}
     assert out[0]["responseElements"] == {"b": 2}
+
+
+def nested_dicts(node):
+    if isinstance(node, dict):
+        yield node
+        for child in node.values():
+            yield from nested_dicts(child)
+    elif isinstance(node, list):
+        for child in node:
+            yield from nested_dicts(child)
+
+
+def test_nested_keys_sorted_at_every_level_while_top_level_stays_canonical(pools):
+    event = user_event(
+        requestParameters={"zeta": 1, "alpha": {"mu": [{"b": 1, "a": 2}], "Beta": 0}, "Alpha": True},
+        responseElements={"y": {"q": 1, "p": 2}, "x": None},
+    )
+    event["userIdentity"] = dict(reversed(list(event["userIdentity"].items())))
+
+    out, _ = run([event], pools)
+
+    keys = list(out[0])
+    assert keys[:5] == ["eventVersion", "userIdentity", "eventTime", "eventSource", "eventName"]
+    for field in ("userIdentity", "requestParameters", "responseElements"):
+        for nested in nested_dicts(out[0][field]):
+            assert list(nested) == sorted(nested)
+    assert list(out[0]["requestParameters"]) == ["Alpha", "alpha", "zeta"]
+    assert out[0]["requestParameters"]["alpha"]["mu"][0] == {"a": 2, "b": 1}
+
+
+def test_resource_id_hex_is_lowercased(pools):
+    event = user_event(
+        requestParameters={
+            "instanceId": "i-DDd6c7B0e18F0E35f",
+            "volumeId": "vol-AB12cd34",
+            "imageId": "ami-aCBbfd13bdb1d1E4b",
+        },
+        resources=[{"ARN": "arn:aws:ec2:us-west-2:210987654321:instance/i-DDd6c7B0e18F0E35f"}],
+        responseElements={"note": "attached sg-0A1B2C3D4E5F6A7B8 and Upper-ABCDEF12 and us-east-1"},
+    )
+
+    out, _ = run([event], pools)
+
+    params = out[0]["requestParameters"]
+    assert params == {"instanceId": "i-ddd6c7b0e18f0e35f", "volumeId": "vol-ab12cd34", "imageId": "ami-acbbfd13bdb1d1e4b"}
+    assert out[0]["resources"][0]["ARN"].endswith(":instance/i-ddd6c7b0e18f0e35f")
+    note = out[0]["responseElements"]["note"]
+    assert note.startswith("attached sg-0a1b2c3d4e5f6a7b8 and Upper-ABCDEF12 and ")
+
+
+def test_placeholder_example_tokens_replaced_consistently(pools):
+    token = "AgoJb3JpZ2luX2VjEB4aCXVzLXdlc3QtMSJHMEXAMPLETOKEN/abc"
+    events = [
+        user_event(
+            requestParameters={"instanceId": "i-EXAMPLE56126103cb", "keyId": "EXAMPLE_KEY_ID"},
+            responseElements={"sessionToken": token, "requestId": "e4336db0-149f-4a6b-844d-EXAMPLEb9d16"},
+        ),
+        user_event(requestParameters={"instanceId": "i-EXAMPLE56126103cb"}),
+    ]
+
+    out, submap = run(events, pools)
+
+    assert "EXAMPLE" not in dumps(out)
+    first = out[0]["requestParameters"]["instanceId"]
+    assert first == out[1]["requestParameters"]["instanceId"] != "i-EXAMPLE56126103cb"
+    assert re.fullmatch(r"i-[0-9a-f]{7}56126103cb", first)
+    assert re.fullmatch(r"[A-Z0-9]{14}", out[0]["requestParameters"]["keyId"])
+    assert re.fullmatch(r"e4336db0-149f-4a6b-844d-[0-9a-f]{7}b9d16", out[0]["responseElements"]["requestId"])
+    new_token = out[0]["responseElements"]["sessionToken"]
+    assert new_token.startswith("AgoJb3JpZ2luX2VjEB4aCXVzLXdlc3QtMSJHM") and new_token.endswith("/abc") and len(new_token) == len(token)
+    assert first == "i-" + submap["placeholder"]["EXAMPLE56126103cb"]
+
+
+def test_mangled_sso_role_name_with_email_is_pseudonymized(pools):
+    mangled = "AWSReservedSSO_AWSAdministratorArandomHnFPH80vz8tS@gmail.com"
+    event = user_event(
+        userIdentity={
+            "type": "AssumedRole",
+            "arn": f"arn:aws:sts::210987654321:assumed-role/{mangled}",
+            "accountId": "210987654321",
+            "principalId": "AROAABCDEFGHIJKLMNOPQ:session",
+        },
+        errorMessage=f"User: arn:aws:sts::210987654321:assumed-role/{mangled} is not authorized",
+    )
+
+    out, _ = run([event], pools)
+
+    assert "gmail" not in dumps(out) and "random" not in dumps(out)
+    assert out[0]["userIdentity"]["arn"].startswith("arn:aws:sts::")
+
+
+def string_values(node):
+    if isinstance(node, str):
+        yield node
+    elif isinstance(node, list):
+        for item in node:
+            yield from string_values(item)
+    elif isinstance(node, dict):
+        for item in node.values():
+            yield from string_values(item)
+
+
+def arn_shape(text):
+    return [
+        (service, "R" if region else "-", "A" if account else "-")
+        for _, service, region, account in re.findall(r"arn:(aws[a-z\-]*):([a-z0-9\-]+):([a-z0-9\-]*):([A-Za-z0-9\-*]*):", text)
+    ]
+
+
+def test_user_chosen_names_get_one_new_name_everywhere_in_a_unit(pools):
+    events = [
+        user_event(
+            requestParameters={"bucketName": "prod-data-lake", "key": "reports/2024/prod-summary.csv", "functionName": "billing_sync"},
+            resources=[{"ARN": "arn:aws:s3:::prod-data-lake/reports/2024/prod-summary.csv", "type": "AWS::S3::Object"}],
+            errorMessage="Access denied for prod-data-lake while running billing_sync",
+        ),
+        user_event(requestParameters={"bucketName": "prod-data-lake", "x-amz-copy-source": "prod-data-lake/reports/2024/prod-summary.csv"}),
+    ]
+
+    out, submap = run(events, pools)
+
+    bucket = submap["resource_name"]["prod-data-lake"]
+    function = submap["resource_name"]["billing_sync"]
+    assert re.fullmatch(r"[a-z]{4}-[a-z]{4}-[a-z]{4}", bucket)
+    assert re.fullmatch(r"[a-z]{7}_[a-z]{4}", function)
+    assert set(out[0]["requestParameters"]) == {"bucketName", "key", "functionName"}
+    assert out[0]["requestParameters"]["bucketName"] == out[1]["requestParameters"]["bucketName"] == bucket
+    assert out[0]["requestParameters"]["functionName"] == function
+    key = out[0]["requestParameters"]["key"]
+    assert re.fullmatch(r"[a-z]{7}/2024/[a-z]{4}-[a-z]{7}\.[a-z]{3}", key)
+    assert key.split("/")[2].split("-")[0] == bucket.split("-")[0]
+    assert out[0]["resources"][0]["ARN"] == f"arn:aws:s3:::{bucket}/{key}"
+    assert out[0]["resources"][0]["type"] == "AWS::S3::Object"
+    assert out[1]["requestParameters"]["x-amz-copy-source"] == f"{bucket}/{key}"
+    assert out[0]["errorMessage"] == f"Access denied for {bucket} while running {function}"
+    text = dumps(out).lower()
+    assert not any(word in text for word in ("prod", "lake", "billing", "summary"))
+
+
+def test_new_names_keep_separators_digits_and_case_style_with_meaningless_letters(pools):
+    event = user_event(
+        requestParameters={"bucketName": "My-Prod_db.v2", "functionName": "DailyReportJob-7", "logGroupName": "/aws/lambda/Order-Sync"}
+    )
+
+    out, _ = run([event], pools)
+
+    params = out[0]["requestParameters"]
+    assert re.fullmatch(r"[A-Z][a-z]-[A-Z][a-z]{3}_[a-z]{2}\.[a-z]2", params["bucketName"])
+    assert re.fullmatch(r"[A-Z][a-z]{4}[A-Z][a-z]{5}[A-Z][a-z]{2}-7", params["functionName"])
+    assert re.fullmatch(r"/aws/lambda/[A-Z][a-z]{4}-[A-Z][a-z]{3}", params["logGroupName"])
+
+
+def test_the_same_word_maps_to_the_same_token_across_names(pools):
+    event = user_event(requestParameters={"names": ["prod-alpha-db", "prod-beta-db", "alpha_cache"]})
+
+    out, _ = run([event], pools)
+
+    first, second, third = out[0]["requestParameters"]["names"]
+    assert first.split("-")[0] == second.split("-")[0]
+    assert first.split("-")[2] == second.split("-")[2]
+    assert first.split("-")[1] != second.split("-")[1]
+    assert first.split("-")[1] == third.split("_")[0]
+
+
+def test_aws_defined_names_are_kept(pools):
+    event = user_event(
+        requestParameters={
+            "policyArn": "arn:aws:iam::aws:policy/AdministratorAccess",
+            "roleName": "AWSServiceRoleForSupport",
+            "documentName": "AWS-RunShellScript",
+            "instanceType": "t3.micro",
+            "engine": "aurora-mysql",
+            "dBSubnetGroupName": "default",
+            "dBParameterGroupName": "default.mysql8.0",
+            "service": "ec2.amazonaws.com",
+            "roleArn": "arn:aws:iam::210987654321:role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM",
+            "instanceState": {"code": 16, "name": "running"},
+            "filter": {"name": "vpc-id", "value": ["vpc-0abc12345"]},
+            "tagSet": {"items": [{"key": "Name", "value": "front-end"}, {"key": "InstanceIds", "values": ["i-0123456789abcdef0"]}]},
+            "volumeId": "vol-0123456789abcdef0",
+            "kmsAlias": "arn:aws:kms:us-west-2:210987654321:alias/aws/ebs",
+        }
+    )
+
+    out, _ = run([event], pools)
+
+    params = out[0]["requestParameters"]
+    expected = event["requestParameters"]
+    for key in ("policyArn", "roleName", "documentName", "instanceType", "engine", "dBSubnetGroupName", "dBParameterGroupName", "service", "volumeId"):
+        assert params[key] == expected[key]
+    assert params["roleArn"].endswith(":role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM")
+    assert params["instanceState"] == {"code": 16, "name": "running"}
+    assert params["filter"] == {"name": "vpc-id", "value": ["vpc-0abc12345"]}
+    items = params["tagSet"]["items"]
+    assert items[0]["key"] == "Name" and items[0]["value"] != "front-end"
+    assert items[1] == {"key": "InstanceIds", "values": ["i-0123456789abcdef0"]}
+    assert params["kmsAlias"].endswith(":alias/aws/ebs")
+    assert out[0]["eventName"] == "DescribeInstances" and out[0]["eventSource"] == "ec2.amazonaws.com"
+
+
+def test_names_inside_arns_are_replaced_and_arn_shape_is_kept(pools):
+    arns = {
+        "function": "arn:aws:lambda:us-west-2:210987654321:function:order-sync:$LATEST",
+        "logs": "arn:aws:logs:us-west-2:210987654321:log-group:/aws/lambda/order-sync:*",
+        "secret": "arn:aws:secretsmanager:us-west-2:210987654321:secret:billing/api-key-AbCdEf",
+        "sns": "arn:aws:sns:us-west-2:210987654321:alerts-topic",
+        "role": "arn:aws:iam::210987654321:role/service-role/order-role",
+        "s3": "arn:aws:s3:::order-bucket/exports/*",
+        "alias": "arn:aws:kms:us-west-2:210987654321:alias/order-key",
+        "volume": "arn:aws:ec2:us-west-2:210987654321:volume/vol-0123456789abcdef0",
+        "bare": "role arn:aws:iam::210987654321:role/order-role, denied.",
+    }
+    event = user_event(responseElements=arns)
+
+    out, _ = run([event], pools)
+
+    result = out[0]["responseElements"]
+    assert result["function"].startswith("arn:aws:lambda:") and ":function:" in result["function"] and result["function"].endswith(":$LATEST")
+    assert ":log-group:/aws/lambda/" in result["logs"] and result["logs"].endswith(":*")
+    assert ":secret:" in result["secret"] and ":role/service-role/" in result["role"]
+    assert result["s3"].startswith("arn:aws:s3:::") and result["s3"].endswith("/*")
+    assert ":alias/" in result["alias"] and result["volume"].endswith(":volume/vol-0123456789abcdef0")
+    assert result["bare"].startswith("role arn:aws:iam::") and result["bare"].endswith(", denied.")
+    for name, original in arns.items():
+        assert arn_shape(result[name]) == arn_shape(original)
+    text = dumps(result).lower()
+    assert not any(word in text for word in ("order", "billing", "alerts", "exports", "sync"))
+    assert result["role"].split("/")[-1] in result["bare"]
+
+
+def test_forbidden_words_never_survive_in_string_values_but_keys_are_untouched(pools):
+    from cth.sanitize import forbidden_words
+
+    event = user_event(
+        requestParameters={
+            "testMode": "enabled",
+            "note": "Test-demo sampleValue FAKE_foo bar Evil attacker hacker malicious testing dummy alice Bob Example MyTestSecret",
+        },
+        responseElements={"tags": [{"key": "MyTestKey", "value": "TestValue"}], "address": "alice@example.com"},
+        eventName="TestEventPattern",
+    )
+
+    out, _ = run([event], pools)
+
+    assert out[0].pop("eventName") == "TestEventPattern"
+    assert all(not forbidden_words(text) for text in string_values(out[0]))
+    assert "testMode" in out[0]["requestParameters"]
+    assert out[0]["requestParameters"]["testMode"] == "enabled"
+
+
+def test_stratus_names_use_the_common_generator_and_lose_the_technique_words(pools):
+    original = "stratus-red-team-ct-stop-trail-buykxbqejv"
+    event = user_event(requestParameters={"trailName": original, "bucketName": "prod-logs", "tagName": "stratus_red_team"})
+
+    out, submap = run([event], pools)
+
+    params = out[0]["requestParameters"]
+    assert re.fullmatch(r"[a-z]{2}-[a-z]{4}-[a-z]{5}-[a-z]{10}", params["trailName"])
+    assert re.fullmatch(r"[a-z]{4}-[a-z]{4}", params["bucketName"])
+    assert re.fullmatch(r"[a-z]{5,9}", params["tagName"])
+    assert submap["stratus_name"][original] == params["trailName"]
+    assert not {"ct", "stop", "trail"} & set(params["trailName"].split("-"))
+
+
+def test_instance_profile_session_names_stay_instance_ids(pools):
+    identity = {
+        "type": "AssumedRole",
+        "principalId": "AROAABCDEFGHIJKLMNOPQ:i-0123456789ABCDEF0",
+        "arn": "arn:aws:sts::210987654321:assumed-role/ec2-role/i-0123456789ABCDEF0",
+        "accountId": "210987654321",
+    }
+    event = user_event(userIdentity=identity, requestParameters={"instanceId": "i-0123456789ABCDEF0", "instanceIds": ["i-0123456789ABCDEF0"]})
+
+    out, submap = run([event], pools)
+
+    instance = "i-0123456789abcdef0"
+    assert out[0]["requestParameters"] == {"instanceId": instance, "instanceIds": [instance]}
+    assert out[0]["userIdentity"]["arn"].endswith("/" + instance)
+    assert out[0]["userIdentity"]["principalId"].endswith(":" + instance)
+    assert "i-0123456789ABCDEF0" not in submap["principal_name"]
+
+
+def test_bucket_and_database_host_labels_are_replaced_and_service_hosts_kept(pools):
+    event = user_event(
+        requestParameters={"Host": "prod-bucket.s3.us-west-2.amazonaws.com", "other": "s3.us-west-2.amazonaws.com"},
+        responseElements={"endpoint": "orders-db.cbsugyyyyyyy.us-west-2.rds.amazonaws.com", "queueUrl": "https://sqs.us-west-2.amazonaws.com/210987654321/orders-queue"},
+    )
+
+    out, submap = run([event], pools)
+
+    params, response = out[0]["requestParameters"], out[0]["responseElements"]
+    region = out[0]["awsRegion"]
+    assert params["Host"] == f"{submap['resource_name']['prod-bucket']}.s3.{region}.amazonaws.com"
+    assert params["other"] == f"s3.{region}.amazonaws.com"
+    assert response["endpoint"] == f"{submap['resource_name']['orders-db']}.cbsugyyyyyyy.{region}.rds.amazonaws.com"
+    assert response["queueUrl"] == f"https://sqs.{region}.amazonaws.com/{submap['account_id']['210987654321']}/{submap['resource_name']['orders-queue']}"
+
+
+def test_descriptions_and_tag_values_are_pseudonymized_but_digits_and_ids_are_not(pools):
+    event = user_event(
+        requestParameters={
+            "description": "SSH access for the build box",
+            "groupName": "launch-wizard-4",
+            "masterUsername": "admin",
+            "tags": [{"key": "CostCenter", "value": "marketing"}, {"key": "retention", "value": "730"}],
+            "id": "9d7a4c7e-0a64-4f4c-8d5e-6d1c2b8f9a10",
+        }
+    )
+
+    out, _ = run([event], pools)
+
+    params = out[0]["requestParameters"]
+    assert not any(word in dumps(params).lower() for word in ("access", "build", "marketing", "costcenter", "wizard"))
+    assert re.fullmatch(r"[A-Z]{3} [a-z]{6} [a-z]{3} [a-z]{3} [a-z]{5} [a-z]{3}", params["description"])
+    assert re.fullmatch(r"[a-z]{6}-[a-z]{6}-4", params["groupName"])
+    assert re.fullmatch(r"[a-z]{5}", params["masterUsername"])
+    assert params["tags"][1]["value"] == "730"
+    assert params["id"] == "9d7a4c7e-0a64-4f4c-8d5e-6d1c2b8f9a10"
+
+
+def test_ssh_key_comment_is_pseudonymized_but_key_material_is_kept(pools):
+    body = "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC alice@workstation"
+    event = user_event(requestParameters={"sSHPublicKeyBody": body})
+
+    out, _ = run([event], pools)
+
+    kept, comment = out[0]["requestParameters"]["sSHPublicKeyBody"].rsplit(" ", 1)
+    assert kept == "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQC"
+    assert "alice" not in comment and "workstation" not in comment and "@" in comment
+
+
+def test_principal_names_inside_longer_strings_are_replaced(pools):
+    identity = {
+        "type": "IAMUser",
+        "userName": "christophe",
+        "arn": "arn:aws:iam::210987654321:user/christophe",
+        "accountId": "210987654321",
+        "principalId": "AIDAABCDEFGHIJKLMNOPQ",
+    }
+    event = user_event(userIdentity=identity, responseElements={"sessionId": "christophe-wzleysigzmbd6fmkef", "note": "unrelated christophes"})
+
+    out, submap = run([event], pools)
+
+    user = submap["principal_name"]["christophe"]
+    assert out[0]["responseElements"]["sessionId"] == f"{user}-wzleysigzmbd6fmkef"
+    assert out[0]["responseElements"]["note"] == "unrelated christophes"
+    assert "christophe-" not in dumps(out)
+
+
+SDK_DEFAULT_SESSION_NAMES = (
+    "aws-go-sdk-1699999999999999999",
+    "botocore-session-1234567",
+    "aws-sdk-java-1699999999999",
+    "aws-sdk-dotnet-1699999999999",
+    "aws-sdk-js-1699999999999",
+)
+
+
+def assume_role_events(session):
+    role_arn = "arn:aws:iam::210987654321:role/deployer"
+    assumed_arn = f"arn:aws:sts::210987654321:assumed-role/deployer/{session}"
+    return [
+        user_event(
+            eventSource="sts.amazonaws.com",
+            eventName="AssumeRole",
+            requestParameters={"roleArn": role_arn, "roleSessionName": session},
+            responseElements={
+                "assumedRoleUser": {"arn": assumed_arn, "assumedRoleId": f"AROAABCDEFGHIJKLMNOPQ:{session}"},
+                "credentials": {"accessKeyId": "ASIAABCDEFGHIJKLMNOP"},
+            },
+        ),
+        user_event(
+            userIdentity={
+                "type": "AssumedRole",
+                "principalId": f"AROAABCDEFGHIJKLMNOPQ:{session}",
+                "arn": assumed_arn,
+                "accountId": "210987654321",
+                "accessKeyId": "ASIAABCDEFGHIJKLMNOP",
+                "sessionContext": {"sessionIssuer": {"type": "Role", "principalId": "AROAABCDEFGHIJKLMNOPQ", "arn": role_arn, "accountId": "210987654321", "userName": "deployer"}},
+            },
+            errorCode="Client.UnauthorizedOperation",
+            errorMessage=f"You are not authorized. User: {assumed_arn} is not authorized to perform: ec2:GetPasswordData",
+        ),
+    ]
+
+
+def test_sdk_default_session_name_gets_one_pseudonym_everywhere_in_a_unit_and_keeps_its_digits(pools):
+    session = "aws-go-sdk-1699999999999999999"
+
+    out, submap = run(assume_role_events(session), pools)
+
+    pseudonym = submap["principal_name"][session]
+    assert pseudonym.endswith("-1699999999999999999") and not pseudonym.startswith("aws")
+    assert out[0]["requestParameters"]["roleSessionName"] == pseudonym
+    role = submap["principal_name"]["deployer"]
+    assert out[0]["responseElements"]["assumedRoleUser"]["arn"].endswith(f":assumed-role/{role}/{pseudonym}")
+    assert out[0]["responseElements"]["assumedRoleUser"]["assumedRoleId"].endswith(f":{pseudonym}")
+    identity = out[1]["userIdentity"]
+    assert identity["arn"].endswith(f"/{pseudonym}")
+    assert identity["principalId"].endswith(f":{pseudonym}")
+    assert f"/{pseudonym} is not authorized" in out[1]["errorMessage"]
+    assert session not in dumps(out)
+
+
+def test_sdk_default_session_name_seen_only_in_an_assume_role_call_is_still_pseudonymized_consistently(pools):
+    session = "aws-go-sdk-1699999999999999999"
+
+    out, submap = run(assume_role_events(session)[:1], pools)
+
+    pseudonym = submap["principal_name"][session]
+    assert out[0]["requestParameters"]["roleSessionName"] == pseudonym
+    assert out[0]["responseElements"]["assumedRoleUser"]["arn"].endswith(f"/{pseudonym}")
+    assert out[0]["responseElements"]["assumedRoleUser"]["assumedRoleId"].endswith(f":{pseudonym}")
+    assert session not in dumps(out)
+
+
+@pytest.mark.parametrize("session", SDK_DEFAULT_SESSION_NAMES)
+def test_every_known_sdk_default_session_shape_is_pseudonymized_with_its_digits_kept(pools, session):
+    digits = session.rsplit("-", 1)[1]
+
+    out, submap = run(assume_role_events(session), pools)
+
+    pseudonym = submap["principal_name"][session]
+    assert pseudonym.endswith("-" + digits)
+    assert out[0]["requestParameters"]["roleSessionName"] == pseudonym
+    assert out[1]["userIdentity"]["arn"].endswith(f"/{pseudonym}")
+    assert session.rsplit("-", 1)[0] not in dumps(out)
+
+
+def test_aws_defined_names_survive_next_to_sdk_default_session_names(pools):
+    session = "aws-go-sdk-1699999999999999999"
+    events = assume_role_events(session) + [
+        user_event(
+            requestParameters={
+                "documentName": "AWS-RunShellScript",
+                "logGroupName": "/aws/lambda/Order-Sync",
+                "roleArn": "arn:aws:iam::210987654321:role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM",
+                "sessionName": "AWS-SSO",
+                "inventory": "AWS-GatherSoftwareInventory",
+            },
+        )
+    ]
+
+    out, _ = run(events, pools)
+
+    params = out[2]["requestParameters"]
+    assert params["documentName"] == "AWS-RunShellScript"
+    assert params["inventory"] == "AWS-GatherSoftwareInventory"
+    assert params["logGroupName"].startswith("/aws/lambda/") and params["logGroupName"] != "/aws/lambda/Order-Sync"
+    assert params["roleArn"].endswith(":role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM")
+    assert params["sessionName"] == "AWS-SSO"
+    assert session not in dumps(out)
+
+
+def test_non_default_aws_prefixed_session_names_are_still_kept(pools):
+    identity = {
+        "type": "AssumedRole",
+        "principalId": "AROAABCDEFGHIJKLMNOPQ:AWS-SSO",
+        "arn": "arn:aws:sts::210987654321:assumed-role/AWSServiceRoleForSupport/AWS-SSO",
+        "accountId": "210987654321",
+    }
+
+    out, submap = run([user_event(userIdentity=identity, requestParameters={"roleSessionName": "aws-cli-session"})], pools)
+
+    assert out[0]["userIdentity"]["arn"].endswith("assumed-role/AWSServiceRoleForSupport/AWS-SSO")
+    assert out[0]["userIdentity"]["principalId"].endswith(":AWS-SSO")
+    assert out[0]["requestParameters"]["roleSessionName"] == "aws-cli-session"
+    assert "AWS-SSO" not in submap["principal_name"]
+
+
+def test_go_sdk_text_is_nowhere_in_sanitized_output(pools):
+    events = assume_role_events("aws-go-sdk-1699999999999999999") + [
+        user_event(userAgent="aws-sdk-go/1.44.2 (go1.19; linux; amd64)"),
+    ]
+
+    out, _ = run(events, pools)
+
+    assert "go-sdk" not in dumps(out).lower()
+
+
+def test_sdk_default_session_pseudonym_is_reproducible_for_a_seed_and_differs_across_seeds(pools):
+    session = "aws-go-sdk-1699999999999999999"
+    events = assume_role_events(session)
+
+    first = run(events, pools, seed="same")
+    second = run(events, pools, seed="same")
+    other = run(events, pools, seed="other")
+
+    assert first == second
+    assert first[1]["principal_name"][session] != other[1]["principal_name"][session]
+
+
+def test_additional_event_data_is_dropped_from_every_event(pools):
+    with_data = user_event(additionalEventData={"SignatureVersion": "SigV4", "CipherSuite": "ECDHE-RSA-AES128-GCM-SHA256", "AuthenticationMethod": "AuthHeader"})
+    console = user_event(
+        eventType="AwsConsoleSignIn",
+        eventSource="signin.amazonaws.com",
+        eventName="ConsoleLogin",
+        additionalEventData={"MFAUsed": "No", "LoginTo": "https://console.aws.amazon.com/console/home"},
+    )
+    bare = {"eventName": "GetUser", "additionalEventData": {"x": "y"}}
+
+    out, _ = run([with_data, console, bare, user_event()], pools)
+
+    assert [("additionalEventData" in event) for event in out] == [False, False, False, False]
+    assert "SigV4" not in dumps(out) and "MFAUsed" not in dumps(out)

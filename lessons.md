@@ -42,3 +42,38 @@
 - 원인: 127은 `-expected.json`을 제외한 파일 수(로그 121 + 설정 yml 6)였다. 조사 노트에도 "127 non-expected fixture files"로 적혀 있었다.
 - 검증된 해결책: 실제 테스트 로그 수 121을 기준으로 삼고 `normalize.py`의 기대값과 테스트를 121로 고쳤다. Panther 정상 이벤트도 문서의 "약 253건"이 아니라 227건이다(465건 중 제외 사유별 건수는 `data/clean/counts.json`).
 - 관련 파일: `cloudtrail-harness/data/clean/counts.json`, `cloudtrail-harness/docs/prereg.md`
+
+## 2026-11-03 출처 분류기 검사가 정보 없는 특징만으로도 0.55를 넘음 (단위 크기 불균형)
+
+- 문제: 누수 검사의 "균형 정확도 ≤0.55" 기준이 정보가 전혀 없는 특징에서도 자주 실패한다. 치환기가 라벨과 무관하게 무작위로 채우는 `region`·`ua_token`만으로 분류기를 만들었더니, 시드 8개 평균이 전체 비교 0.547, 공격 대 Panther 0.584, 공격 대 Elastic 0.525였고 범위가 0.395~0.731이었다.
+- 원인: 공격 단위(Stratus 기법 하나)는 이벤트 약 9건이고 Panther 단위는 이벤트 1건이라, 이벤트 행으로 학습하면 단위 크기 편향과 분산이 생긴다. 점추정 하나가 시드에 따라 0.43~0.72로 움직인다.
+- 검증된 해결책(2026-11-04): 고정 임계값 대신 **단위 수준 순열 검정**으로 판정한다. 이벤트 행으로 학습하고 단위 묶음 교차검증으로 예측한 뒤 단위 다수결(동률은 확률 평균)로 단위 기준 점수를 내고, 출처 라벨을 단위 단위로 섞어 같은 점수를 200~500번 구해 p값을 낸다. 합성 데이터 테스트에서 정보 없는 특징은 통과(p 큼), 출처를 완벽히 가르는 특징은 실패(p 최소)였고, 치환 전 실제 데이터의 양성 대조는 p=0.002였다. 라벨을 섞은 가짜 데이터 16개로 보정을 확인했을 때 p<0.05는 0개였다. 진단 문서의 수치(전체 0.563, Panther 0.732, Elastic 0.540)를 직접 재현했다(0.555 / 0.729 / 0.541, 판정 동일).
+- 관련 파일: `cloudtrail-harness/docs/leak-check.md`, `cloudtrail-harness/src/cth/leakcheck.py`
+
+## 2026-11-03 --json-schema는 $schema 선언이 있으면 거부함
+
+- 문제: 스키마에 `"$schema": "https://json-schema.org/draft/2020-12/schema"`를 넣었더니 `claude -p --json-schema`가 `Error: --json-schema is not a valid JSON Schema: no schema with key or ref "https://json-schema.org/draft/2020-12/schema"`로 모델 호출 전에 실패했다(7개 실험군 모두, 비용 0).
+- 원인: CLI 안의 스키마 검증기가 Draft 2020-12 메타 스키마를 알지 못한다.
+- 검증된 해결책: 스키마에서 `$schema` 줄을 지운다. 다시 돌린 7회 호출이 모두 정상 시작했다(`jsonschema.Draft202012Validator.check_schema`로는 여전히 유효).
+- 관련 파일: `cloudtrail-harness/arms/common/schema.common.json`, `schema.rules.json`, `docs/arms.md`
+
+## 2026-11-04 aws- 접두어 예외가 SDK 기본 세션 이름(공격 도구 지문)을 지켜 줌
+
+- 문제: 치환 후에도 `aws-go-sdk-<19자리 숫자>` 세션 이름이 Stratus 이벤트 55건에 남았다. Stratus는 Go로 만든 도구이고 이 이름은 Go SDK의 기본값이라 공격 쪽에만 있는 지문이었다. 같은 이벤트 안에서 UA는 aws-cli나 boto3인데 세션 이름은 Go SDK라는 모순도 생겼다.
+- 원인: `sanitize.py`의 `MANAGED_NAME_PREFIXES`에 `aws-`가 있어서 AWS가 정한 이름(`AWS-RunShellScript`, `aws-service-role`)과 함께 SDK 기본 세션 이름까지 가명화에서 제외됐다.
+- 검증된 해결책: SDK 기본 세션 이름 모양(`aws-go-sdk|botocore-session|aws-sdk-java|dotnet|js` + `-` + 숫자 6자리 이상)을 관리형 이름 판정보다 먼저 잡아 가명화하고 숫자 덩어리는 유지한다. 치환 후 `go-sdk` 이벤트 55건에서 0건. `AWS-RunShellScript`, `aws-service-role`, `AWSServiceRoleFor*` 등은 전후 건수가 같았다. 한 단위 안에서 `roleSessionName`과 `assumedRoleUser.arn`의 같은 이름은 같은 가명이다.
+- 관련 파일: `cloudtrail-harness/src/cth/sanitize.py`, `cloudtrail-harness/tests/test_sanitize.py`
+
+## 2026-11-04 ProcessPoolExecutor를 stdin 스크립트로 실행하면 OSError가 남 (Windows)
+
+- 문제: 표준 입력으로 넘긴 Python 스크립트에서 `ProcessPoolExecutor`를 쓰면 자식 프로세스가 `<stdin>`을 다시 불러오다 `OSError`가 난다.
+- 원인: Windows의 spawn 방식은 자식에서 메인 모듈을 다시 불러오는데 stdin 스크립트는 파일이 없다.
+- 검증된 해결책: `python -m cth.leakcheck`처럼 `-m` 또는 파일로 실행한다. 순열 작업 6개(비교 3 × 치환 전후)를 병렬로 돌려 500회 실행이 10분 51초에 끝났다.
+- 관련 파일: `cloudtrail-harness/src/cth/leakcheck.py`
+
+## 2026-11-05 정상 케이스를 묶으면 출처 필드가 제각각이라 "케이스 구조"로 공격이 구분됨
+
+- 문제: 케이스 단계 누수 검사에서, 케이스 안의 계정·리전·주소·에이전트·주체 개수만 쓰는 분류기가 공격 케이스를 개발용 0.750, 채점용 0.712로 맞혔다. 개발용 케이스에서 직접 센 케이스당 서로 다른 값 개수는 소스 IP 공격 1.0 대 정상 7.0, 수신 계정 1.0 대 3.6, 리전 1.0 대 2.2였다.
+- 원인: 정상 케이스는 낱개 픽스처 이벤트를 묶은 것인데 `cases.unify_principal`이 `userIdentity`만 하나로 통일하고 `sourceIPAddress`, `awsRegion`, `recipientAccountId`는 원본 그대로 두었다. 공격 케이스는 한 번의 실행이라 값이 하나뿐이다. 단위(이벤트) 수준 관문으로는 보이지 않고 케이스로 묶은 뒤에만 드러난다.
+- 검증된 해결책: 케이스 조립 단계에서 행위자 이벤트의 IP·리전·수신 계정을 첫 행위자 이벤트의 값으로 통일한다(리전·계정은 이벤트 안 ARN·호스트·AZ 문자열도 같이 바꿈). 서비스 이벤트는 서비스 UA·호스트 IP·주체를 유지하고, 콘솔 이벤트는 브라우저 UA를 유지한다. 개발용 실제 풀에서 정상 본 케이스의 6개 값이 모두 1.00이 됐고, 케이스 구조 분류기가 개발용 0.750 → 0.600, 채점용 0.712 → 0.577로 내려갔다. 완전히 우연 수준이 되지는 않았다(공격 케이스의 주체 arn이 평균 1.4개).
+- 관련 파일: `cloudtrail-harness/src/cth/cases.py`, `cloudtrail-harness/docs/cases-report.md`

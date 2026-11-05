@@ -556,9 +556,9 @@ cloudtrail-harness/
 **Interfaces:**
 - Consumes: `tests/fixtures/rsigma-output-sample.txt`, `resolve`, `answers/attack-crosswalk.json`
 - Produces:
-  - `parse_rsigma_output(text: str) -> list[dict]`: {event_id, rule_id, rule_title, level, tags}
-  - `sigma_case_result(case, matches, policy: Literal["all", "no-low"], v18, v19) -> dict`: {verdict: suspicious | benign, techniques[{id, resolution}], evidence_event_ids, rules}
-  - `run_sigma(split: str, policy: str) -> Path`: 분할의 모든 이벤트를 NDJSON 하나로 rsigma에 한 번 넣고, eventID로 케이스에 나눈다. `runs/<split>/A-<policy>/<case_id>.json`에 쓰고 rsigma 버전과 규칙 커밋을 남긴다.
+  - `parse_rsigma_output(text: str) -> list[dict]`: {event_id, rule_id, rule_title, level, tags, technique_ids}
+  - `sigma_case_result(case, matches, policy: Literal["all", "no-low"]) -> dict`: 공통 지침의 A 실험군 output 모양. ATT&CK 해석(`resolve`)은 채점 쪽이 한다.
+  - `run_sigma(split: str, arms=("A-all", "A-no-low")) -> list[Path]`: 케이스마다 rsigma를 한 번씩 실행하고(쌍둥이 케이스가 같은 eventID를 가질 수 있어서) 공통 캐시 봉투를 `runs/<split>/<arm>/<case_id>/rep1.json`에 쓴다. 실제 구현 기준으로 고쳤다(2026-11-03).
 
 - [ ] **Step 1: 실패하는 테스트를 쓴다.**
   - `test_parse_sample_output`

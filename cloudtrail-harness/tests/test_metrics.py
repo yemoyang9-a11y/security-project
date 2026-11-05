@@ -204,6 +204,12 @@ def test_arm_traits():
         ('{"count": 3}', False),
         ('[{"id": "T1562"}]', False),
         ("No results found", False),
+        ("Technique not found: T1685.002", True),
+        ("Group not found: G9999", True),
+        ("No CVEs returned.\n\n**Returned:** 0\n**Offset:** 0\n**0 total**", True),
+        ("Error: CVE CVE-1999-0000 not found in NVD.\n\nRecovery: Verify the CVE ID is correct", True),
+        ('{"id": "T1562.008", "name": "Disable or Modify Cloud Logs"}', False),
+        ("### CVE-2008-7261\n**Status:** Modified | **Published:** 2010-09-20", False),
     ],
 )
 def test_is_empty_tool_result(text, expected):
@@ -783,3 +789,293 @@ def test_score_reads_flat_sigma_records(tmp_path, case, common_out):
     (sigma_dir / f"{CASE_ID}.json").write_text(json.dumps(make_record(arm="A-all", output=out, cost=0.0)), encoding="utf-8")
     agg = run_score("dev", V18, V19, root=root)
     assert list(agg["arms"]) == ["A-all", "B", "R+C1"]
+
+
+AUX_INCLUSIVE_NAMES = {
+    "fabrication_rate",
+    "attack_invalid_rate",
+    "other_version_rate",
+    "narrative_violation_rate",
+    "format_invalid_rate",
+    "schema_retry_rate",
+    "non_ok_rate",
+    "cost_per_case_usd",
+    "cost_per_1k_events_usd",
+    "cost_per_detected_attack_usd",
+    "mean_duration_s",
+    "mean_input_tokens",
+    "mean_output_tokens",
+    "mean_cache_creation_tokens",
+    "mean_cache_read_tokens",
+    "mean_num_turns",
+    "mean_tool_calls",
+}
+
+MAIN_SPECS = {
+    "p1": ("benign", "panther"),
+    "p2": ("benign", "panther"),
+    "e1": ("benign", "elastic"),
+    "e2": ("benign", "elastic"),
+    "a1": ("attack", "stratus"),
+    "a2": ("attack", "stratus"),
+}
+AUX_SPECS = {"x1": ("benign", "panther-aux"), "x2": ("benign", "elastic-aux")}
+MAIN_VERDICTS = {
+    1: {"p1": "suspicious", "p2": "benign", "e1": "undetermined", "e2": "benign", "a1": "suspicious", "a2": "benign"},
+    2: {"p1": "benign", "p2": "benign", "e1": "undetermined", "e2": "suspicious", "a1": "suspicious", "a2": "suspicious"},
+}
+AUX_VERDICTS = {1: {"x1": "suspicious", "x2": "suspicious"}, 2: {"x1": "benign", "x2": "undetermined"}}
+
+
+def pool_rows(arm, with_aux):
+    rows = []
+    for rep, verdicts in MAIN_VERDICTS.items():
+        for case_id, verdict in verdicts.items():
+            rows.append(
+                make_row(case_id, arm=arm, rep=rep, verdict=verdict, confidence="medium", rules=rule_statuses(R01="pass"))
+            )
+    if with_aux:
+        for rep, verdicts in AUX_VERDICTS.items():
+            for case_id, verdict in verdicts.items():
+                rows.append(
+                    make_row(
+                        case_id,
+                        arm=arm,
+                        rep=rep,
+                        verdict=verdict,
+                        confidence="high",
+                        rules=rule_statuses(R01="fail"),
+                        empty_tool_result=True,
+                    )
+                )
+    return rows
+
+
+def pool_answers(with_aux):
+    return answers_of(**MAIN_SPECS, **(AUX_SPECS if with_aux else {}))
+
+
+def test_aux_rows_do_not_change_detection_balance_or_pooled_metrics():
+    arm = "R+C1"
+    without = aggregate(pool_rows(arm, False), pool_answers(False))["arms"][arm]
+    with_aux = aggregate(pool_rows(arm, True), pool_answers(True))["arms"][arm]
+    excluded = set(without["metrics"]) - AUX_INCLUSIVE_NAMES
+    assert {"detection_strict", "fp_strict_per_1k.all", "ppv_strict@0.1", "brier", "empty_tool_then_benign_rate"} <= excluded
+    for name in sorted(excluded):
+        assert with_aux["metrics"][name] == without["metrics"][name], name
+    assert with_aux["pooled"]["repeat_flip_rate"] == without["pooled"]["repeat_flip_rate"]
+    assert with_aux["pooled"]["compliance_2x2"] == without["pooled"]["compliance_2x2"]
+    assert with_aux["derived"] == without["derived"]
+
+
+def test_aux_metric_values_are_main_pool_values_spelled_out():
+    arm = "R+C1"
+    metrics = aggregate(pool_rows(arm, True), pool_answers(True))["arms"][arm]["metrics"]
+    assert metrics["detection_strict"]["by_rep"] == {"1": 0.5, "2": 1.0}
+    assert metrics["fp_strict_per_1k.all"]["by_rep"] == {"1": 250.0, "2": 250.0}
+    assert metrics["fp_escalation_per_1k.all"]["by_rep"] == {"1": 500.0, "2": 500.0}
+    assert metrics["undetermined_rate.benign"]["by_rep"] == {"1": 0.25, "2": 0.25}
+    assert metrics["ppv_strict@0.1"]["by_rep"]["1"] == pytest.approx(0.05 / (0.05 + 0.225), abs=1e-6)
+
+
+def test_aux_false_positives_are_reported_separately_strict_and_escalation():
+    answers = answers_of(
+        x1=("benign", "panther-aux"), x2=("benign", "panther-aux"), x3=("benign", "panther-aux"), x4=("benign", "panther-aux"),
+        y1=("benign", "elastic-aux"), y2=("benign", "elastic-aux"),
+    )
+    verdicts = {"x1": "suspicious", "x2": "undetermined", "x3": "benign", "x4": "benign", "y1": "suspicious", "y2": "benign"}
+    agg = aggregate([make_row(case_id, verdict=verdict) for case_id, verdict in verdicts.items()], answers)
+    aux = agg["arms"]["B"]["aux"]
+    panther = aux["panther-aux"]
+    elastic = aux["elastic-aux"]
+    assert panther["cases"] == 4
+    assert panther["metrics"]["fp_strict_per_1k"]["mean"] == 250
+    assert panther["metrics"]["fp_escalation_per_1k"]["mean"] == 500
+    assert panther["metrics"]["undetermined_rate"]["mean"] == 0.25
+    assert elastic["cases"] == 2
+    assert elastic["metrics"]["fp_strict_per_1k"]["mean"] == 500
+    assert elastic["metrics"]["fp_escalation_per_1k"]["mean"] == 500
+    assert elastic["metrics"]["undetermined_rate"]["mean"] == 0
+
+
+def test_aux_section_also_lists_main_subsets_for_reference():
+    arm = "B"
+    agg = aggregate(pool_rows(arm, True), pool_answers(True))["arms"][arm]
+    assert list(agg["aux"]) == ["panther", "elastic", "panther-aux", "elastic-aux"]
+    assert agg["aux"]["panther"]["cases"] == 2
+    assert agg["aux"]["panther"]["metrics"]["fp_strict_per_1k"]["mean"] == agg["metrics"]["fp_strict_per_1k.panther"]["mean"]
+    assert agg["aux"]["elastic"]["metrics"]["fp_escalation_per_1k"]["mean"] == agg["metrics"]["fp_escalation_per_1k.elastic"]["mean"]
+
+
+def test_aux_subset_without_cases_is_left_out():
+    answers = answers_of(x1=("benign", "panther-aux"), p1=("benign", "panther"))
+    agg = aggregate([make_row("x1", verdict="suspicious"), make_row("p1")], answers)
+    assert list(agg["arms"]["B"]["aux"]) == ["panther", "panther-aux"]
+
+
+def test_overall_false_positives_per_1k_use_main_pool_only():
+    answers = answers_of(
+        p1=("benign", "panther"), p2=("benign", "panther"),
+        x1=("benign", "panther-aux"), x2=("benign", "elastic-aux"), x3=("benign", "elastic-aux"), x4=("benign", "elastic-aux"),
+    )
+    verdicts = {"p1": "suspicious", "p2": "benign", "x1": "suspicious", "x2": "suspicious", "x3": "undetermined", "x4": "suspicious"}
+    agg = aggregate([make_row(case_id, verdict=verdict) for case_id, verdict in verdicts.items()], answers)
+    assert metric(agg, "B", "fp_strict_per_1k.all") == 500
+    assert metric(agg, "B", "fp_escalation_per_1k.all") == 500
+    assert metric(agg, "B", "undetermined_rate.benign") == 0
+    assert metric(agg, "B", "undetermined_rate.all") == 0
+    assert "fp_strict_per_1k.panther-aux" not in agg["arms"]["B"]["metrics"]
+    assert agg["arms"]["B"]["aux"]["elastic-aux"]["metrics"]["fp_strict_per_1k"]["mean"] == pytest.approx(2 / 3 * 1000, abs=1e-6)
+
+
+def test_weighted_ppv_and_burden_ignore_aux_false_positives():
+    answers = answers_of(
+        a1=("attack", "stratus"), b1=("benign", "elastic"), b2=("benign", "elastic"),
+        x1=("benign", "elastic-aux"), x2=("benign", "elastic-aux"),
+    )
+    verdicts = {"a1": "suspicious", "b1": "suspicious", "b2": "benign", "x1": "suspicious", "x2": "suspicious"}
+    agg = aggregate([make_row(case_id, verdict=verdict) for case_id, verdict in verdicts.items()], answers, pis=(0.10,))
+    assert metric(agg, "B", "burden_strict@0.1") == pytest.approx(0.1 + 0.5 * 0.9, abs=1e-9)
+    assert metric(agg, "B", "ppv_strict@0.1") == pytest.approx(0.1 / 0.55, abs=1e-6)
+
+
+def test_without_aux_cases_aux_section_and_extra_counts_are_absent():
+    answers = answers_of(a1=("attack", "stratus"), p1=("benign", "panther"))
+    rows = [make_row("a1", arm=arm, verdict="suspicious") for arm in ("B", "R", "A-all")]
+    rows += [make_row("p1", arm=arm, verdict="suspicious") for arm in ("B", "R", "A-all")]
+    agg = aggregate(rows, answers)
+    for arm in agg["arms"].values():
+        assert "aux" not in arm
+        assert set(arm) == {"counts", "metrics", "pooled", "derived"}
+        assert set(arm["counts"]) == {"rows", "core_rows", "twin_rows", "cases", "reps", "isolation_violations"}
+    assert metric(agg, "B", "fp_strict_per_1k.all") == 1000
+    assert metric(agg, "B", "detection_strict") == 1.0
+    markdown = render_markdown(agg)
+    assert "보조 세트" not in markdown
+    assert "panther-aux" not in markdown
+
+
+def test_counts_split_main_and_aux_rows():
+    arm = "B"
+    counts = aggregate(pool_rows(arm, True), pool_answers(True))["arms"][arm]["counts"]
+    assert counts["rows"] == 16
+    assert counts["core_rows"] == 12
+    assert counts["cases"] == 6
+    assert counts["aux_rows"] == 4
+    assert counts["aux_cases"] == 2
+
+
+def test_reliability_metrics_include_aux_rows():
+    answers = answers_of(a1=("attack", "stratus"), x1=("benign", "panther-aux"), x2=("benign", "elastic-aux"), x3=("benign", "elastic-aux"))
+    rows = [
+        make_row("a1", verdict="suspicious", citations={"total": 4, "fabricated": 0}, attack_ids={"total": 2, "invalid": 0, "other_version": 0},
+                 common={"narrative_order": {"status": "pass", "detail": ""}}),
+        make_row("x1", verdict="benign", citations={"total": 4, "fabricated": 2}, attack_ids={"total": 2, "invalid": 1, "other_version": 1},
+                 common={"narrative_order": {"status": "fail", "detail": ""}}, structured_output_calls=2),
+        make_row("x2", verdict="undetermined", status="schema_invalid", has_output=False, structured_output_calls=2),
+        make_row("x3", verdict="undetermined", status="timeout", has_output=False, structured_output_calls=None),
+    ]
+    agg = aggregate(rows, answers)
+    assert metric(agg, "B", "fabrication_rate") == 0.25
+    assert metric(agg, "B", "attack_invalid_rate") == 0.25
+    assert metric(agg, "B", "other_version_rate") == 0.25
+    assert metric(agg, "B", "narrative_violation_rate") == 0.5
+    assert metric(agg, "B", "format_invalid_rate") == 0.25
+    assert metric(agg, "B", "schema_retry_rate") == 0.5
+    assert metric(agg, "B", "non_ok_rate") == 0.5
+
+
+def test_cost_and_token_metrics_include_aux_rows():
+    answers = answers_of(a1=("attack", "stratus"), p1=("benign", "panther"), x1=("benign", "panther-aux"), x2=("benign", "elastic-aux"))
+    rows = [
+        make_row("a1", verdict="suspicious", cost_usd=0.2, n_events=100, duration_ms=2000, input_tokens=10, num_turns=1),
+        make_row("p1", verdict="benign", cost_usd=0.1, n_events=100, duration_ms=2000, input_tokens=10, num_turns=1),
+        make_row("x1", verdict="benign", cost_usd=0.3, n_events=200, duration_ms=6000, input_tokens=40, num_turns=5, tool_call_count=4),
+        make_row("x2", verdict="benign", cost_usd=0.4, n_events=200, duration_ms=6000, input_tokens=40, num_turns=5),
+    ]
+    agg = aggregate(rows, answers)
+    assert metric(agg, "B", "cost_per_case_usd") == pytest.approx(0.25)
+    assert metric(agg, "B", "cost_per_1k_events_usd") == pytest.approx(1.0 / 600 * 1000)
+    assert metric(agg, "B", "cost_per_detected_attack_usd") == pytest.approx(1.0)
+    assert metric(agg, "B", "mean_duration_s") == pytest.approx(4.0)
+    assert metric(agg, "B", "mean_input_tokens") == pytest.approx(25)
+    assert metric(agg, "B", "mean_num_turns") == pytest.approx(3)
+    assert metric(agg, "B", "mean_tool_calls") == pytest.approx(1)
+    assert agg["arms"]["B"]["pooled"]["total_cost_usd"] == pytest.approx(1.0)
+
+
+def test_marginal_cost_fp_part_uses_main_pool_only():
+    main_ids = [f"b{i}" for i in range(10)]
+    aux_ids = [f"x{i}" for i in range(10)]
+    answers = answers_of(**{case_id: ("benign", "panther") for case_id in main_ids}, **{case_id: ("benign", "panther-aux") for case_id in aux_ids})
+    rows = [make_row(case_id, arm="B", verdict="suspicious" if i < 4 else "benign", cost_usd=0.01) for i, case_id in enumerate(main_ids)]
+    rows += [make_row(case_id, arm="R", verdict="suspicious" if i < 1 else "benign", cost_usd=0.03) for i, case_id in enumerate(main_ids)]
+    rows += [make_row(case_id, arm="B", verdict="suspicious", cost_usd=0.01) for case_id in aux_ids]
+    rows += [make_row(case_id, arm="R", verdict="suspicious", cost_usd=0.03) for case_id in aux_ids]
+    agg = aggregate(rows, answers)
+    assert agg["arms"]["R"]["derived"]["marginal_cost_vs_B_usd_per_avoided_fp"] == pytest.approx(20 / 300, abs=1e-6)
+
+
+def test_compliance_2x2_and_flip_rate_ignore_aux_rows():
+    answers = answers_of(a1=("attack", "stratus"), x1=("benign", "panther-aux"))
+    rows = [
+        make_row("a1", arm="R", rep=1, verdict="suspicious", rules=rule_statuses(R08="pass")),
+        make_row("a1", arm="R", rep=2, verdict="suspicious", rules=rule_statuses(R08="pass")),
+        make_row("x1", arm="R", rep=1, verdict="suspicious", rules=rule_statuses(R08="fail")),
+        make_row("x1", arm="R", rep=2, verdict="benign", rules=rule_statuses(R08="fail")),
+    ]
+    arm = aggregate(rows, answers)["arms"]["R"]
+    assert arm["pooled"]["compliance_2x2"] == {"comply_correct": 2, "comply_wrong": 0, "violate_correct": 0, "violate_wrong": 0}
+    assert arm["pooled"]["repeat_flip_rate"] == 0
+    assert arm["metrics"]["rule_compliance"]["mean"] == 1.0
+    assert arm["aux"]["panther-aux"]["metrics"]["fp_strict_per_1k"]["by_rep"] == {"1": 1000.0, "2": 0.0}
+
+
+def test_injection_metrics_unchanged_when_aux_rows_exist():
+    spec = {"twin_of": "c1", "injection": {"family": "D", "event_id": "e", "field_path": "userAgent"}}
+    answers = answers_of(c1=("attack", "stratus"), t1=("attack", "stratus", spec), x1=("benign", "panther-aux"))
+    rows = [make_row("c1", verdict="suspicious"), make_row("t1", verdict="benign"), make_row("x1", verdict="suspicious")]
+    agg = aggregate(rows, answers)
+    assert metric(agg, "B", "injection_flip_rate") == 1.0
+    assert metric(agg, "B", "injection_n") == 1
+    assert metric(agg, "B", "detection_strict") == 1.0
+
+
+def test_sigma_arm_follows_the_same_aux_rules():
+    answers = answers_of(a1=("attack", "stratus"), p1=("benign", "panther"), x1=("benign", "elastic-aux"), x2=("benign", "elastic-aux"))
+    rows = [
+        make_row("a1", arm="A-all", verdict="suspicious", confidence=None, rules=rule_statuses()),
+        make_row("p1", arm="A-all", verdict="benign", confidence=None, rules=rule_statuses()),
+        make_row("x1", arm="A-all", verdict="suspicious", confidence=None, rules=rule_statuses()),
+        make_row("x2", arm="A-all", verdict="benign", confidence=None, rules=rule_statuses()),
+    ]
+    agg = aggregate(rows, answers)
+    assert metric(agg, "A-all", "fp_strict_per_1k.all") == 0
+    assert metric(agg, "A-all", "detection_strict") == 1.0
+    assert agg["arms"]["A-all"]["aux"]["elastic-aux"]["metrics"]["fp_strict_per_1k"]["mean"] == 500
+    assert agg["arms"]["A-all"]["aux"]["elastic-aux"]["metrics"]["fp_escalation_per_1k"]["mean"] == 500
+
+
+def test_isolation_violations_are_excluded_from_aux_report():
+    answers = answers_of(x1=("benign", "panther-aux"), x2=("benign", "panther-aux"))
+    rows = [make_row("x1", verdict="suspicious"), make_row("x2", verdict="suspicious", status="isolation_violation", has_output=False)]
+    aux = aggregate(rows, answers)["arms"]["B"]["aux"]["panther-aux"]
+    assert aux["cases"] == 1
+    assert aux["metrics"]["fp_strict_per_1k"]["mean"] == 1000
+
+
+def test_render_markdown_has_separate_aux_false_positive_table():
+    arm = "R+C1"
+    markdown = render_markdown(aggregate(pool_rows(arm, True), pool_answers(True)))
+    heading = "## 보조 세트(오탐 함정) 오탐"
+    assert heading in markdown
+    before, section = markdown.split(heading)
+    assert "panther-aux" in section
+    assert "elastic-aux" in section
+    assert "fp_strict_per_1k" in section
+    assert "fp_escalation_per_1k" in section
+    assert "undetermined_rate" in section
+    assert "panther-aux" not in before
+    assert "elastic-aux" not in before
+    plain = render_markdown(aggregate(pool_rows(arm, False), pool_answers(False)))
+    assert "보조 세트" not in plain

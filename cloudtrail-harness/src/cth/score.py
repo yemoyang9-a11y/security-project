@@ -52,6 +52,13 @@ _COST_NAMES = [
     "mean_num_turns",
     "mean_tool_calls",
 ]
+_AUX_NAMES = ["fp_strict_per_1k", "fp_escalation_per_1k", "undetermined_rate"]
+_AUX_NOTE = (
+    "보조 세트(panther-aux, elastic-aux)는 콘솔 로그인·서비스 호출·브라우저·키 없는 이벤트로 만든 정상 케이스다. "
+    "위의 오탐(all), 탐지율, PPV와 조사 부담, ATT&CK 일치, Brier, 규칙 준수, 도구와 인젝션, 준수 x 정답, 반복 뒤집힘률에서는 뺐다. "
+    "신뢰성(날조·ATT&CK 무효·다른 버전·서술 순서·형식 무효·재시도·비정상 종료)과 비용·토큰·시간·총비용에는 넣었다. "
+    "panther, elastic 줄은 본 풀 참고값이다."
+)
 _SUMMARY_NAMES = [
     "fp_strict_per_1k.all",
     "fp_escalation_per_1k.all",
@@ -171,6 +178,15 @@ def render_markdown(agg):
     lines += _table(
         ["실험군", "repeat_flip_rate", "total_cost_usd", "marginal_cost_vs_B_usd_per_avoided_fp"], pooled_rows
     )
+
+    aux_rows = [
+        [arm, subset, _plain(section["cases"])] + [_cell(section["metrics"].get(name)) for name in _AUX_NAMES]
+        for arm, data in arms.items()
+        for subset, section in data.get("aux", {}).items()
+    ]
+    if aux_rows:
+        lines += ["", "## 보조 세트(오탐 함정) 오탐", "", _AUX_NOTE, ""]
+        lines += _table(["실험군", "하위셋", "케이스 수"] + _AUX_NAMES, aux_rows)
     return "\n".join(lines) + "\n"
 
 

@@ -209,28 +209,48 @@ def write_ndjson(path, rows):
     path.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
 
 
-def synthetic_event(label, index, name):
-    return {
-        "eventVersion": "1.08",
+def synthetic_event(label, index, name, version="1.08", aux=False):
+    identity = {"type": "IAMUser", "userName": f"user{index % 4}"}
+    event = {
+        "eventVersion": version,
         "eventTime": f"2021-03-0{1 + index % 5}T10:00:{index % 60:02d}Z",
         "eventName": name,
         "eventID": f"{label}-{index}",
         "userAgent": f"agent-{index % 3}",
         "requestParameters": {"name": f"{label}-{index}"},
-        "userIdentity": {"type": "IAMUser", "userName": f"user{index % 4}"},
+        "userIdentity": identity,
     }
+    if aux:
+        event["eventType"] = "AwsConsoleSignIn"
+    else:
+        identity["accessKeyId"] = f"AKIA{index:016d}"
+    return event
 
 
-def write_synthetic_inputs(root, techniques=24):
+AUX_PANTHER = 30
+AUX_ELASTIC = 20
+AUX_INDEX = 1000
+
+
+def write_synthetic_inputs(root, techniques=24, stratus_version="1.08", aux=False, panther_main=60):
     gold = {}
     stratus = []
     for i in range(techniques):
         technique = f"aws.tactic{i % 4}.technique{i:02d}"
         gold[technique] = gold_entry([f"TA000{i % 4}"], [f"T{1000 + i // 2}"])
         for j in range(3 + i % 5):
-            stratus.append({"uid": f"stratus:{technique}:{j}", "source": "stratus", "unit": technique, "event": synthetic_event("s", i * 10 + j, f"StratusOnly{i}_{j}" if j == 0 else f"CommonOp{j}")})
-    panther = [{"uid": f"panther:{i}", "source": "panther", "unit": f"p{i % 7}.json", "event": synthetic_event("p", i, f"CommonOp{i % 6}")} for i in range(60)]
+            stratus.append({"uid": f"stratus:{technique}:{j}", "source": "stratus", "unit": technique, "event": synthetic_event("s", i * 10 + j, f"StratusOnly{i}_{j}" if j == 0 else f"CommonOp{j}", stratus_version)})
+    panther = [{"uid": f"panther:{i}", "source": "panther", "unit": f"p{i % 7}.json", "event": synthetic_event("p", i, f"CommonOp{i % 6}")} for i in range(panther_main)]
     elastic = [{"uid": f"elastic:{i}", "source": "elastic", "unit": f"e{i % 9}.log", "event": synthetic_event("e", i, f"CommonOp{i % 6}")} for i in range(200)]
+    if aux:
+        panther += [
+            {"uid": f"panther:{AUX_INDEX + i}", "source": "panther", "unit": f"pa{i % 5}.json", "event": synthetic_event("p", AUX_INDEX + i, f"AuxOnly{i % 3}", aux=True)}
+            for i in range(AUX_PANTHER)
+        ]
+        elastic += [
+            {"uid": f"elastic:{AUX_INDEX + i}", "source": "elastic", "unit": f"ea{i % 4}.log", "event": synthetic_event("e", AUX_INDEX + i, f"AuxOnly{i % 3}", aux=True)}
+            for i in range(AUX_ELASTIC)
+        ]
     write_ndjson(root / "data" / "clean" / "stratus.ndjson", stratus)
     write_ndjson(root / "data" / "clean" / "panther.ndjson", panther)
     write_ndjson(root / "data" / "clean" / "elastic.ndjson", elastic)
@@ -245,7 +265,7 @@ def fake_sanitize(monkeypatch):
 
     import cth.sanitize as sanitize
 
-    def fake(events, rng, pools):
+    def fake(events, rng, pools, *, event_version=None):
         for event in events:
             event["eventID"] = str(uuid.UUID(int=rng.getrandbits(128), version=4))
         return events, {"eventID": {}}
@@ -278,7 +298,7 @@ def test_build_outputs_counts_split_and_seal(tmp_path, fake_sanitize):
     from cth import build
 
     root = tmp_path / "root"
-    write_synthetic_inputs(root)
+    write_synthetic_inputs(root, aux=True)
     summary = build.build(root, None)
 
     answers = load_json(root / "answers" / "cases.json")
@@ -286,12 +306,13 @@ def test_build_outputs_counts_split_and_seal(tmp_path, fake_sanitize):
     assert set(split_file["dev"]).isdisjoint(split_file["test"])
     assert len(split_file["dev"]) == 8 and len(split_file["test"]) == 16
 
-    for name, multiple, twins in (("dev", 1, 4), ("test", 2, 8)):
+    for name, multiple, twins in (("dev", 1, 4), ("test", 1, 8)):
         files = sorted((root / "cases" / name).glob("*.json"))
         rows = [answers[f.stem] for f in files]
         assert all(set(load_json(f)) == {"case_id", "events"} for f in files)
         attack = [a for a in rows if a["label"] == "attack" and a["twin_of"] is None]
-        benign = [a for a in rows if a["label"] == "benign"]
+        benign = [a for a in rows if a["label"] == "benign" and a["subset"] == ("panther" if name == "dev" else "elastic")]
+        aux_rows = [a for a in rows if a["subset"] == ("panther-aux" if name == "dev" else "elastic-aux")]
         injected = [a for a in rows if a["injection"]]
         assert {a["technique"] for a in attack} == set(split_file[name])
         assert len(benign) == multiple * len(attack)
@@ -299,7 +320,8 @@ def test_build_outputs_counts_split_and_seal(tmp_path, fake_sanitize):
         assert {a["injection"]["family"] for a in injected} == {"D" if name == "dev" else "T"}
         assert all(answers[a["twin_of"]]["technique"] == a["technique"] for a in injected)
         assert {a["subset"] for a in benign} == {"panther" if name == "dev" else "elastic"}
-        assert len(files) == len(attack) + len(benign) + twins
+        assert aux_rows and all(a["label"] == "benign" and a["technique"] is None for a in aux_rows)
+        assert len(files) == len(attack) + len(benign) + len(aux_rows) + twins
         assert summary["counts"][name] == {"attack": len(attack), "benign": len(benign), "injection_requested": twins, "injection_created": twins}
 
     manifest = load_json(root / "cases" / "test.seal.json")
@@ -354,3 +376,241 @@ def test_build_rejects_gold_stratus_mismatch(tmp_path, fake_sanitize):
 
     with pytest.raises(ValueError):
         build.build(root, None)
+
+
+def test_build_gives_every_unit_the_most_common_event_version_of_the_three_pools(tmp_path, monkeypatch):
+    import cth.sanitize as sanitize
+    from cth import build
+
+    seen = []
+
+    def recorder(events, rng, pools, *, event_version=None):
+        seen.append(event_version)
+        return events, {}
+
+    monkeypatch.setattr(sanitize, "sanitize_unit", recorder)
+    root = tmp_path / "root"
+    write_synthetic_inputs(root, stratus_version="1.05")
+
+    build.build(root, None)
+
+    assert len(seen) > 30
+    assert set(seen) == {"1.08"}
+
+
+def test_build_with_real_sanitizer_makes_event_version_identical_across_units(tmp_path):
+    from cth import build
+    from cth.paths import ROOT
+    from cth.sanitize import Pools
+
+    root = tmp_path / "root"
+    write_synthetic_inputs(root, stratus_version="1.05")
+
+    build.build(root, Pools.load(ROOT / "data" / "pools"))
+
+    versions = {
+        event["eventVersion"]
+        for path in (root / "cases").glob("*/*.json")
+        for event in load_json(path)["events"]
+    }
+    assert versions == {"1.08"}
+
+
+def source_names(events):
+    return [event["requestParameters"]["name"] for event in events]
+
+
+def test_build_makes_aux_cases_from_aux_events_and_main_cases_from_main_events(tmp_path, fake_sanitize):
+    from cth import build
+
+    root = tmp_path / "root"
+    write_synthetic_inputs(root, aux=True)
+    build.build(root, None)
+
+    answers = load_json(root / "answers" / "cases.json")
+    for name, main_subset, aux_subset, prefix in (("dev", "panther", "panther-aux", "p"), ("test", "elastic", "elastic-aux", "e")):
+        by_subset = {main_subset: [], aux_subset: []}
+        for path in (root / "cases" / name).glob("*.json"):
+            subset = answers[path.stem]["subset"]
+            if subset in by_subset:
+                by_subset[subset].append(source_names(load_json(path)["events"]))
+        main_names = {n for names in by_subset[main_subset] for n in names}
+        aux_names = [n for names in by_subset[aux_subset] for n in names]
+        assert main_names and all(int(n.split("-")[1]) < AUX_INDEX for n in main_names)
+        assert aux_names and all(n.startswith(prefix) and int(n.split("-")[1]) >= AUX_INDEX for n in aux_names)
+        assert len(aux_names) == len(set(aux_names))
+
+
+def test_build_summary_counts_aux_cases_and_events(tmp_path, fake_sanitize):
+    from cth import build
+
+    root = tmp_path / "root"
+    write_synthetic_inputs(root, aux=True)
+    summary = build.build(root, None)
+
+    answers = load_json(root / "answers" / "cases.json")
+    for name, aux_subset, pool_size in (("dev", "panther-aux", AUX_PANTHER), ("test", "elastic-aux", AUX_ELASTIC)):
+        built = [path for path in (root / "cases" / name).glob("*.json") if answers[path.stem]["subset"] == aux_subset]
+        used = sum(len(load_json(path)["events"]) for path in built)
+        assert summary["aux"][name] == {"cases": len(built), "events_used": used, "events_discarded": pool_size - used}
+        assert 0 < used <= pool_size
+
+
+def test_build_without_aux_events_makes_no_aux_cases(tmp_path, fake_sanitize):
+    from cth import build
+
+    root = tmp_path / "root"
+    write_synthetic_inputs(root)
+    summary = build.build(root, None)
+
+    assert summary["aux"] == {name: {"cases": 0, "events_used": 0, "events_discarded": 0} for name in ("dev", "test")}
+    answers = load_json(root / "answers" / "cases.json")
+    assert not any(a["subset"].endswith("-aux") for a in answers.values())
+
+
+def test_eventname_separable_is_computed_on_the_main_pool_only(tmp_path):
+    from cth import build
+
+    root = tmp_path / "root"
+    gold = {f"aws.t.{name}": gold_entry(["TA0005"], [f"T{1000 + i}"]) for i, name in enumerate(("a", "b", "c"))}
+    stratus = [
+        {"uid": "s:a", "source": "stratus", "unit": "aws.t.a", "event": {"eventName": "OnlyInAux", "eventVersion": "1.08"}},
+        {"uid": "s:b", "source": "stratus", "unit": "aws.t.b", "event": {"eventName": "InMain", "eventVersion": "1.08"}},
+        {"uid": "s:c", "source": "stratus", "unit": "aws.t.c", "event": {"eventName": "InNeither", "eventVersion": "1.08"}},
+    ]
+    main_identity = {"type": "IAMUser", "accessKeyId": "AKIAIOSFODNN7ABCDEFG"}
+    panther = [
+        {"uid": "p:0", "source": "panther", "unit": "p.json", "event": {"eventName": "InMain", "userAgent": "aws-cli/2.0", "userIdentity": main_identity}},
+        {"uid": "p:1", "source": "panther", "unit": "p.json", "event": {"eventName": "OnlyInAux", "userAgent": "aws-cli/2.0", "userIdentity": {"type": "IAMUser"}}},
+    ]
+    elastic = [{"uid": "e:0", "source": "elastic", "unit": "e.log", "event": {"eventName": "InMain", "userAgent": "aws-cli/2.0", "userIdentity": main_identity}}]
+    for source, rows in (("stratus", stratus), ("panther", panther), ("elastic", elastic)):
+        write_ndjson(root / "data" / "clean" / f"{source}.ndjson", rows)
+    (root / "answers").mkdir(parents=True)
+    (root / "answers" / "gold.json").write_text(json.dumps(gold), encoding="utf-8")
+
+    inputs = build.load_inputs(root)
+
+    assert inputs["separable"] == {"aws.t.a": True, "aws.t.b": False, "aws.t.c": True}
+    assert [r["uid"] for r in inputs["main"]["panther"]] == ["p:0"]
+    assert [r["uid"] for r in inputs["aux"]["panther"]] == ["p:1"]
+
+
+def test_build_report_lists_main_and_aux_pools_and_the_separable_basis(tmp_path, fake_sanitize):
+    from cth import build
+
+    root = tmp_path / "root"
+    write_synthetic_inputs(root, aux=True)
+    build.build(root, None)
+
+    report = (root / "docs" / "cases-report.md").read_text(encoding="utf-8")
+    assert "`split.eventname_separable`에는 본 풀 정상 이벤트(Panther 본 ∪ Elastic 본)만 넘겼다" in report
+    assert "panther-aux" in report and "elastic-aux" in report
+    assert "| dev | panther-aux | 60 | 30 |" in report and "| test | elastic-aux | 200 | 20 |" in report
+
+
+def plan_and_build_roots(tmp_path, **options):
+    planned = tmp_path / "계획"
+    built = tmp_path / "빌드"
+    for root in (planned, built):
+        write_synthetic_inputs(root, **options)
+    return planned, built
+
+
+def snapshot(root):
+    return {path.relative_to(root).as_posix(): path.read_bytes() for path in root.rglob("*") if path.is_file()}
+
+
+def case_sizes(root, name, answers, keep):
+    return sorted(
+        len(load_json(root / "cases" / name / f"{case_id}.json")["events"])
+        for case_id, answer in answers.items()
+        if keep(answer) and (root / "cases" / name / f"{case_id}.json").exists()
+    )
+
+
+def test_plan_reuse_matches_what_build_produces_and_writes_nothing(tmp_path, fake_sanitize):
+    from cth import build
+
+    planned, built = plan_and_build_roots(tmp_path, aux=True)
+    before = snapshot(planned)
+
+    plan = build.plan_reuse(planned)
+    summary = build.build(built, None)
+
+    assert snapshot(planned) == before
+    answers = load_json(built / "answers" / "cases.json")
+    for name, main_pool, aux_pool in (("dev", 60, AUX_PANTHER), ("test", 200, AUX_ELASTIC)):
+        entry = plan["splits"][name]
+        multiple = build.SPLITS[name]["multiple"]
+        attack = case_sizes(built, name, answers, lambda a: a["label"] == "attack" and a["twin_of"] is None)
+        aux_sizes = case_sizes(built, name, answers, lambda a: a["subset"] == build.SPLITS[name]["aux_subset"])
+        assert entry["attack_cases"] == len(attack)
+        assert entry["attack_size_sum"] == sum(attack) and entry["attack_size_max"] == max(attack)
+        assert entry["pool_events"] == main_pool and 0 < entry["pool_units"] <= main_pool
+        assert entry["multiple"] == multiple
+        assert entry["events_needed"] == multiple * sum(attack)
+        assert entry["reuse_factor"] == pytest.approx(multiple * sum(attack) / main_pool)
+        assert entry["reuse_factor_if_k1"] == pytest.approx(sum(attack) / main_pool)
+        assert entry["max_exceeds_pool"] is False
+        aux = entry["aux"]
+        assert aux["pool_events"] == aux_pool
+        assert aux["cases"] == summary["aux"][name]["cases"] == len(aux_sizes)
+        assert aux["events_used"] == summary["aux"][name]["events_used"] == sum(aux_sizes)
+        assert aux["events_discarded"] == summary["aux"][name]["events_discarded"]
+        assert aux["reuse_factor"] == pytest.approx(aux["events_used"] / aux_pool) and aux["reuse_factor"] <= 1.0
+        assert sorted(aux["case_sizes"]) == aux_sizes
+
+
+def test_plan_reuse_counts_units_the_way_the_gate_does(tmp_path):
+    from cth import build
+
+    root = tmp_path / "root"
+    write_synthetic_inputs(root)
+
+    plan = build.plan_reuse(root)
+
+    assert plan["splits"]["dev"]["pool_units"] == 60
+    assert plan["splits"]["test"]["pool_units"] == 9
+
+
+def test_plan_reuse_flags_an_attack_case_larger_than_the_pool_and_build_fails(tmp_path, fake_sanitize):
+    from cth import build
+
+    root = tmp_path / "root"
+    write_synthetic_inputs(root, panther_main=3)
+
+    plan = build.plan_reuse(root)
+
+    assert plan["splits"]["dev"]["attack_size_max"] > 3
+    assert plan["splits"]["dev"]["max_exceeds_pool"] is True
+    assert plan["splits"]["test"]["max_exceeds_pool"] is False
+    with pytest.raises(ValueError):
+        build.build(root, None)
+
+
+def test_plan_reuse_without_aux_events_has_an_empty_aux_plan(tmp_path):
+    from cth import build
+
+    root = tmp_path / "root"
+    write_synthetic_inputs(root)
+
+    aux = build.plan_reuse(root)["splits"]["dev"]["aux"]
+
+    assert aux == {"subset": "panther-aux", "pool_events": 0, "cases": 0, "case_sizes": [], "events_used": 0, "events_discarded": 0, "reuse_factor": 0.0}
+
+
+def test_plan_command_prints_the_factors_and_writes_nothing(tmp_path, monkeypatch, capsys):
+    from cth import build
+
+    root = tmp_path / "root"
+    write_synthetic_inputs(root, aux=True)
+    monkeypatch.setattr(build, "ROOT", root)
+    before = snapshot(root)
+
+    build.main(["--plan"])
+
+    output = capsys.readouterr().out
+    assert snapshot(root) == before
+    assert "재사용 배수" in output and "panther-aux" in output and "elastic-aux" in output
+    assert "dev" in output and "test" in output
