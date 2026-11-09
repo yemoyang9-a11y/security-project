@@ -4,6 +4,7 @@ CloudTrail 공개 로그로 만든 같은 케이스를 8개 실험군(Sigma, 정
 
 - 설계: `../docs/superpowers/specs/2026-11-02-cloudtrail-agent-harness-experiment-design.md`
 - 구현 계획: `../docs/superpowers/plans/2026-11-02-cloudtrail-harness-phase1.md`
+- 현재 상태: 1단계 준비 완료, 본 실행 대기(`docs/readiness.md`). 이어받는 사람은 `docs/handoff.md`부터 읽는다. 봉인된 `cases/test/`는 열지 않는다.
 - 라이선스: Apache-2.0 (`LICENSE`). Elastic에서 만든 데이터에는 Elastic License 2.0이 따로 적용된다.
 
 ## 출처 표시
