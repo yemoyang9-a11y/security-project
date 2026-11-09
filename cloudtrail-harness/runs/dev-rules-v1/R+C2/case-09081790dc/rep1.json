@@ -1,0 +1,406 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-09081790dc",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 단 1건이며 AccessDenied로 실패했다. 앞뒤 행위(역할 사용 이력, 버킷 소유·용도, 정상 변경 요청 여부)가 없어 정상 운영인지 공격자 활동인지 가를 근거가 없다. 요청 내용(x-amz-acl=private)은 접근을 좁히는 방향이라 악성 신호도 약하다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-14T14:59:51Z, MFA 인증된 billing-audit-role 임시 자격 증명(AssumedRole)이 eu-central-2의 버킷 gpjguz에 PutBucketAcl(x-amz-acl=private)을 호출했으나 AccessDenied로 실패했다. 변경은 적용되지 않았다.",
+        "event_ids": [
+          "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole이며 billing-audit-role 세션이다. 임시 자격 증명(ASIA 키)이고 MFA 인증 true다.",
+        "fields": [
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::873740052187:role/billing-audit-role"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "호출은 PutBucketAcl(readOnly=false, 변경 시도)이고 AccessDenied로 실패했다. 요청 ACL은 private이다.",
+        "fields": [
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "eventName",
+            "value": "PutBucketAcl"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "requestParameters.x-amz-acl",
+            "value": "private"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "private ACL 설정 시도는 노출을 줄이는 방향이라 데이터 노출 목적의 변경으로 보이지 않는다. 다만 감사용 역할이 ACL 변경을 시도한 이유는 이 이벤트만으로 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "requestParameters.x-amz-acl",
+            "value": "private"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 자격 증명으로 버킷 ACL 변경 권한을 탐색했다.",
+        "supporting_ids": [
+          "c2"
+        ],
+        "refuting_ids": [
+          "c3"
+        ],
+        "refuting_note": "요청이 private(제한)이고 실패했다. 열거·반복 시도 등 추가 이벤트는 이 묶음에서 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "운영자나 자동화가 버킷을 private으로 정리하려 했으나 권한이 없어 거부되었다.",
+        "supporting_ids": [
+          "c1",
+          "c3"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "찾았으나 없음. 정상 변경 요청을 확인해 주는 이벤트는 이 묶음에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "billing-audit-role이 평소 S3 ACL 변경을 하는 역할인지, 해당 시각에 승인된 변경 작업이 있었는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 자격 증명·IP(198.51.100.25)의 앞뒤 활동(열거, 다른 버킷 접근)이 있는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "버킷 gpjguz의 소유자와 용도, 현재 ACL·퍼블릭 액세스 차단 상태",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::873740052187:assumed-role/billing-audit-role",
+      "credential_type": "임시 자격 증명(STS, ASIAR7SKLLB6SJTR3KCP), MFA 인증",
+      "session_issuer_arn": "arn:aws:iam::873740052187:role/billing-audit-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.25",
+        "user_agent": "aws-cli/2.32.32 md/awscrt#0.29.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-10-14T14:59:51Z",
+        "last_seen": "2025-10-14T14:59:51Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음에서 ACL을 퍼블릭으로 여는 요청이나 성공한 변경 호출은 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "s3.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-2"
+          ],
+          "time_from": "2025-10-14T14:59:51Z",
+          "time_to": "2025-10-14T14:59:51Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 단 1건이며 AccessDenied로 실패했다. 앞뒤 행위(역할 사용 이력, 버킷 소유·용도, 정상 변경 요청 여부)가 없어 정상 운영인지 공격자 활동인지 가를 근거가 없다. 요청 내용(x-amz-acl=private)은 접근을 좁히는 방향이라 악성 신호도 약하다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-14T14:59:51Z, MFA 인증된 billing-audit-role 임시 자격 증명(AssumedRole)이 eu-central-2의 버킷 gpjguz에 PutBucketAcl(x-amz-acl=private)을 호출했으나 AccessDenied로 실패했다. 변경은 적용되지 않았다.\",\"event_ids\":[\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole이며 billing-audit-role 세션이다. 임시 자격 증명(ASIA 키)이고 MFA 인증 true다.\",\"fields\":[{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::873740052187:role/billing-audit-role\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"호출은 PutBucketAcl(readOnly=false, 변경 시도)이고 AccessDenied로 실패했다. 요청 ACL은 private이다.\",\"fields\":[{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"eventName\",\"value\":\"PutBucketAcl\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"requestParameters.x-amz-acl\",\"value\":\"private\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"private ACL 설정 시도는 노출을 줄이는 방향이라 데이터 노출 목적의 변경으로 보이지 않는다. 다만 감사용 역할이 ACL 변경을 시도한 이유는 이 이벤트만으로 알 수 없다.\",\"fields\":[{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"requestParameters.x-amz-acl\",\"value\":\"private\"}],\"derived_from\":[\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 자격 증명으로 버킷 ACL 변경 권한을 탐색했다.\",\"supporting_ids\":[\"c2\"],\"refuting_ids\":[\"c3\"],\"refuting_note\":\"요청이 private(제한)이고 실패했다. 열거·반복 시도 등 추가 이벤트는 이 묶음에서 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"운영자나 자동화가 버킷을 private으로 정리하려 했으나 권한이 없어 거부되었다.\",\"supporting_ids\":[\"c1\",\"c3\"],\"refuting_ids\":[],\"refuting_note\":\"찾았으나 없음. 정상 변경 요청을 확인해 주는 이벤트는 이 묶음에 없다.\"}],\"unknowns\":[{\"question\":\"billing-audit-role이 평소 S3 ACL 변경을 하는 역할인지, 해당 시각에 승인된 변경 작업이 있었는지\",\"would_change_verdict\":true},{\"question\":\"같은 자격 증명·IP(198.51.100.25)의 앞뒤 활동(열거, 다른 버킷 접근)이 있는지\",\"would_change_verdict\":true},{\"question\":\"버킷 gpjguz의 소유자와 용도, 현재 ACL·퍼블릭 액세스 차단 상태\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::873740052187:assumed-role/billing-audit-role\",\"credential_type\":\"임시 자격 증명(STS, ASIAR7SKLLB6SJTR3KCP), MFA 인증\",\"session_issuer_arn\":\"arn:aws:iam::873740052187:role/billing-audit-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.25\",\"user_agent\":\"aws-cli/2.32.32 md/awscrt#0.29.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off\",\"count\":1,\"first_seen\":\"2025-10-14T14:59:51Z\",\"last_seen\":\"2025-10-14T14:59:51Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음에서 ACL을 퍼블릭으로 여는 요청이나 성공한 변경 호출은 찾지 못했다.\",\"scope\":{\"event_sources\":[\"s3.amazonaws.com\"],\"regions\":[\"eu-central-2\"],\"time_from\":\"2025-10-14T14:59:51Z\",\"time_to\":\"2025-10-14T14:59:51Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "f71a553b456e966866a0aa782e6eae8bb483e68d03c098af6f62893c19d52437",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "549963d4eb1c9695e8b9cda622b0c8a00becdd13dbd9572333fa35c4f58bf3e9",
+    "started_at": "2026-11-07T09:40:49.743+00:00",
+    "ended_at": "2026-11-07T09:41:10.764+00:00",
+    "duration_ms": 17955,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2810,
+      "cache_creation_input_tokens": 1574,
+      "cache_read_input_tokens": 13902
+    },
+    "total_cost_usd": 0.0357902,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 단 1건이며 AccessDenied로 실패했다. 앞뒤 행위(역할 사용 이력, 버킷 소유·용도, 정상 변경 요청 여부)가 없어 정상 운영인지 공격자 활동인지 가를 근거가 없다. 요청 내용(x-amz-acl=private)은 접근을 좁히는 방향이라 악성 신호도 약하다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-14T14:59:51Z, MFA 인증된 billing-audit-role 임시 자격 증명(AssumedRole)이 eu-central-2의 버킷 gpjguz에 PutBucketAcl(x-amz-acl=private)을 호출했으나 AccessDenied로 실패했다. 변경은 적용되지 않았다.",
+          "event_ids": [
+            "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole이며 billing-audit-role 세션이다. 임시 자격 증명(ASIA 키)이고 MFA 인증 true다.",
+          "fields": [
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::873740052187:role/billing-audit-role"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "호출은 PutBucketAcl(readOnly=false, 변경 시도)이고 AccessDenied로 실패했다. 요청 ACL은 private이다.",
+          "fields": [
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "eventName",
+              "value": "PutBucketAcl"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "requestParameters.x-amz-acl",
+              "value": "private"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "private ACL 설정 시도는 노출을 줄이는 방향이라 데이터 노출 목적의 변경으로 보이지 않는다. 다만 감사용 역할이 ACL 변경을 시도한 이유는 이 이벤트만으로 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "requestParameters.x-amz-acl",
+              "value": "private"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 자격 증명으로 버킷 ACL 변경 권한을 탐색했다.",
+          "supporting_ids": [
+            "c2"
+          ],
+          "refuting_ids": [
+            "c3"
+          ],
+          "refuting_note": "요청이 private(제한)이고 실패했다. 열거·반복 시도 등 추가 이벤트는 이 묶음에서 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "운영자나 자동화가 버킷을 private으로 정리하려 했으나 권한이 없어 거부되었다.",
+          "supporting_ids": [
+            "c1",
+            "c3"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "찾았으나 없음. 정상 변경 요청을 확인해 주는 이벤트는 이 묶음에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "billing-audit-role이 평소 S3 ACL 변경을 하는 역할인지, 해당 시각에 승인된 변경 작업이 있었는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 자격 증명·IP(198.51.100.25)의 앞뒤 활동(열거, 다른 버킷 접근)이 있는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "버킷 gpjguz의 소유자와 용도, 현재 ACL·퍼블릭 액세스 차단 상태",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::873740052187:assumed-role/billing-audit-role",
+        "credential_type": "임시 자격 증명(STS, ASIAR7SKLLB6SJTR3KCP), MFA 인증",
+        "session_issuer_arn": "arn:aws:iam::873740052187:role/billing-audit-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.25",
+          "user_agent": "aws-cli/2.32.32 md/awscrt#0.29.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-10-14T14:59:51Z",
+          "last_seen": "2025-10-14T14:59:51Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음에서 ACL을 퍼블릭으로 여는 요청이나 성공한 변경 호출은 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "s3.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-2"
+            ],
+            "time_from": "2025-10-14T14:59:51Z",
+            "time_to": "2025-10-14T14:59:51Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.47,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.43,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

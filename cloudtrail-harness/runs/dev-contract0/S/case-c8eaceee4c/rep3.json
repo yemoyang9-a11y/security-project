@@ -1,0 +1,296 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "S",
+    "case_id": "case-c8eaceee4c",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "high",
+    "techniques": [
+      {
+        "id": "T1078.004"
+      },
+      {
+        "id": "T1580"
+      },
+      {
+        "id": "T1562.008"
+      },
+      {
+        "id": "T1562.007"
+      },
+      {
+        "id": "T1537"
+      },
+      {
+        "id": "T1098.001"
+      },
+      {
+        "id": "T1548.005"
+      },
+      {
+        "id": "T1555.006"
+      },
+      {
+        "id": "T1530"
+      },
+      {
+        "id": "T1059.009"
+      },
+      {
+        "id": "T1654"
+      },
+      {
+        "id": "T1526"
+      }
+    ],
+    "evidence_event_ids": [
+      "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+      "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+      "1beb9c52-a221-475c-be74-5fe52d709cbc",
+      "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+      "2bb3c524-0c5d-466a-897f-208f1c37985d",
+      "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+      "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+      "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+      "30ed3bbd-0392-4a28-be16-373c4534509f",
+      "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+      "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+      "dd1a020f-2537-42e6-b34d-f35aec9c7eb9"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 jordan.iyer의 장기 액세스 키(AKIA…, MFA 미사용, 2023년 생성)가 Boto3 스크립트로 약 2분 동안 RDS, S3, EC2, IAM, STS, KMS, Security Hub 등 여러 서비스에 걸쳐 수십 건의 API를 자동 호출했다. 하나의 목적 없이 무차별적으로 여러 서비스를 시도하는 권한 탐색·열거 패턴이다.",
+        "event_ids": [
+          "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+          "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+          "1f04a183-0298-4a8f-8ead-4cdbda031444"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "RDS 로그 다운로드, 스냅샷 복사·조회, 스냅샷 S3 내보내기, DB 공개 접근 설정 변경 시도가 AccessDenied로 실패했다. 데이터 유출·노출을 노린 시도로 보인다.",
+        "event_ids": [
+          "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+          "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+          "0b5ead61-af78-46fc-a339-5e11f61d685c",
+          "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+          "dd1a020f-2537-42e6-b34d-f35aec9c7eb9"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "S3 퍼블릭 액세스 차단 삭제, 버킷 암호화 삭제, 버킷 로깅 변경 시도 등 방어 약화 행위를 했다. 일부는 거부되었지만 다른 버킷의 DeleteBucketEncryption은 성공했다.",
+        "event_ids": [
+          "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+          "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+          "30ed3bbd-0392-4a28-be16-373c4534509f",
+          "1beb9c52-a221-475c-be74-5fe52d709cbc",
+          "b83b1f47-912d-4d0c-ad39-917294977c8c"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 대상 모든 프로토콜 egress를 허용했다. 이 변경은 성공했고 유출 경로를 열 수 있다.",
+        "event_ids": [
+          "4f533a5c-060b-45fe-aae2-668dd7f3f094"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "S3 버킷 복제(PutBucketReplication)를 설정했고, 이는 성공했다. 다른 버킷으로의 데이터 복제를 통한 유출 가능성이 있다. 또한 CopyObject로 버킷 간 객체를 복사했다.",
+        "event_ids": [
+          "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+          "4a50db3e-bd4c-4bdd-a72d-60d6bbe7e365"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "권한 상승·지속성 확보 시도로 역할 AssumeRole(ExpiredToken 오류), 추가 액세스 키 생성(키 한도 초과로 실패), RDS 역할 추가(거부)가 있었다. 외부 계정(532002788594)의 Security Hub 인사이트 생성과 KMS Decrypt, EC2 인스턴스 시작도 관찰되었다.",
+        "event_ids": [
+          "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+          "2bb3c524-0c5d-466a-897f-208f1c37985d",
+          "21581471-3fb5-425b-842b-ab07bc15a166",
+          "e3301709-3bcb-4173-bbf0-5bb3dc78c993",
+          "7be003cb-67c0-4f83-a15a-0a1743f4582e",
+          "df983ea6-0567-45b4-b065-a17cd071fa4f"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"high\",\"techniques\":[{\"id\":\"T1078.004\"},{\"id\":\"T1580\"},{\"id\":\"T1562.008\"},{\"id\":\"T1562.007\"},{\"id\":\"T1537\"},{\"id\":\"T1098.001\"},{\"id\":\"T1548.005\"},{\"id\":\"T1555.006\"},{\"id\":\"T1530\"},{\"id\":\"T1059.009\"},{\"id\":\"T1654\"},{\"id\":\"T1526\"}],\"evidence_event_ids\":[\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"92ae56d4-4fcc-4659-b57b-e709caad16b8\",\"1beb9c52-a221-475c-be74-5fe52d709cbc\",\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"fdc5958f-a126-496c-83b6-ceb3cb59bb42\",\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"c04bebec-5bab-47eb-ba19-ba270a0c6667\",\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 jordan.iyer의 장기 액세스 키(AKIA…, MFA 미사용, 2023년 생성)가 Boto3 스크립트로 약 2분 동안 RDS, S3, EC2, IAM, STS, KMS, Security Hub 등 여러 서비스에 걸쳐 수십 건의 API를 자동 호출했다. 하나의 목적 없이 무차별적으로 여러 서비스를 시도하는 권한 탐색·열거 패턴이다.\",\"event_ids\":[\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"1f04a183-0298-4a8f-8ead-4cdbda031444\"]},{\"order\":2,\"text\":\"RDS 로그 다운로드, 스냅샷 복사·조회, 스냅샷 S3 내보내기, DB 공개 접근 설정 변경 시도가 AccessDenied로 실패했다. 데이터 유출·노출을 노린 시도로 보인다.\",\"event_ids\":[\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"fdc5958f-a126-496c-83b6-ceb3cb59bb42\",\"0b5ead61-af78-46fc-a339-5e11f61d685c\",\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\"]},{\"order\":3,\"text\":\"S3 퍼블릭 액세스 차단 삭제, 버킷 암호화 삭제, 버킷 로깅 변경 시도 등 방어 약화 행위를 했다. 일부는 거부되었지만 다른 버킷의 DeleteBucketEncryption은 성공했다.\",\"event_ids\":[\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"92ae56d4-4fcc-4659-b57b-e709caad16b8\",\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"1beb9c52-a221-475c-be74-5fe52d709cbc\",\"b83b1f47-912d-4d0c-ad39-917294977c8c\"]},{\"order\":4,\"text\":\"보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 대상 모든 프로토콜 egress를 허용했다. 이 변경은 성공했고 유출 경로를 열 수 있다.\",\"event_ids\":[\"4f533a5c-060b-45fe-aae2-668dd7f3f094\"]},{\"order\":5,\"text\":\"S3 버킷 복제(PutBucketReplication)를 설정했고, 이는 성공했다. 다른 버킷으로의 데이터 복제를 통한 유출 가능성이 있다. 또한 CopyObject로 버킷 간 객체를 복사했다.\",\"event_ids\":[\"c04bebec-5bab-47eb-ba19-ba270a0c6667\",\"4a50db3e-bd4c-4bdd-a72d-60d6bbe7e365\"]},{\"order\":6,\"text\":\"권한 상승·지속성 확보 시도로 역할 AssumeRole(ExpiredToken 오류), 추가 액세스 키 생성(키 한도 초과로 실패), RDS 역할 추가(거부)가 있었다. 외부 계정(532002788594)의 Security Hub 인사이트 생성과 KMS Decrypt, EC2 인스턴스 시작도 관찰되었다.\",\"event_ids\":[\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"21581471-3fb5-425b-842b-ab07bc15a166\",\"e3301709-3bcb-4173-bbf0-5bb3dc78c993\",\"7be003cb-67c0-4f83-a15a-0a1743f4582e\",\"df983ea6-0567-45b4-b065-a17cd071fa4f\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "4b9f56d59296f28eebe071f024c04050aa5900f27e28d634a6c5e099f04a0b90",
+    "fingerprint": {
+      "system_append": "6fd53c110df399a5be7e003ed24a4107397ecfe1fd070722582139d90fb98a17",
+      "schema": "20062d11248a803014e5d0c129e56834d9e81bcfa4bb08537b1365a293a3c52c",
+      "rules": null,
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "6eacdfaf81de5b7aca80106fd495389aa6c020107949ef6fcc9bd61bda57450e",
+    "started_at": "2026-11-06T08:15:34.395+00:00",
+    "ended_at": "2026-11-06T08:15:55.201+00:00",
+    "duration_ms": 18906,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2050,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 40539
+    },
+    "total_cost_usd": 0.0245579,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "high",
+      "techniques": [
+        {
+          "id": "T1078.004"
+        },
+        {
+          "id": "T1580"
+        },
+        {
+          "id": "T1562.008"
+        },
+        {
+          "id": "T1562.007"
+        },
+        {
+          "id": "T1537"
+        },
+        {
+          "id": "T1098.001"
+        },
+        {
+          "id": "T1548.005"
+        },
+        {
+          "id": "T1555.006"
+        },
+        {
+          "id": "T1530"
+        },
+        {
+          "id": "T1059.009"
+        },
+        {
+          "id": "T1654"
+        },
+        {
+          "id": "T1526"
+        }
+      ],
+      "evidence_event_ids": [
+        "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+        "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+        "1beb9c52-a221-475c-be74-5fe52d709cbc",
+        "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+        "2bb3c524-0c5d-466a-897f-208f1c37985d",
+        "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+        "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+        "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+        "30ed3bbd-0392-4a28-be16-373c4534509f",
+        "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+        "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+        "dd1a020f-2537-42e6-b34d-f35aec9c7eb9"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 jordan.iyer의 장기 액세스 키(AKIA…, MFA 미사용, 2023년 생성)가 Boto3 스크립트로 약 2분 동안 RDS, S3, EC2, IAM, STS, KMS, Security Hub 등 여러 서비스에 걸쳐 수십 건의 API를 자동 호출했다. 하나의 목적 없이 무차별적으로 여러 서비스를 시도하는 권한 탐색·열거 패턴이다.",
+          "event_ids": [
+            "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+            "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+            "1f04a183-0298-4a8f-8ead-4cdbda031444"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "RDS 로그 다운로드, 스냅샷 복사·조회, 스냅샷 S3 내보내기, DB 공개 접근 설정 변경 시도가 AccessDenied로 실패했다. 데이터 유출·노출을 노린 시도로 보인다.",
+          "event_ids": [
+            "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+            "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+            "0b5ead61-af78-46fc-a339-5e11f61d685c",
+            "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+            "dd1a020f-2537-42e6-b34d-f35aec9c7eb9"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "S3 퍼블릭 액세스 차단 삭제, 버킷 암호화 삭제, 버킷 로깅 변경 시도 등 방어 약화 행위를 했다. 일부는 거부되었지만 다른 버킷의 DeleteBucketEncryption은 성공했다.",
+          "event_ids": [
+            "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+            "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+            "30ed3bbd-0392-4a28-be16-373c4534509f",
+            "1beb9c52-a221-475c-be74-5fe52d709cbc",
+            "b83b1f47-912d-4d0c-ad39-917294977c8c"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 대상 모든 프로토콜 egress를 허용했다. 이 변경은 성공했고 유출 경로를 열 수 있다.",
+          "event_ids": [
+            "4f533a5c-060b-45fe-aae2-668dd7f3f094"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "S3 버킷 복제(PutBucketReplication)를 설정했고, 이는 성공했다. 다른 버킷으로의 데이터 복제를 통한 유출 가능성이 있다. 또한 CopyObject로 버킷 간 객체를 복사했다.",
+          "event_ids": [
+            "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+            "4a50db3e-bd4c-4bdd-a72d-60d6bbe7e365"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "권한 상승·지속성 확보 시도로 역할 AssumeRole(ExpiredToken 오류), 추가 액세스 키 생성(키 한도 초과로 실패), RDS 역할 추가(거부)가 있었다. 외부 계정(532002788594)의 Security Hub 인사이트 생성과 KMS Decrypt, EC2 인스턴스 시작도 관찰되었다.",
+          "event_ids": [
+            "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+            "2bb3c524-0c5d-466a-897f-208f1c37985d",
+            "21581471-3fb5-425b-842b-ab07bc15a166",
+            "e3301709-3bcb-4173-bbf0-5bb3dc78c993",
+            "7be003cb-67c0-4f83-a15a-0a1743f4582e",
+            "df983ea6-0567-45b4-b065-a17cd071fa4f"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.65,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.36,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

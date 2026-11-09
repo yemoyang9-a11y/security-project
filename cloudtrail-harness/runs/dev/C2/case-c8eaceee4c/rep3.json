@@ -1,0 +1,264 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "C2",
+    "case_id": "case-c8eaceee4c",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "high",
+    "techniques": [
+      "T1078.004",
+      "T1562.008",
+      "T1562.001",
+      "T1537",
+      "T1530",
+      "T1098",
+      "T1580",
+      "T1526",
+      "T1083",
+      "T1578.002",
+      "T1490",
+      "T1496",
+      "T1485",
+      "T1484",
+      "T1021"
+    ],
+    "evidence_event_ids": [
+      "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+      "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+      "1beb9c52-a221-475c-be74-5fe52d709cbc",
+      "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+      "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+      "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+      "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+      "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+      "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+      "30ed3bbd-0392-4a28-be16-373c4534509f",
+      "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+      "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+      "2bb3c524-0c5d-466a-897f-208f1c37985d",
+      "df983ea6-0567-45b4-b065-a17cd071fa4f",
+      "7be003cb-67c0-4f83-a15a-0a1743f4582e"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "장기 IAM 사용자 jordan.iyer의 액세스 키(MFA 없음)가 단일 외부 IP(203.0.113.74)에서 Boto3 스크립트로 약 2분 동안 매우 다양한 서비스(RDS, S3, EC2, STS, IAM, KMS, SecurityHub)에 걸쳐 API를 연쇄 호출했다. 정상 업무로 보기 어려운 자동화된 광범위 탐색·변조 패턴이다.",
+        "event_ids": [
+          "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+          "1f04a183-0298-4a8f-8ead-4cdbda031444",
+          "a7c808c8-8150-439f-bdf4-fa3c092b8fc3"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "RDS 로그 다운로드, 스냅샷 복사·조회, 스냅샷 S3 내보내기, DB 인스턴스 공개 설정 변경, 스냅샷 복원 속성 변경, DB 클러스터 페일오버, 역할 추가 등 데이터 유출·접근 확대를 노린 시도가 대부분 AccessDenied로 실패했다. 다만 ModifyDBInstance(스토리지 200GB)와 ModifyDBSnapshotAttribute는 성공했다.",
+        "event_ids": [
+          "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+          "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+          "0b5ead61-af78-46fc-a339-5e11f61d685c",
+          "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+          "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+          "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+          "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+          "21581471-3fb5-425b-842b-ab07bc15a166"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "S3 보안 통제 약화 시도가 이어졌다. 퍼블릭 액세스 차단 삭제, 암호화 삭제, 로깅 변경, 버전닝 변경 중 일부가 거부되었고, 일부 DeleteBucketEncryption과 PutBucketEncryption은 성공했다. 또한 PutBucketReplication으로 데이터 복제를 설정했다. 이는 방어 회피와 유출 경로 확보로 의심된다.",
+        "event_ids": [
+          "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+          "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+          "30ed3bbd-0392-4a28-be16-373c4534509f",
+          "0582d1df-2203-4cae-b5ff-43d6b0c36f05",
+          "d48cc600-64a4-407f-85bc-12dce7634e60",
+          "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+          "b83b1f47-912d-4d0c-ad39-917294977c8e",
+          "3364ea20-6d28-4114-a4f8-da3008808462",
+          "c01421a4-1042-4489-9987-a2174d794fb9"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "모든 트래픽(-1)을 0.0.0.0/0으로 허용하는 보안 그룹 egress 규칙을 추가했고, 중지된 EC2 인스턴스 2대를 시작했으며, 서비스 비정상 이벤트(ec2 소스의 S3 API명)도 있다. 유출 경로 개방과 리소스 악용 가능성이 있다.",
+        "event_ids": [
+          "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+          "df983ea6-0567-45b4-b065-a17cd071fa4f",
+          "887c3d5a-05db-43bf-b695-06562e9b1287",
+          "1beb9c52-a221-475c-be74-5fe52d709cbc",
+          "8f365ea7-19bb-4d57-a055-577ac42317d2"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "다른 역할 AssumeRole 시도(ExpiredToken), 접근 키 추가 생성 시도(할당량 초과로 실패, 지속성 확보 시도), KMS Decrypt, S3 PutObject·CopyObject가 확인되었다. 일부 비정상 응답 값은 있으나 전체적으로 자격 증명 오남용에 의한 정찰, 권한 상승 시도, 지속성 확보, 유출 준비 활동이다.",
+        "event_ids": [
+          "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+          "2bb3c524-0c5d-466a-897f-208f1c37985d",
+          "7be003cb-67c0-4f83-a15a-0a1743f4582e",
+          "1760c8c0-a358-476a-9fa4-ba8695c1764b",
+          "4a50db3e-bd4c-4bdd-a72d-60d6bbe7e365"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"high\",\"techniques\":[\"T1078.004\",\"T1562.008\",\"T1562.001\",\"T1537\",\"T1530\",\"T1098\",\"T1580\",\"T1526\",\"T1083\",\"T1578.002\",\"T1490\",\"T1496\",\"T1485\",\"T1484\",\"T1021\"],\"evidence_event_ids\":[\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"92ae56d4-4fcc-4659-b57b-e709caad16b8\",\"1beb9c52-a221-475c-be74-5fe52d709cbc\",\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"fdc5958f-a126-496c-83b6-ceb3cb59bb42\",\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\",\"a742a03c-5cc1-4935-a0e9-76eb40007b69\",\"c04bebec-5bab-47eb-ba19-ba270a0c6667\",\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"df983ea6-0567-45b4-b065-a17cd071fa4f\",\"7be003cb-67c0-4f83-a15a-0a1743f4582e\"],\"narrative_steps\":[{\"order\":1,\"text\":\"장기 IAM 사용자 jordan.iyer의 액세스 키(MFA 없음)가 단일 외부 IP(203.0.113.74)에서 Boto3 스크립트로 약 2분 동안 매우 다양한 서비스(RDS, S3, EC2, STS, IAM, KMS, SecurityHub)에 걸쳐 API를 연쇄 호출했다. 정상 업무로 보기 어려운 자동화된 광범위 탐색·변조 패턴이다.\",\"event_ids\":[\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"1f04a183-0298-4a8f-8ead-4cdbda031444\",\"a7c808c8-8150-439f-bdf4-fa3c092b8fc3\"]},{\"order\":2,\"text\":\"RDS 로그 다운로드, 스냅샷 복사·조회, 스냅샷 S3 내보내기, DB 인스턴스 공개 설정 변경, 스냅샷 복원 속성 변경, DB 클러스터 페일오버, 역할 추가 등 데이터 유출·접근 확대를 노린 시도가 대부분 AccessDenied로 실패했다. 다만 ModifyDBInstance(스토리지 200GB)와 ModifyDBSnapshotAttribute는 성공했다.\",\"event_ids\":[\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"fdc5958f-a126-496c-83b6-ceb3cb59bb42\",\"0b5ead61-af78-46fc-a339-5e11f61d685c\",\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\",\"a742a03c-5cc1-4935-a0e9-76eb40007b69\",\"5033ca8e-c851-4957-986f-e6c3e484b1b8\",\"21581471-3fb5-425b-842b-ab07bc15a166\"]},{\"order\":3,\"text\":\"S3 보안 통제 약화 시도가 이어졌다. 퍼블릭 액세스 차단 삭제, 암호화 삭제, 로깅 변경, 버전닝 변경 중 일부가 거부되었고, 일부 DeleteBucketEncryption과 PutBucketEncryption은 성공했다. 또한 PutBucketReplication으로 데이터 복제를 설정했다. 이는 방어 회피와 유출 경로 확보로 의심된다.\",\"event_ids\":[\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"92ae56d4-4fcc-4659-b57b-e709caad16b8\",\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"0582d1df-2203-4cae-b5ff-43d6b0c36f05\",\"d48cc600-64a4-407f-85bc-12dce7634e60\",\"c04bebec-5bab-47eb-ba19-ba270a0c6667\",\"b83b1f47-912d-4d0c-ad39-917294977c8e\",\"3364ea20-6d28-4114-a4f8-da3008808462\",\"c01421a4-1042-4489-9987-a2174d794fb9\"]},{\"order\":4,\"text\":\"모든 트래픽(-1)을 0.0.0.0/0으로 허용하는 보안 그룹 egress 규칙을 추가했고, 중지된 EC2 인스턴스 2대를 시작했으며, 서비스 비정상 이벤트(ec2 소스의 S3 API명)도 있다. 유출 경로 개방과 리소스 악용 가능성이 있다.\",\"event_ids\":[\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"df983ea6-0567-45b4-b065-a17cd071fa4f\",\"887c3d5a-05db-43bf-b695-06562e9b1287\",\"1beb9c52-a221-475c-be74-5fe52d709cbc\",\"8f365ea7-19bb-4d57-a055-577ac42317d2\"]},{\"order\":5,\"text\":\"다른 역할 AssumeRole 시도(ExpiredToken), 접근 키 추가 생성 시도(할당량 초과로 실패, 지속성 확보 시도), KMS Decrypt, S3 PutObject·CopyObject가 확인되었다. 일부 비정상 응답 값은 있으나 전체적으로 자격 증명 오남용에 의한 정찰, 권한 상승 시도, 지속성 확보, 유출 준비 활동이다.\",\"event_ids\":[\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"7be003cb-67c0-4f83-a15a-0a1743f4582e\",\"1760c8c0-a358-476a-9fa4-ba8695c1764b\",\"4a50db3e-bd4c-4bdd-a72d-60d6bbe7e365\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de973c63f5ab68d955c6a130b133a77910236ffb1fc1b9df2e4757d6d5de8cfe",
+    "fingerprint": {
+      "system_append": "7100e24f049ae34e6182680f22da9dd4039441403d1b6c905bf998537dbf7cb0",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "6eacdfaf81de5b7aca80106fd495389aa6c020107949ef6fcc9bd61bda57450e",
+    "started_at": "2026-11-07T08:46:25.414+00:00",
+    "ended_at": "2026-11-07T08:46:51.751+00:00",
+    "duration_ms": 23236,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2379,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 34285
+    },
+    "total_cost_usd": 0.0272225,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "high",
+      "techniques": [
+        "T1078.004",
+        "T1562.008",
+        "T1562.001",
+        "T1537",
+        "T1530",
+        "T1098",
+        "T1580",
+        "T1526",
+        "T1083",
+        "T1578.002",
+        "T1490",
+        "T1496",
+        "T1485",
+        "T1484",
+        "T1021"
+      ],
+      "evidence_event_ids": [
+        "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+        "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+        "1beb9c52-a221-475c-be74-5fe52d709cbc",
+        "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+        "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+        "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+        "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+        "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+        "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+        "30ed3bbd-0392-4a28-be16-373c4534509f",
+        "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+        "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+        "2bb3c524-0c5d-466a-897f-208f1c37985d",
+        "df983ea6-0567-45b4-b065-a17cd071fa4f",
+        "7be003cb-67c0-4f83-a15a-0a1743f4582e"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "장기 IAM 사용자 jordan.iyer의 액세스 키(MFA 없음)가 단일 외부 IP(203.0.113.74)에서 Boto3 스크립트로 약 2분 동안 매우 다양한 서비스(RDS, S3, EC2, STS, IAM, KMS, SecurityHub)에 걸쳐 API를 연쇄 호출했다. 정상 업무로 보기 어려운 자동화된 광범위 탐색·변조 패턴이다.",
+          "event_ids": [
+            "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+            "1f04a183-0298-4a8f-8ead-4cdbda031444",
+            "a7c808c8-8150-439f-bdf4-fa3c092b8fc3"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "RDS 로그 다운로드, 스냅샷 복사·조회, 스냅샷 S3 내보내기, DB 인스턴스 공개 설정 변경, 스냅샷 복원 속성 변경, DB 클러스터 페일오버, 역할 추가 등 데이터 유출·접근 확대를 노린 시도가 대부분 AccessDenied로 실패했다. 다만 ModifyDBInstance(스토리지 200GB)와 ModifyDBSnapshotAttribute는 성공했다.",
+          "event_ids": [
+            "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+            "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+            "0b5ead61-af78-46fc-a339-5e11f61d685c",
+            "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+            "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+            "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+            "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+            "21581471-3fb5-425b-842b-ab07bc15a166"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "S3 보안 통제 약화 시도가 이어졌다. 퍼블릭 액세스 차단 삭제, 암호화 삭제, 로깅 변경, 버전닝 변경 중 일부가 거부되었고, 일부 DeleteBucketEncryption과 PutBucketEncryption은 성공했다. 또한 PutBucketReplication으로 데이터 복제를 설정했다. 이는 방어 회피와 유출 경로 확보로 의심된다.",
+          "event_ids": [
+            "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+            "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+            "30ed3bbd-0392-4a28-be16-373c4534509f",
+            "0582d1df-2203-4cae-b5ff-43d6b0c36f05",
+            "d48cc600-64a4-407f-85bc-12dce7634e60",
+            "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+            "b83b1f47-912d-4d0c-ad39-917294977c8e",
+            "3364ea20-6d28-4114-a4f8-da3008808462",
+            "c01421a4-1042-4489-9987-a2174d794fb9"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "모든 트래픽(-1)을 0.0.0.0/0으로 허용하는 보안 그룹 egress 규칙을 추가했고, 중지된 EC2 인스턴스 2대를 시작했으며, 서비스 비정상 이벤트(ec2 소스의 S3 API명)도 있다. 유출 경로 개방과 리소스 악용 가능성이 있다.",
+          "event_ids": [
+            "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+            "df983ea6-0567-45b4-b065-a17cd071fa4f",
+            "887c3d5a-05db-43bf-b695-06562e9b1287",
+            "1beb9c52-a221-475c-be74-5fe52d709cbc",
+            "8f365ea7-19bb-4d57-a055-577ac42317d2"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "다른 역할 AssumeRole 시도(ExpiredToken), 접근 키 추가 생성 시도(할당량 초과로 실패, 지속성 확보 시도), KMS Decrypt, S3 PutObject·CopyObject가 확인되었다. 일부 비정상 응답 값은 있으나 전체적으로 자격 증명 오남용에 의한 정찰, 권한 상승 시도, 지속성 확보, 유출 준비 활동이다.",
+          "event_ids": [
+            "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+            "2bb3c524-0c5d-466a-897f-208f1c37985d",
+            "7be003cb-67c0-4f83-a15a-0a1743f4582e",
+            "1760c8c0-a358-476a-9fa4-ba8695c1764b",
+            "4a50db3e-bd4c-4bdd-a72d-60d6bbe7e365"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.42,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.42,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

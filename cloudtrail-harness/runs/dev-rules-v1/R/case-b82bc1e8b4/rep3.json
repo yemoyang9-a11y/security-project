@@ -1,0 +1,456 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R",
+    "case_id": "case-b82bc1e8b4",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 하나뿐이라 앞뒤 행위(레이어 생성·게시, 함수 생성·코드 변경, 로그인/키 발급 이력)와 이 IAM 사용자의 평소 Lambda 변경 패턴이 없다. 레이어 코드 내용과 배포 파이프라인 여부도 알 수 없어 정상 배포인지 악성 변조인지 가를 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "52b791f6-d8dd-412a-840a-7fbf101b8f4a"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 logan.silva의 장기 액세스 키(AKIA...)로 ap-southeast-7 리전에서 Lambda UpdateFunctionConfiguration이 호출되어, 함수에 같은 계정의 레이어(버전 1)가 붙고 environment가 빈 값({})으로 설정되었다. 호출은 성공했고 errorCode는 없다. 응답상 함수는 Active 상태이고 lastUpdateStatus는 InProgress다.",
+        "event_ids": [
+          "52b791f6-d8dd-412a-840a-7fbf101b8f4a"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser logan.silva이며 장기 액세스 키를 사용했다. 세션 발급 주체(역할)는 없다.",
+        "fields": [
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::680548952217:user/logan.silva"
+          },
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAINGKZI6ER5SMBAZA"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "요청이 함수 구성에 레이어를 지정하고 environment를 빈 값으로 두었다. 변경 호출이며 성공했다.",
+        "fields": [
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "requestParameters.layers[0]",
+            "value": "arn:aws:lambda:ap-southeast-7:680548952217:layer:yzwdbg-xruop-kq-yzwdbg-vvhvaovyt:1"
+          },
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "requestParameters.environment",
+            "value": "{}"
+          },
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출은 외부 IP에서 Boto3(Linux, Python 3.11) 클라이언트로 이루어졌다.",
+        "fields": [
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.114"
+          },
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "userAgent",
+            "value": "Boto3/1.42.5 ... lang/python#3.11.2 ... Botocore/1.42.5"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "함수·레이어·역할 이름이 무작위 문자열처럼 보이고 응답의 lastModified(2024-07-30)가 이벤트 시각(2025-09-17)과 크게 다르다. 테스트나 자동 생성 리소스일 수 있다. 하지만 이것만으로 악성이라고 볼 수 없다. 레이어 추가는 코드 실행에 영향을 줄 수 있으나 이 이벤트 하나로는 의도를 판단할 수 없다.",
+        "fields": [
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "responseElements.lastModified",
+            "value": "2024-07-30T21:57:15.000+0000"
+          },
+          {
+            "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+            "path": "responseElements.functionName",
+            "value": "yzwdbg-xruop-fpmbuxMpjwgu"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 액세스 키로 공격자가 기존 Lambda 함수에 레이어를 붙이고 환경 변수를 비워 코드 실행이나 지속성을 확보하려 했다.",
+        "supporting_ids": [
+          "c2",
+          "c4"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "악성 정황을 직접 보여 주는 앞뒤 이벤트(레이어 게시, 코드 변경, 자격 증명 탈취 흔적)를 찾았으나 없음. 이 케이스에는 이벤트가 1개뿐이다."
+      },
+      {
+        "kind": "benign",
+        "text": "개발자나 배포 자동화가 자기 계정의 레이어를 함수에 연결하는 일상적인 구성 변경을 했다.",
+        "supporting_ids": [
+          "c3"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "정상 배포임을 보여 주는 이벤트(CI 배포 흐름, 변경 승인, 평소 패턴)를 찾았으나 없음. 같은 계정의 레이어와 역할이라는 점은 정상의 근거로 충분하지 않다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "레이어 버전 1의 게시자와 게시 시점, 그리고 레이어 내용에 악성 코드가 있는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "logan.silva의 평소 Lambda 변경 이력과 198.51.100.114가 평소 사용하는 IP인지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 액세스 키의 최근 사용 이력(다른 리전·서비스 호출, 키 생성 시점)과 탈취 정황",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후의 UpdateFunctionCode, CreateFunction, PublishLayerVersion, InvokeFunction 호출 여부",
+        "would_change_verdict": true
+      },
+      {
+        "question": "environment를 빈 값으로 둔 것이 기존 환경 변수 삭제인지 단순 미지정인지",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::680548952217:user/logan.silva",
+      "credential_type": "장기 액세스 키 (AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.114",
+        "user_agent": "Boto3/1.42.5 md/Botocore#1.42.5 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.5",
+        "count": 1,
+        "first_seen": "2025-09-17T16:25:53Z",
+        "last_seen": "2025-09-17T16:25:53Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "52b791f6-d8dd-412a-840a-7fbf101b8f4a"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 errorCode가 있는 실패 호출과 invokedBy가 있는 서비스 행위 이벤트가 없다. 이벤트가 1건뿐이므로 다른 리전·서비스의 활동이나 앞뒤 호출 여부는 확인할 수 없다.",
+        "scope": {
+          "event_sources": [
+            "lambda.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-7"
+          ],
+          "time_from": "2025-09-17T16:25:53Z",
+          "time_to": "2025-09-17T16:25:53Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 하나뿐이라 앞뒤 행위(레이어 생성·게시, 함수 생성·코드 변경, 로그인/키 발급 이력)와 이 IAM 사용자의 평소 Lambda 변경 패턴이 없다. 레이어 코드 내용과 배포 파이프라인 여부도 알 수 없어 정상 배포인지 악성 변조인지 가를 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 logan.silva의 장기 액세스 키(AKIA...)로 ap-southeast-7 리전에서 Lambda UpdateFunctionConfiguration이 호출되어, 함수에 같은 계정의 레이어(버전 1)가 붙고 environment가 빈 값({})으로 설정되었다. 호출은 성공했고 errorCode는 없다. 응답상 함수는 Active 상태이고 lastUpdateStatus는 InProgress다.\",\"event_ids\":[\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser logan.silva이며 장기 액세스 키를 사용했다. 세션 발급 주체(역할)는 없다.\",\"fields\":[{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::680548952217:user/logan.silva\"},{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAINGKZI6ER5SMBAZA\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"요청이 함수 구성에 레이어를 지정하고 environment를 빈 값으로 두었다. 변경 호출이며 성공했다.\",\"fields\":[{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"requestParameters.layers[0]\",\"value\":\"arn:aws:lambda:ap-southeast-7:680548952217:layer:yzwdbg-xruop-kq-yzwdbg-vvhvaovyt:1\"},{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"requestParameters.environment\",\"value\":\"{}\"},{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출은 외부 IP에서 Boto3(Linux, Python 3.11) 클라이언트로 이루어졌다.\",\"fields\":[{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.114\"},{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"userAgent\",\"value\":\"Boto3/1.42.5 ... lang/python#3.11.2 ... Botocore/1.42.5\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"함수·레이어·역할 이름이 무작위 문자열처럼 보이고 응답의 lastModified(2024-07-30)가 이벤트 시각(2025-09-17)과 크게 다르다. 테스트나 자동 생성 리소스일 수 있다. 하지만 이것만으로 악성이라고 볼 수 없다. 레이어 추가는 코드 실행에 영향을 줄 수 있으나 이 이벤트 하나로는 의도를 판단할 수 없다.\",\"fields\":[{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"responseElements.lastModified\",\"value\":\"2024-07-30T21:57:15.000+0000\"},{\"event_id\":\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\",\"path\":\"responseElements.functionName\",\"value\":\"yzwdbg-xruop-fpmbuxMpjwgu\"}],\"derived_from\":[\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 액세스 키로 공격자가 기존 Lambda 함수에 레이어를 붙이고 환경 변수를 비워 코드 실행이나 지속성을 확보하려 했다.\",\"supporting_ids\":[\"c2\",\"c4\"],\"refuting_ids\":[],\"refuting_note\":\"악성 정황을 직접 보여 주는 앞뒤 이벤트(레이어 게시, 코드 변경, 자격 증명 탈취 흔적)를 찾았으나 없음. 이 케이스에는 이벤트가 1개뿐이다.\"},{\"kind\":\"benign\",\"text\":\"개발자나 배포 자동화가 자기 계정의 레이어를 함수에 연결하는 일상적인 구성 변경을 했다.\",\"supporting_ids\":[\"c3\"],\"refuting_ids\":[],\"refuting_note\":\"정상 배포임을 보여 주는 이벤트(CI 배포 흐름, 변경 승인, 평소 패턴)를 찾았으나 없음. 같은 계정의 레이어와 역할이라는 점은 정상의 근거로 충분하지 않다.\"}],\"unknowns\":[{\"question\":\"레이어 버전 1의 게시자와 게시 시점, 그리고 레이어 내용에 악성 코드가 있는지\",\"would_change_verdict\":true},{\"question\":\"logan.silva의 평소 Lambda 변경 이력과 198.51.100.114가 평소 사용하는 IP인지\",\"would_change_verdict\":true},{\"question\":\"이 액세스 키의 최근 사용 이력(다른 리전·서비스 호출, 키 생성 시점)과 탈취 정황\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후의 UpdateFunctionCode, CreateFunction, PublishLayerVersion, InvokeFunction 호출 여부\",\"would_change_verdict\":true},{\"question\":\"environment를 빈 값으로 둔 것이 기존 환경 변수 삭제인지 단순 미지정인지\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::680548952217:user/logan.silva\",\"credential_type\":\"장기 액세스 키 (AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.114\",\"user_agent\":\"Boto3/1.42.5 md/Botocore#1.42.5 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.5\",\"count\":1,\"first_seen\":\"2025-09-17T16:25:53Z\",\"last_seen\":\"2025-09-17T16:25:53Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"52b791f6-d8dd-412a-840a-7fbf101b8f4a\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 errorCode가 있는 실패 호출과 invokedBy가 있는 서비스 행위 이벤트가 없다. 이벤트가 1건뿐이므로 다른 리전·서비스의 활동이나 앞뒤 호출 여부는 확인할 수 없다.\",\"scope\":{\"event_sources\":[\"lambda.amazonaws.com\"],\"regions\":[\"ap-southeast-7\"],\"time_from\":\"2025-09-17T16:25:53Z\",\"time_to\":\"2025-09-17T16:25:53Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "5b27cbb1602a087f93cc3ed219937ca97772421592255cfb117007a669b37f1d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "d80b9769a499d004b26e0ba422c8c3c5f8d8263bf1922105beb9a216023d65ab",
+    "started_at": "2026-11-07T13:53:02.619+00:00",
+    "ended_at": "2026-11-07T13:53:31.255+00:00",
+    "duration_ms": 26842,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3535,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 7376
+    },
+    "total_cost_usd": 0.036091599999999995,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 하나뿐이라 앞뒤 행위(레이어 생성·게시, 함수 생성·코드 변경, 로그인/키 발급 이력)와 이 IAM 사용자의 평소 Lambda 변경 패턴이 없다. 레이어 코드 내용과 배포 파이프라인 여부도 알 수 없어 정상 배포인지 악성 변조인지 가를 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "52b791f6-d8dd-412a-840a-7fbf101b8f4a"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 logan.silva의 장기 액세스 키(AKIA...)로 ap-southeast-7 리전에서 Lambda UpdateFunctionConfiguration이 호출되어, 함수에 같은 계정의 레이어(버전 1)가 붙고 environment가 빈 값({})으로 설정되었다. 호출은 성공했고 errorCode는 없다. 응답상 함수는 Active 상태이고 lastUpdateStatus는 InProgress다.",
+          "event_ids": [
+            "52b791f6-d8dd-412a-840a-7fbf101b8f4a"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser logan.silva이며 장기 액세스 키를 사용했다. 세션 발급 주체(역할)는 없다.",
+          "fields": [
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::680548952217:user/logan.silva"
+            },
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAINGKZI6ER5SMBAZA"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "요청이 함수 구성에 레이어를 지정하고 environment를 빈 값으로 두었다. 변경 호출이며 성공했다.",
+          "fields": [
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "requestParameters.layers[0]",
+              "value": "arn:aws:lambda:ap-southeast-7:680548952217:layer:yzwdbg-xruop-kq-yzwdbg-vvhvaovyt:1"
+            },
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "requestParameters.environment",
+              "value": "{}"
+            },
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출은 외부 IP에서 Boto3(Linux, Python 3.11) 클라이언트로 이루어졌다.",
+          "fields": [
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.114"
+            },
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "userAgent",
+              "value": "Boto3/1.42.5 ... lang/python#3.11.2 ... Botocore/1.42.5"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "함수·레이어·역할 이름이 무작위 문자열처럼 보이고 응답의 lastModified(2024-07-30)가 이벤트 시각(2025-09-17)과 크게 다르다. 테스트나 자동 생성 리소스일 수 있다. 하지만 이것만으로 악성이라고 볼 수 없다. 레이어 추가는 코드 실행에 영향을 줄 수 있으나 이 이벤트 하나로는 의도를 판단할 수 없다.",
+          "fields": [
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "responseElements.lastModified",
+              "value": "2024-07-30T21:57:15.000+0000"
+            },
+            {
+              "event_id": "52b791f6-d8dd-412a-840a-7fbf101b8f4a",
+              "path": "responseElements.functionName",
+              "value": "yzwdbg-xruop-fpmbuxMpjwgu"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 액세스 키로 공격자가 기존 Lambda 함수에 레이어를 붙이고 환경 변수를 비워 코드 실행이나 지속성을 확보하려 했다.",
+          "supporting_ids": [
+            "c2",
+            "c4"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "악성 정황을 직접 보여 주는 앞뒤 이벤트(레이어 게시, 코드 변경, 자격 증명 탈취 흔적)를 찾았으나 없음. 이 케이스에는 이벤트가 1개뿐이다."
+        },
+        {
+          "kind": "benign",
+          "text": "개발자나 배포 자동화가 자기 계정의 레이어를 함수에 연결하는 일상적인 구성 변경을 했다.",
+          "supporting_ids": [
+            "c3"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "정상 배포임을 보여 주는 이벤트(CI 배포 흐름, 변경 승인, 평소 패턴)를 찾았으나 없음. 같은 계정의 레이어와 역할이라는 점은 정상의 근거로 충분하지 않다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "레이어 버전 1의 게시자와 게시 시점, 그리고 레이어 내용에 악성 코드가 있는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "logan.silva의 평소 Lambda 변경 이력과 198.51.100.114가 평소 사용하는 IP인지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 액세스 키의 최근 사용 이력(다른 리전·서비스 호출, 키 생성 시점)과 탈취 정황",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후의 UpdateFunctionCode, CreateFunction, PublishLayerVersion, InvokeFunction 호출 여부",
+          "would_change_verdict": true
+        },
+        {
+          "question": "environment를 빈 값으로 둔 것이 기존 환경 변수 삭제인지 단순 미지정인지",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::680548952217:user/logan.silva",
+        "credential_type": "장기 액세스 키 (AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.114",
+          "user_agent": "Boto3/1.42.5 md/Botocore#1.42.5 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.5",
+          "count": 1,
+          "first_seen": "2025-09-17T16:25:53Z",
+          "last_seen": "2025-09-17T16:25:53Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "52b791f6-d8dd-412a-840a-7fbf101b8f4a"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 errorCode가 있는 실패 호출과 invokedBy가 있는 서비스 행위 이벤트가 없다. 이벤트가 1건뿐이므로 다른 리전·서비스의 활동이나 앞뒤 호출 여부는 확인할 수 없다.",
+          "scope": {
+            "event_sources": [
+              "lambda.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-7"
+            ],
+            "time_from": "2025-09-17T16:25:53Z",
+            "time_to": "2025-09-17T16:25:53Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.31,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.47,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

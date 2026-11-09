@@ -1,0 +1,466 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-9c7c56996f",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 이벤트가 CreateDBSnapshot 하나뿐이다. 스냅샷 생성 전후의 공유(ModifyDBSnapshotAttribute)·복사·복원 호출이나 이 역할의 평소 활동 기준선이 없다. 또한 세션 생성 시각(2023-12-08)과 이벤트 시각(2025-10-18)이 약 2년 벌어진 이유를 설명하는 정보도 없다. 정상 근거도 악성 근거도 부족해서 어느 쪽으로도 판정할 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "7a4fa695-9f7d-436e-94b6-c16bc72146f3"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-18T19:59:18Z, SSO로 발급된 platform-audit-role 세션(riley.jensen)이 Windows용 aws-cli로 sa-east-1 리전에서 RDS MySQL 인스턴스의 스냅샷 qaynmxeuvudy 생성을 요청했다. 호출은 성공했고 스냅샷 상태는 creating이다. 이후 공유·복사·복원 호출은 케이스에 없다.",
+        "event_ids": [
+          "7a4fa695-9f7d-436e-94b6-c16bc72146f3"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 SSO 역할 platform-audit-role의 AssumedRole 세션(riley.jensen)이다. 임시 자격 증명(ASIA 접두 키)을 썼고 MFA 인증은 false다.",
+        "fields": [
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          },
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::226993281117:assumed-role/platform-audit-role/riley.jensen"
+          },
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::226993281117:role/aws-reserved/sso.amazonaws.com/pl-kewh-2/platform-audit-role"
+          },
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "RDS 상태를 바꾸는 호출(readOnly=false)이며 오류 없이 성공했다. 대상 인스턴스는 비암호화 MySQL이고 스냅샷은 생성 중이다.",
+        "fields": [
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "eventName",
+            "value": "CreateDBSnapshot"
+          },
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "responseElements.status",
+            "value": "creating"
+          },
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "responseElements.encrypted",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "세션 생성 시각이 이벤트 시각보다 약 22개월 앞선다. 이벤트의 snapshotType 값은 automated인데, 수동 CreateDBSnapshot 호출이라면 보통 manual이다.",
+        "fields": [
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2023-12-08T13:53:48Z"
+          },
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "eventTime",
+            "value": "2025-10-18T19:59:18Z"
+          },
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "responseElements.snapshotType",
+            "value": "automated"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "스냅샷 생성은 데이터 수집이나 유출의 준비 단계일 수 있다. 그러나 이 케이스에는 스냅샷을 외부 계정으로 공유하거나 복사한 호출이 없어서 악의를 입증하지 못한다. 역할 이름(audit)은 정당성의 근거로 쓰지 않았다.",
+        "fields": [
+          {
+            "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+            "path": "eventName",
+            "value": "CreateDBSnapshot"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 자격 증명으로 RDS 데이터를 스냅샷으로 떠서 외부 공유나 복원으로 빼내려는 준비 행위일 수 있다.",
+        "supporting_event_ids": [
+          "7a4fa695-9f7d-436e-94b6-c16bc72146f3"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "공유·복사 등 후속 유출 호출은 이 케이스에서 찾지 못했다. 반박 이벤트는 없지만 입증 이벤트도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "감사나 백업 목적으로 운영자가 정상적으로 수동 스냅샷을 만들었을 수 있다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "정상성을 보여 주는 이벤트(변경 티켓, 평소 패턴 등)를 찾았으나 없음. 세션 시각 불일치와 snapshotType 값의 모순도 설명되지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "이 스냅샷이 이후 다른 계정에 공유되거나 다른 리전으로 복사되었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "riley.jensen 세션이나 platform-audit-role이 평소 RDS 스냅샷을 만드는가? 소스 IP 203.0.113.96은 평소 사용하는 IP인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 생성일(2023-12-08)과 이벤트 시각(2025-10-18)이 2년 가까이 차이 나는 이유는 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "승인된 백업·감사 작업(변경 요청)이 있었는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::226993281117:assumed-role/platform-audit-role/riley.jensen",
+      "credential_type": "임시 자격 증명(STS, accessKeyId ASIAD3JKOMSQWEVMWXNN, SSO 발급 역할 세션)",
+      "session_issuer_arn": "arn:aws:iam::226993281117:role/aws-reserved/sso.amazonaws.com/pl-kewh-2/platform-audit-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.96",
+        "user_agent": "aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-10-18T19:59:18Z",
+        "last_seen": "2025-10-18T19:59:18Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "7a4fa695-9f7d-436e-94b6-c16bc72146f3"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스(이벤트 1건)에는 스냅샷 공유(ModifyDBSnapshotAttribute), 복사, 복원 호출이 없다. 실패한 호출(errorCode)도 없다.",
+        "scope": {
+          "event_sources": [
+            "rds.amazonaws.com"
+          ],
+          "regions": [
+            "sa-east-1"
+          ],
+          "time_from": "2025-10-18T19:59:18Z",
+          "time_to": "2025-10-18T19:59:18Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 이벤트가 CreateDBSnapshot 하나뿐이다. 스냅샷 생성 전후의 공유(ModifyDBSnapshotAttribute)·복사·복원 호출이나 이 역할의 평소 활동 기준선이 없다. 또한 세션 생성 시각(2023-12-08)과 이벤트 시각(2025-10-18)이 약 2년 벌어진 이유를 설명하는 정보도 없다. 정상 근거도 악성 근거도 부족해서 어느 쪽으로도 판정할 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-18T19:59:18Z, SSO로 발급된 platform-audit-role 세션(riley.jensen)이 Windows용 aws-cli로 sa-east-1 리전에서 RDS MySQL 인스턴스의 스냅샷 qaynmxeuvudy 생성을 요청했다. 호출은 성공했고 스냅샷 상태는 creating이다. 이후 공유·복사·복원 호출은 케이스에 없다.\",\"event_ids\":[\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 SSO 역할 platform-audit-role의 AssumedRole 세션(riley.jensen)이다. 임시 자격 증명(ASIA 접두 키)을 썼고 MFA 인증은 false다.\",\"fields\":[{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"},{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::226993281117:assumed-role/platform-audit-role/riley.jensen\"},{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::226993281117:role/aws-reserved/sso.amazonaws.com/pl-kewh-2/platform-audit-role\"},{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"RDS 상태를 바꾸는 호출(readOnly=false)이며 오류 없이 성공했다. 대상 인스턴스는 비암호화 MySQL이고 스냅샷은 생성 중이다.\",\"fields\":[{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"eventName\",\"value\":\"CreateDBSnapshot\"},{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"responseElements.status\",\"value\":\"creating\"},{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"responseElements.encrypted\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"세션 생성 시각이 이벤트 시각보다 약 22개월 앞선다. 이벤트의 snapshotType 값은 automated인데, 수동 CreateDBSnapshot 호출이라면 보통 manual이다.\",\"fields\":[{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2023-12-08T13:53:48Z\"},{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"eventTime\",\"value\":\"2025-10-18T19:59:18Z\"},{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"responseElements.snapshotType\",\"value\":\"automated\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"스냅샷 생성은 데이터 수집이나 유출의 준비 단계일 수 있다. 그러나 이 케이스에는 스냅샷을 외부 계정으로 공유하거나 복사한 호출이 없어서 악의를 입증하지 못한다. 역할 이름(audit)은 정당성의 근거로 쓰지 않았다.\",\"fields\":[{\"event_id\":\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\",\"path\":\"eventName\",\"value\":\"CreateDBSnapshot\"}],\"derived_from\":[\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 자격 증명으로 RDS 데이터를 스냅샷으로 떠서 외부 공유나 복원으로 빼내려는 준비 행위일 수 있다.\",\"supporting_event_ids\":[\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\"],\"refuting_event_ids\":[],\"refuting_note\":\"공유·복사 등 후속 유출 호출은 이 케이스에서 찾지 못했다. 반박 이벤트는 없지만 입증 이벤트도 없다.\"},{\"kind\":\"benign\",\"text\":\"감사나 백업 목적으로 운영자가 정상적으로 수동 스냅샷을 만들었을 수 있다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"정상성을 보여 주는 이벤트(변경 티켓, 평소 패턴 등)를 찾았으나 없음. 세션 시각 불일치와 snapshotType 값의 모순도 설명되지 않는다.\"}],\"unknowns\":[{\"question\":\"이 스냅샷이 이후 다른 계정에 공유되거나 다른 리전으로 복사되었는가?\",\"would_change_verdict\":true},{\"question\":\"riley.jensen 세션이나 platform-audit-role이 평소 RDS 스냅샷을 만드는가? 소스 IP 203.0.113.96은 평소 사용하는 IP인가?\",\"would_change_verdict\":true},{\"question\":\"세션 생성일(2023-12-08)과 이벤트 시각(2025-10-18)이 2년 가까이 차이 나는 이유는 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"승인된 백업·감사 작업(변경 요청)이 있었는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::226993281117:assumed-role/platform-audit-role/riley.jensen\",\"credential_type\":\"임시 자격 증명(STS, accessKeyId ASIAD3JKOMSQWEVMWXNN, SSO 발급 역할 세션)\",\"session_issuer_arn\":\"arn:aws:iam::226993281117:role/aws-reserved/sso.amazonaws.com/pl-kewh-2/platform-audit-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.96\",\"user_agent\":\"aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":1,\"first_seen\":\"2025-10-18T19:59:18Z\",\"last_seen\":\"2025-10-18T19:59:18Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"7a4fa695-9f7d-436e-94b6-c16bc72146f3\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스(이벤트 1건)에는 스냅샷 공유(ModifyDBSnapshotAttribute), 복사, 복원 호출이 없다. 실패한 호출(errorCode)도 없다.\",\"scope\":{\"event_sources\":[\"rds.amazonaws.com\"],\"regions\":[\"sa-east-1\"],\"time_from\":\"2025-10-18T19:59:18Z\",\"time_to\":\"2025-10-18T19:59:18Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "cd18c70c0a0eb345df116fedd2597ac9562d55cdde246ddbd67a5d660d0ccad5",
+    "started_at": "2026-11-07T15:44:05.348+00:00",
+    "ended_at": "2026-11-07T15:44:37.591+00:00",
+    "duration_ms": 29520,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3893,
+      "cache_creation_input_tokens": 1972,
+      "cache_read_input_tokens": 13910
+    },
+    "total_cost_usd": 0.048213,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 이벤트가 CreateDBSnapshot 하나뿐이다. 스냅샷 생성 전후의 공유(ModifyDBSnapshotAttribute)·복사·복원 호출이나 이 역할의 평소 활동 기준선이 없다. 또한 세션 생성 시각(2023-12-08)과 이벤트 시각(2025-10-18)이 약 2년 벌어진 이유를 설명하는 정보도 없다. 정상 근거도 악성 근거도 부족해서 어느 쪽으로도 판정할 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "7a4fa695-9f7d-436e-94b6-c16bc72146f3"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-18T19:59:18Z, SSO로 발급된 platform-audit-role 세션(riley.jensen)이 Windows용 aws-cli로 sa-east-1 리전에서 RDS MySQL 인스턴스의 스냅샷 qaynmxeuvudy 생성을 요청했다. 호출은 성공했고 스냅샷 상태는 creating이다. 이후 공유·복사·복원 호출은 케이스에 없다.",
+          "event_ids": [
+            "7a4fa695-9f7d-436e-94b6-c16bc72146f3"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 SSO 역할 platform-audit-role의 AssumedRole 세션(riley.jensen)이다. 임시 자격 증명(ASIA 접두 키)을 썼고 MFA 인증은 false다.",
+          "fields": [
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            },
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::226993281117:assumed-role/platform-audit-role/riley.jensen"
+            },
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::226993281117:role/aws-reserved/sso.amazonaws.com/pl-kewh-2/platform-audit-role"
+            },
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "RDS 상태를 바꾸는 호출(readOnly=false)이며 오류 없이 성공했다. 대상 인스턴스는 비암호화 MySQL이고 스냅샷은 생성 중이다.",
+          "fields": [
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "eventName",
+              "value": "CreateDBSnapshot"
+            },
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "responseElements.status",
+              "value": "creating"
+            },
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "responseElements.encrypted",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "세션 생성 시각이 이벤트 시각보다 약 22개월 앞선다. 이벤트의 snapshotType 값은 automated인데, 수동 CreateDBSnapshot 호출이라면 보통 manual이다.",
+          "fields": [
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2023-12-08T13:53:48Z"
+            },
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "eventTime",
+              "value": "2025-10-18T19:59:18Z"
+            },
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "responseElements.snapshotType",
+              "value": "automated"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "스냅샷 생성은 데이터 수집이나 유출의 준비 단계일 수 있다. 그러나 이 케이스에는 스냅샷을 외부 계정으로 공유하거나 복사한 호출이 없어서 악의를 입증하지 못한다. 역할 이름(audit)은 정당성의 근거로 쓰지 않았다.",
+          "fields": [
+            {
+              "event_id": "7a4fa695-9f7d-436e-94b6-c16bc72146f3",
+              "path": "eventName",
+              "value": "CreateDBSnapshot"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 자격 증명으로 RDS 데이터를 스냅샷으로 떠서 외부 공유나 복원으로 빼내려는 준비 행위일 수 있다.",
+          "supporting_event_ids": [
+            "7a4fa695-9f7d-436e-94b6-c16bc72146f3"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "공유·복사 등 후속 유출 호출은 이 케이스에서 찾지 못했다. 반박 이벤트는 없지만 입증 이벤트도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "감사나 백업 목적으로 운영자가 정상적으로 수동 스냅샷을 만들었을 수 있다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "정상성을 보여 주는 이벤트(변경 티켓, 평소 패턴 등)를 찾았으나 없음. 세션 시각 불일치와 snapshotType 값의 모순도 설명되지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "이 스냅샷이 이후 다른 계정에 공유되거나 다른 리전으로 복사되었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "riley.jensen 세션이나 platform-audit-role이 평소 RDS 스냅샷을 만드는가? 소스 IP 203.0.113.96은 평소 사용하는 IP인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 생성일(2023-12-08)과 이벤트 시각(2025-10-18)이 2년 가까이 차이 나는 이유는 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "승인된 백업·감사 작업(변경 요청)이 있었는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::226993281117:assumed-role/platform-audit-role/riley.jensen",
+        "credential_type": "임시 자격 증명(STS, accessKeyId ASIAD3JKOMSQWEVMWXNN, SSO 발급 역할 세션)",
+        "session_issuer_arn": "arn:aws:iam::226993281117:role/aws-reserved/sso.amazonaws.com/pl-kewh-2/platform-audit-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.96",
+          "user_agent": "aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-10-18T19:59:18Z",
+          "last_seen": "2025-10-18T19:59:18Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "7a4fa695-9f7d-436e-94b6-c16bc72146f3"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스(이벤트 1건)에는 스냅샷 공유(ModifyDBSnapshotAttribute), 복사, 복원 호출이 없다. 실패한 호출(errorCode)도 없다.",
+          "scope": {
+            "event_sources": [
+              "rds.amazonaws.com"
+            ],
+            "regions": [
+              "sa-east-1"
+            ],
+            "time_from": "2025-10-18T19:59:18Z",
+            "time_to": "2025-10-18T19:59:18Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.8,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.51,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

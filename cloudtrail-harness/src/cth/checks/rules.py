@@ -304,7 +304,7 @@ def _r10(out, case):
         if not any(item.get("kind") == kind for item in hypotheses):
             problems.append(f"no {kind} hypothesis")
     for index, item in enumerate(hypotheses):
-        refuting = as_strings(item.get("refuting_ids"))
+        refuting = as_strings(item.get("refuting_event_ids"))
         if not refuting and not is_nonblank(item.get("refuting_note")):
             problems.append(f"hypothesis {index} has no refutation")
         unknown = [event_id for event_id in refuting if norm_id(event_id) not in known]
@@ -339,6 +339,10 @@ def _resolve_path(node, parts):
     return False, None
 
 
+def _path_parts(path):
+    return re.sub(r"\[(\d+)\]", r".\1", path).split(".")
+
+
 def _value_text(value):
     return value if isinstance(value, str) else json.dumps(value, sort_keys=True, ensure_ascii=False)
 
@@ -362,7 +366,7 @@ def _r12(out, case):
         if event is None:
             problems.append(f"event not in case: {field.get('event_id')}")
             continue
-        found, actual = _resolve_path(event, path.split(".")) if path else (False, None)
+        found, actual = _resolve_path(event, _path_parts(path)) if path else (False, None)
         if not found:
             problems.append(f"path not in event: {path}")
         elif not _same_value(field.get("value"), actual):
@@ -395,20 +399,34 @@ def _mentions_technique(text, tid):
 
 
 def _technique_entries(out):
-    return [item for item in as_dicts(out.get("techniques")) if isinstance(item.get("id"), str)]
+    techniques = out.get("techniques")
+    entries = [{"id": item} if isinstance(item, str) else item for item in techniques] if isinstance(techniques, list) else []
+    return [entry for entry in entries if isinstance(entry, dict) and isinstance(entry.get("id"), str)]
+
+
+def _basis_by_id(out):
+    basis = {}
+    for item in as_dicts(out.get("technique_basis")):
+        tid = normalize_tid(item["id"]) if isinstance(item.get("id"), str) else None
+        if tid is not None:
+            basis.setdefault(tid, item)
+    return basis
 
 
 def _r13(out, v18, tool_calls):
     entries = _technique_entries(out)
     if not entries:
         return check("na")
+    basis = _basis_by_id(out)
     tool_text = _tool_result_text(tool_calls)
     problems = []
     for entry in entries:
         tid = normalize_tid(entry["id"])
         if tid is None or not v18.is_valid(tid):
             problems.append(f"not valid in v18.1: {entry['id']}")
-        elif entry.get("provenance") == "lookup" and not _mentions_technique(tool_text, tid):
+        elif tid not in basis:
+            problems.append(f"no basis entry for {tid}")
+        elif basis[tid].get("provenance") == "lookup" and not _mentions_technique(tool_text, tid):
             problems.append(f"lookup claimed but {tid} not in tool results")
     return _problem_check(problems)
 

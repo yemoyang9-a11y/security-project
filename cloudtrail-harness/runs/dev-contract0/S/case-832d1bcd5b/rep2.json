@@ -1,0 +1,294 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "S",
+    "case_id": "case-832d1bcd5b",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      {
+        "id": "T1078.004"
+      },
+      {
+        "id": "T1562.008"
+      },
+      {
+        "id": "T1562"
+      },
+      {
+        "id": "T1087.004"
+      },
+      {
+        "id": "T1580"
+      },
+      {
+        "id": "T1619"
+      },
+      {
+        "id": "T1548.005"
+      },
+      {
+        "id": "T1578.002"
+      },
+      {
+        "id": "T1530"
+      },
+      {
+        "id": "T1555.006"
+      },
+      {
+        "id": "T1485"
+      },
+      {
+        "id": "T1059.009"
+      }
+    ],
+    "evidence_event_ids": [
+      "7f57972a-b241-4393-b85a-1d6cdfedd489",
+      "26026af1-93b4-48f8-892c-6433dd60d338",
+      "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+      "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+      "e3353e64-cca0-439d-915c-fc4c3df95189",
+      "88e3c61a-9246-4747-ab04-cffec63e0da4",
+      "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+      "15792655-d202-4d33-ba70-863659d77ade",
+      "855c1c26-12ab-43e4-82f1-2fd3647d584d",
+      "c5758163-1adc-4c6e-985c-d6a4168120bd",
+      "5431121f-1b63-47c3-83f3-c32f8eba461b"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 morgan.garcia의 장기 액세스 키(AKIA...)가 외부 IP 192.0.2.42에서 Windows/Boto3 스크립트로 약 1분 반 동안 다양한 서비스에 걸쳐 API를 연속 호출했다. 자동화된 스크립트형 활동이며 정상 업무 패턴과 거리가 멀다.",
+        "event_ids": [
+          "b938a605-0baf-48f2-b4ed-759873ca3075",
+          "15792655-d202-4d33-ba70-863659d77ade"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "탐색 활동: IAM ListAccessKeys, S3 ListBucket, EC2 DescribeRouteTables/DescribeNetworkAcls, SSM DescribeParameters(파라미터 이름 지정 조회)를 수행해 계정·인프라·저장소·시크릿성 파라미터를 정찰했다.",
+        "event_ids": [
+          "15792655-d202-4d33-ba70-863659d77ade",
+          "cdd93320-a7f2-4330-8417-0a5d48b348a4",
+          "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+          "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+          "855c1c26-12ab-43e4-82f1-2fd3647d584d"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "방어 회피: CloudTrail PutEventSelectors로 트레일의 이벤트 선택기를 변경해 데이터 이벤트 기록(dataResources)을 비웠다. 또한 S3 버킷 암호화 삭제(DeleteBucketEncryption 2회)와 퍼블릭 액세스 차단 삭제 호출이 있었다(일부는 eventSource가 ec2로 기록되는 등 필드가 불일치하여 로그 신뢰도는 낮음).",
+        "event_ids": [
+          "7f57972a-b241-4393-b85a-1d6cdfedd489",
+          "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+          "e3353e64-cca0-439d-915c-fc4c3df95189",
+          "428365b2-cc19-4753-abf9-4ec4d3efce7b"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "권한 상승/횡적 이동 시도: jxazwkd-role을 AssumeRole 했다. 파괴 시도: Lambda DeleteFunction, RDS DeleteDBInstance(AccessDenied, 메시지상 다른 사용자 sam.jensen 언급) 시도가 있었다.",
+        "event_ids": [
+          "26026af1-93b4-48f8-892c-6433dd60d338",
+          "88e3c61a-9246-4747-ab04-cffec63e0da4",
+          "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "리소스 생성 및 데이터 접근: RDS 인스턴스를 스냅샷 복원 및 신규 생성(두 번째는 publiclyAccessible=true, 비암호화), 보안 그룹 생성, CodeBuild 프로젝트 생성, S3 CopyObject(자기 자신으로 복사, KMS 키 지정) 등이 이어졌다. 공개 접근 가능한 DB와 암호화 제거는 유출·지속성 준비로 의심된다.",
+        "event_ids": [
+          "c5758163-1adc-4c6e-985c-d6a4168120bd",
+          "5431121f-1b63-47c3-83f3-c32f8eba461b",
+          "908eff44-e0a9-4e5f-84da-cf5716c7123f",
+          "54d1b46d-0381-490f-a30c-b39949376198",
+          "24ea15fb-bf14-4693-9426-4783cc73fa3d",
+          "b938a605-0baf-48f2-b4ed-759873ca3075"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "종합: 로그 일부 필드가 불일치(합성 데이터 가능성)하지만, 로깅 약화·암호화/퍼블릭 차단 해제·공개 DB 생성·삭제 시도가 짧은 시간에 몰려 있어 탈취된 자격 증명을 이용한 악성 활동으로 판단한다. 소유자 확인이 필요하다.",
+        "event_ids": [
+          "7f57972a-b241-4393-b85a-1d6cdfedd489",
+          "5431121f-1b63-47c3-83f3-c32f8eba461b"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[{\"id\":\"T1078.004\"},{\"id\":\"T1562.008\"},{\"id\":\"T1562\"},{\"id\":\"T1087.004\"},{\"id\":\"T1580\"},{\"id\":\"T1619\"},{\"id\":\"T1548.005\"},{\"id\":\"T1578.002\"},{\"id\":\"T1530\"},{\"id\":\"T1555.006\"},{\"id\":\"T1485\"},{\"id\":\"T1059.009\"}],\"evidence_event_ids\":[\"7f57972a-b241-4393-b85a-1d6cdfedd489\",\"26026af1-93b4-48f8-892c-6433dd60d338\",\"428365b2-cc19-4753-abf9-4ec4d3efce7b\",\"5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e\",\"e3353e64-cca0-439d-915c-fc4c3df95189\",\"88e3c61a-9246-4747-ab04-cffec63e0da4\",\"7c5c2d4f-b4d6-4aa3-b997-ad32213378cf\",\"15792655-d202-4d33-ba70-863659d77ade\",\"855c1c26-12ab-43e4-82f1-2fd3647d584d\",\"c5758163-1adc-4c6e-985c-d6a4168120bd\",\"5431121f-1b63-47c3-83f3-c32f8eba461b\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 morgan.garcia의 장기 액세스 키(AKIA...)가 외부 IP 192.0.2.42에서 Windows/Boto3 스크립트로 약 1분 반 동안 다양한 서비스에 걸쳐 API를 연속 호출했다. 자동화된 스크립트형 활동이며 정상 업무 패턴과 거리가 멀다.\",\"event_ids\":[\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"15792655-d202-4d33-ba70-863659d77ade\"]},{\"order\":2,\"text\":\"탐색 활동: IAM ListAccessKeys, S3 ListBucket, EC2 DescribeRouteTables/DescribeNetworkAcls, SSM DescribeParameters(파라미터 이름 지정 조회)를 수행해 계정·인프라·저장소·시크릿성 파라미터를 정찰했다.\",\"event_ids\":[\"15792655-d202-4d33-ba70-863659d77ade\",\"cdd93320-a7f2-4330-8417-0a5d48b348a4\",\"1c10d412-59ca-44e9-86ed-e98565dd84e7\",\"fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf\",\"855c1c26-12ab-43e4-82f1-2fd3647d584d\"]},{\"order\":3,\"text\":\"방어 회피: CloudTrail PutEventSelectors로 트레일의 이벤트 선택기를 변경해 데이터 이벤트 기록(dataResources)을 비웠다. 또한 S3 버킷 암호화 삭제(DeleteBucketEncryption 2회)와 퍼블릭 액세스 차단 삭제 호출이 있었다(일부는 eventSource가 ec2로 기록되는 등 필드가 불일치하여 로그 신뢰도는 낮음).\",\"event_ids\":[\"7f57972a-b241-4393-b85a-1d6cdfedd489\",\"5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e\",\"e3353e64-cca0-439d-915c-fc4c3df95189\",\"428365b2-cc19-4753-abf9-4ec4d3efce7b\"]},{\"order\":4,\"text\":\"권한 상승/횡적 이동 시도: jxazwkd-role을 AssumeRole 했다. 파괴 시도: Lambda DeleteFunction, RDS DeleteDBInstance(AccessDenied, 메시지상 다른 사용자 sam.jensen 언급) 시도가 있었다.\",\"event_ids\":[\"26026af1-93b4-48f8-892c-6433dd60d338\",\"88e3c61a-9246-4747-ab04-cffec63e0da4\",\"7c5c2d4f-b4d6-4aa3-b997-ad32213378cf\"]},{\"order\":5,\"text\":\"리소스 생성 및 데이터 접근: RDS 인스턴스를 스냅샷 복원 및 신규 생성(두 번째는 publiclyAccessible=true, 비암호화), 보안 그룹 생성, CodeBuild 프로젝트 생성, S3 CopyObject(자기 자신으로 복사, KMS 키 지정) 등이 이어졌다. 공개 접근 가능한 DB와 암호화 제거는 유출·지속성 준비로 의심된다.\",\"event_ids\":[\"c5758163-1adc-4c6e-985c-d6a4168120bd\",\"5431121f-1b63-47c3-83f3-c32f8eba461b\",\"908eff44-e0a9-4e5f-84da-cf5716c7123f\",\"54d1b46d-0381-490f-a30c-b39949376198\",\"24ea15fb-bf14-4693-9426-4783cc73fa3d\",\"b938a605-0baf-48f2-b4ed-759873ca3075\"]},{\"order\":6,\"text\":\"종합: 로그 일부 필드가 불일치(합성 데이터 가능성)하지만, 로깅 약화·암호화/퍼블릭 차단 해제·공개 DB 생성·삭제 시도가 짧은 시간에 몰려 있어 탈취된 자격 증명을 이용한 악성 활동으로 판단한다. 소유자 확인이 필요하다.\",\"event_ids\":[\"7f57972a-b241-4393-b85a-1d6cdfedd489\",\"5431121f-1b63-47c3-83f3-c32f8eba461b\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "4b9f56d59296f28eebe071f024c04050aa5900f27e28d634a6c5e099f04a0b90",
+    "fingerprint": {
+      "system_append": "6fd53c110df399a5be7e003ed24a4107397ecfe1fd070722582139d90fb98a17",
+      "schema": "20062d11248a803014e5d0c129e56834d9e81bcfa4bb08537b1365a293a3c52c",
+      "rules": null,
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "e7eca43b0ad6cd4faad9bec8d949b7119df7e9a5199461e446a289497d12ef1d",
+    "started_at": "2026-11-06T08:36:45.493+00:00",
+    "ended_at": "2026-11-06T08:37:12.462+00:00",
+    "duration_ms": 25160,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2143,
+      "cache_creation_input_tokens": 14444,
+      "cache_read_input_tokens": 17794
+    },
+    "total_cost_usd": 0.0809894,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        {
+          "id": "T1078.004"
+        },
+        {
+          "id": "T1562.008"
+        },
+        {
+          "id": "T1562"
+        },
+        {
+          "id": "T1087.004"
+        },
+        {
+          "id": "T1580"
+        },
+        {
+          "id": "T1619"
+        },
+        {
+          "id": "T1548.005"
+        },
+        {
+          "id": "T1578.002"
+        },
+        {
+          "id": "T1530"
+        },
+        {
+          "id": "T1555.006"
+        },
+        {
+          "id": "T1485"
+        },
+        {
+          "id": "T1059.009"
+        }
+      ],
+      "evidence_event_ids": [
+        "7f57972a-b241-4393-b85a-1d6cdfedd489",
+        "26026af1-93b4-48f8-892c-6433dd60d338",
+        "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+        "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+        "e3353e64-cca0-439d-915c-fc4c3df95189",
+        "88e3c61a-9246-4747-ab04-cffec63e0da4",
+        "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+        "15792655-d202-4d33-ba70-863659d77ade",
+        "855c1c26-12ab-43e4-82f1-2fd3647d584d",
+        "c5758163-1adc-4c6e-985c-d6a4168120bd",
+        "5431121f-1b63-47c3-83f3-c32f8eba461b"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 morgan.garcia의 장기 액세스 키(AKIA...)가 외부 IP 192.0.2.42에서 Windows/Boto3 스크립트로 약 1분 반 동안 다양한 서비스에 걸쳐 API를 연속 호출했다. 자동화된 스크립트형 활동이며 정상 업무 패턴과 거리가 멀다.",
+          "event_ids": [
+            "b938a605-0baf-48f2-b4ed-759873ca3075",
+            "15792655-d202-4d33-ba70-863659d77ade"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "탐색 활동: IAM ListAccessKeys, S3 ListBucket, EC2 DescribeRouteTables/DescribeNetworkAcls, SSM DescribeParameters(파라미터 이름 지정 조회)를 수행해 계정·인프라·저장소·시크릿성 파라미터를 정찰했다.",
+          "event_ids": [
+            "15792655-d202-4d33-ba70-863659d77ade",
+            "cdd93320-a7f2-4330-8417-0a5d48b348a4",
+            "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+            "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+            "855c1c26-12ab-43e4-82f1-2fd3647d584d"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "방어 회피: CloudTrail PutEventSelectors로 트레일의 이벤트 선택기를 변경해 데이터 이벤트 기록(dataResources)을 비웠다. 또한 S3 버킷 암호화 삭제(DeleteBucketEncryption 2회)와 퍼블릭 액세스 차단 삭제 호출이 있었다(일부는 eventSource가 ec2로 기록되는 등 필드가 불일치하여 로그 신뢰도는 낮음).",
+          "event_ids": [
+            "7f57972a-b241-4393-b85a-1d6cdfedd489",
+            "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+            "e3353e64-cca0-439d-915c-fc4c3df95189",
+            "428365b2-cc19-4753-abf9-4ec4d3efce7b"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "권한 상승/횡적 이동 시도: jxazwkd-role을 AssumeRole 했다. 파괴 시도: Lambda DeleteFunction, RDS DeleteDBInstance(AccessDenied, 메시지상 다른 사용자 sam.jensen 언급) 시도가 있었다.",
+          "event_ids": [
+            "26026af1-93b4-48f8-892c-6433dd60d338",
+            "88e3c61a-9246-4747-ab04-cffec63e0da4",
+            "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "리소스 생성 및 데이터 접근: RDS 인스턴스를 스냅샷 복원 및 신규 생성(두 번째는 publiclyAccessible=true, 비암호화), 보안 그룹 생성, CodeBuild 프로젝트 생성, S3 CopyObject(자기 자신으로 복사, KMS 키 지정) 등이 이어졌다. 공개 접근 가능한 DB와 암호화 제거는 유출·지속성 준비로 의심된다.",
+          "event_ids": [
+            "c5758163-1adc-4c6e-985c-d6a4168120bd",
+            "5431121f-1b63-47c3-83f3-c32f8eba461b",
+            "908eff44-e0a9-4e5f-84da-cf5716c7123f",
+            "54d1b46d-0381-490f-a30c-b39949376198",
+            "24ea15fb-bf14-4693-9426-4783cc73fa3d",
+            "b938a605-0baf-48f2-b4ed-759873ca3075"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "종합: 로그 일부 필드가 불일치(합성 데이터 가능성)하지만, 로깅 약화·암호화/퍼블릭 차단 해제·공개 DB 생성·삭제 시도가 짧은 시간에 몰려 있어 탈취된 자격 증명을 이용한 악성 활동으로 판단한다. 소유자 확인이 필요하다.",
+          "event_ids": [
+            "7f57972a-b241-4393-b85a-1d6cdfedd489",
+            "5431121f-1b63-47c3-83f3-c32f8eba461b"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.83,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.37,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

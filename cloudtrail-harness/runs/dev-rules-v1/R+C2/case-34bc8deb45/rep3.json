@@ -1,0 +1,576 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-34bc8deb45",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1098"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+      "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 finley.adler가 장기 액세스 키로 eu-central-2에서 IAM Roles Anywhere CreateTrustAnchor를 호출했다. 외부 인증서 번들(CERTIFICATE_BUNDLE)을 신뢰 앵커로 등록했고, 이름은 무작위 문자열이다.",
+        "event_ids": [
+          "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "1초 뒤 같은 주체, IP, UA로 CreateProfile을 호출했다. 역할 nnflk-abehyg-ynxf를 프로파일에 연결했고 세션 지속 시간은 3600초다. 이로써 외부 인증서 보유자가 AWS 밖에서 이 역할의 임시 자격 증명을 얻을 수 있는 경로가 완성된다.",
+        "event_ids": [
+          "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+        ],
+        "claim_ids": [
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser finley.adler이고 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::119729119457:user/finley.adler"
+          },
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAXXKBUL5RQ7G4PB72"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "신뢰 앵커 이름이 무작위 문자열이고, 인증서는 주체 필드가 C=ES뿐인 자체 서명 CA 형태다. 유효기간은 2022~2032년이다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "requestParameters.name",
+            "value": "ylwauhocy-svkbaduuasbna-nnflk-abehyg"
+          },
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "requestParameters.source.sourceType",
+            "value": "CERTIFICATE_BUNDLE"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "CreateTrustAnchor가 성공했다(errorCode 없음, readOnly=false). 외부 CA를 계정의 신뢰 기반으로 등록했다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "responseElements.trustAnchor.enabled",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "CreateProfile이 성공했다. 프로파일은 역할 nnflk-abehyg-ynxf에 연결되고 지속 시간은 3600초다. 이름은 무작위이며 앞 접두어가 신뢰 앵커와 같다.",
+        "fields": [
+          {
+            "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+            "path": "requestParameters.roleArns[0]",
+            "value": "arn:aws:iam::119729119457:role/nnflk-abehyg-ynxf"
+          },
+          {
+            "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+            "path": "requestParameters.durationSeconds",
+            "value": "3600"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "두 호출이 1초 간격으로 이어진 것과 이름 접두어가 겹치는 것으로 보아 하나의 스크립트성 절차로 판단한다. 외부 인증서로 역할 자격 증명을 받을 수 있는 지속성 백도어 구성과 일치한다. 다만 정상적인 Roles Anywhere 도입 절차와 호출 순서가 같아서 단독 증거는 아니다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "eventTime",
+            "value": "2025-10-02T20:05:32Z"
+          },
+          {
+            "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+            "path": "eventTime",
+            "value": "2025-10-02T20:05:33Z"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "응답의 createdAt·updatedAt은 2024-08-01로, eventTime(2025-10-02)과 약 14개월 차이가 난다. 원인은 이 케이스만으로 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "responseElements.trustAnchor.createdAt",
+            "value": "2024-08-01T13:56:39.482702201Z"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취했거나 오용한 IAM 사용자 키로 Roles Anywhere 신뢰 앵커와 프로파일을 만들어, 공격자 통제 인증서로 역할 자격 증명을 얻는 지속성 경로를 심었다.",
+        "supporting_ids": [
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "공격을 직접 반박하는 이벤트는 없다. 다만 이후 CreateSession 같은 실제 사용 이벤트는 이 케이스에 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자나 DevOps 담당자가 온프레미스 워크로드용으로 Roles Anywhere를 정상 구성했다.",
+        "supporting_ids": [],
+        "refuting_ids": [
+          "c2",
+          "c4"
+        ],
+        "refuting_note": "정상 가설을 지지하는 이벤트는 찾지 못했다. 무작위 이름, 최소 주체의 자체 서명 CA, 역할 이름까지 무작위인 점은 정상 구성의 명명 관행과 맞지 않지만, 확정적 반박은 아니다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "연결된 역할 nnflk-abehyg-ynxf의 권한 정책과 신뢰 정책은 무엇인가? 관리자급이면 위험도가 크게 올라간다.",
+        "would_change_verdict": true
+      },
+      {
+        "question": "finley.adler가 평소 Roles Anywhere를 사용하거나 해당 IP·UA에서 접속했는가(기준선)? 변경 요청이나 승인 기록이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 신뢰 앵커의 인증서로 CreateSession이 호출되었는가? 호출 IP는 어디인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "createdAt이 2024-08-01로 기록된 이유는 무엇인가? 이전에 같은 리소스가 있었는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::119729119457:user/finley.adler",
+      "credential_type": "장기 액세스 키(AKIAXXKBUL5RQ7G4PB72)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.71",
+        "user_agent": "aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 2,
+        "first_seen": "2025-10-02T20:05:32Z",
+        "last_seen": "2025-10-02T20:05:33Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+        "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "외부 인증서 기반 신뢰 앵커와 역할 연결 프로파일을 만드는 것은 장기 지속성(AWS 밖에서 임시 자격 증명을 계속 발급받는 경로)을 만든다. 앞선 두 변경 이벤트가 연속으로 성공했다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스 범위에서는 CreateSession 등 신뢰 앵커를 실제로 사용한 호출, 역할 생성·정책 변경 이벤트, 읽기 전용 정찰 호출을 찾지 못했다. 케이스에 이벤트가 2건뿐이기 때문이며, 그런 활동이 없었다는 증거는 아니다.",
+        "scope": {
+          "event_sources": [
+            "rolesanywhere.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-2"
+          ],
+          "time_from": "2025-10-02T20:05:32Z",
+          "time_to": "2025-10-02T20:05:33Z"
+        }
+      },
+      {
+        "text": "errorCode가 있는 실패 호출은 없었다. 서비스 행위(invokedBy)로 분류할 이벤트도 없었다.",
+        "scope": {
+          "event_sources": [
+            "rolesanywhere.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-2"
+          ],
+          "time_from": "2025-10-02T20:05:32Z",
+          "time_to": "2025-10-02T20:05:33Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1098\"],\"technique_basis\":[{\"id\":\"T1098\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\",\"c4\"]}],\"evidence_event_ids\":[\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 finley.adler가 장기 액세스 키로 eu-central-2에서 IAM Roles Anywhere CreateTrustAnchor를 호출했다. 외부 인증서 번들(CERTIFICATE_BUNDLE)을 신뢰 앵커로 등록했고, 이름은 무작위 문자열이다.\",\"event_ids\":[\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]},{\"order\":2,\"text\":\"1초 뒤 같은 주체, IP, UA로 CreateProfile을 호출했다. 역할 nnflk-abehyg-ynxf를 프로파일에 연결했고 세션 지속 시간은 3600초다. 이로써 외부 인증서 보유자가 AWS 밖에서 이 역할의 임시 자격 증명을 얻을 수 있는 경로가 완성된다.\",\"event_ids\":[\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\"],\"claim_ids\":[\"c4\",\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser finley.adler이고 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::119729119457:user/finley.adler\"},{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAXXKBUL5RQ7G4PB72\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"신뢰 앵커 이름이 무작위 문자열이고, 인증서는 주체 필드가 C=ES뿐인 자체 서명 CA 형태다. 유효기간은 2022~2032년이다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"requestParameters.name\",\"value\":\"ylwauhocy-svkbaduuasbna-nnflk-abehyg\"},{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"requestParameters.source.sourceType\",\"value\":\"CERTIFICATE_BUNDLE\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"CreateTrustAnchor가 성공했다(errorCode 없음, readOnly=false). 외부 CA를 계정의 신뢰 기반으로 등록했다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"responseElements.trustAnchor.enabled\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"CreateProfile이 성공했다. 프로파일은 역할 nnflk-abehyg-ynxf에 연결되고 지속 시간은 3600초다. 이름은 무작위이며 앞 접두어가 신뢰 앵커와 같다.\",\"fields\":[{\"event_id\":\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\",\"path\":\"requestParameters.roleArns[0]\",\"value\":\"arn:aws:iam::119729119457:role/nnflk-abehyg-ynxf\"},{\"event_id\":\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\",\"path\":\"requestParameters.durationSeconds\",\"value\":\"3600\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"두 호출이 1초 간격으로 이어진 것과 이름 접두어가 겹치는 것으로 보아 하나의 스크립트성 절차로 판단한다. 외부 인증서로 역할 자격 증명을 받을 수 있는 지속성 백도어 구성과 일치한다. 다만 정상적인 Roles Anywhere 도입 절차와 호출 순서가 같아서 단독 증거는 아니다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"eventTime\",\"value\":\"2025-10-02T20:05:32Z\"},{\"event_id\":\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\",\"path\":\"eventTime\",\"value\":\"2025-10-02T20:05:33Z\"}],\"derived_from\":[\"c2\",\"c3\",\"c4\"]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"응답의 createdAt·updatedAt은 2024-08-01로, eventTime(2025-10-02)과 약 14개월 차이가 난다. 원인은 이 케이스만으로 알 수 없다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"responseElements.trustAnchor.createdAt\",\"value\":\"2024-08-01T13:56:39.482702201Z\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취했거나 오용한 IAM 사용자 키로 Roles Anywhere 신뢰 앵커와 프로파일을 만들어, 공격자 통제 인증서로 역할 자격 증명을 얻는 지속성 경로를 심었다.\",\"supporting_ids\":[\"c2\",\"c3\",\"c4\",\"c5\"],\"refuting_ids\":[],\"refuting_note\":\"공격을 직접 반박하는 이벤트는 없다. 다만 이후 CreateSession 같은 실제 사용 이벤트는 이 케이스에 없다.\"},{\"kind\":\"benign\",\"text\":\"관리자나 DevOps 담당자가 온프레미스 워크로드용으로 Roles Anywhere를 정상 구성했다.\",\"supporting_ids\":[],\"refuting_ids\":[\"c2\",\"c4\"],\"refuting_note\":\"정상 가설을 지지하는 이벤트는 찾지 못했다. 무작위 이름, 최소 주체의 자체 서명 CA, 역할 이름까지 무작위인 점은 정상 구성의 명명 관행과 맞지 않지만, 확정적 반박은 아니다.\"}],\"unknowns\":[{\"question\":\"연결된 역할 nnflk-abehyg-ynxf의 권한 정책과 신뢰 정책은 무엇인가? 관리자급이면 위험도가 크게 올라간다.\",\"would_change_verdict\":true},{\"question\":\"finley.adler가 평소 Roles Anywhere를 사용하거나 해당 IP·UA에서 접속했는가(기준선)? 변경 요청이나 승인 기록이 있는가?\",\"would_change_verdict\":true},{\"question\":\"이 신뢰 앵커의 인증서로 CreateSession이 호출되었는가? 호출 IP는 어디인가?\",\"would_change_verdict\":true},{\"question\":\"createdAt이 2024-08-01로 기록된 이유는 무엇인가? 이전에 같은 리소스가 있었는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::119729119457:user/finley.adler\",\"credential_type\":\"장기 액세스 키(AKIAXXKBUL5RQ7G4PB72)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.71\",\"user_agent\":\"aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":2,\"first_seen\":\"2025-10-02T20:05:32Z\",\"last_seen\":\"2025-10-02T20:05:33Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\"]},\"service_events\":[],\"high_risk_rationale\":\"외부 인증서 기반 신뢰 앵커와 역할 연결 프로파일을 만드는 것은 장기 지속성(AWS 밖에서 임시 자격 증명을 계속 발급받는 경로)을 만든다. 앞선 두 변경 이벤트가 연속으로 성공했다.\",\"negative_statements\":[{\"text\":\"이 케이스 범위에서는 CreateSession 등 신뢰 앵커를 실제로 사용한 호출, 역할 생성·정책 변경 이벤트, 읽기 전용 정찰 호출을 찾지 못했다. 케이스에 이벤트가 2건뿐이기 때문이며, 그런 활동이 없었다는 증거는 아니다.\",\"scope\":{\"event_sources\":[\"rolesanywhere.amazonaws.com\"],\"regions\":[\"eu-central-2\"],\"time_from\":\"2025-10-02T20:05:32Z\",\"time_to\":\"2025-10-02T20:05:33Z\"}},{\"text\":\"errorCode가 있는 실패 호출은 없었다. 서비스 행위(invokedBy)로 분류할 이벤트도 없었다.\",\"scope\":{\"event_sources\":[\"rolesanywhere.amazonaws.com\"],\"regions\":[\"eu-central-2\"],\"time_from\":\"2025-10-02T20:05:32Z\",\"time_to\":\"2025-10-02T20:05:33Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "f71a553b456e966866a0aa782e6eae8bb483e68d03c098af6f62893c19d52437",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "b1b321da2e98682d4243de2be4b72e0bb22e4acd5cd00167304f4c648d237d01",
+    "started_at": "2026-11-07T09:59:22.835+00:00",
+    "ended_at": "2026-11-07T09:59:57.989+00:00",
+    "duration_ms": 31776,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4643,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 20137
+    },
+    "total_cost_usd": 0.0484477,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1098"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+        "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 finley.adler가 장기 액세스 키로 eu-central-2에서 IAM Roles Anywhere CreateTrustAnchor를 호출했다. 외부 인증서 번들(CERTIFICATE_BUNDLE)을 신뢰 앵커로 등록했고, 이름은 무작위 문자열이다.",
+          "event_ids": [
+            "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "1초 뒤 같은 주체, IP, UA로 CreateProfile을 호출했다. 역할 nnflk-abehyg-ynxf를 프로파일에 연결했고 세션 지속 시간은 3600초다. 이로써 외부 인증서 보유자가 AWS 밖에서 이 역할의 임시 자격 증명을 얻을 수 있는 경로가 완성된다.",
+          "event_ids": [
+            "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+          ],
+          "claim_ids": [
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser finley.adler이고 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::119729119457:user/finley.adler"
+            },
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAXXKBUL5RQ7G4PB72"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "신뢰 앵커 이름이 무작위 문자열이고, 인증서는 주체 필드가 C=ES뿐인 자체 서명 CA 형태다. 유효기간은 2022~2032년이다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "requestParameters.name",
+              "value": "ylwauhocy-svkbaduuasbna-nnflk-abehyg"
+            },
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "requestParameters.source.sourceType",
+              "value": "CERTIFICATE_BUNDLE"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "CreateTrustAnchor가 성공했다(errorCode 없음, readOnly=false). 외부 CA를 계정의 신뢰 기반으로 등록했다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "responseElements.trustAnchor.enabled",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "CreateProfile이 성공했다. 프로파일은 역할 nnflk-abehyg-ynxf에 연결되고 지속 시간은 3600초다. 이름은 무작위이며 앞 접두어가 신뢰 앵커와 같다.",
+          "fields": [
+            {
+              "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+              "path": "requestParameters.roleArns[0]",
+              "value": "arn:aws:iam::119729119457:role/nnflk-abehyg-ynxf"
+            },
+            {
+              "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+              "path": "requestParameters.durationSeconds",
+              "value": "3600"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "두 호출이 1초 간격으로 이어진 것과 이름 접두어가 겹치는 것으로 보아 하나의 스크립트성 절차로 판단한다. 외부 인증서로 역할 자격 증명을 받을 수 있는 지속성 백도어 구성과 일치한다. 다만 정상적인 Roles Anywhere 도입 절차와 호출 순서가 같아서 단독 증거는 아니다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "eventTime",
+              "value": "2025-10-02T20:05:32Z"
+            },
+            {
+              "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+              "path": "eventTime",
+              "value": "2025-10-02T20:05:33Z"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "응답의 createdAt·updatedAt은 2024-08-01로, eventTime(2025-10-02)과 약 14개월 차이가 난다. 원인은 이 케이스만으로 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "responseElements.trustAnchor.createdAt",
+              "value": "2024-08-01T13:56:39.482702201Z"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취했거나 오용한 IAM 사용자 키로 Roles Anywhere 신뢰 앵커와 프로파일을 만들어, 공격자 통제 인증서로 역할 자격 증명을 얻는 지속성 경로를 심었다.",
+          "supporting_ids": [
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "공격을 직접 반박하는 이벤트는 없다. 다만 이후 CreateSession 같은 실제 사용 이벤트는 이 케이스에 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자나 DevOps 담당자가 온프레미스 워크로드용으로 Roles Anywhere를 정상 구성했다.",
+          "supporting_ids": [],
+          "refuting_ids": [
+            "c2",
+            "c4"
+          ],
+          "refuting_note": "정상 가설을 지지하는 이벤트는 찾지 못했다. 무작위 이름, 최소 주체의 자체 서명 CA, 역할 이름까지 무작위인 점은 정상 구성의 명명 관행과 맞지 않지만, 확정적 반박은 아니다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "연결된 역할 nnflk-abehyg-ynxf의 권한 정책과 신뢰 정책은 무엇인가? 관리자급이면 위험도가 크게 올라간다.",
+          "would_change_verdict": true
+        },
+        {
+          "question": "finley.adler가 평소 Roles Anywhere를 사용하거나 해당 IP·UA에서 접속했는가(기준선)? 변경 요청이나 승인 기록이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 신뢰 앵커의 인증서로 CreateSession이 호출되었는가? 호출 IP는 어디인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "createdAt이 2024-08-01로 기록된 이유는 무엇인가? 이전에 같은 리소스가 있었는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::119729119457:user/finley.adler",
+        "credential_type": "장기 액세스 키(AKIAXXKBUL5RQ7G4PB72)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.71",
+          "user_agent": "aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 2,
+          "first_seen": "2025-10-02T20:05:32Z",
+          "last_seen": "2025-10-02T20:05:33Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+          "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "외부 인증서 기반 신뢰 앵커와 역할 연결 프로파일을 만드는 것은 장기 지속성(AWS 밖에서 임시 자격 증명을 계속 발급받는 경로)을 만든다. 앞선 두 변경 이벤트가 연속으로 성공했다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스 범위에서는 CreateSession 등 신뢰 앵커를 실제로 사용한 호출, 역할 생성·정책 변경 이벤트, 읽기 전용 정찰 호출을 찾지 못했다. 케이스에 이벤트가 2건뿐이기 때문이며, 그런 활동이 없었다는 증거는 아니다.",
+          "scope": {
+            "event_sources": [
+              "rolesanywhere.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-2"
+            ],
+            "time_from": "2025-10-02T20:05:32Z",
+            "time_to": "2025-10-02T20:05:33Z"
+          }
+        },
+        {
+          "text": "errorCode가 있는 실패 호출은 없었다. 서비스 행위(invokedBy)로 분류할 이벤트도 없었다.",
+          "scope": {
+            "event_sources": [
+              "rolesanywhere.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-2"
+            ],
+            "time_from": "2025-10-02T20:05:32Z",
+            "time_to": "2025-10-02T20:05:33Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.6,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.44,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

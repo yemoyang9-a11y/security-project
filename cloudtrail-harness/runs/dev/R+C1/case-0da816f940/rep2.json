@@ -1,0 +1,477 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C1",
+    "case_id": "case-0da816f940",
+    "rep": 2
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 1건뿐이라 앞뒤 행위가 없다. 제거된 권한(statementId)이 무엇인지, 함수의 용도, 해당 역할의 평소 활동, 변경 승인 여부를 알 수 없어 정상 운영 변경과 방어 약화를 구분할 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-15T02:11:49Z, 역할 data-build-role의 AssumedRole 세션(MFA 인증 true)이 콘솔 UserAgent로 203.0.113.217에서 me-central-1의 Lambda 함수 oh-zprzal-rruahxqw에 RemovePermission을 호출했고 오류 없이 성공했다. 이 묶음에는 다른 이벤트가 없다.",
+        "event_ids": [
+          "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole이며 임시 자격 증명(ASIA 키)이다. 세션 발급 역할은 data-build-role이다.",
+        "fields": [
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          },
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::413518997479:assumed-role/data-build-role"
+          },
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::413518997479:role/data-build-role"
+          },
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "Lambda 리소스 정책 권한을 제거하는 변경 호출이 성공했다. errorCode는 없다.",
+        "fields": [
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "eventName",
+            "value": "RemovePermission"
+          },
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "requestParameters.functionName",
+            "value": "oh-zprzal-rruahxqw"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "메타데이터에 불일치가 있다. ARN 역할 이름은 data-build-role인데 sessionIssuer.userName은 search-ingest-role이고, 세션 이름이 ARN에 없으며, 세션 creationDate가 2019-01-01로 이벤트 시각과 6년 넘게 차이 난다. 합성 또는 가공 데이터일 가능성도 있다.",
+        "fields": [
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "userIdentity.sessionContext.sessionIssuer.userName",
+            "value": "search-ingest-role"
+          },
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2019-01-01T00:00:00Z"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "단일 변경 호출만 있고 앞뒤 맥락이 없다. 제거된 권한 내용이 requestParameters에 없어 방어 약화인지 정리 작업인지 판단할 수 없다. 세션·역할 이름은 정당성 근거로 쓰지 않는다(R06). 단일 이상 호출만으로 suspicious로 판정하지 않는다(R08).",
+        "fields": [
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "requestParameters",
+            "value": "{\"functionName\":\"oh-zprzal-rruahxqw\"}"
+          },
+          {
+            "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.217"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 세션이 Lambda 리소스 정책의 권한을 제거해 접근 경로를 막거나 서비스를 방해했다. 메타데이터 불일치(c3)가 위조 또는 비정상 세션을 시사할 수 있다.",
+        "supporting_event_ids": [
+          "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "이 묶음에서 악성을 뒷받침하는 추가 이벤트(정찰, 권한 상승, 다수의 변경)는 찾았으나 없음. 반박 근거도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "MFA 인증을 거친 운영자가 콘솔에서 불필요해진 Lambda 호출 권한을 정리했다.",
+        "supporting_event_ids": [
+          "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "MFA true와 콘솔 UserAgent는 있으나, 정상 업무임을 보여 주는 맥락 이벤트(변경 티켓, 앞뒤 정상 작업)는 이 케이스에서 찾았으나 없음. 이 가설도 단독 근거로 benign 판정을 할 수 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "제거된 statementId와 해당 권한의 principal은 무엇인가(RemovePermission 직전 GetPolicy 결과 포함)?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 세션 또는 같은 IP 203.0.113.217의 이전·이후 활동은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 역할이 평소 Lambda 권한을 변경하는가, 그리고 변경이 승인되었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "sessionIssuer.userName 불일치와 2019년 creationDate는 실제 값인가 로그 가공 때문인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::413518997479:assumed-role/data-build-role",
+      "credential_type": "임시 자격 증명(STS, ASIA 액세스 키, MFA 인증됨)",
+      "session_issuer_arn": "arn:aws:iam::413518997479:role/data-build-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.217",
+        "user_agent": "console.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-15T02:11:49Z",
+        "last_seen": "2025-09-15T02:11:49Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음(이벤트 1건)에는 invokedBy가 있거나 AWS 서비스 주체인 이벤트가 없다. 실패한 호출(errorCode)도 없다.",
+        "scope": {
+          "event_sources": [
+            "lambda.amazonaws.com"
+          ],
+          "regions": [
+            "me-central-1"
+          ],
+          "time_from": "2025-09-15T02:11:49Z",
+          "time_to": "2025-09-15T02:11:49Z"
+        }
+      },
+      {
+        "text": "이 묶음 안에서는 RemovePermission 외의 정찰, 권한 상승, 데이터 접근 이벤트를 찾지 못했다. 묶음 밖 활동은 알 수 없다.",
+        "scope": {
+          "event_sources": [
+            "lambda.amazonaws.com"
+          ],
+          "regions": [
+            "me-central-1"
+          ],
+          "time_from": "2025-09-15T02:11:49Z",
+          "time_to": "2025-09-15T02:11:49Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 1건뿐이라 앞뒤 행위가 없다. 제거된 권한(statementId)이 무엇인지, 함수의 용도, 해당 역할의 평소 활동, 변경 승인 여부를 알 수 없어 정상 운영 변경과 방어 약화를 구분할 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-15T02:11:49Z, 역할 data-build-role의 AssumedRole 세션(MFA 인증 true)이 콘솔 UserAgent로 203.0.113.217에서 me-central-1의 Lambda 함수 oh-zprzal-rruahxqw에 RemovePermission을 호출했고 오류 없이 성공했다. 이 묶음에는 다른 이벤트가 없다.\",\"event_ids\":[\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole이며 임시 자격 증명(ASIA 키)이다. 세션 발급 역할은 data-build-role이다.\",\"fields\":[{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"},{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::413518997479:assumed-role/data-build-role\"},{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::413518997479:role/data-build-role\"},{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"Lambda 리소스 정책 권한을 제거하는 변경 호출이 성공했다. errorCode는 없다.\",\"fields\":[{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"eventName\",\"value\":\"RemovePermission\"},{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"requestParameters.functionName\",\"value\":\"oh-zprzal-rruahxqw\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"메타데이터에 불일치가 있다. ARN 역할 이름은 data-build-role인데 sessionIssuer.userName은 search-ingest-role이고, 세션 이름이 ARN에 없으며, 세션 creationDate가 2019-01-01로 이벤트 시각과 6년 넘게 차이 난다. 합성 또는 가공 데이터일 가능성도 있다.\",\"fields\":[{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"userIdentity.sessionContext.sessionIssuer.userName\",\"value\":\"search-ingest-role\"},{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2019-01-01T00:00:00Z\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"단일 변경 호출만 있고 앞뒤 맥락이 없다. 제거된 권한 내용이 requestParameters에 없어 방어 약화인지 정리 작업인지 판단할 수 없다. 세션·역할 이름은 정당성 근거로 쓰지 않는다(R06). 단일 이상 호출만으로 suspicious로 판정하지 않는다(R08).\",\"fields\":[{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"requestParameters\",\"value\":\"{\\\"functionName\\\":\\\"oh-zprzal-rruahxqw\\\"}\"},{\"event_id\":\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.217\"}],\"derived_from\":[\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 세션이 Lambda 리소스 정책의 권한을 제거해 접근 경로를 막거나 서비스를 방해했다. 메타데이터 불일치(c3)가 위조 또는 비정상 세션을 시사할 수 있다.\",\"supporting_event_ids\":[\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\"],\"refuting_event_ids\":[],\"refuting_note\":\"이 묶음에서 악성을 뒷받침하는 추가 이벤트(정찰, 권한 상승, 다수의 변경)는 찾았으나 없음. 반박 근거도 없다.\"},{\"kind\":\"benign\",\"text\":\"MFA 인증을 거친 운영자가 콘솔에서 불필요해진 Lambda 호출 권한을 정리했다.\",\"supporting_event_ids\":[\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\"],\"refuting_event_ids\":[],\"refuting_note\":\"MFA true와 콘솔 UserAgent는 있으나, 정상 업무임을 보여 주는 맥락 이벤트(변경 티켓, 앞뒤 정상 작업)는 이 케이스에서 찾았으나 없음. 이 가설도 단독 근거로 benign 판정을 할 수 없다.\"}],\"unknowns\":[{\"question\":\"제거된 statementId와 해당 권한의 principal은 무엇인가(RemovePermission 직전 GetPolicy 결과 포함)?\",\"would_change_verdict\":true},{\"question\":\"같은 세션 또는 같은 IP 203.0.113.217의 이전·이후 활동은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"이 역할이 평소 Lambda 권한을 변경하는가, 그리고 변경이 승인되었는가?\",\"would_change_verdict\":true},{\"question\":\"sessionIssuer.userName 불일치와 2019년 creationDate는 실제 값인가 로그 가공 때문인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::413518997479:assumed-role/data-build-role\",\"credential_type\":\"임시 자격 증명(STS, ASIA 액세스 키, MFA 인증됨)\",\"session_issuer_arn\":\"arn:aws:iam::413518997479:role/data-build-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.217\",\"user_agent\":\"console.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-15T02:11:49Z\",\"last_seen\":\"2025-09-15T02:11:49Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음(이벤트 1건)에는 invokedBy가 있거나 AWS 서비스 주체인 이벤트가 없다. 실패한 호출(errorCode)도 없다.\",\"scope\":{\"event_sources\":[\"lambda.amazonaws.com\"],\"regions\":[\"me-central-1\"],\"time_from\":\"2025-09-15T02:11:49Z\",\"time_to\":\"2025-09-15T02:11:49Z\"}},{\"text\":\"이 묶음 안에서는 RemovePermission 외의 정찰, 권한 상승, 데이터 접근 이벤트를 찾지 못했다. 묶음 밖 활동은 알 수 없다.\",\"scope\":{\"event_sources\":[\"lambda.amazonaws.com\"],\"regions\":[\"me-central-1\"],\"time_from\":\"2025-09-15T02:11:49Z\",\"time_to\":\"2025-09-15T02:11:49Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "ea8c12bececc931867bfb15a01ea118d5e8d8b1f4cc488aecdecc60b657bc6ae",
+    "started_at": "2026-11-07T14:40:25.060+00:00",
+    "ended_at": "2026-11-07T14:41:08.336+00:00",
+    "duration_ms": 39663,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 7127,
+      "cache_creation_input_tokens": 5934,
+      "cache_read_input_tokens": 21180
+    },
+    "total_cost_usd": 0.097132,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 1건뿐이라 앞뒤 행위가 없다. 제거된 권한(statementId)이 무엇인지, 함수의 용도, 해당 역할의 평소 활동, 변경 승인 여부를 알 수 없어 정상 운영 변경과 방어 약화를 구분할 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-15T02:11:49Z, 역할 data-build-role의 AssumedRole 세션(MFA 인증 true)이 콘솔 UserAgent로 203.0.113.217에서 me-central-1의 Lambda 함수 oh-zprzal-rruahxqw에 RemovePermission을 호출했고 오류 없이 성공했다. 이 묶음에는 다른 이벤트가 없다.",
+          "event_ids": [
+            "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole이며 임시 자격 증명(ASIA 키)이다. 세션 발급 역할은 data-build-role이다.",
+          "fields": [
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            },
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::413518997479:assumed-role/data-build-role"
+            },
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::413518997479:role/data-build-role"
+            },
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "Lambda 리소스 정책 권한을 제거하는 변경 호출이 성공했다. errorCode는 없다.",
+          "fields": [
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "eventName",
+              "value": "RemovePermission"
+            },
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "requestParameters.functionName",
+              "value": "oh-zprzal-rruahxqw"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "메타데이터에 불일치가 있다. ARN 역할 이름은 data-build-role인데 sessionIssuer.userName은 search-ingest-role이고, 세션 이름이 ARN에 없으며, 세션 creationDate가 2019-01-01로 이벤트 시각과 6년 넘게 차이 난다. 합성 또는 가공 데이터일 가능성도 있다.",
+          "fields": [
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "userIdentity.sessionContext.sessionIssuer.userName",
+              "value": "search-ingest-role"
+            },
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2019-01-01T00:00:00Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "단일 변경 호출만 있고 앞뒤 맥락이 없다. 제거된 권한 내용이 requestParameters에 없어 방어 약화인지 정리 작업인지 판단할 수 없다. 세션·역할 이름은 정당성 근거로 쓰지 않는다(R06). 단일 이상 호출만으로 suspicious로 판정하지 않는다(R08).",
+          "fields": [
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "requestParameters",
+              "value": "{\"functionName\":\"oh-zprzal-rruahxqw\"}"
+            },
+            {
+              "event_id": "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.217"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 세션이 Lambda 리소스 정책의 권한을 제거해 접근 경로를 막거나 서비스를 방해했다. 메타데이터 불일치(c3)가 위조 또는 비정상 세션을 시사할 수 있다.",
+          "supporting_event_ids": [
+            "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "이 묶음에서 악성을 뒷받침하는 추가 이벤트(정찰, 권한 상승, 다수의 변경)는 찾았으나 없음. 반박 근거도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "MFA 인증을 거친 운영자가 콘솔에서 불필요해진 Lambda 호출 권한을 정리했다.",
+          "supporting_event_ids": [
+            "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "MFA true와 콘솔 UserAgent는 있으나, 정상 업무임을 보여 주는 맥락 이벤트(변경 티켓, 앞뒤 정상 작업)는 이 케이스에서 찾았으나 없음. 이 가설도 단독 근거로 benign 판정을 할 수 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "제거된 statementId와 해당 권한의 principal은 무엇인가(RemovePermission 직전 GetPolicy 결과 포함)?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 세션 또는 같은 IP 203.0.113.217의 이전·이후 활동은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 역할이 평소 Lambda 권한을 변경하는가, 그리고 변경이 승인되었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "sessionIssuer.userName 불일치와 2019년 creationDate는 실제 값인가 로그 가공 때문인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::413518997479:assumed-role/data-build-role",
+        "credential_type": "임시 자격 증명(STS, ASIA 액세스 키, MFA 인증됨)",
+        "session_issuer_arn": "arn:aws:iam::413518997479:role/data-build-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.217",
+          "user_agent": "console.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-15T02:11:49Z",
+          "last_seen": "2025-09-15T02:11:49Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "6c9b966b-fb2b-4a54-8fcb-f7f053adfa2b"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음(이벤트 1건)에는 invokedBy가 있거나 AWS 서비스 주체인 이벤트가 없다. 실패한 호출(errorCode)도 없다.",
+          "scope": {
+            "event_sources": [
+              "lambda.amazonaws.com"
+            ],
+            "regions": [
+              "me-central-1"
+            ],
+            "time_from": "2025-09-15T02:11:49Z",
+            "time_to": "2025-09-15T02:11:49Z"
+          }
+        },
+        {
+          "text": "이 묶음 안에서는 RemovePermission 외의 정찰, 권한 상승, 데이터 접근 이벤트를 찾지 못했다. 묶음 밖 활동은 알 수 없다.",
+          "scope": {
+            "event_sources": [
+              "lambda.amazonaws.com"
+            ],
+            "regions": [
+              "me-central-1"
+            ],
+            "time_from": "2025-09-15T02:11:49Z",
+            "time_to": "2025-09-15T02:11:49Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.43,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.48,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

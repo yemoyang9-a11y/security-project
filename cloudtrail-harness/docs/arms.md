@@ -19,15 +19,17 @@
 
 ## 해시 (fingerprint 앞 10자, 전체 값은 동결 때 `freeze/`에 기록)
 
+B, S, C1, C2 줄은 2026-11-07 공통 계약 동결 값(`freeze/common.json`, 공통 계약 수정 `docs/changes.md` #4~#5 반영)이다. R 줄은 2026-11-09 규칙 동결 값(`freeze/rules.json`, 필드 이름 변경 `docs/changes.md` #9 반영)이다. 개발용 캐시 306행의 지문과 일치함을 확인했다.
+
 | 실험군 | system_append | schema | rules | mcp_config | tools_digest |
 |---|---|---|---|---|---|
-| B | 6cb915e578 | 983b7d2cfe | - | - | - |
-| S | 6fd53c110d | 983b7d2cfe | - | - | - |
-| C1 | 6cb915e578 | 983b7d2cfe | - | 94df5b1362 | 3886fa167f |
-| C2 | 6cb915e578 | 983b7d2cfe | - | 965ef6380d | 7c56481b39 |
-| R | 2fd15ba1ac | 464a5c9e53 | f00b6103c4 | - | - |
-| R+C1 | 2fd15ba1ac | 464a5c9e53 | f00b6103c4 | 94df5b1362 | 3886fa167f |
-| R+C2 | 2fd15ba1ac | 464a5c9e53 | f00b6103c4 | 965ef6380d | 7c56481b39 |
+| B | 7100e24f04 | 572e40ac2b | - | - | - |
+| S | ada50c6fbe | 572e40ac2b | - | - | - |
+| C1 | 7100e24f04 | 572e40ac2b | - | 94df5b1362 | 3886fa167f |
+| C2 | 7100e24f04 | 572e40ac2b | - | f13b8dab63 | 7c56481b39 |
+| R | 41009d654b | 1331c164e4 | f00b6103c4 | - | - |
+| R+C1 | 41009d654b | 1331c164e4 | f00b6103c4 | 94df5b1362 | 3886fa167f |
+| R+C2 | 41009d654b | 1331c164e4 | f00b6103c4 | f13b8dab63 | 7c56481b39 |
 
 `mcp_config`는 `arms/mcp/*.json`을 바꾸면 변하므로, 동결 뒤 바뀌면 러너가 알아챈다. 인자 전체 길이는 실험군별 1,273~4,747자로 Windows 제한(약 32,000자) 아래다.
 

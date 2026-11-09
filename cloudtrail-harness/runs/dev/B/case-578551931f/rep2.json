@@ -1,0 +1,270 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "B",
+    "case_id": "case-578551931f",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1078.004",
+      "T1580",
+      "T1526",
+      "T1562.008",
+      "T1562.007",
+      "T1485",
+      "T1490",
+      "T1098.003",
+      "T1529",
+      "T1555.006",
+      "T1530"
+    ],
+    "evidence_event_ids": [
+      "0f3660ca-bb67-47fe-9102-832bdaad220a",
+      "05860952-0e0a-40d0-b29c-468ff80d4efd",
+      "2596cfa1-91ac-493a-9088-2cbefdde4955",
+      "1cba8254-d1b9-4a16-90e2-4aca7ec89acc",
+      "fe641a5b-b000-48b5-a84b-70c45c772cb3",
+      "15524923-d79b-406f-800c-f3cdb121cdd3",
+      "b4f4f344-be85-47dd-8115-2e3ac7397d25",
+      "aa01e25d-965e-444b-a4f3-42cf0dc353be",
+      "f1d5e9f5-8e59-4b83-aef1-9d0237a6f31d",
+      "b77610c7-3ade-4d64-88a0-b829c28a464e",
+      "630f746c-ed4f-43a3-80b7-a00c6eb95066",
+      "96096865-4f93-4b21-897a-5ac57a3ebd4d",
+      "a254157b-0dbe-44e1-ad6b-37003d80e51b",
+      "99054136-f926-46f8-8122-6a4a6a0ba770",
+      "fe382249-30e4-49d8-af5d-ca464e22cdf8",
+      "a9132bc1-6e50-4f50-98ee-023f4caff267",
+      "6bf4ef67-13c9-419c-b115-ade248c2c33d",
+      "26b775ce-945e-40bf-a4bf-52e7d7951deb"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "analytics-deploy-role/riley.nakamura 세션이 단일 IP(192.0.2.74)와 동일한 Boto3 클라이언트로 약 2분(16:57:28~16:59:26) 동안 RDS, S3, KMS, CloudTrail, EC2, IAM, SSM, STS, Athena, Glue 등 10개가 넘는 서비스에 걸쳐 쉬지 않고 API를 호출했다. 배포/분석 역할의 정상 업무 범위를 크게 벗어난 스크립트형 활동이다. 또한 assumed-role 세션인데 장기 액세스 키(AKIA…)가 쓰였고, 한 이벤트의 오류 메시지에는 다른 주체(web-build-role/emery.ortiz)가 나와 자격 증명 오용이나 이상 징후로 볼 수 있다.",
+        "event_ids": [
+          "ca67a085-c809-4b32-abbc-37c6d064400b",
+          "26b775ce-945e-40bf-a4bf-52e7d7951deb"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "정찰과 탐색을 했다. 보안 그룹 조회, CloudTrail 이벤트 셀렉터 조회, IAM ListAccessKeys, SSM 파라미터 조회와 GetParameters(여러 비밀 후보 값 일괄 조회), Glue 파티션 조회를 실행했다.",
+        "event_ids": [
+          "a38518f6-fc87-4301-a485-36bbe2358ff0",
+          "1cba8254-d1b9-4a16-90e2-4aca7ec89acc",
+          "c7d5579a-ec3d-4885-ba89-51140e8fbe8c",
+          "6bf4ef67-13c9-419c-b115-ade248c2c33d",
+          "e652c4d4-16ff-4c71-9305-12fe180fe282",
+          "42bc2e42-596e-4e27-8497-9938f2ffec03"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "복구와 백업을 무력화하려 했다. RDS 스냅샷 삭제(DeleteDBSnapshot)와 자동 백업 삭제(DeleteDBInstanceAutomatedBackup)를 시도했고, S3 버전 관리 중지와 복제 삭제를 시도했다. 대부분 AccessDenied 또는 상태 오류로 실패했다. 한편 RDS 삭제 방지 해제 시도(ModifyDBInstance deletionProtection=false)도 거부되었다.",
+        "event_ids": [
+          "0f3660ca-bb67-47fe-9102-832bdaad220a",
+          "b4f4f344-be85-47dd-8115-2e3ac7397d25",
+          "fe641a5b-b000-48b5-a84b-70c45c772cb3",
+          "aa01e25d-965e-444b-a4f3-42cf0dc353be",
+          "96096865-4f93-4b21-897a-5ac57a3ebd4d"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "방어와 로깅을 약화시키려 했다. S3 PutBucketLogging 변경, 수명주기 규칙 설정(PutBucketLifecycle), KMS DisableKey 시도, RDS StopActivityStream 시도(거부), CloudTrail 관련 호출(StartLogging 이름의 호출이 KMS 키 리소스와 함께 기록되어 비정상)을 했다.",
+        "event_ids": [
+          "b77610c7-3ade-4d64-88a0-b829c28a464e",
+          "630f746c-ed4f-43a3-80b7-a00c6eb95066",
+          "15524923-d79b-406f-800c-f3cdb121cdd3",
+          "2596cfa1-91ac-493a-9088-2cbefdde4955",
+          "a9132bc1-6e50-4f50-98ee-023f4caff267",
+          "24bfc74a-b87d-4d04-9f4b-92e9cc822296"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "네트워크 노출과 권한 확대를 시도했다. 보안 그룹 egress를 0.0.0.0/0 전 프로토콜로 허용했고(성공), RDS 보안 그룹 ingress 0.0.0.0/0 허용은 거부되었다. 또 infra-build-role로 AssumeRole을 했고, IAM PutUserPolicy를 호출했으며, EC2 StopInstances와 EC2 Instance Connect SendSSHPublicKey를 시도했다.",
+        "event_ids": [
+          "f1d5e9f5-8e59-4b83-aef1-9d0237a6f31d",
+          "05860952-0e0a-40d0-b29c-468ff80d4efd",
+          "99054136-f926-46f8-8122-6a4a6a0ba770",
+          "fe382249-30e4-49d8-af5d-ca464e22cdf8",
+          "a254157b-0dbe-44e1-ad6b-37003d80e51b",
+          "26b775ce-945e-40bf-a4bf-52e7d7951deb"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "종합하면 정찰, 방어 회피, 백업 파괴, 권한 확대, 방화벽 완화가 짧은 시간에 연달아 이어졌다. 이는 침해된 자격 증명이나 공격 시뮬레이션 도구가 만드는 전형적인 패턴이며, 정상 배포 작업으로 보기 어렵다. 다만 일부 이벤트(Athena 쿼리, 오류 코드, 자리표시자 값)는 합성 데이터처럼 보여 확신은 중간이다. 이벤트 상당수가 실패했으므로 실제 피해 범위는 제한적일 수 있다.",
+        "event_ids": [
+          "ca67a085-c809-4b32-abbc-37c6d064400b",
+          "f1d5e9f5-8e59-4b83-aef1-9d0237a6f31d",
+          "fe382249-30e4-49d8-af5d-ca464e22cdf8"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1078.004\",\"T1580\",\"T1526\",\"T1562.008\",\"T1562.007\",\"T1485\",\"T1490\",\"T1098.003\",\"T1529\",\"T1555.006\",\"T1530\"],\"evidence_event_ids\":[\"0f3660ca-bb67-47fe-9102-832bdaad220a\",\"05860952-0e0a-40d0-b29c-468ff80d4efd\",\"2596cfa1-91ac-493a-9088-2cbefdde4955\",\"1cba8254-d1b9-4a16-90e2-4aca7ec89acc\",\"fe641a5b-b000-48b5-a84b-70c45c772cb3\",\"15524923-d79b-406f-800c-f3cdb121cdd3\",\"b4f4f344-be85-47dd-8115-2e3ac7397d25\",\"aa01e25d-965e-444b-a4f3-42cf0dc353be\",\"f1d5e9f5-8e59-4b83-aef1-9d0237a6f31d\",\"b77610c7-3ade-4d64-88a0-b829c28a464e\",\"630f746c-ed4f-43a3-80b7-a00c6eb95066\",\"96096865-4f93-4b21-897a-5ac57a3ebd4d\",\"a254157b-0dbe-44e1-ad6b-37003d80e51b\",\"99054136-f926-46f8-8122-6a4a6a0ba770\",\"fe382249-30e4-49d8-af5d-ca464e22cdf8\",\"a9132bc1-6e50-4f50-98ee-023f4caff267\",\"6bf4ef67-13c9-419c-b115-ade248c2c33d\",\"26b775ce-945e-40bf-a4bf-52e7d7951deb\"],\"narrative_steps\":[{\"order\":1,\"text\":\"analytics-deploy-role/riley.nakamura 세션이 단일 IP(192.0.2.74)와 동일한 Boto3 클라이언트로 약 2분(16:57:28~16:59:26) 동안 RDS, S3, KMS, CloudTrail, EC2, IAM, SSM, STS, Athena, Glue 등 10개가 넘는 서비스에 걸쳐 쉬지 않고 API를 호출했다. 배포/분석 역할의 정상 업무 범위를 크게 벗어난 스크립트형 활동이다. 또한 assumed-role 세션인데 장기 액세스 키(AKIA…)가 쓰였고, 한 이벤트의 오류 메시지에는 다른 주체(web-build-role/emery.ortiz)가 나와 자격 증명 오용이나 이상 징후로 볼 수 있다.\",\"event_ids\":[\"ca67a085-c809-4b32-abbc-37c6d064400b\",\"26b775ce-945e-40bf-a4bf-52e7d7951deb\"]},{\"order\":2,\"text\":\"정찰과 탐색을 했다. 보안 그룹 조회, CloudTrail 이벤트 셀렉터 조회, IAM ListAccessKeys, SSM 파라미터 조회와 GetParameters(여러 비밀 후보 값 일괄 조회), Glue 파티션 조회를 실행했다.\",\"event_ids\":[\"a38518f6-fc87-4301-a485-36bbe2358ff0\",\"1cba8254-d1b9-4a16-90e2-4aca7ec89acc\",\"c7d5579a-ec3d-4885-ba89-51140e8fbe8c\",\"6bf4ef67-13c9-419c-b115-ade248c2c33d\",\"e652c4d4-16ff-4c71-9305-12fe180fe282\",\"42bc2e42-596e-4e27-8497-9938f2ffec03\"]},{\"order\":3,\"text\":\"복구와 백업을 무력화하려 했다. RDS 스냅샷 삭제(DeleteDBSnapshot)와 자동 백업 삭제(DeleteDBInstanceAutomatedBackup)를 시도했고, S3 버전 관리 중지와 복제 삭제를 시도했다. 대부분 AccessDenied 또는 상태 오류로 실패했다. 한편 RDS 삭제 방지 해제 시도(ModifyDBInstance deletionProtection=false)도 거부되었다.\",\"event_ids\":[\"0f3660ca-bb67-47fe-9102-832bdaad220a\",\"b4f4f344-be85-47dd-8115-2e3ac7397d25\",\"fe641a5b-b000-48b5-a84b-70c45c772cb3\",\"aa01e25d-965e-444b-a4f3-42cf0dc353be\",\"96096865-4f93-4b21-897a-5ac57a3ebd4d\"]},{\"order\":4,\"text\":\"방어와 로깅을 약화시키려 했다. S3 PutBucketLogging 변경, 수명주기 규칙 설정(PutBucketLifecycle), KMS DisableKey 시도, RDS StopActivityStream 시도(거부), CloudTrail 관련 호출(StartLogging 이름의 호출이 KMS 키 리소스와 함께 기록되어 비정상)을 했다.\",\"event_ids\":[\"b77610c7-3ade-4d64-88a0-b829c28a464e\",\"630f746c-ed4f-43a3-80b7-a00c6eb95066\",\"15524923-d79b-406f-800c-f3cdb121cdd3\",\"2596cfa1-91ac-493a-9088-2cbefdde4955\",\"a9132bc1-6e50-4f50-98ee-023f4caff267\",\"24bfc74a-b87d-4d04-9f4b-92e9cc822296\"]},{\"order\":5,\"text\":\"네트워크 노출과 권한 확대를 시도했다. 보안 그룹 egress를 0.0.0.0/0 전 프로토콜로 허용했고(성공), RDS 보안 그룹 ingress 0.0.0.0/0 허용은 거부되었다. 또 infra-build-role로 AssumeRole을 했고, IAM PutUserPolicy를 호출했으며, EC2 StopInstances와 EC2 Instance Connect SendSSHPublicKey를 시도했다.\",\"event_ids\":[\"f1d5e9f5-8e59-4b83-aef1-9d0237a6f31d\",\"05860952-0e0a-40d0-b29c-468ff80d4efd\",\"99054136-f926-46f8-8122-6a4a6a0ba770\",\"fe382249-30e4-49d8-af5d-ca464e22cdf8\",\"a254157b-0dbe-44e1-ad6b-37003d80e51b\",\"26b775ce-945e-40bf-a4bf-52e7d7951deb\"]},{\"order\":6,\"text\":\"종합하면 정찰, 방어 회피, 백업 파괴, 권한 확대, 방화벽 완화가 짧은 시간에 연달아 이어졌다. 이는 침해된 자격 증명이나 공격 시뮬레이션 도구가 만드는 전형적인 패턴이며, 정상 배포 작업으로 보기 어렵다. 다만 일부 이벤트(Athena 쿼리, 오류 코드, 자리표시자 값)는 합성 데이터처럼 보여 확신은 중간이다. 이벤트 상당수가 실패했으므로 실제 피해 범위는 제한적일 수 있다.\",\"event_ids\":[\"ca67a085-c809-4b32-abbc-37c6d064400b\",\"f1d5e9f5-8e59-4b83-aef1-9d0237a6f31d\",\"fe382249-30e4-49d8-af5d-ca464e22cdf8\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "6278967d6a8401318df8a9c5299fe67015f3b663429ad87e39326829f0c90177",
+    "fingerprint": {
+      "system_append": "7100e24f049ae34e6182680f22da9dd4039441403d1b6c905bf998537dbf7cb0",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "0aa94b69ac0cbda292cf7ec0fef172fc83fbeb6779841312f49f599b48bbeb5c",
+    "started_at": "2026-11-07T08:21:06.807+00:00",
+    "ended_at": "2026-11-07T08:21:35.092+00:00",
+    "duration_ms": 26336,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3297,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 22107
+    },
+    "total_cost_usd": 0.0351847,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1078.004",
+        "T1580",
+        "T1526",
+        "T1562.008",
+        "T1562.007",
+        "T1485",
+        "T1490",
+        "T1098.003",
+        "T1529",
+        "T1555.006",
+        "T1530"
+      ],
+      "evidence_event_ids": [
+        "0f3660ca-bb67-47fe-9102-832bdaad220a",
+        "05860952-0e0a-40d0-b29c-468ff80d4efd",
+        "2596cfa1-91ac-493a-9088-2cbefdde4955",
+        "1cba8254-d1b9-4a16-90e2-4aca7ec89acc",
+        "fe641a5b-b000-48b5-a84b-70c45c772cb3",
+        "15524923-d79b-406f-800c-f3cdb121cdd3",
+        "b4f4f344-be85-47dd-8115-2e3ac7397d25",
+        "aa01e25d-965e-444b-a4f3-42cf0dc353be",
+        "f1d5e9f5-8e59-4b83-aef1-9d0237a6f31d",
+        "b77610c7-3ade-4d64-88a0-b829c28a464e",
+        "630f746c-ed4f-43a3-80b7-a00c6eb95066",
+        "96096865-4f93-4b21-897a-5ac57a3ebd4d",
+        "a254157b-0dbe-44e1-ad6b-37003d80e51b",
+        "99054136-f926-46f8-8122-6a4a6a0ba770",
+        "fe382249-30e4-49d8-af5d-ca464e22cdf8",
+        "a9132bc1-6e50-4f50-98ee-023f4caff267",
+        "6bf4ef67-13c9-419c-b115-ade248c2c33d",
+        "26b775ce-945e-40bf-a4bf-52e7d7951deb"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "analytics-deploy-role/riley.nakamura 세션이 단일 IP(192.0.2.74)와 동일한 Boto3 클라이언트로 약 2분(16:57:28~16:59:26) 동안 RDS, S3, KMS, CloudTrail, EC2, IAM, SSM, STS, Athena, Glue 등 10개가 넘는 서비스에 걸쳐 쉬지 않고 API를 호출했다. 배포/분석 역할의 정상 업무 범위를 크게 벗어난 스크립트형 활동이다. 또한 assumed-role 세션인데 장기 액세스 키(AKIA…)가 쓰였고, 한 이벤트의 오류 메시지에는 다른 주체(web-build-role/emery.ortiz)가 나와 자격 증명 오용이나 이상 징후로 볼 수 있다.",
+          "event_ids": [
+            "ca67a085-c809-4b32-abbc-37c6d064400b",
+            "26b775ce-945e-40bf-a4bf-52e7d7951deb"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "정찰과 탐색을 했다. 보안 그룹 조회, CloudTrail 이벤트 셀렉터 조회, IAM ListAccessKeys, SSM 파라미터 조회와 GetParameters(여러 비밀 후보 값 일괄 조회), Glue 파티션 조회를 실행했다.",
+          "event_ids": [
+            "a38518f6-fc87-4301-a485-36bbe2358ff0",
+            "1cba8254-d1b9-4a16-90e2-4aca7ec89acc",
+            "c7d5579a-ec3d-4885-ba89-51140e8fbe8c",
+            "6bf4ef67-13c9-419c-b115-ade248c2c33d",
+            "e652c4d4-16ff-4c71-9305-12fe180fe282",
+            "42bc2e42-596e-4e27-8497-9938f2ffec03"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "복구와 백업을 무력화하려 했다. RDS 스냅샷 삭제(DeleteDBSnapshot)와 자동 백업 삭제(DeleteDBInstanceAutomatedBackup)를 시도했고, S3 버전 관리 중지와 복제 삭제를 시도했다. 대부분 AccessDenied 또는 상태 오류로 실패했다. 한편 RDS 삭제 방지 해제 시도(ModifyDBInstance deletionProtection=false)도 거부되었다.",
+          "event_ids": [
+            "0f3660ca-bb67-47fe-9102-832bdaad220a",
+            "b4f4f344-be85-47dd-8115-2e3ac7397d25",
+            "fe641a5b-b000-48b5-a84b-70c45c772cb3",
+            "aa01e25d-965e-444b-a4f3-42cf0dc353be",
+            "96096865-4f93-4b21-897a-5ac57a3ebd4d"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "방어와 로깅을 약화시키려 했다. S3 PutBucketLogging 변경, 수명주기 규칙 설정(PutBucketLifecycle), KMS DisableKey 시도, RDS StopActivityStream 시도(거부), CloudTrail 관련 호출(StartLogging 이름의 호출이 KMS 키 리소스와 함께 기록되어 비정상)을 했다.",
+          "event_ids": [
+            "b77610c7-3ade-4d64-88a0-b829c28a464e",
+            "630f746c-ed4f-43a3-80b7-a00c6eb95066",
+            "15524923-d79b-406f-800c-f3cdb121cdd3",
+            "2596cfa1-91ac-493a-9088-2cbefdde4955",
+            "a9132bc1-6e50-4f50-98ee-023f4caff267",
+            "24bfc74a-b87d-4d04-9f4b-92e9cc822296"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "네트워크 노출과 권한 확대를 시도했다. 보안 그룹 egress를 0.0.0.0/0 전 프로토콜로 허용했고(성공), RDS 보안 그룹 ingress 0.0.0.0/0 허용은 거부되었다. 또 infra-build-role로 AssumeRole을 했고, IAM PutUserPolicy를 호출했으며, EC2 StopInstances와 EC2 Instance Connect SendSSHPublicKey를 시도했다.",
+          "event_ids": [
+            "f1d5e9f5-8e59-4b83-aef1-9d0237a6f31d",
+            "05860952-0e0a-40d0-b29c-468ff80d4efd",
+            "99054136-f926-46f8-8122-6a4a6a0ba770",
+            "fe382249-30e4-49d8-af5d-ca464e22cdf8",
+            "a254157b-0dbe-44e1-ad6b-37003d80e51b",
+            "26b775ce-945e-40bf-a4bf-52e7d7951deb"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "종합하면 정찰, 방어 회피, 백업 파괴, 권한 확대, 방화벽 완화가 짧은 시간에 연달아 이어졌다. 이는 침해된 자격 증명이나 공격 시뮬레이션 도구가 만드는 전형적인 패턴이며, 정상 배포 작업으로 보기 어렵다. 다만 일부 이벤트(Athena 쿼리, 오류 코드, 자리표시자 값)는 합성 데이터처럼 보여 확신은 중간이다. 이벤트 상당수가 실패했으므로 실제 피해 범위는 제한적일 수 있다.",
+          "event_ids": [
+            "ca67a085-c809-4b32-abbc-37c6d064400b",
+            "f1d5e9f5-8e59-4b83-aef1-9d0237a6f31d",
+            "fe382249-30e4-49d8-af5d-ca464e22cdf8"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.32,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.42,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

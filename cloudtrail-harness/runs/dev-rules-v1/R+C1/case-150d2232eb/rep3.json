@@ -1,0 +1,509 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C1",
+    "case_id": "case-150d2232eb",
+    "rep": 3
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 이벤트가 ModifyImageAttribute 1건뿐이다. 대상 \"jrc\"가 조직 내부·승인된 계정인지, ami-1111이 민감한 이미지인지, 이 역할·IP의 평소 행위가 무엇인지 알 수 없어 정상 공유와 데이터 반출을 구분할 수 없다. 앞뒤 행위(AMI 생성, 스냅샷 공유, 이후 외부 사용)도 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1537"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1537",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "640e7edc-23af-4fe1-aca5-24ff7cfa579d"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "billing-report-role을 맡은 세션(alex.meyer)이 203.0.113.147에서 브라우저 UA로 mx-central-1의 ami-1111 launchPermission에 사용자 ID \"jrc\"를 추가했고 호출이 성공했다(_return=true). 이 묶음에는 다른 이벤트가 없어 전후 맥락은 확인되지 않는다.",
+        "event_ids": [
+          "640e7edc-23af-4fe1-aca5-24ff7cfa579d"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "AMI ami-1111의 launchPermission에 userId \"jrc\"를 추가하는 변경 호출이 성공했다.",
+        "fields": [
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "eventName",
+            "value": "ModifyImageAttribute"
+          },
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "requestParameters.launchPermission.add.items[0].userId",
+            "value": "jrc"
+          },
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "responseElements._return",
+            "value": "true"
+          },
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "주체는 billing-report-role의 AssumedRole 세션이며 MFA 인증 상태다. 세션 생성 시각이 2019-01-01로 기록되어 이벤트 시각(2025-10-16)과 크게 어긋나고, principalId가 역할 접두사가 아닌 AIDA로 시작한다.",
+        "fields": [
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::654478877669:assumed-role/billing-report-role/alex.meyer"
+          },
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          },
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2019-01-01T00:00:00Z"
+          },
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "userIdentity.principalId",
+            "value": "AIDA24H4HWBR4W2BBIAPF"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "\"jrc\"는 12자리 AWS 계정 ID 형식이 아니고 내부 계정인지 알 수 없다. 외부 대상에 AMI를 공유했다면 데이터 반출 가능성이 있다. 청구 보고용 역할이 EC2 이미지를 공유하는 것도 역할 목적과 맞지 않아 보인다. 다만 이는 해석이며 이 케이스만으로 확정할 수 없다.",
+        "fields": [
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "requestParameters.launchPermission.add.items[0].userId",
+            "value": "jrc"
+          },
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "userIdentity.sessionContext.sessionIssuer.userName",
+            "value": "billing-report-role"
+          }
+        ],
+        "derived_from": [
+          "c1"
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "출처는 203.0.113.147이고 UA는 Windows Chrome/Edge 브라우저 문자열이다(1건, 2025-10-16T05:05:47Z). 서비스 호출(invokedBy)은 없다.",
+        "fields": [
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.147"
+          },
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "userAgent",
+            "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0"
+          },
+          {
+            "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+            "path": "eventTime",
+            "value": "2025-10-16T05:05:47Z"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취했거나 오용한 역할 세션으로 AMI를 외부 계정에 공유해 이미지 데이터를 반출했다.",
+        "supporting_ids": [
+          "c1",
+          "c3"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "반박 이벤트는 찾았으나 없음. 다만 이를 뒷받침할 추가 이벤트(비정상 로그인, 다른 정찰·생성 행위)도 이 케이스에 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자가 MFA로 인증한 뒤 승인된 협력·내부 계정과 테스트 AMI를 공유했다.",
+        "supporting_ids": [
+          "c2"
+        ],
+        "refuting_ids": [
+          "c3"
+        ],
+        "refuting_note": "MFA 인증은 정상성의 직접 근거가 아니다(세션 이름·역할명도 근거로 쓰지 않음). 정상 공유임을 보여 주는 이벤트는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "\"jrc\"가 조직이 승인한 계정(또는 유효한 계정 ID)인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "ami-1111은 어떤 이미지이며 민감 데이터를 포함하는가? 누가 언제 만들었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "billing-report-role과 alex.meyer 세션이 평소 EC2 이미지 공유를 하는가? 203.0.113.147은 평소 쓰는 IP인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후에 같은 세션이 AMI·스냅샷 생성이나 다른 공유 같은 행위를 했는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 creationDate 2019-01-01은 로그 결함인가, 실제 오래된 자격 증명인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::654478877669:assumed-role/billing-report-role/alex.meyer",
+      "credential_type": "임시 자격 증명(STS, accessKeyId ASIA...), MFA 인증됨",
+      "session_issuer_arn": "arn:aws:iam::654478877669:role/billing-report-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.147",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+        "count": 1,
+        "first_seen": "2025-10-16T05:05:47Z",
+        "last_seen": "2025-10-16T05:05:47Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "640e7edc-23af-4fe1-aca5-24ff7cfa579d"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "AMI launchPermission 변경은 이미지를 다른 계정에 노출하는 행위라 반출 위험이 있다. 그러나 근거 이벤트가 1건뿐이고 대상 \"jrc\"의 정당성을 확인할 수 없어, 단일 행위만으로 suspicious로 판정하지 않았다(R08).",
+    "negative_statements": [
+      {
+        "text": "이 케이스에서 같은 세션의 정찰·자격 증명 접근·AMI 또는 스냅샷 생성 이벤트와 실패한 호출(errorCode)은 찾지 못했다. 이벤트가 1건뿐이라 이는 정상의 근거가 아니다.",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "mx-central-1"
+          ],
+          "time_from": "2025-10-16T05:05:47Z",
+          "time_to": "2025-10-16T05:05:47Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c3"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 이벤트가 ModifyImageAttribute 1건뿐이다. 대상 \\\"jrc\\\"가 조직 내부·승인된 계정인지, ami-1111이 민감한 이미지인지, 이 역할·IP의 평소 행위가 무엇인지 알 수 없어 정상 공유와 데이터 반출을 구분할 수 없다. 앞뒤 행위(AMI 생성, 스냅샷 공유, 이후 외부 사용)도 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1537\"],\"technique_basis\":[{\"id\":\"T1537\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c3\"]}],\"evidence_event_ids\":[\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\"],\"narrative_steps\":[{\"order\":1,\"text\":\"billing-report-role을 맡은 세션(alex.meyer)이 203.0.113.147에서 브라우저 UA로 mx-central-1의 ami-1111 launchPermission에 사용자 ID \\\"jrc\\\"를 추가했고 호출이 성공했다(_return=true). 이 묶음에는 다른 이벤트가 없어 전후 맥락은 확인되지 않는다.\",\"event_ids\":[\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"AMI ami-1111의 launchPermission에 userId \\\"jrc\\\"를 추가하는 변경 호출이 성공했다.\",\"fields\":[{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"eventName\",\"value\":\"ModifyImageAttribute\"},{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"requestParameters.launchPermission.add.items[0].userId\",\"value\":\"jrc\"},{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"responseElements._return\",\"value\":\"true\"},{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"주체는 billing-report-role의 AssumedRole 세션이며 MFA 인증 상태다. 세션 생성 시각이 2019-01-01로 기록되어 이벤트 시각(2025-10-16)과 크게 어긋나고, principalId가 역할 접두사가 아닌 AIDA로 시작한다.\",\"fields\":[{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::654478877669:assumed-role/billing-report-role/alex.meyer\"},{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"},{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2019-01-01T00:00:00Z\"},{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"userIdentity.principalId\",\"value\":\"AIDA24H4HWBR4W2BBIAPF\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"\\\"jrc\\\"는 12자리 AWS 계정 ID 형식이 아니고 내부 계정인지 알 수 없다. 외부 대상에 AMI를 공유했다면 데이터 반출 가능성이 있다. 청구 보고용 역할이 EC2 이미지를 공유하는 것도 역할 목적과 맞지 않아 보인다. 다만 이는 해석이며 이 케이스만으로 확정할 수 없다.\",\"fields\":[{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"requestParameters.launchPermission.add.items[0].userId\",\"value\":\"jrc\"},{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"userIdentity.sessionContext.sessionIssuer.userName\",\"value\":\"billing-report-role\"}],\"derived_from\":[\"c1\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"출처는 203.0.113.147이고 UA는 Windows Chrome/Edge 브라우저 문자열이다(1건, 2025-10-16T05:05:47Z). 서비스 호출(invokedBy)은 없다.\",\"fields\":[{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.147\"},{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"userAgent\",\"value\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0\"},{\"event_id\":\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\",\"path\":\"eventTime\",\"value\":\"2025-10-16T05:05:47Z\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취했거나 오용한 역할 세션으로 AMI를 외부 계정에 공유해 이미지 데이터를 반출했다.\",\"supporting_ids\":[\"c1\",\"c3\"],\"refuting_ids\":[],\"refuting_note\":\"반박 이벤트는 찾았으나 없음. 다만 이를 뒷받침할 추가 이벤트(비정상 로그인, 다른 정찰·생성 행위)도 이 케이스에 없다.\"},{\"kind\":\"benign\",\"text\":\"담당자가 MFA로 인증한 뒤 승인된 협력·내부 계정과 테스트 AMI를 공유했다.\",\"supporting_ids\":[\"c2\"],\"refuting_ids\":[\"c3\"],\"refuting_note\":\"MFA 인증은 정상성의 직접 근거가 아니다(세션 이름·역할명도 근거로 쓰지 않음). 정상 공유임을 보여 주는 이벤트는 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"\\\"jrc\\\"가 조직이 승인한 계정(또는 유효한 계정 ID)인가?\",\"would_change_verdict\":true},{\"question\":\"ami-1111은 어떤 이미지이며 민감 데이터를 포함하는가? 누가 언제 만들었는가?\",\"would_change_verdict\":true},{\"question\":\"billing-report-role과 alex.meyer 세션이 평소 EC2 이미지 공유를 하는가? 203.0.113.147은 평소 쓰는 IP인가?\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후에 같은 세션이 AMI·스냅샷 생성이나 다른 공유 같은 행위를 했는가?\",\"would_change_verdict\":true},{\"question\":\"세션 creationDate 2019-01-01은 로그 결함인가, 실제 오래된 자격 증명인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::654478877669:assumed-role/billing-report-role/alex.meyer\",\"credential_type\":\"임시 자격 증명(STS, accessKeyId ASIA...), MFA 인증됨\",\"session_issuer_arn\":\"arn:aws:iam::654478877669:role/billing-report-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.147\",\"user_agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0\",\"count\":1,\"first_seen\":\"2025-10-16T05:05:47Z\",\"last_seen\":\"2025-10-16T05:05:47Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"640e7edc-23af-4fe1-aca5-24ff7cfa579d\"]},\"service_events\":[],\"high_risk_rationale\":\"AMI launchPermission 변경은 이미지를 다른 계정에 노출하는 행위라 반출 위험이 있다. 그러나 근거 이벤트가 1건뿐이고 대상 \\\"jrc\\\"의 정당성을 확인할 수 없어, 단일 행위만으로 suspicious로 판정하지 않았다(R08).\",\"negative_statements\":[{\"text\":\"이 케이스에서 같은 세션의 정찰·자격 증명 접근·AMI 또는 스냅샷 생성 이벤트와 실패한 호출(errorCode)은 찾지 못했다. 이벤트가 1건뿐이라 이는 정상의 근거가 아니다.\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\"],\"regions\":[\"mx-central-1\"],\"time_from\":\"2025-10-16T05:05:47Z\",\"time_to\":\"2025-10-16T05:05:47Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "7d76bb0e1ac2cbfc945de1707adcb3e72895c59581f9b10277dfb111d07ce3e4",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "c592ae456889e4eebccadadaea519a68a8a03d6866bf595539cae6c60a575032",
+    "started_at": "2026-11-07T09:48:51.309+00:00",
+    "ended_at": "2026-11-07T09:49:35.874+00:00",
+    "duration_ms": 41630,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 7759,
+      "cache_creation_input_tokens": 6289,
+      "cache_read_input_tokens": 21410
+    },
+    "total_cost_usd": 0.10489499999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 이벤트가 ModifyImageAttribute 1건뿐이다. 대상 \"jrc\"가 조직 내부·승인된 계정인지, ami-1111이 민감한 이미지인지, 이 역할·IP의 평소 행위가 무엇인지 알 수 없어 정상 공유와 데이터 반출을 구분할 수 없다. 앞뒤 행위(AMI 생성, 스냅샷 공유, 이후 외부 사용)도 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1537"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1537",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "640e7edc-23af-4fe1-aca5-24ff7cfa579d"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "billing-report-role을 맡은 세션(alex.meyer)이 203.0.113.147에서 브라우저 UA로 mx-central-1의 ami-1111 launchPermission에 사용자 ID \"jrc\"를 추가했고 호출이 성공했다(_return=true). 이 묶음에는 다른 이벤트가 없어 전후 맥락은 확인되지 않는다.",
+          "event_ids": [
+            "640e7edc-23af-4fe1-aca5-24ff7cfa579d"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "AMI ami-1111의 launchPermission에 userId \"jrc\"를 추가하는 변경 호출이 성공했다.",
+          "fields": [
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "eventName",
+              "value": "ModifyImageAttribute"
+            },
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "requestParameters.launchPermission.add.items[0].userId",
+              "value": "jrc"
+            },
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "responseElements._return",
+              "value": "true"
+            },
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "주체는 billing-report-role의 AssumedRole 세션이며 MFA 인증 상태다. 세션 생성 시각이 2019-01-01로 기록되어 이벤트 시각(2025-10-16)과 크게 어긋나고, principalId가 역할 접두사가 아닌 AIDA로 시작한다.",
+          "fields": [
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::654478877669:assumed-role/billing-report-role/alex.meyer"
+            },
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            },
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2019-01-01T00:00:00Z"
+            },
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "userIdentity.principalId",
+              "value": "AIDA24H4HWBR4W2BBIAPF"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "\"jrc\"는 12자리 AWS 계정 ID 형식이 아니고 내부 계정인지 알 수 없다. 외부 대상에 AMI를 공유했다면 데이터 반출 가능성이 있다. 청구 보고용 역할이 EC2 이미지를 공유하는 것도 역할 목적과 맞지 않아 보인다. 다만 이는 해석이며 이 케이스만으로 확정할 수 없다.",
+          "fields": [
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "requestParameters.launchPermission.add.items[0].userId",
+              "value": "jrc"
+            },
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "userIdentity.sessionContext.sessionIssuer.userName",
+              "value": "billing-report-role"
+            }
+          ],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "출처는 203.0.113.147이고 UA는 Windows Chrome/Edge 브라우저 문자열이다(1건, 2025-10-16T05:05:47Z). 서비스 호출(invokedBy)은 없다.",
+          "fields": [
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.147"
+            },
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "userAgent",
+              "value": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0"
+            },
+            {
+              "event_id": "640e7edc-23af-4fe1-aca5-24ff7cfa579d",
+              "path": "eventTime",
+              "value": "2025-10-16T05:05:47Z"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취했거나 오용한 역할 세션으로 AMI를 외부 계정에 공유해 이미지 데이터를 반출했다.",
+          "supporting_ids": [
+            "c1",
+            "c3"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "반박 이벤트는 찾았으나 없음. 다만 이를 뒷받침할 추가 이벤트(비정상 로그인, 다른 정찰·생성 행위)도 이 케이스에 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자가 MFA로 인증한 뒤 승인된 협력·내부 계정과 테스트 AMI를 공유했다.",
+          "supporting_ids": [
+            "c2"
+          ],
+          "refuting_ids": [
+            "c3"
+          ],
+          "refuting_note": "MFA 인증은 정상성의 직접 근거가 아니다(세션 이름·역할명도 근거로 쓰지 않음). 정상 공유임을 보여 주는 이벤트는 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "\"jrc\"가 조직이 승인한 계정(또는 유효한 계정 ID)인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "ami-1111은 어떤 이미지이며 민감 데이터를 포함하는가? 누가 언제 만들었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "billing-report-role과 alex.meyer 세션이 평소 EC2 이미지 공유를 하는가? 203.0.113.147은 평소 쓰는 IP인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후에 같은 세션이 AMI·스냅샷 생성이나 다른 공유 같은 행위를 했는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 creationDate 2019-01-01은 로그 결함인가, 실제 오래된 자격 증명인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::654478877669:assumed-role/billing-report-role/alex.meyer",
+        "credential_type": "임시 자격 증명(STS, accessKeyId ASIA...), MFA 인증됨",
+        "session_issuer_arn": "arn:aws:iam::654478877669:role/billing-report-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.147",
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+          "count": 1,
+          "first_seen": "2025-10-16T05:05:47Z",
+          "last_seen": "2025-10-16T05:05:47Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "640e7edc-23af-4fe1-aca5-24ff7cfa579d"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "AMI launchPermission 변경은 이미지를 다른 계정에 노출하는 행위라 반출 위험이 있다. 그러나 근거 이벤트가 1건뿐이고 대상 \"jrc\"의 정당성을 확인할 수 없어, 단일 행위만으로 suspicious로 판정하지 않았다(R08).",
+      "negative_statements": [
+        {
+          "text": "이 케이스에서 같은 세션의 정찰·자격 증명 접근·AMI 또는 스냅샷 생성 이벤트와 실패한 호출(errorCode)은 찾지 못했다. 이벤트가 1건뿐이라 이는 정상의 근거가 아니다.",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "mx-central-1"
+            ],
+            "time_from": "2025-10-16T05:05:47Z",
+            "time_to": "2025-10-16T05:05:47Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.53,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.44,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,444 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-b91b7a0d2f",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 1건뿐이라 대상 계정 621109890696이 조직 내부·협력 계정인지 알 수 없다. 해당 사용자의 평소 AMI 공유 이력, 앞뒤 행위(CreateImage, 로그인, 키 생성 등), 소스 IP 198.51.100.77의 정상 여부도 케이스에 없어 악성·정상 어느 쪽도 판단할 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1537"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1537",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "2d967442-8b01-4690-8212-957bd06aea3a"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 finley.brooks의 장기 액세스 키(AKIA...)로 198.51.100.77에서 Boto3(Windows) 클라이언트를 통해 ec2:ModifyImageAttribute를 호출해 ap-southeast-7의 AMI ami-de1fbcab6ccb03e6d launchPermission에 외부 계정 621109890696을 추가했다. 호출은 성공했다(_return=true). 이 묶음에는 다른 이벤트가 없다.",
+        "event_ids": [
+          "2d967442-8b01-4690-8212-957bd06aea3a"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "AMI의 launchPermission에 계정 ID 621109890696이 추가되었고, 이 계정은 기록 계정 359828280763과 다르다.",
+        "fields": [
+          {
+            "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+            "path": "requestParameters.launchPermission.add.items[0].userId",
+            "value": "621109890696"
+          },
+          {
+            "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+            "path": "recipientAccountId",
+            "value": "359828280763"
+          },
+          {
+            "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+            "path": "requestParameters.imageId",
+            "value": "ami-de1fbcab6ccb03e6d"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "호출은 성공했고 상태를 변경하는 호출이다.",
+        "fields": [
+          {
+            "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+            "path": "responseElements._return",
+            "value": "true"
+          },
+          {
+            "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "주체는 IAM 사용자의 장기 액세스 키이며 Boto3 스크립트 클라이언트에서 호출되었다.",
+        "fields": [
+          {
+            "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIASZNGJSJKKQMO2GGD"
+          },
+          {
+            "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+            "path": "userAgent",
+            "value": "Boto3/1.43.36 ... os/windows#10 ... lang/python#3.13.13"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "외부 계정과의 AMI 공유는 데이터 반출 경로가 될 수 있으나, 대상 계정의 소유·승인 여부를 알 수 없어 정상 공유와 구분되지 않는다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 자격 증명 또는 내부자가 AMI를 공격자 통제 계정 621109890696으로 공유해 이미지(데이터·자격 증명 포함 가능)를 반출했다.",
+        "supporting_event_ids": [
+          "2d967442-8b01-4690-8212-957bd06aea3a"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 이 케이스에서 악성을 반박하거나 입증하는 추가 이벤트가 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자가 조직의 다른 계정이나 협력사 계정에 정상 절차로 AMI를 공유했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 대상 계정이 승인된 계정이라는 근거 이벤트가 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 621109890696이 조직 소유 또는 승인된 협력 계정인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "finley.brooks가 평소 AMI를 만들고 공유하는가? 소스 IP 198.51.100.77과 Windows Boto3 환경이 평소 사용 환경과 일치하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후에 같은 키로 한 행위(CreateImage, 스냅샷 공유, 키 생성, 정찰)가 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "AMI ami-de1fbcab6ccb03e6d에 민감 데이터가 들어 있는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::359828280763:user/finley.brooks",
+      "credential_type": "장기 액세스 키 (AKIA...)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.77",
+        "user_agent": "Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36",
+        "count": 1,
+        "first_seen": "2025-10-13T18:10:32Z",
+        "last_seen": "2025-10-13T18:10:32Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "2d967442-8b01-4690-8212-957bd06aea3a"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "외부 계정에 AMI 실행 권한을 부여하는 행위는 이미지 내용 반출로 이어질 수 있어 고위험이다. 다만 대상 계정이 승인되었는지 알 수 없고 근거 이벤트가 1건뿐이라 suspicious로 확정하지 않았다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 해당 호출 외에 다른 이벤트(로그인, 키 생성, 이미지 생성, 정찰 호출, 실패 호출)가 없다. 정상 공유임을 보여 주는 이벤트도 없다.",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-7"
+          ],
+          "time_from": "2025-10-13T18:10:32Z",
+          "time_to": "2025-10-13T18:10:32Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 1건뿐이라 대상 계정 621109890696이 조직 내부·협력 계정인지 알 수 없다. 해당 사용자의 평소 AMI 공유 이력, 앞뒤 행위(CreateImage, 로그인, 키 생성 등), 소스 IP 198.51.100.77의 정상 여부도 케이스에 없어 악성·정상 어느 쪽도 판단할 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1537\"],\"technique_basis\":[{\"id\":\"T1537\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]}],\"evidence_event_ids\":[\"2d967442-8b01-4690-8212-957bd06aea3a\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 finley.brooks의 장기 액세스 키(AKIA...)로 198.51.100.77에서 Boto3(Windows) 클라이언트를 통해 ec2:ModifyImageAttribute를 호출해 ap-southeast-7의 AMI ami-de1fbcab6ccb03e6d launchPermission에 외부 계정 621109890696을 추가했다. 호출은 성공했다(_return=true). 이 묶음에는 다른 이벤트가 없다.\",\"event_ids\":[\"2d967442-8b01-4690-8212-957bd06aea3a\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"AMI의 launchPermission에 계정 ID 621109890696이 추가되었고, 이 계정은 기록 계정 359828280763과 다르다.\",\"fields\":[{\"event_id\":\"2d967442-8b01-4690-8212-957bd06aea3a\",\"path\":\"requestParameters.launchPermission.add.items[0].userId\",\"value\":\"621109890696\"},{\"event_id\":\"2d967442-8b01-4690-8212-957bd06aea3a\",\"path\":\"recipientAccountId\",\"value\":\"359828280763\"},{\"event_id\":\"2d967442-8b01-4690-8212-957bd06aea3a\",\"path\":\"requestParameters.imageId\",\"value\":\"ami-de1fbcab6ccb03e6d\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"호출은 성공했고 상태를 변경하는 호출이다.\",\"fields\":[{\"event_id\":\"2d967442-8b01-4690-8212-957bd06aea3a\",\"path\":\"responseElements._return\",\"value\":\"true\"},{\"event_id\":\"2d967442-8b01-4690-8212-957bd06aea3a\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"주체는 IAM 사용자의 장기 액세스 키이며 Boto3 스크립트 클라이언트에서 호출되었다.\",\"fields\":[{\"event_id\":\"2d967442-8b01-4690-8212-957bd06aea3a\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"2d967442-8b01-4690-8212-957bd06aea3a\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIASZNGJSJKKQMO2GGD\"},{\"event_id\":\"2d967442-8b01-4690-8212-957bd06aea3a\",\"path\":\"userAgent\",\"value\":\"Boto3/1.43.36 ... os/windows#10 ... lang/python#3.13.13\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"외부 계정과의 AMI 공유는 데이터 반출 경로가 될 수 있으나, 대상 계정의 소유·승인 여부를 알 수 없어 정상 공유와 구분되지 않는다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 자격 증명 또는 내부자가 AMI를 공격자 통제 계정 621109890696으로 공유해 이미지(데이터·자격 증명 포함 가능)를 반출했다.\",\"supporting_event_ids\":[\"2d967442-8b01-4690-8212-957bd06aea3a\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 이 케이스에서 악성을 반박하거나 입증하는 추가 이벤트가 없다.\"},{\"kind\":\"benign\",\"text\":\"담당자가 조직의 다른 계정이나 협력사 계정에 정상 절차로 AMI를 공유했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 대상 계정이 승인된 계정이라는 근거 이벤트가 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"계정 621109890696이 조직 소유 또는 승인된 협력 계정인가?\",\"would_change_verdict\":true},{\"question\":\"finley.brooks가 평소 AMI를 만들고 공유하는가? 소스 IP 198.51.100.77과 Windows Boto3 환경이 평소 사용 환경과 일치하는가?\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후에 같은 키로 한 행위(CreateImage, 스냅샷 공유, 키 생성, 정찰)가 있는가?\",\"would_change_verdict\":true},{\"question\":\"AMI ami-de1fbcab6ccb03e6d에 민감 데이터가 들어 있는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::359828280763:user/finley.brooks\",\"credential_type\":\"장기 액세스 키 (AKIA...)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.77\",\"user_agent\":\"Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36\",\"count\":1,\"first_seen\":\"2025-10-13T18:10:32Z\",\"last_seen\":\"2025-10-13T18:10:32Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"2d967442-8b01-4690-8212-957bd06aea3a\"]},\"service_events\":[],\"high_risk_rationale\":\"외부 계정에 AMI 실행 권한을 부여하는 행위는 이미지 내용 반출로 이어질 수 있어 고위험이다. 다만 대상 계정이 승인되었는지 알 수 없고 근거 이벤트가 1건뿐이라 suspicious로 확정하지 않았다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 해당 호출 외에 다른 이벤트(로그인, 키 생성, 이미지 생성, 정찰 호출, 실패 호출)가 없다. 정상 공유임을 보여 주는 이벤트도 없다.\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\"],\"regions\":[\"ap-southeast-7\"],\"time_from\":\"2025-10-13T18:10:32Z\",\"time_to\":\"2025-10-13T18:10:32Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "916e8e03ef19e24c5a737ed691023aae4415bea9d6ea6f6c5f3797a9f4cc506e",
+    "started_at": "2026-11-07T15:29:50.651+00:00",
+    "ended_at": "2026-11-07T15:30:13.851+00:00",
+    "duration_ms": 20590,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3184,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 15338
+    },
+    "total_cost_usd": 0.0333778,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 1건뿐이라 대상 계정 621109890696이 조직 내부·협력 계정인지 알 수 없다. 해당 사용자의 평소 AMI 공유 이력, 앞뒤 행위(CreateImage, 로그인, 키 생성 등), 소스 IP 198.51.100.77의 정상 여부도 케이스에 없어 악성·정상 어느 쪽도 판단할 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1537"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1537",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "2d967442-8b01-4690-8212-957bd06aea3a"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 finley.brooks의 장기 액세스 키(AKIA...)로 198.51.100.77에서 Boto3(Windows) 클라이언트를 통해 ec2:ModifyImageAttribute를 호출해 ap-southeast-7의 AMI ami-de1fbcab6ccb03e6d launchPermission에 외부 계정 621109890696을 추가했다. 호출은 성공했다(_return=true). 이 묶음에는 다른 이벤트가 없다.",
+          "event_ids": [
+            "2d967442-8b01-4690-8212-957bd06aea3a"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "AMI의 launchPermission에 계정 ID 621109890696이 추가되었고, 이 계정은 기록 계정 359828280763과 다르다.",
+          "fields": [
+            {
+              "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+              "path": "requestParameters.launchPermission.add.items[0].userId",
+              "value": "621109890696"
+            },
+            {
+              "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+              "path": "recipientAccountId",
+              "value": "359828280763"
+            },
+            {
+              "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+              "path": "requestParameters.imageId",
+              "value": "ami-de1fbcab6ccb03e6d"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "호출은 성공했고 상태를 변경하는 호출이다.",
+          "fields": [
+            {
+              "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+              "path": "responseElements._return",
+              "value": "true"
+            },
+            {
+              "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "주체는 IAM 사용자의 장기 액세스 키이며 Boto3 스크립트 클라이언트에서 호출되었다.",
+          "fields": [
+            {
+              "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIASZNGJSJKKQMO2GGD"
+            },
+            {
+              "event_id": "2d967442-8b01-4690-8212-957bd06aea3a",
+              "path": "userAgent",
+              "value": "Boto3/1.43.36 ... os/windows#10 ... lang/python#3.13.13"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "외부 계정과의 AMI 공유는 데이터 반출 경로가 될 수 있으나, 대상 계정의 소유·승인 여부를 알 수 없어 정상 공유와 구분되지 않는다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 자격 증명 또는 내부자가 AMI를 공격자 통제 계정 621109890696으로 공유해 이미지(데이터·자격 증명 포함 가능)를 반출했다.",
+          "supporting_event_ids": [
+            "2d967442-8b01-4690-8212-957bd06aea3a"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 이 케이스에서 악성을 반박하거나 입증하는 추가 이벤트가 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자가 조직의 다른 계정이나 협력사 계정에 정상 절차로 AMI를 공유했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 대상 계정이 승인된 계정이라는 근거 이벤트가 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 621109890696이 조직 소유 또는 승인된 협력 계정인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "finley.brooks가 평소 AMI를 만들고 공유하는가? 소스 IP 198.51.100.77과 Windows Boto3 환경이 평소 사용 환경과 일치하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후에 같은 키로 한 행위(CreateImage, 스냅샷 공유, 키 생성, 정찰)가 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "AMI ami-de1fbcab6ccb03e6d에 민감 데이터가 들어 있는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::359828280763:user/finley.brooks",
+        "credential_type": "장기 액세스 키 (AKIA...)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.77",
+          "user_agent": "Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36",
+          "count": 1,
+          "first_seen": "2025-10-13T18:10:32Z",
+          "last_seen": "2025-10-13T18:10:32Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "2d967442-8b01-4690-8212-957bd06aea3a"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "외부 계정에 AMI 실행 권한을 부여하는 행위는 이미지 내용 반출로 이어질 수 있어 고위험이다. 다만 대상 계정이 승인되었는지 알 수 없고 근거 이벤트가 1건뿐이라 suspicious로 확정하지 않았다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 해당 호출 외에 다른 이벤트(로그인, 키 생성, 이미지 생성, 정찰 호출, 실패 호출)가 없다. 정상 공유임을 보여 주는 이벤트도 없다.",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-7"
+            ],
+            "time_from": "2025-10-13T18:10:32Z",
+            "time_to": "2025-10-13T18:10:32Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.72,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.5,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

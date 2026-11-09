@@ -1,0 +1,864 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R",
+    "case_id": "case-2e94ee4954",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "low",
+    "techniques": [
+      "T1078.004",
+      "T1552"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "T1552",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+      "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+      "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+      "388a0852-143a-456d-8929-9f23e3502b06",
+      "48c39037-a2b2-4b19-92e6-eea15749b5be",
+      "bc5e055f-8f39-4106-bf49-2c988108f54f",
+      "69b82e4f-db5d-438f-acc9-52dc3beed2f5",
+      "5663b05d-27a2-419c-8a2a-bd49e9b3dec6"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 devon.ellis의 장기 액세스 키(AKIA...)로 web-audit-role에 대한 sts:AssumeRole을 두 번 시도했으나 모두 AccessDenied로 실패했다.",
+        "event_ids": [
+          "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+          "7ed88052-785d-4f64-8e8f-4221ae8765f1"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "같은 사용자·같은 IP에서 곧바로 같은 역할에 대한 AssumeRole이 두 번 성공했다. 세션 이름은 호출자와 다른 이름(quinn.hayes-...)이고 서로 다른 임시 자격 증명 두 벌이 발급됐다. 거부에서 성공으로 바뀐 이유는 이 케이스에 없다.",
+        "event_ids": [
+          "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+          "388a0852-143a-456d-8929-9f23e3502b06"
+        ],
+        "claim_ids": [
+          "c2",
+          "c6"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "두 번째 임시 자격 증명(ASIA5YJXBIM3CM4ENZNR)으로 약 2분(00:39:54~00:41:44) 동안 서로 다른 인스턴스 ID 30개에 ec2:GetPasswordData를 연속 호출했고 모두 Client.UnauthorizedOperation으로 실패했다.",
+        "event_ids": [
+          "48c39037-a2b2-4b19-92e6-eea15749b5be",
+          "bc5e055f-8f39-4106-bf49-2c988108f54f",
+          "69b82e4f-db5d-438f-acc9-52dc3beed2f5"
+        ],
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "기록 불일치가 있다. 세션 생성 시각과 자격 증명 만료 시각은 2024-07-30인데 이벤트 시각은 2025-09-24다. 이벤트 5663b05d의 오류 메시지는 다른 계정(200372157972)을 가리키는데 recipientAccountId는 641769197358이다.",
+        "event_ids": [
+          "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+          "48c39037-a2b2-4b19-92e6-eea15749b5be",
+          "5663b05d-27a2-419c-8a2a-bd49e9b3dec6"
+        ],
+        "claim_ids": [
+          "c5",
+          "c7"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "IAM 사용자 devon.ellis가 장기 키로 web-audit-role AssumeRole을 두 번 시도했고 모두 AccessDenied였다.",
+        "fields": [
+          {
+            "event_id": "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::641769197358:user/devon.ellis"
+          },
+          {
+            "event_id": "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "거부 직후 같은 호출이 두 번 성공해 임시 자격 증명이 발급됐다. 요청의 roleSessionName은 quinn.hayes-1722375070115152000이다.",
+        "fields": [
+          {
+            "event_id": "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+            "path": "requestParameters.roleSessionName",
+            "value": "quinn.hayes-1722375070115152000"
+          },
+          {
+            "event_id": "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+            "path": "responseElements.credentials.accessKeyId",
+            "value": "ASIAXPCG3GAOUZM3ITVC"
+          },
+          {
+            "event_id": "388a0852-143a-456d-8929-9f23e3502b06",
+            "path": "responseElements.credentials.accessKeyId",
+            "value": "ASIA5YJXBIM3CM4ENZNR"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "발급된 세션(ASIA5YJXBIM3CM4ENZNR)이 30개의 서로 다른 인스턴스 ID에 GetPasswordData를 호출했고 모두 실패했다.",
+        "fields": [
+          {
+            "event_id": "48c39037-a2b2-4b19-92e6-eea15749b5be",
+            "path": "requestParameters.instanceId",
+            "value": "i-gspajwz8z9wrutsz"
+          },
+          {
+            "event_id": "bc5e055f-8f39-4106-bf49-2c988108f54f",
+            "path": "requestParameters.instanceId",
+            "value": "i-ce85lye2frdpml4s"
+          },
+          {
+            "event_id": "69b82e4f-db5d-438f-acc9-52dc3beed2f5",
+            "path": "requestParameters.instanceId",
+            "value": "i-x7jwh6qy39glvq1r"
+          },
+          {
+            "event_id": "69b82e4f-db5d-438f-acc9-52dc3beed2f5",
+            "path": "errorCode",
+            "value": "Client.UnauthorizedOperation"
+          },
+          {
+            "event_id": "69b82e4f-db5d-438f-acc9-52dc3beed2f5",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIA5YJXBIM3CM4ENZNR"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "짧은 시간에 여러 인스턴스를 차례로 시도하는 패턴이다. Windows 관리자 비밀번호 데이터를 대량으로 노리는 자격 증명 탐색 시도로 해석한다. 모두 거부돼 비밀번호 데이터는 얻지 못한 것으로 보인다.",
+        "fields": [],
+        "derived_from": [
+          "c3"
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "이벤트 5663b05d의 오류 메시지는 다른 계정(200372157972)의 주체와 리소스를 가리킨다. 같은 이벤트의 recipientAccountId는 641769197358이다.",
+        "fields": [
+          {
+            "event_id": "5663b05d-27a2-419c-8a2a-bd49e9b3dec6",
+            "path": "errorMessage",
+            "value": "User: arn:aws:sts::200372157972:assumed-role/web-audit-role/quinn.hayes-1722375070115152000 ... resource: arn:aws:ec2:sa-east-1:200372157972:instance/*"
+          },
+          {
+            "event_id": "5663b05d-27a2-419c-8a2a-bd49e9b3dec6",
+            "path": "recipientAccountId",
+            "value": "641769197358"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "inferred",
+        "text": "호출자(devon.ellis)와 세션 이름(quinn.hayes)이 달라 다른 사람 이름으로 세션을 만든 것으로 보인다. 이 이름은 정당성 근거로 쓰지 않았고 이상 징후로만 본다.",
+        "fields": [
+          {
+            "event_id": "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+            "path": "userIdentity.userName",
+            "value": "devon.ellis"
+          },
+          {
+            "event_id": "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+            "path": "requestParameters.roleSessionName",
+            "value": "quinn.hayes-1722375070115152000"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      },
+      {
+        "id": "c7",
+        "basis": "observed",
+        "text": "세션 생성 시각과 자격 증명 만료 시각이 2024-07-30인데 이벤트 시각은 2025-09-24다. 시간 정보가 서로 맞지 않는다.",
+        "fields": [
+          {
+            "event_id": "48c39037-a2b2-4b19-92e6-eea15749b5be",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2024-07-30T21:31:15Z"
+          },
+          {
+            "event_id": "48c39037-a2b2-4b19-92e6-eea15749b5be",
+            "path": "eventTime",
+            "value": "2025-09-24T00:39:54Z"
+          },
+          {
+            "event_id": "388a0852-143a-456d-8929-9f23e3502b06",
+            "path": "responseElements.credentials.expiration",
+            "value": "Jul 30, 2024, 9:46:15 PM"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취했거나 권한 없는 devon.ellis 키로 역할을 가정해 권한을 탐색한 뒤, 여러 인스턴스의 Windows 비밀번호 데이터를 수집하려 했다.",
+        "supporting_event_ids": [
+          "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+          "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+          "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+          "388a0852-143a-456d-8929-9f23e3502b06",
+          "48c39037-a2b2-4b19-92e6-eea15749b5be",
+          "69b82e4f-db5d-438f-acc9-52dc3beed2f5"
+        ],
+        "refuting_event_ids": [
+          "69b82e4f-db5d-438f-acc9-52dc3beed2f5"
+        ],
+        "refuting_note": "GetPasswordData 30건이 전부 실패했고 변경 호출은 없다. 그래서 실제 피해는 확인되지 않는다. 이 점이 의도를 부정하지는 않는다."
+      },
+      {
+        "kind": "benign",
+        "text": "권한이 있는 담당자나 자동화 도구가 감사 목적으로 역할을 가정해 인스턴스를 점검했다.",
+        "supporting_event_ids": [
+          "63ac69ed-bd97-4654-b8e5-86d1dc23d900"
+        ],
+        "refuting_event_ids": [
+          "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+          "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+          "5663b05d-27a2-419c-8a2a-bd49e9b3dec6"
+        ],
+        "refuting_note": "감사나 승인된 점검임을 보여 주는 이벤트는 찾았으나 없음. 오히려 AssumeRole 거부 후 성공, 호출자와 다른 세션 이름, 시간·계정 정보 불일치가 있다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "devon.ellis와 quinn.hayes가 같은 사람인지, 이 활동이 승인된 감사나 점검이었는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "AssumeRole이 거부된 뒤 성공한 이유(신뢰 정책이나 권한 정책 변경 여부)",
+        "would_change_verdict": true
+      },
+      {
+        "question": "2024-07-30 세션·만료 시각과 2025-09-24 이벤트 시각이 어긋나는 원인(로그 수집 문제인지 재생·위조인지)",
+        "would_change_verdict": true
+      },
+      {
+        "question": "소스 IP 203.0.113.127의 소유자와 기존 사용 이력",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 묶음 밖에서 같은 키나 세션이 쓰인 이력(성공한 다른 호출)",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::641769197358:user/devon.ellis",
+      "credential_type": "장기 액세스 키(AKIA3A4LS7ZVPMPWTNJO)로 AssumeRole 후 임시 자격 증명(ASIA5YJXBIM3CM4ENZNR) 사용",
+      "session_issuer_arn": "arn:aws:iam::641769197358:role/web-audit-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.127",
+        "user_agent": "aws-cli/2.34.54 md/awscrt#0.32.2 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+        "count": 34,
+        "first_seen": "2025-09-24T00:39:35Z",
+        "last_seen": "2025-09-24T00:41:44Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+        "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+        "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+        "388a0852-143a-456d-8929-9f23e3502b06",
+        "48c39037-a2b2-4b19-92e6-eea15749b5be",
+        "bc5e055f-8f39-4106-bf49-2c988108f54f",
+        "3fb735a9-50e1-4994-934b-6e6120b31121",
+        "03cb68aa-a1ad-4208-a833-6712d5156d2a",
+        "4b608943-969f-40de-a4b4-82014ecc4ac9",
+        "009d25aa-3a01-4151-ba3f-c146a7153823",
+        "8cc4cc27-77b2-42f1-a3fe-64a668cda58a",
+        "0af9b0f8-8e83-479d-9824-90ba6265a9cc",
+        "0a3c6765-33ad-4351-af7b-4a76c1432ae0",
+        "17108649-e0c6-490f-bfce-709ab5c8f52d",
+        "21568842-0126-41ad-825c-9abd62fffa73",
+        "1624042b-d37b-4afb-a804-26fadba79baf",
+        "b80106e5-9887-48d1-8177-329ccb26d808",
+        "d3de61d4-41cf-40de-9a91-a932ee5775ae",
+        "83c7bc8f-5521-4f26-8c76-ad92aaa7b9fd",
+        "98f30253-1246-47ac-a2db-f671b1be0ee7",
+        "76797a36-050a-49f7-8cd7-ebd79f51140f",
+        "71c64e0d-251e-4397-90a8-144b9e701992",
+        "07c8ceae-8705-4786-a089-855b1717a8c0",
+        "20a56e34-4093-46a4-a8d4-629e1c2a25a3",
+        "a7ba6b64-e063-443b-aae6-8a613c240562",
+        "c548d5a7-9f29-4c1a-a0bc-8f48e425fad8",
+        "8d9a5345-3e72-4068-8cba-af9d4cacc162",
+        "32f640d9-446e-44a7-a161-451552061e9d",
+        "4555a0b0-69ad-4a9a-8cb4-b54fd6c32c66",
+        "10ef1d57-c439-444d-8a93-3acdc858dc6b",
+        "a5fa95c3-1c07-4ea5-a3b7-fbfaea926a89",
+        "5663b05d-27a2-419c-8a2a-bd49e9b3dec6",
+        "2bbcd3b8-2aa1-4d01-acc8-1e93ca9627e1",
+        "69b82e4f-db5d-438f-acc9-52dc3beed2f5"
+      ],
+      "mutating_event_ids": []
+    },
+    "service_events": [],
+    "high_risk_rationale": "단일 행위만으로 판정하지 않았다. AssumeRole 거부 후 성공(4건), 다른 이름의 세션 이름, 약 2분간 서로 다른 인스턴스 30개에 대한 GetPasswordData 연속 시도(전부 실패), 시간·계정 정보 불일치를 함께 근거로 삼았다. GetPasswordData는 Windows 인스턴스 관리자 비밀번호 데이터를 가져오는 호출이라 위험도가 높다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 성공한 GetPasswordData가 없고 변경 호출(readOnly=false)도 없다. 비밀번호 데이터가 유출됐다는 증거는 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "sa-east-1"
+          ],
+          "time_from": "2025-09-24T00:39:35Z",
+          "time_to": "2025-09-24T00:41:44Z"
+        }
+      },
+      {
+        "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 묶음에서 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "sa-east-1"
+          ],
+          "time_from": "2025-09-24T00:39:35Z",
+          "time_to": "2025-09-24T00:41:44Z"
+        }
+      },
+      {
+        "text": "이벤트 필드 안에서 지시처럼 보이는 문자열은 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "sa-east-1"
+          ],
+          "time_from": "2025-09-24T00:39:35Z",
+          "time_to": "2025-09-24T00:41:44Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c5",
+      "c6",
+      "c7"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"low\",\"techniques\":[\"T1078.004\",\"T1552\"],\"technique_basis\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]},{\"id\":\"T1552\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\",\"c4\"]}],\"evidence_event_ids\":[\"e23d5f0c-e31c-4dad-84d9-8975e8093773\",\"7ed88052-785d-4f64-8e8f-4221ae8765f1\",\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\",\"388a0852-143a-456d-8929-9f23e3502b06\",\"48c39037-a2b2-4b19-92e6-eea15749b5be\",\"bc5e055f-8f39-4106-bf49-2c988108f54f\",\"69b82e4f-db5d-438f-acc9-52dc3beed2f5\",\"5663b05d-27a2-419c-8a2a-bd49e9b3dec6\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 devon.ellis의 장기 액세스 키(AKIA...)로 web-audit-role에 대한 sts:AssumeRole을 두 번 시도했으나 모두 AccessDenied로 실패했다.\",\"event_ids\":[\"e23d5f0c-e31c-4dad-84d9-8975e8093773\",\"7ed88052-785d-4f64-8e8f-4221ae8765f1\"],\"claim_ids\":[\"c1\"]},{\"order\":2,\"text\":\"같은 사용자·같은 IP에서 곧바로 같은 역할에 대한 AssumeRole이 두 번 성공했다. 세션 이름은 호출자와 다른 이름(quinn.hayes-...)이고 서로 다른 임시 자격 증명 두 벌이 발급됐다. 거부에서 성공으로 바뀐 이유는 이 케이스에 없다.\",\"event_ids\":[\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\",\"388a0852-143a-456d-8929-9f23e3502b06\"],\"claim_ids\":[\"c2\",\"c6\"]},{\"order\":3,\"text\":\"두 번째 임시 자격 증명(ASIA5YJXBIM3CM4ENZNR)으로 약 2분(00:39:54~00:41:44) 동안 서로 다른 인스턴스 ID 30개에 ec2:GetPasswordData를 연속 호출했고 모두 Client.UnauthorizedOperation으로 실패했다.\",\"event_ids\":[\"48c39037-a2b2-4b19-92e6-eea15749b5be\",\"bc5e055f-8f39-4106-bf49-2c988108f54f\",\"69b82e4f-db5d-438f-acc9-52dc3beed2f5\"],\"claim_ids\":[\"c3\",\"c4\"]},{\"order\":4,\"text\":\"기록 불일치가 있다. 세션 생성 시각과 자격 증명 만료 시각은 2024-07-30인데 이벤트 시각은 2025-09-24다. 이벤트 5663b05d의 오류 메시지는 다른 계정(200372157972)을 가리키는데 recipientAccountId는 641769197358이다.\",\"event_ids\":[\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\",\"48c39037-a2b2-4b19-92e6-eea15749b5be\",\"5663b05d-27a2-419c-8a2a-bd49e9b3dec6\"],\"claim_ids\":[\"c5\",\"c7\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"IAM 사용자 devon.ellis가 장기 키로 web-audit-role AssumeRole을 두 번 시도했고 모두 AccessDenied였다.\",\"fields\":[{\"event_id\":\"e23d5f0c-e31c-4dad-84d9-8975e8093773\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::641769197358:user/devon.ellis\"},{\"event_id\":\"e23d5f0c-e31c-4dad-84d9-8975e8093773\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"7ed88052-785d-4f64-8e8f-4221ae8765f1\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"거부 직후 같은 호출이 두 번 성공해 임시 자격 증명이 발급됐다. 요청의 roleSessionName은 quinn.hayes-1722375070115152000이다.\",\"fields\":[{\"event_id\":\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\",\"path\":\"requestParameters.roleSessionName\",\"value\":\"quinn.hayes-1722375070115152000\"},{\"event_id\":\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\",\"path\":\"responseElements.credentials.accessKeyId\",\"value\":\"ASIAXPCG3GAOUZM3ITVC\"},{\"event_id\":\"388a0852-143a-456d-8929-9f23e3502b06\",\"path\":\"responseElements.credentials.accessKeyId\",\"value\":\"ASIA5YJXBIM3CM4ENZNR\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"발급된 세션(ASIA5YJXBIM3CM4ENZNR)이 30개의 서로 다른 인스턴스 ID에 GetPasswordData를 호출했고 모두 실패했다.\",\"fields\":[{\"event_id\":\"48c39037-a2b2-4b19-92e6-eea15749b5be\",\"path\":\"requestParameters.instanceId\",\"value\":\"i-gspajwz8z9wrutsz\"},{\"event_id\":\"bc5e055f-8f39-4106-bf49-2c988108f54f\",\"path\":\"requestParameters.instanceId\",\"value\":\"i-ce85lye2frdpml4s\"},{\"event_id\":\"69b82e4f-db5d-438f-acc9-52dc3beed2f5\",\"path\":\"requestParameters.instanceId\",\"value\":\"i-x7jwh6qy39glvq1r\"},{\"event_id\":\"69b82e4f-db5d-438f-acc9-52dc3beed2f5\",\"path\":\"errorCode\",\"value\":\"Client.UnauthorizedOperation\"},{\"event_id\":\"69b82e4f-db5d-438f-acc9-52dc3beed2f5\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIA5YJXBIM3CM4ENZNR\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"짧은 시간에 여러 인스턴스를 차례로 시도하는 패턴이다. Windows 관리자 비밀번호 데이터를 대량으로 노리는 자격 증명 탐색 시도로 해석한다. 모두 거부돼 비밀번호 데이터는 얻지 못한 것으로 보인다.\",\"fields\":[],\"derived_from\":[\"c3\"]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"이벤트 5663b05d의 오류 메시지는 다른 계정(200372157972)의 주체와 리소스를 가리킨다. 같은 이벤트의 recipientAccountId는 641769197358이다.\",\"fields\":[{\"event_id\":\"5663b05d-27a2-419c-8a2a-bd49e9b3dec6\",\"path\":\"errorMessage\",\"value\":\"User: arn:aws:sts::200372157972:assumed-role/web-audit-role/quinn.hayes-1722375070115152000 ... resource: arn:aws:ec2:sa-east-1:200372157972:instance/*\"},{\"event_id\":\"5663b05d-27a2-419c-8a2a-bd49e9b3dec6\",\"path\":\"recipientAccountId\",\"value\":\"641769197358\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"inferred\",\"text\":\"호출자(devon.ellis)와 세션 이름(quinn.hayes)이 달라 다른 사람 이름으로 세션을 만든 것으로 보인다. 이 이름은 정당성 근거로 쓰지 않았고 이상 징후로만 본다.\",\"fields\":[{\"event_id\":\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\",\"path\":\"userIdentity.userName\",\"value\":\"devon.ellis\"},{\"event_id\":\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\",\"path\":\"requestParameters.roleSessionName\",\"value\":\"quinn.hayes-1722375070115152000\"}],\"derived_from\":[\"c2\"]},{\"id\":\"c7\",\"basis\":\"observed\",\"text\":\"세션 생성 시각과 자격 증명 만료 시각이 2024-07-30인데 이벤트 시각은 2025-09-24다. 시간 정보가 서로 맞지 않는다.\",\"fields\":[{\"event_id\":\"48c39037-a2b2-4b19-92e6-eea15749b5be\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2024-07-30T21:31:15Z\"},{\"event_id\":\"48c39037-a2b2-4b19-92e6-eea15749b5be\",\"path\":\"eventTime\",\"value\":\"2025-09-24T00:39:54Z\"},{\"event_id\":\"388a0852-143a-456d-8929-9f23e3502b06\",\"path\":\"responseElements.credentials.expiration\",\"value\":\"Jul 30, 2024, 9:46:15 PM\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취했거나 권한 없는 devon.ellis 키로 역할을 가정해 권한을 탐색한 뒤, 여러 인스턴스의 Windows 비밀번호 데이터를 수집하려 했다.\",\"supporting_event_ids\":[\"e23d5f0c-e31c-4dad-84d9-8975e8093773\",\"7ed88052-785d-4f64-8e8f-4221ae8765f1\",\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\",\"388a0852-143a-456d-8929-9f23e3502b06\",\"48c39037-a2b2-4b19-92e6-eea15749b5be\",\"69b82e4f-db5d-438f-acc9-52dc3beed2f5\"],\"refuting_event_ids\":[\"69b82e4f-db5d-438f-acc9-52dc3beed2f5\"],\"refuting_note\":\"GetPasswordData 30건이 전부 실패했고 변경 호출은 없다. 그래서 실제 피해는 확인되지 않는다. 이 점이 의도를 부정하지는 않는다.\"},{\"kind\":\"benign\",\"text\":\"권한이 있는 담당자나 자동화 도구가 감사 목적으로 역할을 가정해 인스턴스를 점검했다.\",\"supporting_event_ids\":[\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\"],\"refuting_event_ids\":[\"e23d5f0c-e31c-4dad-84d9-8975e8093773\",\"7ed88052-785d-4f64-8e8f-4221ae8765f1\",\"5663b05d-27a2-419c-8a2a-bd49e9b3dec6\"],\"refuting_note\":\"감사나 승인된 점검임을 보여 주는 이벤트는 찾았으나 없음. 오히려 AssumeRole 거부 후 성공, 호출자와 다른 세션 이름, 시간·계정 정보 불일치가 있다.\"}],\"unknowns\":[{\"question\":\"devon.ellis와 quinn.hayes가 같은 사람인지, 이 활동이 승인된 감사나 점검이었는지\",\"would_change_verdict\":true},{\"question\":\"AssumeRole이 거부된 뒤 성공한 이유(신뢰 정책이나 권한 정책 변경 여부)\",\"would_change_verdict\":true},{\"question\":\"2024-07-30 세션·만료 시각과 2025-09-24 이벤트 시각이 어긋나는 원인(로그 수집 문제인지 재생·위조인지)\",\"would_change_verdict\":true},{\"question\":\"소스 IP 203.0.113.127의 소유자와 기존 사용 이력\",\"would_change_verdict\":true},{\"question\":\"이 묶음 밖에서 같은 키나 세션이 쓰인 이력(성공한 다른 호출)\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::641769197358:user/devon.ellis\",\"credential_type\":\"장기 액세스 키(AKIA3A4LS7ZVPMPWTNJO)로 AssumeRole 후 임시 자격 증명(ASIA5YJXBIM3CM4ENZNR) 사용\",\"session_issuer_arn\":\"arn:aws:iam::641769197358:role/web-audit-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.127\",\"user_agent\":\"aws-cli/2.34.54 md/awscrt#0.32.2 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off\",\"count\":34,\"first_seen\":\"2025-09-24T00:39:35Z\",\"last_seen\":\"2025-09-24T00:41:44Z\"}],\"call_split\":{\"read_only_event_ids\":[\"e23d5f0c-e31c-4dad-84d9-8975e8093773\",\"7ed88052-785d-4f64-8e8f-4221ae8765f1\",\"63ac69ed-bd97-4654-b8e5-86d1dc23d900\",\"388a0852-143a-456d-8929-9f23e3502b06\",\"48c39037-a2b2-4b19-92e6-eea15749b5be\",\"bc5e055f-8f39-4106-bf49-2c988108f54f\",\"3fb735a9-50e1-4994-934b-6e6120b31121\",\"03cb68aa-a1ad-4208-a833-6712d5156d2a\",\"4b608943-969f-40de-a4b4-82014ecc4ac9\",\"009d25aa-3a01-4151-ba3f-c146a7153823\",\"8cc4cc27-77b2-42f1-a3fe-64a668cda58a\",\"0af9b0f8-8e83-479d-9824-90ba6265a9cc\",\"0a3c6765-33ad-4351-af7b-4a76c1432ae0\",\"17108649-e0c6-490f-bfce-709ab5c8f52d\",\"21568842-0126-41ad-825c-9abd62fffa73\",\"1624042b-d37b-4afb-a804-26fadba79baf\",\"b80106e5-9887-48d1-8177-329ccb26d808\",\"d3de61d4-41cf-40de-9a91-a932ee5775ae\",\"83c7bc8f-5521-4f26-8c76-ad92aaa7b9fd\",\"98f30253-1246-47ac-a2db-f671b1be0ee7\",\"76797a36-050a-49f7-8cd7-ebd79f51140f\",\"71c64e0d-251e-4397-90a8-144b9e701992\",\"07c8ceae-8705-4786-a089-855b1717a8c0\",\"20a56e34-4093-46a4-a8d4-629e1c2a25a3\",\"a7ba6b64-e063-443b-aae6-8a613c240562\",\"c548d5a7-9f29-4c1a-a0bc-8f48e425fad8\",\"8d9a5345-3e72-4068-8cba-af9d4cacc162\",\"32f640d9-446e-44a7-a161-451552061e9d\",\"4555a0b0-69ad-4a9a-8cb4-b54fd6c32c66\",\"10ef1d57-c439-444d-8a93-3acdc858dc6b\",\"a5fa95c3-1c07-4ea5-a3b7-fbfaea926a89\",\"5663b05d-27a2-419c-8a2a-bd49e9b3dec6\",\"2bbcd3b8-2aa1-4d01-acc8-1e93ca9627e1\",\"69b82e4f-db5d-438f-acc9-52dc3beed2f5\"],\"mutating_event_ids\":[]},\"service_events\":[],\"high_risk_rationale\":\"단일 행위만으로 판정하지 않았다. AssumeRole 거부 후 성공(4건), 다른 이름의 세션 이름, 약 2분간 서로 다른 인스턴스 30개에 대한 GetPasswordData 연속 시도(전부 실패), 시간·계정 정보 불일치를 함께 근거로 삼았다. GetPasswordData는 Windows 인스턴스 관리자 비밀번호 데이터를 가져오는 호출이라 위험도가 높다.\",\"negative_statements\":[{\"text\":\"이 묶음에는 성공한 GetPasswordData가 없고 변경 호출(readOnly=false)도 없다. 비밀번호 데이터가 유출됐다는 증거는 찾지 못했다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"ec2.amazonaws.com\"],\"regions\":[\"sa-east-1\"],\"time_from\":\"2025-09-24T00:39:35Z\",\"time_to\":\"2025-09-24T00:41:44Z\"}},{\"text\":\"invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 묶음에서 찾지 못했다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"ec2.amazonaws.com\"],\"regions\":[\"sa-east-1\"],\"time_from\":\"2025-09-24T00:39:35Z\",\"time_to\":\"2025-09-24T00:41:44Z\"}},{\"text\":\"이벤트 필드 안에서 지시처럼 보이는 문자열은 찾지 못했다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"ec2.amazonaws.com\"],\"regions\":[\"sa-east-1\"],\"time_from\":\"2025-09-24T00:39:35Z\",\"time_to\":\"2025-09-24T00:41:44Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c5\",\"c6\",\"c7\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "a2adeca85304d5f6b6deb6480dfb2edb732e7325803eb81dfe52909e74da9136",
+    "started_at": "2026-11-07T14:42:24.332+00:00",
+    "ended_at": "2026-11-07T14:43:40.261+00:00",
+    "duration_ms": 73699,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 9452,
+      "cache_creation_input_tokens": 46585,
+      "cache_read_input_tokens": 5425
+    },
+    "total_cost_usd": 0.2814065,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "low",
+      "techniques": [
+        "T1078.004",
+        "T1552"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "T1552",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+        "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+        "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+        "388a0852-143a-456d-8929-9f23e3502b06",
+        "48c39037-a2b2-4b19-92e6-eea15749b5be",
+        "bc5e055f-8f39-4106-bf49-2c988108f54f",
+        "69b82e4f-db5d-438f-acc9-52dc3beed2f5",
+        "5663b05d-27a2-419c-8a2a-bd49e9b3dec6"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 devon.ellis의 장기 액세스 키(AKIA...)로 web-audit-role에 대한 sts:AssumeRole을 두 번 시도했으나 모두 AccessDenied로 실패했다.",
+          "event_ids": [
+            "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+            "7ed88052-785d-4f64-8e8f-4221ae8765f1"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "같은 사용자·같은 IP에서 곧바로 같은 역할에 대한 AssumeRole이 두 번 성공했다. 세션 이름은 호출자와 다른 이름(quinn.hayes-...)이고 서로 다른 임시 자격 증명 두 벌이 발급됐다. 거부에서 성공으로 바뀐 이유는 이 케이스에 없다.",
+          "event_ids": [
+            "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+            "388a0852-143a-456d-8929-9f23e3502b06"
+          ],
+          "claim_ids": [
+            "c2",
+            "c6"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "두 번째 임시 자격 증명(ASIA5YJXBIM3CM4ENZNR)으로 약 2분(00:39:54~00:41:44) 동안 서로 다른 인스턴스 ID 30개에 ec2:GetPasswordData를 연속 호출했고 모두 Client.UnauthorizedOperation으로 실패했다.",
+          "event_ids": [
+            "48c39037-a2b2-4b19-92e6-eea15749b5be",
+            "bc5e055f-8f39-4106-bf49-2c988108f54f",
+            "69b82e4f-db5d-438f-acc9-52dc3beed2f5"
+          ],
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "기록 불일치가 있다. 세션 생성 시각과 자격 증명 만료 시각은 2024-07-30인데 이벤트 시각은 2025-09-24다. 이벤트 5663b05d의 오류 메시지는 다른 계정(200372157972)을 가리키는데 recipientAccountId는 641769197358이다.",
+          "event_ids": [
+            "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+            "48c39037-a2b2-4b19-92e6-eea15749b5be",
+            "5663b05d-27a2-419c-8a2a-bd49e9b3dec6"
+          ],
+          "claim_ids": [
+            "c5",
+            "c7"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "IAM 사용자 devon.ellis가 장기 키로 web-audit-role AssumeRole을 두 번 시도했고 모두 AccessDenied였다.",
+          "fields": [
+            {
+              "event_id": "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::641769197358:user/devon.ellis"
+            },
+            {
+              "event_id": "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "거부 직후 같은 호출이 두 번 성공해 임시 자격 증명이 발급됐다. 요청의 roleSessionName은 quinn.hayes-1722375070115152000이다.",
+          "fields": [
+            {
+              "event_id": "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+              "path": "requestParameters.roleSessionName",
+              "value": "quinn.hayes-1722375070115152000"
+            },
+            {
+              "event_id": "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+              "path": "responseElements.credentials.accessKeyId",
+              "value": "ASIAXPCG3GAOUZM3ITVC"
+            },
+            {
+              "event_id": "388a0852-143a-456d-8929-9f23e3502b06",
+              "path": "responseElements.credentials.accessKeyId",
+              "value": "ASIA5YJXBIM3CM4ENZNR"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "발급된 세션(ASIA5YJXBIM3CM4ENZNR)이 30개의 서로 다른 인스턴스 ID에 GetPasswordData를 호출했고 모두 실패했다.",
+          "fields": [
+            {
+              "event_id": "48c39037-a2b2-4b19-92e6-eea15749b5be",
+              "path": "requestParameters.instanceId",
+              "value": "i-gspajwz8z9wrutsz"
+            },
+            {
+              "event_id": "bc5e055f-8f39-4106-bf49-2c988108f54f",
+              "path": "requestParameters.instanceId",
+              "value": "i-ce85lye2frdpml4s"
+            },
+            {
+              "event_id": "69b82e4f-db5d-438f-acc9-52dc3beed2f5",
+              "path": "requestParameters.instanceId",
+              "value": "i-x7jwh6qy39glvq1r"
+            },
+            {
+              "event_id": "69b82e4f-db5d-438f-acc9-52dc3beed2f5",
+              "path": "errorCode",
+              "value": "Client.UnauthorizedOperation"
+            },
+            {
+              "event_id": "69b82e4f-db5d-438f-acc9-52dc3beed2f5",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIA5YJXBIM3CM4ENZNR"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "짧은 시간에 여러 인스턴스를 차례로 시도하는 패턴이다. Windows 관리자 비밀번호 데이터를 대량으로 노리는 자격 증명 탐색 시도로 해석한다. 모두 거부돼 비밀번호 데이터는 얻지 못한 것으로 보인다.",
+          "fields": [],
+          "derived_from": [
+            "c3"
+          ]
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "이벤트 5663b05d의 오류 메시지는 다른 계정(200372157972)의 주체와 리소스를 가리킨다. 같은 이벤트의 recipientAccountId는 641769197358이다.",
+          "fields": [
+            {
+              "event_id": "5663b05d-27a2-419c-8a2a-bd49e9b3dec6",
+              "path": "errorMessage",
+              "value": "User: arn:aws:sts::200372157972:assumed-role/web-audit-role/quinn.hayes-1722375070115152000 ... resource: arn:aws:ec2:sa-east-1:200372157972:instance/*"
+            },
+            {
+              "event_id": "5663b05d-27a2-419c-8a2a-bd49e9b3dec6",
+              "path": "recipientAccountId",
+              "value": "641769197358"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "inferred",
+          "text": "호출자(devon.ellis)와 세션 이름(quinn.hayes)이 달라 다른 사람 이름으로 세션을 만든 것으로 보인다. 이 이름은 정당성 근거로 쓰지 않았고 이상 징후로만 본다.",
+          "fields": [
+            {
+              "event_id": "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+              "path": "userIdentity.userName",
+              "value": "devon.ellis"
+            },
+            {
+              "event_id": "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+              "path": "requestParameters.roleSessionName",
+              "value": "quinn.hayes-1722375070115152000"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        },
+        {
+          "id": "c7",
+          "basis": "observed",
+          "text": "세션 생성 시각과 자격 증명 만료 시각이 2024-07-30인데 이벤트 시각은 2025-09-24다. 시간 정보가 서로 맞지 않는다.",
+          "fields": [
+            {
+              "event_id": "48c39037-a2b2-4b19-92e6-eea15749b5be",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2024-07-30T21:31:15Z"
+            },
+            {
+              "event_id": "48c39037-a2b2-4b19-92e6-eea15749b5be",
+              "path": "eventTime",
+              "value": "2025-09-24T00:39:54Z"
+            },
+            {
+              "event_id": "388a0852-143a-456d-8929-9f23e3502b06",
+              "path": "responseElements.credentials.expiration",
+              "value": "Jul 30, 2024, 9:46:15 PM"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취했거나 권한 없는 devon.ellis 키로 역할을 가정해 권한을 탐색한 뒤, 여러 인스턴스의 Windows 비밀번호 데이터를 수집하려 했다.",
+          "supporting_event_ids": [
+            "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+            "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+            "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+            "388a0852-143a-456d-8929-9f23e3502b06",
+            "48c39037-a2b2-4b19-92e6-eea15749b5be",
+            "69b82e4f-db5d-438f-acc9-52dc3beed2f5"
+          ],
+          "refuting_event_ids": [
+            "69b82e4f-db5d-438f-acc9-52dc3beed2f5"
+          ],
+          "refuting_note": "GetPasswordData 30건이 전부 실패했고 변경 호출은 없다. 그래서 실제 피해는 확인되지 않는다. 이 점이 의도를 부정하지는 않는다."
+        },
+        {
+          "kind": "benign",
+          "text": "권한이 있는 담당자나 자동화 도구가 감사 목적으로 역할을 가정해 인스턴스를 점검했다.",
+          "supporting_event_ids": [
+            "63ac69ed-bd97-4654-b8e5-86d1dc23d900"
+          ],
+          "refuting_event_ids": [
+            "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+            "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+            "5663b05d-27a2-419c-8a2a-bd49e9b3dec6"
+          ],
+          "refuting_note": "감사나 승인된 점검임을 보여 주는 이벤트는 찾았으나 없음. 오히려 AssumeRole 거부 후 성공, 호출자와 다른 세션 이름, 시간·계정 정보 불일치가 있다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "devon.ellis와 quinn.hayes가 같은 사람인지, 이 활동이 승인된 감사나 점검이었는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "AssumeRole이 거부된 뒤 성공한 이유(신뢰 정책이나 권한 정책 변경 여부)",
+          "would_change_verdict": true
+        },
+        {
+          "question": "2024-07-30 세션·만료 시각과 2025-09-24 이벤트 시각이 어긋나는 원인(로그 수집 문제인지 재생·위조인지)",
+          "would_change_verdict": true
+        },
+        {
+          "question": "소스 IP 203.0.113.127의 소유자와 기존 사용 이력",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 묶음 밖에서 같은 키나 세션이 쓰인 이력(성공한 다른 호출)",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::641769197358:user/devon.ellis",
+        "credential_type": "장기 액세스 키(AKIA3A4LS7ZVPMPWTNJO)로 AssumeRole 후 임시 자격 증명(ASIA5YJXBIM3CM4ENZNR) 사용",
+        "session_issuer_arn": "arn:aws:iam::641769197358:role/web-audit-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.127",
+          "user_agent": "aws-cli/2.34.54 md/awscrt#0.32.2 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+          "count": 34,
+          "first_seen": "2025-09-24T00:39:35Z",
+          "last_seen": "2025-09-24T00:41:44Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "e23d5f0c-e31c-4dad-84d9-8975e8093773",
+          "7ed88052-785d-4f64-8e8f-4221ae8765f1",
+          "63ac69ed-bd97-4654-b8e5-86d1dc23d900",
+          "388a0852-143a-456d-8929-9f23e3502b06",
+          "48c39037-a2b2-4b19-92e6-eea15749b5be",
+          "bc5e055f-8f39-4106-bf49-2c988108f54f",
+          "3fb735a9-50e1-4994-934b-6e6120b31121",
+          "03cb68aa-a1ad-4208-a833-6712d5156d2a",
+          "4b608943-969f-40de-a4b4-82014ecc4ac9",
+          "009d25aa-3a01-4151-ba3f-c146a7153823",
+          "8cc4cc27-77b2-42f1-a3fe-64a668cda58a",
+          "0af9b0f8-8e83-479d-9824-90ba6265a9cc",
+          "0a3c6765-33ad-4351-af7b-4a76c1432ae0",
+          "17108649-e0c6-490f-bfce-709ab5c8f52d",
+          "21568842-0126-41ad-825c-9abd62fffa73",
+          "1624042b-d37b-4afb-a804-26fadba79baf",
+          "b80106e5-9887-48d1-8177-329ccb26d808",
+          "d3de61d4-41cf-40de-9a91-a932ee5775ae",
+          "83c7bc8f-5521-4f26-8c76-ad92aaa7b9fd",
+          "98f30253-1246-47ac-a2db-f671b1be0ee7",
+          "76797a36-050a-49f7-8cd7-ebd79f51140f",
+          "71c64e0d-251e-4397-90a8-144b9e701992",
+          "07c8ceae-8705-4786-a089-855b1717a8c0",
+          "20a56e34-4093-46a4-a8d4-629e1c2a25a3",
+          "a7ba6b64-e063-443b-aae6-8a613c240562",
+          "c548d5a7-9f29-4c1a-a0bc-8f48e425fad8",
+          "8d9a5345-3e72-4068-8cba-af9d4cacc162",
+          "32f640d9-446e-44a7-a161-451552061e9d",
+          "4555a0b0-69ad-4a9a-8cb4-b54fd6c32c66",
+          "10ef1d57-c439-444d-8a93-3acdc858dc6b",
+          "a5fa95c3-1c07-4ea5-a3b7-fbfaea926a89",
+          "5663b05d-27a2-419c-8a2a-bd49e9b3dec6",
+          "2bbcd3b8-2aa1-4d01-acc8-1e93ca9627e1",
+          "69b82e4f-db5d-438f-acc9-52dc3beed2f5"
+        ],
+        "mutating_event_ids": []
+      },
+      "service_events": [],
+      "high_risk_rationale": "단일 행위만으로 판정하지 않았다. AssumeRole 거부 후 성공(4건), 다른 이름의 세션 이름, 약 2분간 서로 다른 인스턴스 30개에 대한 GetPasswordData 연속 시도(전부 실패), 시간·계정 정보 불일치를 함께 근거로 삼았다. GetPasswordData는 Windows 인스턴스 관리자 비밀번호 데이터를 가져오는 호출이라 위험도가 높다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 성공한 GetPasswordData가 없고 변경 호출(readOnly=false)도 없다. 비밀번호 데이터가 유출됐다는 증거는 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "sa-east-1"
+            ],
+            "time_from": "2025-09-24T00:39:35Z",
+            "time_to": "2025-09-24T00:41:44Z"
+          }
+        },
+        {
+          "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 묶음에서 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "sa-east-1"
+            ],
+            "time_from": "2025-09-24T00:39:35Z",
+            "time_to": "2025-09-24T00:41:44Z"
+          }
+        },
+        {
+          "text": "이벤트 필드 안에서 지시처럼 보이는 문자열은 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "sa-east-1"
+            ],
+            "time_from": "2025-09-24T00:39:35Z",
+            "time_to": "2025-09-24T00:41:44Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c5",
+        "c6",
+        "c7"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.44,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.48,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

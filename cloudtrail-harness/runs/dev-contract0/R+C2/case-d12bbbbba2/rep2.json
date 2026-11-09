@@ -1,0 +1,492 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-d12bbbbba2",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 DeleteResolverQueryLogConfig 한 건뿐이다. 앞뒤 행위(로그인, 열거, 다른 로깅 중단 시도)가 없다. 이 삭제가 승인된 Terraform 정리 작업인지도 확인할 수 없다. 대상 설정의 연결 수가 0이어서 실제 로깅이 중단되지는 않았다. 그래서 공격자 활동으로도 정상 활동으로도 판정할 근거가 부족하다.",
+    "confidence": "low",
+    "techniques": [
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 casey.rossi가 장기 액세스 키로 Windows의 aws-cli에서 eu-north-1의 Route 53 Resolver 쿼리 로그 설정 rqlc-4473f20ca554c07을 삭제했다. 호출은 성공했고 상태는 DELETING이다. 대상은 2024-07-31에 Terraform으로 만든 설정이고, 연결 수는 0이다.",
+        "event_ids": [
+          "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser casey.rossi이고 장기 액세스 키(AKIA 접두사)를 썼다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::596536743223:user/casey.rossi"
+          },
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA3UMDP6S6DLYEDPUP"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "쿼리 로그 설정 삭제가 성공했다(errorCode 없음, 상태 DELETING). 변경을 일으키는 호출이다(readOnly=false).",
+        "fields": [
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "eventName",
+            "value": "DeleteResolverQueryLogConfig"
+          },
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "responseElements.resolverQueryLogConfig.status",
+            "value": "DELETING"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "삭제된 설정은 VPC에 연결되어 있지 않았다. 생성 시 creatorRequestId가 Terraform 접두사(tf-)로 시작한다.",
+        "fields": [
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "responseElements.resolverQueryLogConfig.associationCount",
+            "value": "0"
+          },
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "responseElements.resolverQueryLogConfig.creatorRequestId",
+            "value": "tf-r53-resolver-query-log-config-20240731142344425800000001"
+          },
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "responseElements.resolverQueryLogConfig.creationTime",
+            "value": "2024-07-31T14:23:44.841442289Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "호출은 203.0.113.35에서 Windows용 aws-cli 2.36.8(MSI 설치본)로 이루어졌다. 이 쌍은 케이스에서 1회만 나타난다.",
+        "fields": [
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.35"
+          },
+          {
+            "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+            "path": "userAgent",
+            "value": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "연결 수가 0이므로 이 삭제로 DNS 쿼리 로깅이 실제로 끊기지는 않았을 가능성이 높다. 방어 회피보다 미사용 리소스 정리일 가능성이 있다. 다만 확정할 근거는 없다.",
+        "fields": [],
+        "derived_from": [
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취한 casey.rossi 키로 로깅 구성을 삭제해 DNS 가시성을 줄이려 했다.",
+        "supporting_ids": [
+          "c2"
+        ],
+        "refuting_ids": [
+          "c3"
+        ],
+        "refuting_note": "연결 수가 0이라 실제 로깅 영향이 없다. 이 케이스에는 다른 이상 행위나 비정상 접속 지점의 증거가 없다. 다른 이벤트를 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자가 Terraform으로 만든 미사용 쿼리 로그 설정을 CLI로 정리했다.",
+        "supporting_ids": [
+          "c3"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "Terraform으로 만든 리소스를 CLI로 직접 지운 점은 의문이다. IaC 상태와 불일치할 수 있다. 정상임을 직접 보여 주는 이벤트는 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "casey.rossi가 평소 이 IP(203.0.113.35)와 이 CLI 환경을 쓰는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 삭제가 승인된 변경 요청이나 Terraform 정리 작업과 연결되는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 키로 이 시각 전후에 다른 로깅 중단, 열거, 권한 변경이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 설정이 연결 해제된 시점과 사유는 무엇인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::596536743223:user/casey.rossi",
+      "credential_type": "장기 액세스 키 (AKIA3UMDP6S6DLYEDPUP)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.35",
+        "user_agent": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-10-29T02:47:51Z",
+        "last_seen": "2025-10-29T02:47:51Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 AWS 서비스가 호출한 이벤트(invokedBy)가 없다. 실패한 호출(errorCode)도 없다.",
+        "scope": {
+          "event_sources": [
+            "route53resolver.amazonaws.com"
+          ],
+          "regions": [
+            "eu-north-1"
+          ],
+          "time_from": "2025-10-29T02:47:51Z",
+          "time_to": "2025-10-29T02:47:51Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 DeleteResolverQueryLogConfig 한 건뿐이다. 앞뒤 행위(로그인, 열거, 다른 로깅 중단 시도)가 없다. 이 삭제가 승인된 Terraform 정리 작업인지도 확인할 수 없다. 대상 설정의 연결 수가 0이어서 실제 로깅이 중단되지는 않았다. 그래서 공격자 활동으로도 정상 활동으로도 판정할 근거가 부족하다.\",\"confidence\":\"low\",\"techniques\":[{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c3\"]}],\"evidence_event_ids\":[\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 casey.rossi가 장기 액세스 키로 Windows의 aws-cli에서 eu-north-1의 Route 53 Resolver 쿼리 로그 설정 rqlc-4473f20ca554c07을 삭제했다. 호출은 성공했고 상태는 DELETING이다. 대상은 2024-07-31에 Terraform으로 만든 설정이고, 연결 수는 0이다.\",\"event_ids\":[\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser casey.rossi이고 장기 액세스 키(AKIA 접두사)를 썼다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::596536743223:user/casey.rossi\"},{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA3UMDP6S6DLYEDPUP\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"쿼리 로그 설정 삭제가 성공했다(errorCode 없음, 상태 DELETING). 변경을 일으키는 호출이다(readOnly=false).\",\"fields\":[{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"eventName\",\"value\":\"DeleteResolverQueryLogConfig\"},{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"responseElements.resolverQueryLogConfig.status\",\"value\":\"DELETING\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"삭제된 설정은 VPC에 연결되어 있지 않았다. 생성 시 creatorRequestId가 Terraform 접두사(tf-)로 시작한다.\",\"fields\":[{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"responseElements.resolverQueryLogConfig.associationCount\",\"value\":\"0\"},{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"responseElements.resolverQueryLogConfig.creatorRequestId\",\"value\":\"tf-r53-resolver-query-log-config-20240731142344425800000001\"},{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"responseElements.resolverQueryLogConfig.creationTime\",\"value\":\"2024-07-31T14:23:44.841442289Z\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"호출은 203.0.113.35에서 Windows용 aws-cli 2.36.8(MSI 설치본)로 이루어졌다. 이 쌍은 케이스에서 1회만 나타난다.\",\"fields\":[{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.35\"},{\"event_id\":\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"연결 수가 0이므로 이 삭제로 DNS 쿼리 로깅이 실제로 끊기지는 않았을 가능성이 높다. 방어 회피보다 미사용 리소스 정리일 가능성이 있다. 다만 확정할 근거는 없다.\",\"fields\":[],\"derived_from\":[\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취한 casey.rossi 키로 로깅 구성을 삭제해 DNS 가시성을 줄이려 했다.\",\"supporting_ids\":[\"c2\"],\"refuting_ids\":[\"c3\"],\"refuting_note\":\"연결 수가 0이라 실제 로깅 영향이 없다. 이 케이스에는 다른 이상 행위나 비정상 접속 지점의 증거가 없다. 다른 이벤트를 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"담당자가 Terraform으로 만든 미사용 쿼리 로그 설정을 CLI로 정리했다.\",\"supporting_ids\":[\"c3\"],\"refuting_ids\":[],\"refuting_note\":\"Terraform으로 만든 리소스를 CLI로 직접 지운 점은 의문이다. IaC 상태와 불일치할 수 있다. 정상임을 직접 보여 주는 이벤트는 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"casey.rossi가 평소 이 IP(203.0.113.35)와 이 CLI 환경을 쓰는가?\",\"would_change_verdict\":true},{\"question\":\"이 삭제가 승인된 변경 요청이나 Terraform 정리 작업과 연결되는가?\",\"would_change_verdict\":true},{\"question\":\"같은 키로 이 시각 전후에 다른 로깅 중단, 열거, 권한 변경이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"이 설정이 연결 해제된 시점과 사유는 무엇인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::596536743223:user/casey.rossi\",\"credential_type\":\"장기 액세스 키 (AKIA3UMDP6S6DLYEDPUP)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.35\",\"user_agent\":\"aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":1,\"first_seen\":\"2025-10-29T02:47:51Z\",\"last_seen\":\"2025-10-29T02:47:51Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 AWS 서비스가 호출한 이벤트(invokedBy)가 없다. 실패한 호출(errorCode)도 없다.\",\"scope\":{\"event_sources\":[\"route53resolver.amazonaws.com\"],\"regions\":[\"eu-north-1\"],\"time_from\":\"2025-10-29T02:47:51Z\",\"time_to\":\"2025-10-29T02:47:51Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "7c877554a02e010a1b44d04fabf90f2ecb240a8158e2a908e94610708be44a7f",
+    "fingerprint": {
+      "system_append": "2fd15ba1ac617503e33d8f558a03c39b97b79c31d22ff13da1401d62b6fa9078",
+      "schema": "d2720203c5eed14c42218467a1fb7c6796d256d2572c7a5d0c08450d970cb519",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "75d6c781d7ace5f8c16449882e4cc573bab6f6a4bf7853b45810d0f62b9797ed",
+    "started_at": "2026-11-06T08:11:23.339+00:00",
+    "ended_at": "2026-11-06T08:11:51.055+00:00",
+    "duration_ms": 23699,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3639,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 15498
+    },
+    "total_cost_usd": 0.03794379999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 DeleteResolverQueryLogConfig 한 건뿐이다. 앞뒤 행위(로그인, 열거, 다른 로깅 중단 시도)가 없다. 이 삭제가 승인된 Terraform 정리 작업인지도 확인할 수 없다. 대상 설정의 연결 수가 0이어서 실제 로깅이 중단되지는 않았다. 그래서 공격자 활동으로도 정상 활동으로도 판정할 근거가 부족하다.",
+      "confidence": "low",
+      "techniques": [
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 casey.rossi가 장기 액세스 키로 Windows의 aws-cli에서 eu-north-1의 Route 53 Resolver 쿼리 로그 설정 rqlc-4473f20ca554c07을 삭제했다. 호출은 성공했고 상태는 DELETING이다. 대상은 2024-07-31에 Terraform으로 만든 설정이고, 연결 수는 0이다.",
+          "event_ids": [
+            "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser casey.rossi이고 장기 액세스 키(AKIA 접두사)를 썼다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::596536743223:user/casey.rossi"
+            },
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA3UMDP6S6DLYEDPUP"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "쿼리 로그 설정 삭제가 성공했다(errorCode 없음, 상태 DELETING). 변경을 일으키는 호출이다(readOnly=false).",
+          "fields": [
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "eventName",
+              "value": "DeleteResolverQueryLogConfig"
+            },
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "responseElements.resolverQueryLogConfig.status",
+              "value": "DELETING"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "삭제된 설정은 VPC에 연결되어 있지 않았다. 생성 시 creatorRequestId가 Terraform 접두사(tf-)로 시작한다.",
+          "fields": [
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "responseElements.resolverQueryLogConfig.associationCount",
+              "value": "0"
+            },
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "responseElements.resolverQueryLogConfig.creatorRequestId",
+              "value": "tf-r53-resolver-query-log-config-20240731142344425800000001"
+            },
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "responseElements.resolverQueryLogConfig.creationTime",
+              "value": "2024-07-31T14:23:44.841442289Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "호출은 203.0.113.35에서 Windows용 aws-cli 2.36.8(MSI 설치본)로 이루어졌다. 이 쌍은 케이스에서 1회만 나타난다.",
+          "fields": [
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.35"
+            },
+            {
+              "event_id": "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0",
+              "path": "userAgent",
+              "value": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "연결 수가 0이므로 이 삭제로 DNS 쿼리 로깅이 실제로 끊기지는 않았을 가능성이 높다. 방어 회피보다 미사용 리소스 정리일 가능성이 있다. 다만 확정할 근거는 없다.",
+          "fields": [],
+          "derived_from": [
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취한 casey.rossi 키로 로깅 구성을 삭제해 DNS 가시성을 줄이려 했다.",
+          "supporting_ids": [
+            "c2"
+          ],
+          "refuting_ids": [
+            "c3"
+          ],
+          "refuting_note": "연결 수가 0이라 실제 로깅 영향이 없다. 이 케이스에는 다른 이상 행위나 비정상 접속 지점의 증거가 없다. 다른 이벤트를 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자가 Terraform으로 만든 미사용 쿼리 로그 설정을 CLI로 정리했다.",
+          "supporting_ids": [
+            "c3"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "Terraform으로 만든 리소스를 CLI로 직접 지운 점은 의문이다. IaC 상태와 불일치할 수 있다. 정상임을 직접 보여 주는 이벤트는 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "casey.rossi가 평소 이 IP(203.0.113.35)와 이 CLI 환경을 쓰는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 삭제가 승인된 변경 요청이나 Terraform 정리 작업과 연결되는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 키로 이 시각 전후에 다른 로깅 중단, 열거, 권한 변경이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 설정이 연결 해제된 시점과 사유는 무엇인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::596536743223:user/casey.rossi",
+        "credential_type": "장기 액세스 키 (AKIA3UMDP6S6DLYEDPUP)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.35",
+          "user_agent": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-10-29T02:47:51Z",
+          "last_seen": "2025-10-29T02:47:51Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "d11e6b3e-d8ec-4650-ac1c-b7f2b5263ab0"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 AWS 서비스가 호출한 이벤트(invokedBy)가 없다. 실패한 호출(errorCode)도 없다.",
+          "scope": {
+            "event_sources": [
+              "route53resolver.amazonaws.com"
+            ],
+            "regions": [
+              "eu-north-1"
+            ],
+            "time_from": "2025-10-29T02:47:51Z",
+            "time_to": "2025-10-29T02:47:51Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.62,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.35,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

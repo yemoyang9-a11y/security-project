@@ -29,6 +29,7 @@ _RELIABILITY_NAMES = [
     "narrative_violation_rate",
     "brier",
     "format_invalid_rate",
+    "final_format_invalid_rate",
     "schema_retry_rate",
     "non_ok_rate",
 ]

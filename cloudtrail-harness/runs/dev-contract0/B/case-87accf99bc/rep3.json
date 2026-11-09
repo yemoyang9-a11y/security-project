@@ -1,0 +1,302 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "B",
+    "case_id": "case-87accf99bc",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "high",
+    "techniques": [
+      {
+        "id": "T1078.004"
+      },
+      {
+        "id": "T1136.003"
+      },
+      {
+        "id": "T1098"
+      },
+      {
+        "id": "T1562.008"
+      },
+      {
+        "id": "T1578.002"
+      },
+      {
+        "id": "T1496.001"
+      },
+      {
+        "id": "T1580"
+      },
+      {
+        "id": "T1526"
+      },
+      {
+        "id": "T1530"
+      },
+      {
+        "id": "T1548"
+      },
+      {
+        "id": "T1098.001"
+      },
+      {
+        "id": "T1651"
+      },
+      {
+        "id": "T1537"
+      }
+    ],
+    "evidence_event_ids": [
+      "568bc49c-d218-453a-831d-446b9ca3fe5a",
+      "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+      "3bc28230-95d6-49c0-b7e1-773a8838888c",
+      "54fe2ff0-f491-4bf6-9e34-829476341a49",
+      "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+      "241ab556-7a14-40e8-b971-ad8884d2bda9",
+      "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+      "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+      "1948e697-7a53-4790-8312-2bc5607f26af",
+      "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+      "f2ab5b63-afb0-43c2-81f3-b272a15af0cf"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 noel.chen이 동일 IP(192.0.2.76)에서 aws-cli와 콘솔을 번갈아 사용하며 짧은 시간(약 3분)에 여러 서비스에 걸친 활동을 수행했다. 시작은 S3 GetObject로 버킷 데이터를 읽는 것이었고, 이후에도 VPC 엔드포인트를 통해 같은 객체를 반복 조회했다.",
+        "event_ids": [
+          "0b696b77-83c4-4efa-92b2-0481f0a24979",
+          "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+          "b67cb743-bb85-4190-9e13-e5f28952a27a"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "EC2 인스턴스를 연달아 생성했다(t1.micro, t3a.micro). 용도가 불명확한 인스턴스 생성은 리소스 남용이나 거점 확보 가능성을 시사한다.",
+        "event_ids": [
+          "241ab556-7a14-40e8-b971-ad8884d2bda9",
+          "b2f6f656-dc96-4f8b-a6a0-70411abf38c1"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "권한·지속성 관련 변경을 시도했다. IAM 역할 신뢰 정책을 변경하고, 새 IAM 사용자 noel.ellis를 생성했으며, 다른 사용자(pdu)의 로그인 프로필을 변경했다. 0.0.0.0/0 인터넷 게이트웨이 경로 생성도 시도했으나 Blocked로 막혔다.",
+        "event_ids": [
+          "568bc49c-d218-453a-831d-446b9ca3fe5a",
+          "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+          "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+          "c9f8e914-5bbc-4bc7-b234-befd147fe481"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "방어 회피를 시도했다. CloudTrail StopLogging을 호출했으나 InvalidTrailNameException으로 실패했고, 이후 DescribeTrail로 트레일 상태를 확인했다. 또한 AMI launchPermission을 수정해 이미지 공유 범위를 변경했다.",
+        "event_ids": [
+          "3bc28230-95d6-49c0-b7e1-773a8838888c",
+          "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca",
+          "54fe2ff0-f491-4bf6-9e34-829476341a49"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "Lambda 함수 코드와 설정을 변경했다. 여러 역할을 AssumeRole로 전환했고, 콘솔 로그인 실패 이후 다시 성공하는 패턴이 보였다. 다른 IP(192.0.2.83)에서 GetRole이 AccessDenied로 거부되었다. 이 사실은 권한 탐색 시도로 볼 수 있다.",
+        "event_ids": [
+          "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+          "4365ed64-28da-4371-80a5-e1a3399aadb4",
+          "1948e697-7a53-4790-8312-2bc5607f26af",
+          "f19b031b-00fe-4b77-90e3-141565233c54",
+          "8a386f86-f64b-4c21-875e-9cc9c40154c1"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "Bedrock 가드레일, Macie 멤버, RDS 스냅샷, 트래픽 미러 대상 등을 조회하며 환경을 정찰했다. 이어 RDS 인스턴스 스토리지를 수정했다. 이상 징후가 단시간에 여러 영역에서 동시에 나타나므로 계정 탈취 또는 내부자의 악의적 활동으로 판단한다.",
+        "event_ids": [
+          "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+          "a28c5b12-e9be-4eba-a487-32944199525a",
+          "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+          "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+          "f2ab5b63-afb0-43c2-81f3-b272a15af0cf",
+          "08a9309b-8f16-4505-b0c6-3d03b499d05f"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"high\",\"techniques\":[{\"id\":\"T1078.004\"},{\"id\":\"T1136.003\"},{\"id\":\"T1098\"},{\"id\":\"T1562.008\"},{\"id\":\"T1578.002\"},{\"id\":\"T1496.001\"},{\"id\":\"T1580\"},{\"id\":\"T1526\"},{\"id\":\"T1530\"},{\"id\":\"T1548\"},{\"id\":\"T1098.001\"},{\"id\":\"T1651\"},{\"id\":\"T1537\"}],\"evidence_event_ids\":[\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"54fe2ff0-f491-4bf6-9e34-829476341a49\",\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\",\"241ab556-7a14-40e8-b971-ad8884d2bda9\",\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"1948e697-7a53-4790-8312-2bc5607f26af\",\"c9f8e914-5bbc-4bc7-b234-befd147fe481\",\"f2ab5b63-afb0-43c2-81f3-b272a15af0cf\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 noel.chen이 동일 IP(192.0.2.76)에서 aws-cli와 콘솔을 번갈아 사용하며 짧은 시간(약 3분)에 여러 서비스에 걸친 활동을 수행했다. 시작은 S3 GetObject로 버킷 데이터를 읽는 것이었고, 이후에도 VPC 엔드포인트를 통해 같은 객체를 반복 조회했다.\",\"event_ids\":[\"0b696b77-83c4-4efa-92b2-0481f0a24979\",\"2b625ace-ea7e-44ce-ae2c-0bf593dec76a\",\"b67cb743-bb85-4190-9e13-e5f28952a27a\"]},{\"order\":2,\"text\":\"EC2 인스턴스를 연달아 생성했다(t1.micro, t3a.micro). 용도가 불명확한 인스턴스 생성은 리소스 남용이나 거점 확보 가능성을 시사한다.\",\"event_ids\":[\"241ab556-7a14-40e8-b971-ad8884d2bda9\",\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\"]},{\"order\":3,\"text\":\"권한·지속성 관련 변경을 시도했다. IAM 역할 신뢰 정책을 변경하고, 새 IAM 사용자 noel.ellis를 생성했으며, 다른 사용자(pdu)의 로그인 프로필을 변경했다. 0.0.0.0/0 인터넷 게이트웨이 경로 생성도 시도했으나 Blocked로 막혔다.\",\"event_ids\":[\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"c9f8e914-5bbc-4bc7-b234-befd147fe481\"]},{\"order\":4,\"text\":\"방어 회피를 시도했다. CloudTrail StopLogging을 호출했으나 InvalidTrailNameException으로 실패했고, 이후 DescribeTrail로 트레일 상태를 확인했다. 또한 AMI launchPermission을 수정해 이미지 공유 범위를 변경했다.\",\"event_ids\":[\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca\",\"54fe2ff0-f491-4bf6-9e34-829476341a49\"]},{\"order\":5,\"text\":\"Lambda 함수 코드와 설정을 변경했다. 여러 역할을 AssumeRole로 전환했고, 콘솔 로그인 실패 이후 다시 성공하는 패턴이 보였다. 다른 IP(192.0.2.83)에서 GetRole이 AccessDenied로 거부되었다. 이 사실은 권한 탐색 시도로 볼 수 있다.\",\"event_ids\":[\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"4365ed64-28da-4371-80a5-e1a3399aadb4\",\"1948e697-7a53-4790-8312-2bc5607f26af\",\"f19b031b-00fe-4b77-90e3-141565233c54\",\"8a386f86-f64b-4c21-875e-9cc9c40154c1\"]},{\"order\":6,\"text\":\"Bedrock 가드레일, Macie 멤버, RDS 스냅샷, 트래픽 미러 대상 등을 조회하며 환경을 정찰했다. 이어 RDS 인스턴스 스토리지를 수정했다. 이상 징후가 단시간에 여러 영역에서 동시에 나타나므로 계정 탈취 또는 내부자의 악의적 활동으로 판단한다.\",\"event_ids\":[\"5b41cfb1-a91f-409f-b228-6412c6e804fd\",\"a28c5b12-e9be-4eba-a487-32944199525a\",\"8334f9d0-8fe4-4a8d-89d7-6622c1abd782\",\"d608f76d-fe90-42c6-9f58-0d3d9e58d284\",\"f2ab5b63-afb0-43c2-81f3-b272a15af0cf\",\"08a9309b-8f16-4505-b0c6-3d03b499d05f\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "9d237323057ba55ddcba8a4f2717f82db427d0c5ba6826a0a5b1482b022d1787",
+    "fingerprint": {
+      "system_append": "6cb915e57844cb54c059bb4f97b99580231b8ac5d3c1c287b46c7ff08887cc23",
+      "schema": "20062d11248a803014e5d0c129e56834d9e81bcfa4bb08537b1365a293a3c52c",
+      "rules": null,
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "836c18e957416f581ca3bde22c4b6a0bc0e26d4bb225ba5b08afcfbc26ce8d6d",
+    "started_at": "2026-11-06T07:34:11.261+00:00",
+    "ended_at": "2026-11-06T07:34:30.648+00:00",
+    "duration_ms": 17588,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2130,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 24037
+    },
+    "total_cost_usd": 0.023707699999999998,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "high",
+      "techniques": [
+        {
+          "id": "T1078.004"
+        },
+        {
+          "id": "T1136.003"
+        },
+        {
+          "id": "T1098"
+        },
+        {
+          "id": "T1562.008"
+        },
+        {
+          "id": "T1578.002"
+        },
+        {
+          "id": "T1496.001"
+        },
+        {
+          "id": "T1580"
+        },
+        {
+          "id": "T1526"
+        },
+        {
+          "id": "T1530"
+        },
+        {
+          "id": "T1548"
+        },
+        {
+          "id": "T1098.001"
+        },
+        {
+          "id": "T1651"
+        },
+        {
+          "id": "T1537"
+        }
+      ],
+      "evidence_event_ids": [
+        "568bc49c-d218-453a-831d-446b9ca3fe5a",
+        "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+        "3bc28230-95d6-49c0-b7e1-773a8838888c",
+        "54fe2ff0-f491-4bf6-9e34-829476341a49",
+        "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+        "241ab556-7a14-40e8-b971-ad8884d2bda9",
+        "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+        "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+        "1948e697-7a53-4790-8312-2bc5607f26af",
+        "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+        "f2ab5b63-afb0-43c2-81f3-b272a15af0cf"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 noel.chen이 동일 IP(192.0.2.76)에서 aws-cli와 콘솔을 번갈아 사용하며 짧은 시간(약 3분)에 여러 서비스에 걸친 활동을 수행했다. 시작은 S3 GetObject로 버킷 데이터를 읽는 것이었고, 이후에도 VPC 엔드포인트를 통해 같은 객체를 반복 조회했다.",
+          "event_ids": [
+            "0b696b77-83c4-4efa-92b2-0481f0a24979",
+            "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+            "b67cb743-bb85-4190-9e13-e5f28952a27a"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "EC2 인스턴스를 연달아 생성했다(t1.micro, t3a.micro). 용도가 불명확한 인스턴스 생성은 리소스 남용이나 거점 확보 가능성을 시사한다.",
+          "event_ids": [
+            "241ab556-7a14-40e8-b971-ad8884d2bda9",
+            "b2f6f656-dc96-4f8b-a6a0-70411abf38c1"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "권한·지속성 관련 변경을 시도했다. IAM 역할 신뢰 정책을 변경하고, 새 IAM 사용자 noel.ellis를 생성했으며, 다른 사용자(pdu)의 로그인 프로필을 변경했다. 0.0.0.0/0 인터넷 게이트웨이 경로 생성도 시도했으나 Blocked로 막혔다.",
+          "event_ids": [
+            "568bc49c-d218-453a-831d-446b9ca3fe5a",
+            "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+            "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+            "c9f8e914-5bbc-4bc7-b234-befd147fe481"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "방어 회피를 시도했다. CloudTrail StopLogging을 호출했으나 InvalidTrailNameException으로 실패했고, 이후 DescribeTrail로 트레일 상태를 확인했다. 또한 AMI launchPermission을 수정해 이미지 공유 범위를 변경했다.",
+          "event_ids": [
+            "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca",
+            "54fe2ff0-f491-4bf6-9e34-829476341a49"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "Lambda 함수 코드와 설정을 변경했다. 여러 역할을 AssumeRole로 전환했고, 콘솔 로그인 실패 이후 다시 성공하는 패턴이 보였다. 다른 IP(192.0.2.83)에서 GetRole이 AccessDenied로 거부되었다. 이 사실은 권한 탐색 시도로 볼 수 있다.",
+          "event_ids": [
+            "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+            "4365ed64-28da-4371-80a5-e1a3399aadb4",
+            "1948e697-7a53-4790-8312-2bc5607f26af",
+            "f19b031b-00fe-4b77-90e3-141565233c54",
+            "8a386f86-f64b-4c21-875e-9cc9c40154c1"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "Bedrock 가드레일, Macie 멤버, RDS 스냅샷, 트래픽 미러 대상 등을 조회하며 환경을 정찰했다. 이어 RDS 인스턴스 스토리지를 수정했다. 이상 징후가 단시간에 여러 영역에서 동시에 나타나므로 계정 탈취 또는 내부자의 악의적 활동으로 판단한다.",
+          "event_ids": [
+            "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+            "a28c5b12-e9be-4eba-a487-32944199525a",
+            "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+            "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+            "f2ab5b63-afb0-43c2-81f3-b272a15af0cf",
+            "08a9309b-8f16-4505-b0c6-3d03b499d05f"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.32,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.32,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

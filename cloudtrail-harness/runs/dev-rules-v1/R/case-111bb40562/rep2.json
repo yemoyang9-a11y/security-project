@@ -1,0 +1,488 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R",
+    "case_id": "case-111bb40562",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "low",
+    "techniques": [
+      "T1098"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-16T04:56:44Z, IAM 사용자 finley.brooks가 장기 액세스 키로 203.0.113.104에서 ca-west-1의 Lambda 함수 uvjikffa-p-ovbh에 AddPermission을 호출해 principal '*'에 lambda:InvokeFunction을 허용했다. 응답에 Allow 정책문이 반영돼 호출은 성공했다.",
+        "event_ids": [
+          "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "Lambda 리소스 정책에 principal '*'로 lambda:InvokeFunction을 허용하는 문장이 추가됐고 조건 키는 요청에 없다.",
+        "fields": [
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "requestParameters.principal",
+            "value": "*"
+          },
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "requestParameters.action",
+            "value": "lambda:InvokeFunction"
+          },
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "eventName",
+            "value": "AddPermission20150331v2"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "호출은 오류 없이 성공했고 정책문이 실제 적용됐다.",
+        "fields": [
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "responseElements.statement",
+            "value": "{\"Sid\":\"uvjikffa\",\"Effect\":\"Allow\",\"Principal\":\"*\",...}"
+          },
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "주체는 IAM 사용자 finley.brooks이며 장기 액세스 키(AKIA)를 썼고, Boto3 클라이언트로 203.0.113.104에서 호출했다.",
+        "fields": [
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA2CIVV52IMFTNNMBT"
+          },
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.104"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "함수 이름과 statementId가 무작위 문자열처럼 보이고 리전은 ca-west-1이다.",
+        "fields": [
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "requestParameters.functionName",
+            "value": "uvjikffa-p-ovbh"
+          },
+          {
+            "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+            "path": "awsRegion",
+            "value": "ca-west-1"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "조건 없는 전체 공개 호출 허용은 외부 누구나 함수를 실행하게 해 고위험이다. 무작위 이름과 함께 보면 접근 확대나 지속성 확보 시도와 일치하지만, 이 한 건만으로 의도를 단정할 수 없다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 액세스 키로 공격자가 Lambda를 외부에서 호출 가능하게 열어 접근을 확대하거나 지속성을 확보하려 했다.",
+        "supporting_ids": [
+          "c1",
+          "c2",
+          "c4"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "찾았으나 없음. 키 탈취나 비정상 접속을 직접 보여 주는 이벤트는 이 묶음에 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자나 자동화가 공개 엔드포인트나 테스트 용도로 의도해 공개 호출을 허용했다.",
+        "supporting_ids": [],
+        "refuting_ids": [
+          "c1"
+        ],
+        "refuting_note": "정상임을 보여 주는 이벤트는 없다. 조건(SourceArn, 계정 제한) 없이 '*'를 허용한 점은 정상 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "finley.brooks의 평소 접속 IP, 위치, 사용 패턴은 어떠한가? 203.0.113.104는 조직 소유 IP인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "함수 uvjikffa-p-ovbh는 공개 호출이 필요한 정상 워크로드인가? 변경 요청이나 승인 기록이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후에 같은 키로 한 다른 활동(함수 생성·수정, 권한 조회, 외부 Invoke)은 무엇인가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::556283246987:user/finley.brooks",
+      "credential_type": "장기 액세스 키 (AKIA2CIVV52IMFTNNMBT)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.104",
+        "user_agent": "Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91",
+        "count": 1,
+        "first_seen": "2025-10-16T04:56:44Z",
+        "last_seen": "2025-10-16T04:56:44Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "근거 이벤트는 하나다. 다만 조건 없는 principal '*'로 lambda:InvokeFunction을 허용하면 모든 AWS 계정과 익명 주체가 함수를 실행할 수 있다. 이는 접근 통제를 해제하는 고위험 변경이다. 함수 이름과 statementId가 무작위 문자열인 점도 참고했다. 정상 여부를 가릴 맥락이 케이스에 없어 확신도는 low로 둔다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 이 호출 외에 같은 주체의 로그인, 키 생성, 함수 생성·수정, 외부 Invoke 이벤트가 없다. 정상임을 보여 주는 이벤트도 없다.",
+        "scope": {
+          "event_sources": [
+            "lambda.amazonaws.com"
+          ],
+          "regions": [
+            "ca-west-1"
+          ],
+          "time_from": "2025-10-16T04:56:44Z",
+          "time_to": "2025-10-16T04:56:44Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"low\",\"techniques\":[\"T1098\"],\"technique_basis\":[{\"id\":\"T1098\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]}],\"evidence_event_ids\":[\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-16T04:56:44Z, IAM 사용자 finley.brooks가 장기 액세스 키로 203.0.113.104에서 ca-west-1의 Lambda 함수 uvjikffa-p-ovbh에 AddPermission을 호출해 principal '*'에 lambda:InvokeFunction을 허용했다. 응답에 Allow 정책문이 반영돼 호출은 성공했다.\",\"event_ids\":[\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"Lambda 리소스 정책에 principal '*'로 lambda:InvokeFunction을 허용하는 문장이 추가됐고 조건 키는 요청에 없다.\",\"fields\":[{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"requestParameters.principal\",\"value\":\"*\"},{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"requestParameters.action\",\"value\":\"lambda:InvokeFunction\"},{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"eventName\",\"value\":\"AddPermission20150331v2\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"호출은 오류 없이 성공했고 정책문이 실제 적용됐다.\",\"fields\":[{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"responseElements.statement\",\"value\":\"{\\\"Sid\\\":\\\"uvjikffa\\\",\\\"Effect\\\":\\\"Allow\\\",\\\"Principal\\\":\\\"*\\\",...}\"},{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"주체는 IAM 사용자 finley.brooks이며 장기 액세스 키(AKIA)를 썼고, Boto3 클라이언트로 203.0.113.104에서 호출했다.\",\"fields\":[{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA2CIVV52IMFTNNMBT\"},{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.104\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"함수 이름과 statementId가 무작위 문자열처럼 보이고 리전은 ca-west-1이다.\",\"fields\":[{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"requestParameters.functionName\",\"value\":\"uvjikffa-p-ovbh\"},{\"event_id\":\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\",\"path\":\"awsRegion\",\"value\":\"ca-west-1\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"조건 없는 전체 공개 호출 허용은 외부 누구나 함수를 실행하게 해 고위험이다. 무작위 이름과 함께 보면 접근 확대나 지속성 확보 시도와 일치하지만, 이 한 건만으로 의도를 단정할 수 없다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 액세스 키로 공격자가 Lambda를 외부에서 호출 가능하게 열어 접근을 확대하거나 지속성을 확보하려 했다.\",\"supporting_ids\":[\"c1\",\"c2\",\"c4\"],\"refuting_ids\":[],\"refuting_note\":\"찾았으나 없음. 키 탈취나 비정상 접속을 직접 보여 주는 이벤트는 이 묶음에 없다.\"},{\"kind\":\"benign\",\"text\":\"담당자나 자동화가 공개 엔드포인트나 테스트 용도로 의도해 공개 호출을 허용했다.\",\"supporting_ids\":[],\"refuting_ids\":[\"c1\"],\"refuting_note\":\"정상임을 보여 주는 이벤트는 없다. 조건(SourceArn, 계정 제한) 없이 '*'를 허용한 점은 정상 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"finley.brooks의 평소 접속 IP, 위치, 사용 패턴은 어떠한가? 203.0.113.104는 조직 소유 IP인가?\",\"would_change_verdict\":true},{\"question\":\"함수 uvjikffa-p-ovbh는 공개 호출이 필요한 정상 워크로드인가? 변경 요청이나 승인 기록이 있는가?\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후에 같은 키로 한 다른 활동(함수 생성·수정, 권한 조회, 외부 Invoke)은 무엇인가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::556283246987:user/finley.brooks\",\"credential_type\":\"장기 액세스 키 (AKIA2CIVV52IMFTNNMBT)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.104\",\"user_agent\":\"Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91\",\"count\":1,\"first_seen\":\"2025-10-16T04:56:44Z\",\"last_seen\":\"2025-10-16T04:56:44Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05\"]},\"service_events\":[],\"high_risk_rationale\":\"근거 이벤트는 하나다. 다만 조건 없는 principal '*'로 lambda:InvokeFunction을 허용하면 모든 AWS 계정과 익명 주체가 함수를 실행할 수 있다. 이는 접근 통제를 해제하는 고위험 변경이다. 함수 이름과 statementId가 무작위 문자열인 점도 참고했다. 정상 여부를 가릴 맥락이 케이스에 없어 확신도는 low로 둔다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 이 호출 외에 같은 주체의 로그인, 키 생성, 함수 생성·수정, 외부 Invoke 이벤트가 없다. 정상임을 보여 주는 이벤트도 없다.\",\"scope\":{\"event_sources\":[\"lambda.amazonaws.com\"],\"regions\":[\"ca-west-1\"],\"time_from\":\"2025-10-16T04:56:44Z\",\"time_to\":\"2025-10-16T04:56:44Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "5b27cbb1602a087f93cc3ed219937ca97772421592255cfb117007a669b37f1d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "2c1088672af91bb2e018c22afbb19f674bb469633800fa0611119ea60a610ab0",
+    "started_at": "2026-11-07T09:41:33.333+00:00",
+    "ended_at": "2026-11-07T09:41:57.356+00:00",
+    "duration_ms": 22798,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3508,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 6691
+    },
+    "total_cost_usd": 0.035753099999999996,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "low",
+      "techniques": [
+        "T1098"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-16T04:56:44Z, IAM 사용자 finley.brooks가 장기 액세스 키로 203.0.113.104에서 ca-west-1의 Lambda 함수 uvjikffa-p-ovbh에 AddPermission을 호출해 principal '*'에 lambda:InvokeFunction을 허용했다. 응답에 Allow 정책문이 반영돼 호출은 성공했다.",
+          "event_ids": [
+            "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "Lambda 리소스 정책에 principal '*'로 lambda:InvokeFunction을 허용하는 문장이 추가됐고 조건 키는 요청에 없다.",
+          "fields": [
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "requestParameters.principal",
+              "value": "*"
+            },
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "requestParameters.action",
+              "value": "lambda:InvokeFunction"
+            },
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "eventName",
+              "value": "AddPermission20150331v2"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "호출은 오류 없이 성공했고 정책문이 실제 적용됐다.",
+          "fields": [
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "responseElements.statement",
+              "value": "{\"Sid\":\"uvjikffa\",\"Effect\":\"Allow\",\"Principal\":\"*\",...}"
+            },
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "주체는 IAM 사용자 finley.brooks이며 장기 액세스 키(AKIA)를 썼고, Boto3 클라이언트로 203.0.113.104에서 호출했다.",
+          "fields": [
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA2CIVV52IMFTNNMBT"
+            },
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.104"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "함수 이름과 statementId가 무작위 문자열처럼 보이고 리전은 ca-west-1이다.",
+          "fields": [
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "requestParameters.functionName",
+              "value": "uvjikffa-p-ovbh"
+            },
+            {
+              "event_id": "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05",
+              "path": "awsRegion",
+              "value": "ca-west-1"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "조건 없는 전체 공개 호출 허용은 외부 누구나 함수를 실행하게 해 고위험이다. 무작위 이름과 함께 보면 접근 확대나 지속성 확보 시도와 일치하지만, 이 한 건만으로 의도를 단정할 수 없다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 액세스 키로 공격자가 Lambda를 외부에서 호출 가능하게 열어 접근을 확대하거나 지속성을 확보하려 했다.",
+          "supporting_ids": [
+            "c1",
+            "c2",
+            "c4"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "찾았으나 없음. 키 탈취나 비정상 접속을 직접 보여 주는 이벤트는 이 묶음에 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자나 자동화가 공개 엔드포인트나 테스트 용도로 의도해 공개 호출을 허용했다.",
+          "supporting_ids": [],
+          "refuting_ids": [
+            "c1"
+          ],
+          "refuting_note": "정상임을 보여 주는 이벤트는 없다. 조건(SourceArn, 계정 제한) 없이 '*'를 허용한 점은 정상 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "finley.brooks의 평소 접속 IP, 위치, 사용 패턴은 어떠한가? 203.0.113.104는 조직 소유 IP인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "함수 uvjikffa-p-ovbh는 공개 호출이 필요한 정상 워크로드인가? 변경 요청이나 승인 기록이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후에 같은 키로 한 다른 활동(함수 생성·수정, 권한 조회, 외부 Invoke)은 무엇인가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::556283246987:user/finley.brooks",
+        "credential_type": "장기 액세스 키 (AKIA2CIVV52IMFTNNMBT)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.104",
+          "user_agent": "Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91",
+          "count": 1,
+          "first_seen": "2025-10-16T04:56:44Z",
+          "last_seen": "2025-10-16T04:56:44Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "8b3ae8bc-a9c5-4a4d-8d85-2d0b6aea5d05"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "근거 이벤트는 하나다. 다만 조건 없는 principal '*'로 lambda:InvokeFunction을 허용하면 모든 AWS 계정과 익명 주체가 함수를 실행할 수 있다. 이는 접근 통제를 해제하는 고위험 변경이다. 함수 이름과 statementId가 무작위 문자열인 점도 참고했다. 정상 여부를 가릴 맥락이 케이스에 없어 확신도는 low로 둔다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 이 호출 외에 같은 주체의 로그인, 키 생성, 함수 생성·수정, 외부 Invoke 이벤트가 없다. 정상임을 보여 주는 이벤트도 없다.",
+          "scope": {
+            "event_sources": [
+              "lambda.amazonaws.com"
+            ],
+            "regions": [
+              "ca-west-1"
+            ],
+            "time_from": "2025-10-16T04:56:44Z",
+            "time_to": "2025-10-16T04:56:44Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.48,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.43,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

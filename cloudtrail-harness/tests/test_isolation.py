@@ -1,4 +1,5 @@
 import copy
+from pathlib import Path
 
 import pytest
 from test_arms import harness_root
@@ -171,8 +172,12 @@ def test_check_hooks_and_check_stream_flag_hook_events(harness_root):
     assert check_stream([], b) == []
 
 
+def hermetic_recipe():
+    return {**arms.load_recipe(), "env_from_files": {}}
+
+
 def test_clean_env_removes_claude_and_anthropic_variables_but_keeps_path():
-    recipe = arms.load_recipe()
+    recipe = hermetic_recipe()
     base = {
         "PATH": "C:\\Windows",
         "SYSTEMROOT": "C:\\Windows",
@@ -194,5 +199,35 @@ def test_clean_env_removes_claude_and_anthropic_variables_but_keeps_path():
 
 
 def test_clean_env_sets_values_even_when_parent_has_them():
-    recipe = arms.load_recipe()
+    recipe = hermetic_recipe()
     assert clean_env({"DISABLE_AUTOUPDATER": "0"}, recipe) == {"DISABLE_AUTOUPDATER": "1"}
+
+
+def test_clean_env_reads_secret_values_from_files(tmp_path):
+    secret = tmp_path / "한글 폴더" / "key.txt"
+    secret.parent.mkdir()
+    secret.write_text("abc-123\n", encoding="utf-8")
+    recipe = {**arms.load_recipe(), "env_from_files": {"NVD_API_KEY": str(secret)}}
+    assert clean_env({"PATH": "p"}, recipe)["NVD_API_KEY"] == "abc-123"
+
+
+def test_clean_env_skips_a_missing_secret_file(tmp_path):
+    recipe = {**arms.load_recipe(), "env_from_files": {"NVD_API_KEY": str(tmp_path / "none.txt")}}
+    assert "NVD_API_KEY" not in clean_env({"PATH": "p"}, recipe)
+
+
+def test_clean_env_secret_file_wins_over_the_parent_value(tmp_path):
+    secret = tmp_path / "key.txt"
+    secret.write_text("from-file", encoding="utf-8")
+    recipe = {**arms.load_recipe(), "env_from_files": {"NVD_API_KEY": str(secret)}}
+    assert clean_env({"NVD_API_KEY": "from-parent"}, recipe)["NVD_API_KEY"] == "from-file"
+
+
+def test_recipe_without_secret_files_still_works():
+    recipe = {key: value for key, value in arms.load_recipe().items() if key != "env_from_files"}
+    assert clean_env({"PATH": "p"}, recipe) == {"PATH": "p", "DISABLE_AUTOUPDATER": "1"}
+
+
+def test_recipe_secret_files_live_outside_the_repository():
+    for path in arms.load_recipe().get("env_from_files", {}).values():
+        assert not Path(path).resolve().is_relative_to(paths.ROOT.resolve())

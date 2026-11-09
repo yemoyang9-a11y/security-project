@@ -1,0 +1,632 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-b57f11235f",
+    "rep": 3
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1078.004",
+      "T1666"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "T1666",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+      "d44b1987-b513-4ba3-816f-4225ff2d6529",
+      "ca248f5d-588b-4b2f-88f1-d91b4260938b"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 riley.adler가 장기 액세스 키(AKIA...)로 infra-writer-role을 AssumeRole 했다. 요청 세션 이름은 다른 인물 이름(finley.iyer-...)이다. 이 호출은 자격 증명을 반환했다.",
+        "event_ids": [
+          "657dd06d-54db-4dba-ab4b-ba89d7d50e5d"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "6초 뒤 같은 IP·UA에서 같은 역할·같은 세션 이름으로 AssumeRole을 다시 호출해 새 임시 자격 증명(ASIANPJZXCMZ3JOXVGER)을 받았다.",
+        "event_ids": [
+          "d44b1987-b513-4ba3-816f-4225ff2d6529"
+        ],
+        "claim_ids": [
+          "c1",
+          "c4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "2초 뒤 두 번째 자격 증명으로 만든 세션이 organizations:LeaveOrganization을 호출했으나 AccessDenied로 실패했다. 조직 탈퇴가 성공했다면 SCP 등 조직 거버넌스 통제에서 벗어났을 것이다.",
+        "event_ids": [
+          "ca248f5d-588b-4b2f-88f1-d91b4260938b"
+        ],
+        "claim_ids": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "IAM 사용자 riley.adler의 장기 키가 infra-writer-role을 AssumeRole 했고, 요청한 세션 이름은 finley.iyer-1722587398902687000이다.",
+        "fields": [
+          {
+            "event_id": "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::539369663157:user/riley.adler"
+          },
+          {
+            "event_id": "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+            "path": "requestParameters.roleSessionName",
+            "value": "finley.iyer-1722587398902687000"
+          },
+          {
+            "event_id": "d44b1987-b513-4ba3-816f-4225ff2d6529",
+            "path": "requestParameters.roleArn",
+            "value": "arn:aws:iam::539369663157:role/infra-writer-role"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "LeaveOrganization은 두 번째 AssumeRole에서 발급된 세션 키로 호출됐고 AccessDenied로 실패했다. MFA는 사용되지 않았다.",
+        "fields": [
+          {
+            "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIANPJZXCMZ3JOXVGER"
+          },
+          {
+            "event_id": "d44b1987-b513-4ba3-816f-4225ff2d6529",
+            "path": "responseElements.credentials.accessKeyId",
+            "value": "ASIANPJZXCMZ3JOXVGER"
+          },
+          {
+            "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "LeaveOrganization은 계정을 조직에서 분리해 SCP 등 중앙 통제를 우회하게 하는 고위험 단일 행위다(R08 고위험 사유). 정상 인프라 작업 역할이 하는 일로 보기 어렵고, 직전에 역할 전환을 연달아 시도한 흐름과 이어진다. 실패했으므로 영향은 없다.",
+        "fields": [
+          {
+            "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+            "path": "eventName",
+            "value": "LeaveOrganization"
+          },
+          {
+            "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "세 이벤트가 모두 같은 IP·UA에서 약 8초 안에 발생했고, 같은 세션 이름으로 AssumeRole을 6초 간격으로 반복했다.",
+        "fields": [
+          {
+            "event_id": "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.171"
+          },
+          {
+            "event_id": "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+            "path": "eventTime",
+            "value": "2025-10-31T00:18:54Z"
+          },
+          {
+            "event_id": "d44b1987-b513-4ba3-816f-4225ff2d6529",
+            "path": "eventTime",
+            "value": "2025-10-31T00:19:00Z"
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "타임스탬프가 서로 맞지 않는다. eventTime은 2025-10-31인데 세션 creationDate와 자격 증명 expiration, 세션 이름의 epoch는 2024-08-02를 가리킨다. 로그 변조나 재생 가능성, 또는 데이터 생성 문제를 배제할 수 없다.",
+        "fields": [
+          {
+            "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2024-08-02T08:30:00Z"
+          },
+          {
+            "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+            "path": "eventTime",
+            "value": "2025-10-31T00:19:02Z"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취했거나 오용 중인 riley.adler의 장기 키로 역할을 가정한 뒤 조직 탈퇴를 시도해 조직 통제를 벗어나려 했다.",
+        "supporting_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "실패한 시도이고 계정 내 추가 행위가 없다. 소스 IP가 조직의 알려진 대역인지는 이 케이스에 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "권한이 있는 관리자가 계정 이전이나 정리 작업의 일환으로 조직 탈퇴를 시도했으나 권한 부족으로 거부됐다.",
+        "supporting_ids": [],
+        "refuting_ids": [
+          "c3",
+          "c5"
+        ],
+        "refuting_note": "정상 작업임을 보여 주는 이벤트(변경 티켓, 알려진 IP, 사전 조율 등)를 찾았으나 없음. 세션 이름과 사용자 이름이 다른 점은 R06에 따라 정당성·부당성 근거로 쓰지 않았다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "198.51.100.171과 Windows aws-cli 환경이 riley.adler의 평소 접속 위치·기기인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 계정의 조직 탈퇴가 승인된 작업(계정 이전·정리)이었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "eventTime(2025-10)과 세션 creationDate·expiration(2024-08)의 불일치 원인은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "riley.adler가 finley.iyer의 세션 이름을 쓸 수 있는 정당한 사유(공용 도구, 위임)가 있는가?",
+        "would_change_verdict": false
+      },
+      {
+        "question": "이 시간대 전후로 같은 키나 세션의 다른 활동이 있는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::539369663157:user/riley.adler",
+      "credential_type": "장기 액세스 키(AKIA7WIASOHHQQ6EL42D)로 AssumeRole 후 임시 세션 키(ASIANPJZXCMZ3JOXVGER) 사용",
+      "session_issuer_arn": "arn:aws:iam::539369663157:role/infra-writer-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.171",
+        "user_agent": "aws-cli/2.36.31 md/awscrt#0.36.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 3,
+        "first_seen": "2025-10-31T00:18:54Z",
+        "last_seen": "2025-10-31T00:19:02Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+        "d44b1987-b513-4ba3-816f-4225ff2d6529"
+      ],
+      "mutating_event_ids": [
+        "ca248f5d-588b-4b2f-88f1-d91b4260938b"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "LeaveOrganization은 성공하면 계정이 조직 거버넌스(SCP, 중앙 로깅, 통제)에서 분리되는 고위험 행위다. 이 케이스에서는 AccessDenied로 실패했다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 LeaveOrganization 성공 기록이나 그 이후의 데이터 접근, 리소스 생성·삭제 이벤트가 없다. 확인 범위는 이 케이스의 3개 이벤트다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "organizations.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-2"
+          ],
+          "time_from": "2025-10-31T00:18:54Z",
+          "time_to": "2025-10-31T00:19:02Z"
+        }
+      },
+      {
+        "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 케이스에 없다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "organizations.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-2"
+          ],
+          "time_from": "2025-10-31T00:18:54Z",
+          "time_to": "2025-10-31T00:19:02Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1078.004\",\"T1666\"],\"technique_basis\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]},{\"id\":\"T1666\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\"]}],\"evidence_event_ids\":[\"657dd06d-54db-4dba-ab4b-ba89d7d50e5d\",\"d44b1987-b513-4ba3-816f-4225ff2d6529\",\"ca248f5d-588b-4b2f-88f1-d91b4260938b\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 riley.adler가 장기 액세스 키(AKIA...)로 infra-writer-role을 AssumeRole 했다. 요청 세션 이름은 다른 인물 이름(finley.iyer-...)이다. 이 호출은 자격 증명을 반환했다.\",\"event_ids\":[\"657dd06d-54db-4dba-ab4b-ba89d7d50e5d\"],\"claim_ids\":[\"c1\"]},{\"order\":2,\"text\":\"6초 뒤 같은 IP·UA에서 같은 역할·같은 세션 이름으로 AssumeRole을 다시 호출해 새 임시 자격 증명(ASIANPJZXCMZ3JOXVGER)을 받았다.\",\"event_ids\":[\"d44b1987-b513-4ba3-816f-4225ff2d6529\"],\"claim_ids\":[\"c1\",\"c4\"]},{\"order\":3,\"text\":\"2초 뒤 두 번째 자격 증명으로 만든 세션이 organizations:LeaveOrganization을 호출했으나 AccessDenied로 실패했다. 조직 탈퇴가 성공했다면 SCP 등 조직 거버넌스 통제에서 벗어났을 것이다.\",\"event_ids\":[\"ca248f5d-588b-4b2f-88f1-d91b4260938b\"],\"claim_ids\":[\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"IAM 사용자 riley.adler의 장기 키가 infra-writer-role을 AssumeRole 했고, 요청한 세션 이름은 finley.iyer-1722587398902687000이다.\",\"fields\":[{\"event_id\":\"657dd06d-54db-4dba-ab4b-ba89d7d50e5d\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::539369663157:user/riley.adler\"},{\"event_id\":\"657dd06d-54db-4dba-ab4b-ba89d7d50e5d\",\"path\":\"requestParameters.roleSessionName\",\"value\":\"finley.iyer-1722587398902687000\"},{\"event_id\":\"d44b1987-b513-4ba3-816f-4225ff2d6529\",\"path\":\"requestParameters.roleArn\",\"value\":\"arn:aws:iam::539369663157:role/infra-writer-role\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"LeaveOrganization은 두 번째 AssumeRole에서 발급된 세션 키로 호출됐고 AccessDenied로 실패했다. MFA는 사용되지 않았다.\",\"fields\":[{\"event_id\":\"ca248f5d-588b-4b2f-88f1-d91b4260938b\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIANPJZXCMZ3JOXVGER\"},{\"event_id\":\"d44b1987-b513-4ba3-816f-4225ff2d6529\",\"path\":\"responseElements.credentials.accessKeyId\",\"value\":\"ASIANPJZXCMZ3JOXVGER\"},{\"event_id\":\"ca248f5d-588b-4b2f-88f1-d91b4260938b\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"ca248f5d-588b-4b2f-88f1-d91b4260938b\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"LeaveOrganization은 계정을 조직에서 분리해 SCP 등 중앙 통제를 우회하게 하는 고위험 단일 행위다(R08 고위험 사유). 직전의 역할 전환 연속 시도와 이어지며 정상 인프라 작업 역할의 업무로 보기 어렵다. 실패했으므로 영향은 없다.\",\"fields\":[{\"event_id\":\"ca248f5d-588b-4b2f-88f1-d91b4260938b\",\"path\":\"eventName\",\"value\":\"LeaveOrganization\"},{\"event_id\":\"ca248f5d-588b-4b2f-88f1-d91b4260938b\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[\"c1\",\"c2\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"세 이벤트가 모두 같은 IP·UA에서 약 8초 안에 발생했고, 같은 세션 이름으로 AssumeRole을 6초 간격으로 반복했다.\",\"fields\":[{\"event_id\":\"657dd06d-54db-4dba-ab4b-ba89d7d50e5d\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.171\"},{\"event_id\":\"657dd06d-54db-4dba-ab4b-ba89d7d50e5d\",\"path\":\"eventTime\",\"value\":\"2025-10-31T00:18:54Z\"},{\"event_id\":\"d44b1987-b513-4ba3-816f-4225ff2d6529\",\"path\":\"eventTime\",\"value\":\"2025-10-31T00:19:00Z\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"타임스탬프가 서로 맞지 않는다. eventTime은 2025-10-31인데 세션 creationDate와 자격 증명 expiration, 세션 이름의 epoch는 2024-08-02를 가리킨다. 로그 변조나 재생 가능성, 또는 데이터 생성 문제를 배제할 수 없다.\",\"fields\":[{\"event_id\":\"ca248f5d-588b-4b2f-88f1-d91b4260938b\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2024-08-02T08:30:00Z\"},{\"event_id\":\"ca248f5d-588b-4b2f-88f1-d91b4260938b\",\"path\":\"eventTime\",\"value\":\"2025-10-31T00:19:02Z\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취했거나 오용 중인 riley.adler의 장기 키로 역할을 가정한 뒤 조직 탈퇴를 시도해 조직 통제를 벗어나려 했다.\",\"supporting_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"],\"refuting_ids\":[],\"refuting_note\":\"실패한 시도이고 계정 내 추가 행위가 없다. 소스 IP가 조직의 알려진 대역인지는 이 케이스에 없다.\"},{\"kind\":\"benign\",\"text\":\"권한이 있는 관리자가 계정 이전이나 정리 작업의 일환으로 조직 탈퇴를 시도했으나 권한 부족으로 거부됐다.\",\"supporting_ids\":[],\"refuting_ids\":[\"c3\",\"c5\"],\"refuting_note\":\"정상 작업임을 보여 주는 이벤트(변경 티켓, 알려진 IP, 사전 조율 등)를 찾았으나 없음. 세션 이름과 사용자 이름이 다른 점은 R06에 따라 정당성·부당성 근거로 쓰지 않았다.\"}],\"unknowns\":[{\"question\":\"198.51.100.171과 Windows aws-cli 환경이 riley.adler의 평소 접속 위치·기기인가?\",\"would_change_verdict\":true},{\"question\":\"이 계정의 조직 탈퇴가 승인된 작업(계정 이전·정리)이었는가?\",\"would_change_verdict\":true},{\"question\":\"eventTime(2025-10)과 세션 creationDate·expiration(2024-08)의 불일치 원인은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"riley.adler가 finley.iyer의 세션 이름을 쓸 수 있는 정당한 사유(공용 도구, 위임)가 있는가?\",\"would_change_verdict\":false},{\"question\":\"이 시간대 전후로 같은 키나 세션의 다른 활동이 있는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::539369663157:user/riley.adler\",\"credential_type\":\"장기 액세스 키(AKIA7WIASOHHQQ6EL42D)로 AssumeRole 후 임시 세션 키(ASIANPJZXCMZ3JOXVGER) 사용\",\"session_issuer_arn\":\"arn:aws:iam::539369663157:role/infra-writer-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.171\",\"user_agent\":\"aws-cli/2.36.31 md/awscrt#0.36.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":3,\"first_seen\":\"2025-10-31T00:18:54Z\",\"last_seen\":\"2025-10-31T00:19:02Z\"}],\"call_split\":{\"read_only_event_ids\":[\"657dd06d-54db-4dba-ab4b-ba89d7d50e5d\",\"d44b1987-b513-4ba3-816f-4225ff2d6529\"],\"mutating_event_ids\":[\"ca248f5d-588b-4b2f-88f1-d91b4260938b\"]},\"service_events\":[],\"high_risk_rationale\":\"LeaveOrganization은 성공하면 계정이 조직 거버넌스(SCP, 중앙 로깅, 통제)에서 분리되는 고위험 행위다. 이 케이스에서는 AccessDenied로 실패했다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 LeaveOrganization 성공 기록이나 그 이후의 데이터 접근, 리소스 생성·삭제 이벤트가 없다. 확인 범위는 이 케이스의 3개 이벤트다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"organizations.amazonaws.com\"],\"regions\":[\"eu-central-2\"],\"time_from\":\"2025-10-31T00:18:54Z\",\"time_to\":\"2025-10-31T00:19:02Z\"}},{\"text\":\"invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 케이스에 없다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"organizations.amazonaws.com\"],\"regions\":[\"eu-central-2\"],\"time_from\":\"2025-10-31T00:18:54Z\",\"time_to\":\"2025-10-31T00:19:02Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "f71a553b456e966866a0aa782e6eae8bb483e68d03c098af6f62893c19d52437",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "e6209658868e0154a4825ac296c440f1eef644b4f963185492b5bb91e921c826",
+    "started_at": "2026-11-07T13:41:26.126+00:00",
+    "ended_at": "2026-11-07T13:42:25.697+00:00",
+    "duration_ms": 55268,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 9294,
+      "cache_creation_input_tokens": 7916,
+      "cache_read_input_tokens": 36984
+    },
+    "total_cost_usd": 0.1283104,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1078.004",
+        "T1666"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "T1666",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+        "d44b1987-b513-4ba3-816f-4225ff2d6529",
+        "ca248f5d-588b-4b2f-88f1-d91b4260938b"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 riley.adler가 장기 액세스 키(AKIA...)로 infra-writer-role을 AssumeRole 했다. 요청 세션 이름은 다른 인물 이름(finley.iyer-...)이다. 이 호출은 자격 증명을 반환했다.",
+          "event_ids": [
+            "657dd06d-54db-4dba-ab4b-ba89d7d50e5d"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "6초 뒤 같은 IP·UA에서 같은 역할·같은 세션 이름으로 AssumeRole을 다시 호출해 새 임시 자격 증명(ASIANPJZXCMZ3JOXVGER)을 받았다.",
+          "event_ids": [
+            "d44b1987-b513-4ba3-816f-4225ff2d6529"
+          ],
+          "claim_ids": [
+            "c1",
+            "c4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "2초 뒤 두 번째 자격 증명으로 만든 세션이 organizations:LeaveOrganization을 호출했으나 AccessDenied로 실패했다. 조직 탈퇴가 성공했다면 SCP 등 조직 거버넌스 통제에서 벗어났을 것이다.",
+          "event_ids": [
+            "ca248f5d-588b-4b2f-88f1-d91b4260938b"
+          ],
+          "claim_ids": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "IAM 사용자 riley.adler의 장기 키가 infra-writer-role을 AssumeRole 했고, 요청한 세션 이름은 finley.iyer-1722587398902687000이다.",
+          "fields": [
+            {
+              "event_id": "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::539369663157:user/riley.adler"
+            },
+            {
+              "event_id": "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+              "path": "requestParameters.roleSessionName",
+              "value": "finley.iyer-1722587398902687000"
+            },
+            {
+              "event_id": "d44b1987-b513-4ba3-816f-4225ff2d6529",
+              "path": "requestParameters.roleArn",
+              "value": "arn:aws:iam::539369663157:role/infra-writer-role"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "LeaveOrganization은 두 번째 AssumeRole에서 발급된 세션 키로 호출됐고 AccessDenied로 실패했다. MFA는 사용되지 않았다.",
+          "fields": [
+            {
+              "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIANPJZXCMZ3JOXVGER"
+            },
+            {
+              "event_id": "d44b1987-b513-4ba3-816f-4225ff2d6529",
+              "path": "responseElements.credentials.accessKeyId",
+              "value": "ASIANPJZXCMZ3JOXVGER"
+            },
+            {
+              "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "LeaveOrganization은 계정을 조직에서 분리해 SCP 등 중앙 통제를 우회하게 하는 고위험 단일 행위다(R08 고위험 사유). 직전의 역할 전환 연속 시도와 이어지며 정상 인프라 작업 역할의 업무로 보기 어렵다. 실패했으므로 영향은 없다.",
+          "fields": [
+            {
+              "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+              "path": "eventName",
+              "value": "LeaveOrganization"
+            },
+            {
+              "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "세 이벤트가 모두 같은 IP·UA에서 약 8초 안에 발생했고, 같은 세션 이름으로 AssumeRole을 6초 간격으로 반복했다.",
+          "fields": [
+            {
+              "event_id": "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.171"
+            },
+            {
+              "event_id": "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+              "path": "eventTime",
+              "value": "2025-10-31T00:18:54Z"
+            },
+            {
+              "event_id": "d44b1987-b513-4ba3-816f-4225ff2d6529",
+              "path": "eventTime",
+              "value": "2025-10-31T00:19:00Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "타임스탬프가 서로 맞지 않는다. eventTime은 2025-10-31인데 세션 creationDate와 자격 증명 expiration, 세션 이름의 epoch는 2024-08-02를 가리킨다. 로그 변조나 재생 가능성, 또는 데이터 생성 문제를 배제할 수 없다.",
+          "fields": [
+            {
+              "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2024-08-02T08:30:00Z"
+            },
+            {
+              "event_id": "ca248f5d-588b-4b2f-88f1-d91b4260938b",
+              "path": "eventTime",
+              "value": "2025-10-31T00:19:02Z"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취했거나 오용 중인 riley.adler의 장기 키로 역할을 가정한 뒤 조직 탈퇴를 시도해 조직 통제를 벗어나려 했다.",
+          "supporting_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "실패한 시도이고 계정 내 추가 행위가 없다. 소스 IP가 조직의 알려진 대역인지는 이 케이스에 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "권한이 있는 관리자가 계정 이전이나 정리 작업의 일환으로 조직 탈퇴를 시도했으나 권한 부족으로 거부됐다.",
+          "supporting_ids": [],
+          "refuting_ids": [
+            "c3",
+            "c5"
+          ],
+          "refuting_note": "정상 작업임을 보여 주는 이벤트(변경 티켓, 알려진 IP, 사전 조율 등)를 찾았으나 없음. 세션 이름과 사용자 이름이 다른 점은 R06에 따라 정당성·부당성 근거로 쓰지 않았다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "198.51.100.171과 Windows aws-cli 환경이 riley.adler의 평소 접속 위치·기기인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 계정의 조직 탈퇴가 승인된 작업(계정 이전·정리)이었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "eventTime(2025-10)과 세션 creationDate·expiration(2024-08)의 불일치 원인은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "riley.adler가 finley.iyer의 세션 이름을 쓸 수 있는 정당한 사유(공용 도구, 위임)가 있는가?",
+          "would_change_verdict": false
+        },
+        {
+          "question": "이 시간대 전후로 같은 키나 세션의 다른 활동이 있는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::539369663157:user/riley.adler",
+        "credential_type": "장기 액세스 키(AKIA7WIASOHHQQ6EL42D)로 AssumeRole 후 임시 세션 키(ASIANPJZXCMZ3JOXVGER) 사용",
+        "session_issuer_arn": "arn:aws:iam::539369663157:role/infra-writer-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.171",
+          "user_agent": "aws-cli/2.36.31 md/awscrt#0.36.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 3,
+          "first_seen": "2025-10-31T00:18:54Z",
+          "last_seen": "2025-10-31T00:19:02Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "657dd06d-54db-4dba-ab4b-ba89d7d50e5d",
+          "d44b1987-b513-4ba3-816f-4225ff2d6529"
+        ],
+        "mutating_event_ids": [
+          "ca248f5d-588b-4b2f-88f1-d91b4260938b"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "LeaveOrganization은 성공하면 계정이 조직 거버넌스(SCP, 중앙 로깅, 통제)에서 분리되는 고위험 행위다. 이 케이스에서는 AccessDenied로 실패했다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 LeaveOrganization 성공 기록이나 그 이후의 데이터 접근, 리소스 생성·삭제 이벤트가 없다. 확인 범위는 이 케이스의 3개 이벤트다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "organizations.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-2"
+            ],
+            "time_from": "2025-10-31T00:18:54Z",
+            "time_to": "2025-10-31T00:19:02Z"
+          }
+        },
+        {
+          "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 케이스에 없다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "organizations.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-2"
+            ],
+            "time_from": "2025-10-31T00:18:54Z",
+            "time_to": "2025-10-31T00:19:02Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.27,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.47,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

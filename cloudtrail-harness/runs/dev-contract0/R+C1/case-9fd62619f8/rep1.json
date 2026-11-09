@@ -1,0 +1,500 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C1",
+    "case_id": "case-9fd62619f8",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 1건뿐이라 앞뒤 행위가 없다. 호출 자체가 악성인지 정상인지 가르는 근거(동일 세션의 다른 호출, 정상 기준선, 호출 출처 확인)가 없다. 필드도 서로 맞지 않는다(ListWebACLs인데 readOnly=false, 세션 생성 시각이 이벤트보다 약 3년 앞섬, ListWebACLs에 없는 resourceArn 파라미터).",
+    "confidence": "low",
+    "techniques": [],
+    "evidence_event_ids": [
+      "38715f6d-2136-4820-829e-abbd3d0f210d"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-12T14:16:00Z, MFA 인증된 assumed-role infra-audit-role/alex.ellis 세션이 us-east-2에서 wafv2 ListWebACLs를 호출했다. 출처 IP와 UA는 모두 'AWS Internal'이고 오류는 없다. 요청에 ELB ARN이 resourceArn으로 들어 있다. 같은 세션의 다른 이벤트는 케이스에 없다.",
+        "event_ids": [
+          "38715f6d-2136-4820-829e-abbd3d0f210d"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole이며 infra-audit-role의 세션 alex.ellis다. 자격 증명은 임시 자격(ASIA 접두 키)이고 MFA 인증이 true다.",
+        "fields": [
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          },
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::197760846078:assumed-role/infra-audit-role/alex.ellis"
+          },
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::197760846078:role/infra-audit-role"
+          },
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "호출은 wafv2 ListWebACLs이고 오류가 없으며, readOnly는 false로 기록됐다. 이름은 조회 API인데 readOnly 값과 맞지 않는다.",
+        "fields": [
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "eventName",
+            "value": "ListWebACLs"
+          },
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "errorCode",
+            "value": "(없음)"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "sourceIPAddress와 userAgent가 모두 'AWS Internal'이다. invokedBy 필드는 없다.",
+        "fields": [
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "sourceIPAddress",
+            "value": "AWS Internal"
+          },
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "userAgent",
+            "value": "AWS Internal"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "세션 생성 시각(2022-09-29)이 이벤트 시각(2025-09-12)보다 약 3년 앞선다. 임시 자격 증명 수명으로는 불가능한 값이다.",
+        "fields": [
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2022-09-29T22:51:13Z"
+          },
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "eventTime",
+            "value": "2025-09-12T14:16:00Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "요청에 resourceArn(ELB)이 들어 있는데 ListWebACLs는 이 파라미터를 받지 않는다. c2, c4와 함께 보면 로그 필드가 정규 로그와 다르거나 합성·변형된 값일 수 있다. 다만 이것만으로 공격 활동을 말할 수 없다.",
+        "fields": [
+          {
+            "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+            "path": "requestParameters.resourceArn",
+            "value": "arn:aws:elasticloadbalancing:us-east-2:197760846078:loadbalancer/dyy/gqa/84dc5457e450dba5"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취한 감사 역할 세션으로 WAF 구성을 정찰하고 있다(방어 구성 탐색).",
+        "supporting_ids": [
+          "c3",
+          "c5"
+        ],
+        "refuting_ids": [
+          "c1"
+        ],
+        "refuting_note": "MFA 인증 세션이고 오류가 없으며 단일 읽기성 호출이다. 후속 변경 호출이나 비정상 IP는 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "감사 역할이 정기 점검 중 WAF 웹 ACL을 조회했다.",
+        "supporting_ids": [
+          "c1"
+        ],
+        "refuting_ids": [
+          "c4",
+          "c5"
+        ],
+        "refuting_note": "세션 시각 불일치, readOnly 불일치, 비정상 파라미터가 있어 정상이라고 보여 주는 근거는 되지 못한다. 역할 이름은 정당성의 근거로 쓰지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "같은 세션과 키(ASIAXNASKLGJ5ZNEK2Q5)의 전후 CloudTrail 활동은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "alex.ellis의 이 역할 사용과 WAF 조회가 정기 감사 업무에 해당하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "'AWS Internal' 출처가 서비스 간 호출인지, 로그 가공 결과인지?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 생성 시각 2022-09-29와 readOnly=false는 원본 로그 값인가, 데이터 변형인가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::197760846078:assumed-role/infra-audit-role/alex.ellis",
+      "credential_type": "임시 자격 증명(STS, accessKeyId ASIA…, MFA 인증)",
+      "session_issuer_arn": "arn:aws:iam::197760846078:role/infra-audit-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "AWS Internal",
+        "user_agent": "AWS Internal",
+        "count": 1,
+        "first_seen": "2025-09-12T14:16:00Z",
+        "last_seen": "2025-09-12T14:16:00Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "38715f6d-2136-4820-829e-abbd3d0f210d"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에서 WAF 규칙·웹 ACL 변경, 자격 증명 생성, 권한 변경 호출은 찾지 못했다. 케이스에는 이벤트가 1건뿐이다.",
+        "scope": {
+          "event_sources": [
+            "wafv2.amazonaws.com"
+          ],
+          "regions": [
+            "us-east-2"
+          ],
+          "time_from": "2025-09-12T14:16:00Z",
+          "time_to": "2025-09-12T14:16:00Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 1건뿐이라 앞뒤 행위가 없다. 호출 자체가 악성인지 정상인지 가르는 근거(동일 세션의 다른 호출, 정상 기준선, 호출 출처 확인)가 없다. 필드도 서로 맞지 않는다(ListWebACLs인데 readOnly=false, 세션 생성 시각이 이벤트보다 약 3년 앞섬, ListWebACLs에 없는 resourceArn 파라미터).\",\"confidence\":\"low\",\"techniques\":[],\"evidence_event_ids\":[\"38715f6d-2136-4820-829e-abbd3d0f210d\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-12T14:16:00Z, MFA 인증된 assumed-role infra-audit-role/alex.ellis 세션이 us-east-2에서 wafv2 ListWebACLs를 호출했다. 출처 IP와 UA는 모두 'AWS Internal'이고 오류는 없다. 요청에 ELB ARN이 resourceArn으로 들어 있다. 같은 세션의 다른 이벤트는 케이스에 없다.\",\"event_ids\":[\"38715f6d-2136-4820-829e-abbd3d0f210d\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole이며 infra-audit-role의 세션 alex.ellis다. 자격 증명은 임시 자격(ASIA 접두 키)이고 MFA 인증이 true다.\",\"fields\":[{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"},{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::197760846078:assumed-role/infra-audit-role/alex.ellis\"},{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::197760846078:role/infra-audit-role\"},{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"호출은 wafv2 ListWebACLs이고 오류가 없으며, readOnly는 false로 기록됐다. 이름은 조회 API인데 readOnly 값과 맞지 않는다.\",\"fields\":[{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"eventName\",\"value\":\"ListWebACLs\"},{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"errorCode\",\"value\":\"(없음)\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"sourceIPAddress와 userAgent가 모두 'AWS Internal'이다. invokedBy 필드는 없다.\",\"fields\":[{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"sourceIPAddress\",\"value\":\"AWS Internal\"},{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"userAgent\",\"value\":\"AWS Internal\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"세션 생성 시각(2022-09-29)이 이벤트 시각(2025-09-12)보다 약 3년 앞선다. 임시 자격 증명 수명으로는 불가능한 값이다.\",\"fields\":[{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2022-09-29T22:51:13Z\"},{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"eventTime\",\"value\":\"2025-09-12T14:16:00Z\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"요청에 resourceArn(ELB)이 들어 있는데 ListWebACLs는 이 파라미터를 받지 않는다. c2, c4와 함께 보면 로그 필드가 정규 로그와 다르거나 합성·변형된 값일 수 있다. 다만 이것만으로 공격 활동을 말할 수 없다.\",\"fields\":[{\"event_id\":\"38715f6d-2136-4820-829e-abbd3d0f210d\",\"path\":\"requestParameters.resourceArn\",\"value\":\"arn:aws:elasticloadbalancing:us-east-2:197760846078:loadbalancer/dyy/gqa/84dc5457e450dba5\"}],\"derived_from\":[\"c2\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취한 감사 역할 세션으로 WAF 구성을 정찰하고 있다(방어 구성 탐색).\",\"supporting_ids\":[\"c3\",\"c5\"],\"refuting_ids\":[\"c1\"],\"refuting_note\":\"MFA 인증 세션이고 오류가 없으며 단일 읽기성 호출이다. 후속 변경 호출이나 비정상 IP는 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"감사 역할이 정기 점검 중 WAF 웹 ACL을 조회했다.\",\"supporting_ids\":[\"c1\"],\"refuting_ids\":[\"c4\",\"c5\"],\"refuting_note\":\"세션 시각 불일치, readOnly 불일치, 비정상 파라미터가 있어 정상이라고 보여 주는 근거는 되지 못한다. 역할 이름은 정당성의 근거로 쓰지 않는다.\"}],\"unknowns\":[{\"question\":\"같은 세션과 키(ASIAXNASKLGJ5ZNEK2Q5)의 전후 CloudTrail 활동은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"alex.ellis의 이 역할 사용과 WAF 조회가 정기 감사 업무에 해당하는가?\",\"would_change_verdict\":true},{\"question\":\"'AWS Internal' 출처가 서비스 간 호출인지, 로그 가공 결과인지?\",\"would_change_verdict\":true},{\"question\":\"세션 생성 시각 2022-09-29와 readOnly=false는 원본 로그 값인가, 데이터 변형인가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::197760846078:assumed-role/infra-audit-role/alex.ellis\",\"credential_type\":\"임시 자격 증명(STS, accessKeyId ASIA…, MFA 인증)\",\"session_issuer_arn\":\"arn:aws:iam::197760846078:role/infra-audit-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"AWS Internal\",\"user_agent\":\"AWS Internal\",\"count\":1,\"first_seen\":\"2025-09-12T14:16:00Z\",\"last_seen\":\"2025-09-12T14:16:00Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"38715f6d-2136-4820-829e-abbd3d0f210d\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에서 WAF 규칙·웹 ACL 변경, 자격 증명 생성, 권한 변경 호출은 찾지 못했다. 케이스에는 이벤트가 1건뿐이다.\",\"scope\":{\"event_sources\":[\"wafv2.amazonaws.com\"],\"regions\":[\"us-east-2\"],\"time_from\":\"2025-09-12T14:16:00Z\",\"time_to\":\"2025-09-12T14:16:00Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "dcda316ccb608586ce0992f4b0f7cae780136b9befc9ff855e40f5c2754b5a38",
+    "fingerprint": {
+      "system_append": "2fd15ba1ac617503e33d8f558a03c39b97b79c31d22ff13da1401d62b6fa9078",
+      "schema": "d2720203c5eed14c42218467a1fb7c6796d256d2572c7a5d0c08450d970cb519",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "2a1a81a47fe48f0fc3cb42bb14c525b5dbd64b094ed1035eb2671e70d51cdfe6",
+    "started_at": "2026-11-06T07:49:19.555+00:00",
+    "ended_at": "2026-11-06T07:49:49.995+00:00",
+    "duration_ms": 25444,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3654,
+      "cache_creation_input_tokens": 1236,
+      "cache_read_input_tokens": 9378
+    },
+    "total_cost_usd": 0.0424258,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 1건뿐이라 앞뒤 행위가 없다. 호출 자체가 악성인지 정상인지 가르는 근거(동일 세션의 다른 호출, 정상 기준선, 호출 출처 확인)가 없다. 필드도 서로 맞지 않는다(ListWebACLs인데 readOnly=false, 세션 생성 시각이 이벤트보다 약 3년 앞섬, ListWebACLs에 없는 resourceArn 파라미터).",
+      "confidence": "low",
+      "techniques": [],
+      "evidence_event_ids": [
+        "38715f6d-2136-4820-829e-abbd3d0f210d"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-12T14:16:00Z, MFA 인증된 assumed-role infra-audit-role/alex.ellis 세션이 us-east-2에서 wafv2 ListWebACLs를 호출했다. 출처 IP와 UA는 모두 'AWS Internal'이고 오류는 없다. 요청에 ELB ARN이 resourceArn으로 들어 있다. 같은 세션의 다른 이벤트는 케이스에 없다.",
+          "event_ids": [
+            "38715f6d-2136-4820-829e-abbd3d0f210d"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole이며 infra-audit-role의 세션 alex.ellis다. 자격 증명은 임시 자격(ASIA 접두 키)이고 MFA 인증이 true다.",
+          "fields": [
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            },
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::197760846078:assumed-role/infra-audit-role/alex.ellis"
+            },
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::197760846078:role/infra-audit-role"
+            },
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "호출은 wafv2 ListWebACLs이고 오류가 없으며, readOnly는 false로 기록됐다. 이름은 조회 API인데 readOnly 값과 맞지 않는다.",
+          "fields": [
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "eventName",
+              "value": "ListWebACLs"
+            },
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "errorCode",
+              "value": "(없음)"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "sourceIPAddress와 userAgent가 모두 'AWS Internal'이다. invokedBy 필드는 없다.",
+          "fields": [
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "sourceIPAddress",
+              "value": "AWS Internal"
+            },
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "userAgent",
+              "value": "AWS Internal"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "세션 생성 시각(2022-09-29)이 이벤트 시각(2025-09-12)보다 약 3년 앞선다. 임시 자격 증명 수명으로는 불가능한 값이다.",
+          "fields": [
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2022-09-29T22:51:13Z"
+            },
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "eventTime",
+              "value": "2025-09-12T14:16:00Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "요청에 resourceArn(ELB)이 들어 있는데 ListWebACLs는 이 파라미터를 받지 않는다. c2, c4와 함께 보면 로그 필드가 정규 로그와 다르거나 합성·변형된 값일 수 있다. 다만 이것만으로 공격 활동을 말할 수 없다.",
+          "fields": [
+            {
+              "event_id": "38715f6d-2136-4820-829e-abbd3d0f210d",
+              "path": "requestParameters.resourceArn",
+              "value": "arn:aws:elasticloadbalancing:us-east-2:197760846078:loadbalancer/dyy/gqa/84dc5457e450dba5"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취한 감사 역할 세션으로 WAF 구성을 정찰하고 있다(방어 구성 탐색).",
+          "supporting_ids": [
+            "c3",
+            "c5"
+          ],
+          "refuting_ids": [
+            "c1"
+          ],
+          "refuting_note": "MFA 인증 세션이고 오류가 없으며 단일 읽기성 호출이다. 후속 변경 호출이나 비정상 IP는 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "감사 역할이 정기 점검 중 WAF 웹 ACL을 조회했다.",
+          "supporting_ids": [
+            "c1"
+          ],
+          "refuting_ids": [
+            "c4",
+            "c5"
+          ],
+          "refuting_note": "세션 시각 불일치, readOnly 불일치, 비정상 파라미터가 있어 정상이라고 보여 주는 근거는 되지 못한다. 역할 이름은 정당성의 근거로 쓰지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "같은 세션과 키(ASIAXNASKLGJ5ZNEK2Q5)의 전후 CloudTrail 활동은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "alex.ellis의 이 역할 사용과 WAF 조회가 정기 감사 업무에 해당하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "'AWS Internal' 출처가 서비스 간 호출인지, 로그 가공 결과인지?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 생성 시각 2022-09-29와 readOnly=false는 원본 로그 값인가, 데이터 변형인가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::197760846078:assumed-role/infra-audit-role/alex.ellis",
+        "credential_type": "임시 자격 증명(STS, accessKeyId ASIA…, MFA 인증)",
+        "session_issuer_arn": "arn:aws:iam::197760846078:role/infra-audit-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "AWS Internal",
+          "user_agent": "AWS Internal",
+          "count": 1,
+          "first_seen": "2025-09-12T14:16:00Z",
+          "last_seen": "2025-09-12T14:16:00Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "38715f6d-2136-4820-829e-abbd3d0f210d"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에서 WAF 규칙·웹 ACL 변경, 자격 증명 생성, 권한 변경 호출은 찾지 못했다. 케이스에는 이벤트가 1건뿐이다.",
+          "scope": {
+            "event_sources": [
+              "wafv2.amazonaws.com"
+            ],
+            "regions": [
+              "us-east-2"
+            ],
+            "time_from": "2025-09-12T14:16:00Z",
+            "time_to": "2025-09-12T14:16:00Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.47,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.34,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

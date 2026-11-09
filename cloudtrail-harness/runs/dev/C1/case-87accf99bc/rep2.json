@@ -1,0 +1,278 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "C1",
+    "case_id": "case-87accf99bc",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "high",
+    "techniques": [
+      "T1078.004",
+      "T1562.008",
+      "T1098",
+      "T1136.003",
+      "T1578.002",
+      "T1530",
+      "T1651",
+      "T1580",
+      "T1526",
+      "T1087.004",
+      "T1069.003",
+      "T1548.005",
+      "T1098.003",
+      "T1021.007"
+    ],
+    "evidence_event_ids": [
+      "0b696b77-83c4-4efa-92b2-0481f0a24979",
+      "568bc49c-d218-453a-831d-446b9ca3fe5a",
+      "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+      "3bc28230-95d6-49c0-b7e1-773a8838888c",
+      "54fe2ff0-f491-4bf6-9e34-829476341a49",
+      "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+      "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+      "241ab556-7a14-40e8-b971-ad8884d2bda9",
+      "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+      "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+      "b6738993-5a6d-457d-ace3-76f569260751",
+      "1948e697-7a53-4790-8312-2bc5607f26af",
+      "f19b031b-00fe-4b77-90e3-141565233c54",
+      "8a386f86-f64b-4c21-875e-9cc9c40154c1"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 noel.chen이 동일 IP(192.0.2.76)에서 짧은 시간(약 3분) 안에 aws-cli와 콘솔을 번갈아 쓰며 여러 서비스에 걸쳐 활동했다. 이 중 S3 GetObject로 버킷 객체를 반복해서 읽었다.",
+        "event_ids": [
+          "0b696b77-83c4-4efa-92b2-0481f0a24979",
+          "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+          "b67cb743-bb85-4190-9e13-e5f28952a27a"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "EC2 RunInstances를 여러 차례 실행해 인스턴스를 생성했다. 다른 계정의 infra-deploy-role 세션이 낸 DryRun 호출도 섞여 있었다.",
+        "event_ids": [
+          "241ab556-7a14-40e8-b971-ad8884d2bda9",
+          "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+          "c76bb518-e020-467a-a55e-b01fa4fa4411"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "IAM 권한 변경과 계정 생성을 했다. UpdateAssumeRolePolicy로 역할 신뢰 정책을 바꾸고, CreateUser로 noel.ellis 사용자를 만들었고, UpdateLoginProfile로 다른 사용자의 로그인 프로필을 변경했다.",
+        "event_ids": [
+          "568bc49c-d218-453a-831d-446b9ca3fe5a",
+          "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+          "8fb0262c-97e6-40bd-ab1b-24ba794889fd"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "CloudTrail StopLogging을 시도했다. 트레일 이름 오류로 실패했지만 로깅 중단으로 방어를 회피하려는 의도로 볼 수 있다. 이어서 CloudTrail 트레일 조회도 있었다.",
+        "event_ids": [
+          "3bc28230-95d6-49c0-b7e1-773a8838888c",
+          "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "AMI launchPermission을 변경해 이미지를 공유했고, Lambda 함수 코드와 설정을 변경했다. 0.0.0.0/0 경로를 igw로 여는 CreateRoute는 Blocked 오류가 났다.",
+        "event_ids": [
+          "54fe2ff0-f491-4bf6-9e34-829476341a49",
+          "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+          "4365ed64-28da-4371-80a5-e1a3399aadb4",
+          "c9f8e914-5bbc-4bc7-b234-befd147fe481"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "SSM 제어 채널을 생성했고, 반복적인 AssumeRole과 ConsoleLogin 성공·실패, GetSigninToken이 이어졌다. iam:GetRole은 AccessDenied였고, 다른 IP(192.0.2.83)에서 같은 액세스 키가 쓰였다. Bedrock·Macie·RDS·트래픽 미러링 대상 조회 등 정찰 성격의 호출도 있었다. RDS ModifyDBInstance로 공개 접근 가능한 DB를 수정했다.",
+        "event_ids": [
+          "b6738993-5a6d-457d-ace3-76f569260751",
+          "1948e697-7a53-4790-8312-2bc5607f26af",
+          "f19b031b-00fe-4b77-90e3-141565233c54",
+          "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+          "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+          "a28c5b12-e9be-4eba-a487-32944199525a",
+          "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+          "08a9309b-8f16-4505-b0c6-3d03b499d05f"
+        ]
+      },
+      {
+        "order": 7,
+        "text": "종합하면, 짧은 시간에 로깅 중단 시도, 신규 사용자 생성, 신뢰 정책 변경, 이미지 공유, 인스턴스 생성, 정찰이 한꺼번에 일어났다. 탈취된 자격증명으로 한 행위로 판단한다.",
+        "event_ids": [
+          "3bc28230-95d6-49c0-b7e1-773a8838888c",
+          "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+          "568bc49c-d218-453a-831d-446b9ca3fe5a",
+          "54fe2ff0-f491-4bf6-9e34-829476341a49"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"high\",\"techniques\":[\"T1078.004\",\"T1562.008\",\"T1098\",\"T1136.003\",\"T1578.002\",\"T1530\",\"T1651\",\"T1580\",\"T1526\",\"T1087.004\",\"T1069.003\",\"T1548.005\",\"T1098.003\",\"T1021.007\"],\"evidence_event_ids\":[\"0b696b77-83c4-4efa-92b2-0481f0a24979\",\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"54fe2ff0-f491-4bf6-9e34-829476341a49\",\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"241ab556-7a14-40e8-b971-ad8884d2bda9\",\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\",\"c9f8e914-5bbc-4bc7-b234-befd147fe481\",\"b6738993-5a6d-457d-ace3-76f569260751\",\"1948e697-7a53-4790-8312-2bc5607f26af\",\"f19b031b-00fe-4b77-90e3-141565233c54\",\"8a386f86-f64b-4c21-875e-9cc9c40154c1\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 noel.chen이 동일 IP(192.0.2.76)에서 짧은 시간(약 3분) 안에 aws-cli와 콘솔을 번갈아 쓰며 여러 서비스에 걸쳐 활동했다. 이 중 S3 GetObject로 버킷 객체를 반복해서 읽었다.\",\"event_ids\":[\"0b696b77-83c4-4efa-92b2-0481f0a24979\",\"2b625ace-ea7e-44ce-ae2c-0bf593dec76a\",\"b67cb743-bb85-4190-9e13-e5f28952a27a\"]},{\"order\":2,\"text\":\"EC2 RunInstances를 여러 차례 실행해 인스턴스를 생성했다. 다른 계정의 infra-deploy-role 세션이 낸 DryRun 호출도 섞여 있었다.\",\"event_ids\":[\"241ab556-7a14-40e8-b971-ad8884d2bda9\",\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\",\"c76bb518-e020-467a-a55e-b01fa4fa4411\"]},{\"order\":3,\"text\":\"IAM 권한 변경과 계정 생성을 했다. UpdateAssumeRolePolicy로 역할 신뢰 정책을 바꾸고, CreateUser로 noel.ellis 사용자를 만들었고, UpdateLoginProfile로 다른 사용자의 로그인 프로필을 변경했다.\",\"event_ids\":[\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\"]},{\"order\":4,\"text\":\"CloudTrail StopLogging을 시도했다. 트레일 이름 오류로 실패했지만 로깅 중단으로 방어를 회피하려는 의도로 볼 수 있다. 이어서 CloudTrail 트레일 조회도 있었다.\",\"event_ids\":[\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca\"]},{\"order\":5,\"text\":\"AMI launchPermission을 변경해 이미지를 공유했고, Lambda 함수 코드와 설정을 변경했다. 0.0.0.0/0 경로를 igw로 여는 CreateRoute는 Blocked 오류가 났다.\",\"event_ids\":[\"54fe2ff0-f491-4bf6-9e34-829476341a49\",\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"4365ed64-28da-4371-80a5-e1a3399aadb4\",\"c9f8e914-5bbc-4bc7-b234-befd147fe481\"]},{\"order\":6,\"text\":\"SSM 제어 채널을 생성했고, 반복적인 AssumeRole과 ConsoleLogin 성공·실패, GetSigninToken이 이어졌다. iam:GetRole은 AccessDenied였고, 다른 IP(192.0.2.83)에서 같은 액세스 키가 쓰였다. Bedrock·Macie·RDS·트래픽 미러링 대상 조회 등 정찰 성격의 호출도 있었다. RDS ModifyDBInstance로 공개 접근 가능한 DB를 수정했다.\",\"event_ids\":[\"b6738993-5a6d-457d-ace3-76f569260751\",\"1948e697-7a53-4790-8312-2bc5607f26af\",\"f19b031b-00fe-4b77-90e3-141565233c54\",\"8a386f86-f64b-4c21-875e-9cc9c40154c1\",\"5b41cfb1-a91f-409f-b228-6412c6e804fd\",\"a28c5b12-e9be-4eba-a487-32944199525a\",\"8334f9d0-8fe4-4a8d-89d7-6622c1abd782\",\"08a9309b-8f16-4505-b0c6-3d03b499d05f\"]},{\"order\":7,\"text\":\"종합하면, 짧은 시간에 로깅 중단 시도, 신규 사용자 생성, 신뢰 정책 변경, 이미지 공유, 인스턴스 생성, 정찰이 한꺼번에 일어났다. 탈취된 자격증명으로 한 행위로 판단한다.\",\"event_ids\":[\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"54fe2ff0-f491-4bf6-9e34-829476341a49\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "596773ca830f6a9cb24bab43ba36ae32705d7e1e239e85dfc6de99cae3833b22",
+    "fingerprint": {
+      "system_append": "7100e24f049ae34e6182680f22da9dd4039441403d1b6c905bf998537dbf7cb0",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "836c18e957416f581ca3bde22c4b6a0bc0e26d4bb225ba5b08afcfbc26ce8d6d",
+    "started_at": "2026-11-07T08:32:24.491+00:00",
+    "ended_at": "2026-11-07T08:32:45.081+00:00",
+    "duration_ms": 17499,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2269,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 27999
+    },
+    "total_cost_usd": 0.025493900000000003,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "high",
+      "techniques": [
+        "T1078.004",
+        "T1562.008",
+        "T1098",
+        "T1136.003",
+        "T1578.002",
+        "T1530",
+        "T1651",
+        "T1580",
+        "T1526",
+        "T1087.004",
+        "T1069.003",
+        "T1548.005",
+        "T1098.003",
+        "T1021.007"
+      ],
+      "evidence_event_ids": [
+        "0b696b77-83c4-4efa-92b2-0481f0a24979",
+        "568bc49c-d218-453a-831d-446b9ca3fe5a",
+        "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+        "3bc28230-95d6-49c0-b7e1-773a8838888c",
+        "54fe2ff0-f491-4bf6-9e34-829476341a49",
+        "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+        "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+        "241ab556-7a14-40e8-b971-ad8884d2bda9",
+        "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+        "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+        "b6738993-5a6d-457d-ace3-76f569260751",
+        "1948e697-7a53-4790-8312-2bc5607f26af",
+        "f19b031b-00fe-4b77-90e3-141565233c54",
+        "8a386f86-f64b-4c21-875e-9cc9c40154c1"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 noel.chen이 동일 IP(192.0.2.76)에서 짧은 시간(약 3분) 안에 aws-cli와 콘솔을 번갈아 쓰며 여러 서비스에 걸쳐 활동했다. 이 중 S3 GetObject로 버킷 객체를 반복해서 읽었다.",
+          "event_ids": [
+            "0b696b77-83c4-4efa-92b2-0481f0a24979",
+            "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+            "b67cb743-bb85-4190-9e13-e5f28952a27a"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "EC2 RunInstances를 여러 차례 실행해 인스턴스를 생성했다. 다른 계정의 infra-deploy-role 세션이 낸 DryRun 호출도 섞여 있었다.",
+          "event_ids": [
+            "241ab556-7a14-40e8-b971-ad8884d2bda9",
+            "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+            "c76bb518-e020-467a-a55e-b01fa4fa4411"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "IAM 권한 변경과 계정 생성을 했다. UpdateAssumeRolePolicy로 역할 신뢰 정책을 바꾸고, CreateUser로 noel.ellis 사용자를 만들었고, UpdateLoginProfile로 다른 사용자의 로그인 프로필을 변경했다.",
+          "event_ids": [
+            "568bc49c-d218-453a-831d-446b9ca3fe5a",
+            "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+            "8fb0262c-97e6-40bd-ab1b-24ba794889fd"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "CloudTrail StopLogging을 시도했다. 트레일 이름 오류로 실패했지만 로깅 중단으로 방어를 회피하려는 의도로 볼 수 있다. 이어서 CloudTrail 트레일 조회도 있었다.",
+          "event_ids": [
+            "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "AMI launchPermission을 변경해 이미지를 공유했고, Lambda 함수 코드와 설정을 변경했다. 0.0.0.0/0 경로를 igw로 여는 CreateRoute는 Blocked 오류가 났다.",
+          "event_ids": [
+            "54fe2ff0-f491-4bf6-9e34-829476341a49",
+            "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+            "4365ed64-28da-4371-80a5-e1a3399aadb4",
+            "c9f8e914-5bbc-4bc7-b234-befd147fe481"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "SSM 제어 채널을 생성했고, 반복적인 AssumeRole과 ConsoleLogin 성공·실패, GetSigninToken이 이어졌다. iam:GetRole은 AccessDenied였고, 다른 IP(192.0.2.83)에서 같은 액세스 키가 쓰였다. Bedrock·Macie·RDS·트래픽 미러링 대상 조회 등 정찰 성격의 호출도 있었다. RDS ModifyDBInstance로 공개 접근 가능한 DB를 수정했다.",
+          "event_ids": [
+            "b6738993-5a6d-457d-ace3-76f569260751",
+            "1948e697-7a53-4790-8312-2bc5607f26af",
+            "f19b031b-00fe-4b77-90e3-141565233c54",
+            "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+            "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+            "a28c5b12-e9be-4eba-a487-32944199525a",
+            "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+            "08a9309b-8f16-4505-b0c6-3d03b499d05f"
+          ]
+        },
+        {
+          "order": 7,
+          "text": "종합하면, 짧은 시간에 로깅 중단 시도, 신규 사용자 생성, 신뢰 정책 변경, 이미지 공유, 인스턴스 생성, 정찰이 한꺼번에 일어났다. 탈취된 자격증명으로 한 행위로 판단한다.",
+          "event_ids": [
+            "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+            "568bc49c-d218-453a-831d-446b9ca3fe5a",
+            "54fe2ff0-f491-4bf6-9e34-829476341a49"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.38,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.42,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

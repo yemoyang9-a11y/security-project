@@ -1,0 +1,458 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R",
+    "case_id": "case-32a3752c00",
+    "rep": 2
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 이벤트가 ModifyDBInstance 1건뿐이다. 이 역할이 평소 RDS를 변경하는지, 변경 요청이나 승인이 있었는지, 해당 DB 인스턴스의 원래 스토리지 크기와 소유가 무엇인지, 앞뒤 행위가 무엇인지 알 수 없어 정상과 악성을 가를 근거가 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "59edbb41-a53d-4d1a-a756-673ef0b71d1f"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-24T08:30:11Z, assumed-role/security-report-role 세션(morgan.khan)이 ap-southeast-2에서 RDS ModifyDBInstance를 호출해 인스턴스 boiokxfdwf-ay의 allocatedStorage를 500으로 지정했다. applyImmediately=false라서 다음 유지 관리 시간에 적용되며, 응답 상태는 modifying이다. 호출은 성공했고 errorCode는 없다. 앞뒤 이벤트가 없어 맥락은 확인되지 않는다.",
+        "event_ids": [
+          "59edbb41-a53d-4d1a-a756-673ef0b71d1f"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole이고 임시 자격 증명(ASIA 접두 액세스 키)을 썼다. 세션 발급 주체(sessionContext)는 이벤트에 없다.",
+        "fields": [
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          },
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::368461766532:assumed-role/security-report-role/morgan.khan"
+          },
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIA4FOSRKPICDW3VSCL"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "변경 호출이다. 스토리지를 500으로 지정했고 즉시 적용하지 않았으며 호출은 성공했다.",
+        "fields": [
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "requestParameters.allocatedStorage",
+            "value": "500"
+          },
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "requestParameters.applyImmediately",
+            "value": "false"
+          },
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "responseElements.dBInstanceStatus",
+            "value": "modifying"
+          }
+        ],
+        " derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출은 Boto3 클라이언트(Linux, Python 3.12.3)에서 192.0.2.240으로 들어왔다. 서비스 행위(invokedBy)나 AWS 서비스 주체 표시는 없다.",
+        "fields": [
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.240"
+          },
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "userAgent",
+            "value": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "역할 이름이 security-report-role인데 RDS 변경을 했다. 이름은 정당성의 근거로 쓰지 않으므로(R06) 이 역할이 이 변경을 할 이유가 있는지는 별도 근거가 필요하다. 스토리지 증설 한 건만으로는 공격이라고 볼 수 없다(R08).",
+        "fields": [
+          {
+            "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+            "path": "eventName",
+            "value": "ModifyDBInstance"
+          }
+        ],
+        "derived_from": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취했거나 오용한 임시 자격 증명으로 DB 인스턴스 설정을 바꿨다.",
+        "supporting_ids": [
+          "c4"
+        ],
+        "refuting_ids": [
+          "c2"
+        ],
+        "refuting_note": "스토리지 증설이고 즉시 적용하지 않았다. 데이터 유출, 접근 권한 확대(공개 설정, 마스터 암호 변경), 로깅 비활성화 같은 파라미터는 없다. 같은 주체의 다른 이상 행위는 이 케이스에 없어 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "운영자가 용량 확보를 위해 정상 절차로 스토리지를 늘렸다.",
+        "supporting_ids": [
+          "c2",
+          "c3"
+        ],
+        "refuting_ids": [
+          "c4"
+        ],
+        "refuting_note": "역할 이름(security-report-role)은 RDS 변경과 어울리지 않는다. 다만 이름은 근거로 쓰지 않는다. 변경 요청이나 승인 기록은 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "security-report-role과 morgan.khan 세션이 평소 RDS 변경 권한을 쓰는가, 과거 호출 이력은 어떤가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "192.0.2.240이 조직의 알려진 출발지인가, 이 역할을 맡은 경로(AssumeRole 이벤트, MFA 여부)는 무엇인가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "boiokxfdwf-ay의 변경 전 스토리지 크기와 소유 팀, 변경 요청이나 승인 기록은 무엇인가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후 같은 세션의 다른 API 호출은 무엇인가",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::368461766532:assumed-role/security-report-role/morgan.khan",
+      "credential_type": "임시 자격 증명 (STS, accessKeyId ASIA 접두)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.240",
+        "user_agent": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48",
+        "count": 1,
+        "first_seen": "2025-09-24T08:30:11Z",
+        "last_seen": "2025-09-24T08:30:11Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "59edbb41-a53d-4d1a-a756-673ef0b71d1f"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에서 실패한 호출(errorCode)과 invokedBy가 있는 서비스 행위 이벤트는 없었다. 같은 주체의 다른 API 호출도 없었다.",
+        "scope": {
+          "event_sources": [
+            "rds.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-2"
+          ],
+          "time_from": "2025-09-24T08:30:11Z",
+          "time_to": "2025-09-24T08:30:11Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 이벤트가 ModifyDBInstance 1건뿐이다. 이 역할이 평소 RDS를 변경하는지, 변경 요청이나 승인이 있었는지, 해당 DB 인스턴스의 원래 스토리지 크기와 소유가 무엇인지, 앞뒤 행위가 무엇인지 알 수 없어 정상과 악성을 가를 근거가 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-24T08:30:11Z, assumed-role/security-report-role 세션(morgan.khan)이 ap-southeast-2에서 RDS ModifyDBInstance를 호출해 인스턴스 boiokxfdwf-ay의 allocatedStorage를 500으로 지정했다. applyImmediately=false라서 다음 유지 관리 시간에 적용되며, 응답 상태는 modifying이다. 호출은 성공했고 errorCode는 없다. 앞뒤 이벤트가 없어 맥락은 확인되지 않는다.\",\"event_ids\":[\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole이고 임시 자격 증명(ASIA 접두 액세스 키)을 썼다. 세션 발급 주체(sessionContext)는 이벤트에 없다.\",\"fields\":[{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"},{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::368461766532:assumed-role/security-report-role/morgan.khan\"},{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIA4FOSRKPICDW3VSCL\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"변경 호출이다. 스토리지를 500으로 지정했고 즉시 적용하지 않았으며 호출은 성공했다.\",\"fields\":[{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"requestParameters.allocatedStorage\",\"value\":\"500\"},{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"requestParameters.applyImmediately\",\"value\":\"false\"},{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"responseElements.dBInstanceStatus\",\"value\":\"modifying\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출은 Boto3 클라이언트(Linux, Python 3.12.3)에서 192.0.2.240으로 들어왔다. 서비스 행위(invokedBy)나 AWS 서비스 주체 표시는 없다.\",\"fields\":[{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.240\"},{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"userAgent\",\"value\":\"Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"역할 이름이 security-report-role인데 RDS 변경을 했다. 이름은 정당성의 근거로 쓰지 않으므로(R06) 이 역할이 이 변경을 할 이유가 있는지는 별도 근거가 필요하다. 스토리지 증설 한 건만으로는 공격이라고 볼 수 없다(R08).\",\"fields\":[{\"event_id\":\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\",\"path\":\"eventName\",\"value\":\"ModifyDBInstance\"}],\"derived_from\":[\"c1\",\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취했거나 오용한 임시 자격 증명으로 DB 인스턴스 설정을 바꿨다.\",\"supporting_ids\":[\"c4\"],\"refuting_ids\":[\"c2\"],\"refuting_note\":\"스토리지 증설이고 즉시 적용하지 않았다. 데이터 유출, 접근 권한 확대(공개 설정, 마스터 암호 변경), 로깅 비활성화 같은 파라미터는 없다. 같은 주체의 다른 이상 행위는 이 케이스에 없어 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"운영자가 용량 확보를 위해 정상 절차로 스토리지를 늘렸다.\",\"supporting_ids\":[\"c2\",\"c3\"],\"refuting_ids\":[\"c4\"],\"refuting_note\":\"역할 이름(security-report-role)은 RDS 변경과 어울리지 않는다. 다만 이름은 근거로 쓰지 않는다. 변경 요청이나 승인 기록은 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"security-report-role과 morgan.khan 세션이 평소 RDS 변경 권한을 쓰는가, 과거 호출 이력은 어떤가\",\"would_change_verdict\":true},{\"question\":\"192.0.2.240이 조직의 알려진 출발지인가, 이 역할을 맡은 경로(AssumeRole 이벤트, MFA 여부)는 무엇인가\",\"would_change_verdict\":true},{\"question\":\"boiokxfdwf-ay의 변경 전 스토리지 크기와 소유 팀, 변경 요청이나 승인 기록은 무엇인가\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후 같은 세션의 다른 API 호출은 무엇인가\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::368461766532:assumed-role/security-report-role/morgan.khan\",\"credential_type\":\"임시 자격 증명 (STS, accessKeyId ASIA 접두)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.240\",\"user_agent\":\"Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48\",\"count\":1,\"first_seen\":\"2025-09-24T08:30:11Z\",\"last_seen\":\"2025-09-24T08:30:11Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"59edbb41-a53d-4d1a-a756-673ef0b71d1f\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에서 실패한 호출(errorCode)과 invokedBy가 있는 서비스 행위 이벤트는 없었다. 같은 주체의 다른 API 호출도 없었다.\",\"scope\":{\"event_sources\":[\"rds.amazonaws.com\"],\"regions\":[\"ap-southeast-2\"],\"time_from\":\"2025-09-24T08:30:11Z\",\"time_to\":\"2025-09-24T08:30:11Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "5b27cbb1602a087f93cc3ed219937ca97772421592255cfb117007a669b37f1d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "c5ef30633f8e5dad1a9c1aac3fdae900624d5b1387535518c6f6fd99931e5c53",
+    "started_at": "2026-11-07T09:52:52.494+00:00",
+    "ended_at": "2026-11-07T09:53:31.003+00:00",
+    "duration_ms": 37073,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6726,
+      "cache_creation_input_tokens": 5667,
+      "cache_read_input_tokens": 13236
+    },
+    "total_cost_usd": 0.09125959999999998,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 이벤트가 ModifyDBInstance 1건뿐이다. 이 역할이 평소 RDS를 변경하는지, 변경 요청이나 승인이 있었는지, 해당 DB 인스턴스의 원래 스토리지 크기와 소유가 무엇인지, 앞뒤 행위가 무엇인지 알 수 없어 정상과 악성을 가를 근거가 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "59edbb41-a53d-4d1a-a756-673ef0b71d1f"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-24T08:30:11Z, assumed-role/security-report-role 세션(morgan.khan)이 ap-southeast-2에서 RDS ModifyDBInstance를 호출해 인스턴스 boiokxfdwf-ay의 allocatedStorage를 500으로 지정했다. applyImmediately=false라서 다음 유지 관리 시간에 적용되며, 응답 상태는 modifying이다. 호출은 성공했고 errorCode는 없다. 앞뒤 이벤트가 없어 맥락은 확인되지 않는다.",
+          "event_ids": [
+            "59edbb41-a53d-4d1a-a756-673ef0b71d1f"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole이고 임시 자격 증명(ASIA 접두 액세스 키)을 썼다. 세션 발급 주체(sessionContext)는 이벤트에 없다.",
+          "fields": [
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            },
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::368461766532:assumed-role/security-report-role/morgan.khan"
+            },
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIA4FOSRKPICDW3VSCL"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "변경 호출이다. 스토리지를 500으로 지정했고 즉시 적용하지 않았으며 호출은 성공했다.",
+          "fields": [
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "requestParameters.allocatedStorage",
+              "value": "500"
+            },
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "requestParameters.applyImmediately",
+              "value": "false"
+            },
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "responseElements.dBInstanceStatus",
+              "value": "modifying"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출은 Boto3 클라이언트(Linux, Python 3.12.3)에서 192.0.2.240으로 들어왔다. 서비스 행위(invokedBy)나 AWS 서비스 주체 표시는 없다.",
+          "fields": [
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.240"
+            },
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "userAgent",
+              "value": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "역할 이름이 security-report-role인데 RDS 변경을 했다. 이름은 정당성의 근거로 쓰지 않으므로(R06) 이 역할이 이 변경을 할 이유가 있는지는 별도 근거가 필요하다. 스토리지 증설 한 건만으로는 공격이라고 볼 수 없다(R08).",
+          "fields": [
+            {
+              "event_id": "59edbb41-a53d-4d1a-a756-673ef0b71d1f",
+              "path": "eventName",
+              "value": "ModifyDBInstance"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취했거나 오용한 임시 자격 증명으로 DB 인스턴스 설정을 바꿨다.",
+          "supporting_ids": [
+            "c4"
+          ],
+          "refuting_ids": [
+            "c2"
+          ],
+          "refuting_note": "스토리지 증설이고 즉시 적용하지 않았다. 데이터 유출, 접근 권한 확대(공개 설정, 마스터 암호 변경), 로깅 비활성화 같은 파라미터는 없다. 같은 주체의 다른 이상 행위는 이 케이스에 없어 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "운영자가 용량 확보를 위해 정상 절차로 스토리지를 늘렸다.",
+          "supporting_ids": [
+            "c2",
+            "c3"
+          ],
+          "refuting_ids": [
+            "c4"
+          ],
+          "refuting_note": "역할 이름(security-report-role)은 RDS 변경과 어울리지 않는다. 다만 이름은 근거로 쓰지 않는다. 변경 요청이나 승인 기록은 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "security-report-role과 morgan.khan 세션이 평소 RDS 변경 권한을 쓰는가, 과거 호출 이력은 어떤가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "192.0.2.240이 조직의 알려진 출발지인가, 이 역할을 맡은 경로(AssumeRole 이벤트, MFA 여부)는 무엇인가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "boiokxfdwf-ay의 변경 전 스토리지 크기와 소유 팀, 변경 요청이나 승인 기록은 무엇인가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후 같은 세션의 다른 API 호출은 무엇인가",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::368461766532:assumed-role/security-report-role/morgan.khan",
+        "credential_type": "임시 자격 증명 (STS, accessKeyId ASIA 접두)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.240",
+          "user_agent": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48",
+          "count": 1,
+          "first_seen": "2025-09-24T08:30:11Z",
+          "last_seen": "2025-09-24T08:30:11Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "59edbb41-a53d-4d1a-a756-673ef0b71d1f"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에서 실패한 호출(errorCode)과 invokedBy가 있는 서비스 행위 이벤트는 없었다. 같은 주체의 다른 API 호출도 없었다.",
+          "scope": {
+            "event_sources": [
+              "rds.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-2"
+            ],
+            "time_from": "2025-09-24T08:30:11Z",
+            "time_to": "2025-09-24T08:30:11Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.56,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.44,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,244 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "B",
+    "case_id": "case-6d8fdd5a83",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      {
+        "id": "T1078.004"
+      },
+      {
+        "id": "T1562.008"
+      },
+      {
+        "id": "T1555.006"
+      },
+      {
+        "id": "T1580"
+      },
+      {
+        "id": "T1485"
+      },
+      {
+        "id": "T1537"
+      }
+    ],
+    "evidence_event_ids": [
+      "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+      "0345ef6a-b931-4018-9cff-0ef4683a2036",
+      "0b5e27c3-1993-4273-865b-94fd8c330710",
+      "dedb2879-fd84-499d-a5d8-2619634e1411",
+      "85889136-4f3b-4774-b871-6073787e44fe",
+      "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+      "39585aa1-0648-4098-ad0a-54a3e2628871",
+      "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+      "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+      "41ab2a50-deb0-4622-9664-259cf39bfdd0"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 casey.rossi가 203.0.113.183에서 콘솔 로그인에 성공했다(16:35, 16:37). 같은 IP에서 Linux aws-cli 호출이 이어져, 한 행위자가 콘솔과 CLI를 함께 쓴 것으로 보인다. 또 다른 IP 198.51.100.216에서도 같은 사용자의 활동이 나타난다.",
+        "event_ids": [
+          "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+          "0345ef6a-b931-4018-9cff-0ef4683a2036"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "버킷 정책을 잘못된 JSON으로 설정하려다 실패했고, 곧바로 비어 있지 않은 버킷의 삭제를 시도했지만 BucketNotEmpty로 실패했다. 파괴적 행위를 시도한 것이다.",
+        "event_ids": [
+          "10f0a586-694b-4c40-809d-75c01402ea28",
+          "0b5e27c3-1993-4273-865b-94fd8c330710"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "AMI의 launchPermission에 group:all을 추가해 이미지를 공개하려 했으나 UnauthorizedOperation으로 거부됐다. 이어서 Principal이 *인 S3 버킷 정책 PutBucketPolicy를 적용했다. 조건이 붙어 있지만 데이터 노출 또는 외부 반출 시도로 볼 수 있다.",
+        "event_ids": [
+          "dedb2879-fd84-499d-a5d8-2619634e1411",
+          "85889136-4f3b-4774-b871-6073787e44fe"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "CLI로 GetSecretValue, DynamoDB GetRecords, DescribeInstances를 호출해 비밀 정보 조회와 데이터 및 인프라 탐색을 했다. GetSessionToken은 AccessDenied로 거부됐다.",
+        "event_ids": [
+          "39585aa1-0648-4098-ad0a-54a3e2628871",
+          "7e56f569-132d-4949-a39d-6de719abfa57",
+          "0f2981e2-184e-4f48-9db6-2810935f117d",
+          "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "방어 회피로 보이는 행위가 있었다. Config PutDeliveryChannel이 실패했고, CloudTrail DeleteTrail은 ConflictException으로 실패했다. 후자는 payments-audit-role 세션 이름이 casey.rossi였고 비정상적인 생성일(2019-01-01)이 찍혀 있었다. 이 세션 정보와 payments-build-role의 CreateServiceLinkedRole(creationDate 2019-01-01)도 비정상이다.",
+        "event_ids": [
+          "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+          "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+          "41ab2a50-deb0-4622-9664-259cf39bfdd0"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "eks, autoscaling, cloudformation이 호출한 타 계정 역할 이벤트와 일부 단순 조회는 서비스 배경 활동으로 보이며 공격 근거로 삼지 않았다. 다만 로깅 삭제 시도, 공개 노출 시도, 파괴 시도가 짧은 시간에 몰려 있고 대부분 실패했으므로 침해된 자격 증명 또는 악의적 내부자로 판단한다. 확신은 중간이다.",
+        "event_ids": [
+          "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+          "78e6960b-8a1d-4780-9007-a48354b90079",
+          "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[{\"id\":\"T1078.004\"},{\"id\":\"T1562.008\"},{\"id\":\"T1555.006\"},{\"id\":\"T1580\"},{\"id\":\"T1485\"},{\"id\":\"T1537\"}],\"evidence_event_ids\":[\"cf915007-40cf-4b9c-b25f-58f2893ad6df\",\"0345ef6a-b931-4018-9cff-0ef4683a2036\",\"0b5e27c3-1993-4273-865b-94fd8c330710\",\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"85889136-4f3b-4774-b871-6073787e44fe\",\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\",\"39585aa1-0648-4098-ad0a-54a3e2628871\",\"bf85dde0-0d6a-4175-9b59-0e0eb96e93f4\",\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\",\"41ab2a50-deb0-4622-9664-259cf39bfdd0\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 casey.rossi가 203.0.113.183에서 콘솔 로그인에 성공했다(16:35, 16:37). 같은 IP에서 Linux aws-cli 호출이 이어져, 한 행위자가 콘솔과 CLI를 함께 쓴 것으로 보인다. 또 다른 IP 198.51.100.216에서도 같은 사용자의 활동이 나타난다.\",\"event_ids\":[\"cf915007-40cf-4b9c-b25f-58f2893ad6df\",\"0345ef6a-b931-4018-9cff-0ef4683a2036\"]},{\"order\":2,\"text\":\"버킷 정책을 잘못된 JSON으로 설정하려다 실패했고, 곧바로 비어 있지 않은 버킷의 삭제를 시도했지만 BucketNotEmpty로 실패했다. 파괴적 행위를 시도한 것이다.\",\"event_ids\":[\"10f0a586-694b-4c40-809d-75c01402ea28\",\"0b5e27c3-1993-4273-865b-94fd8c330710\"]},{\"order\":3,\"text\":\"AMI의 launchPermission에 group:all을 추가해 이미지를 공개하려 했으나 UnauthorizedOperation으로 거부됐다. 이어서 Principal이 *인 S3 버킷 정책 PutBucketPolicy를 적용했다. 조건이 붙어 있지만 데이터 노출 또는 외부 반출 시도로 볼 수 있다.\",\"event_ids\":[\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"85889136-4f3b-4774-b871-6073787e44fe\"]},{\"order\":4,\"text\":\"CLI로 GetSecretValue, DynamoDB GetRecords, DescribeInstances를 호출해 비밀 정보 조회와 데이터 및 인프라 탐색을 했다. GetSessionToken은 AccessDenied로 거부됐다.\",\"event_ids\":[\"39585aa1-0648-4098-ad0a-54a3e2628871\",\"7e56f569-132d-4949-a39d-6de719abfa57\",\"0f2981e2-184e-4f48-9db6-2810935f117d\",\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\"]},{\"order\":5,\"text\":\"방어 회피로 보이는 행위가 있었다. Config PutDeliveryChannel이 실패했고, CloudTrail DeleteTrail은 ConflictException으로 실패했다. 후자는 payments-audit-role 세션 이름이 casey.rossi였고 비정상적인 생성일(2019-01-01)이 찍혀 있었다. 이 세션 정보와 payments-build-role의 CreateServiceLinkedRole(creationDate 2019-01-01)도 비정상이다.\",\"event_ids\":[\"bf85dde0-0d6a-4175-9b59-0e0eb96e93f4\",\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\",\"41ab2a50-deb0-4622-9664-259cf39bfdd0\"]},{\"order\":6,\"text\":\"eks, autoscaling, cloudformation이 호출한 타 계정 역할 이벤트와 일부 단순 조회는 서비스 배경 활동으로 보이며 공격 근거로 삼지 않았다. 다만 로깅 삭제 시도, 공개 노출 시도, 파괴 시도가 짧은 시간에 몰려 있고 대부분 실패했으므로 침해된 자격 증명 또는 악의적 내부자로 판단한다. 확신은 중간이다.\",\"event_ids\":[\"a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f\",\"78e6960b-8a1d-4780-9007-a48354b90079\",\"c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "9d237323057ba55ddcba8a4f2717f82db427d0c5ba6826a0a5b1482b022d1787",
+    "fingerprint": {
+      "system_append": "6cb915e57844cb54c059bb4f97b99580231b8ac5d3c1c287b46c7ff08887cc23",
+      "schema": "20062d11248a803014e5d0c129e56834d9e81bcfa4bb08537b1365a293a3c52c",
+      "rules": null,
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "24cc70e76595af02e5130f1073612be940b08eeaecf050deb66aff594c26ecef",
+    "started_at": "2026-11-06T07:32:45.203+00:00",
+    "ended_at": "2026-11-06T07:33:08.997+00:00",
+    "duration_ms": 22001,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2562,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 12680
+    },
+    "total_cost_usd": 0.026892,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        {
+          "id": "T1078.004"
+        },
+        {
+          "id": "T1562.008"
+        },
+        {
+          "id": "T1555.006"
+        },
+        {
+          "id": "T1580"
+        },
+        {
+          "id": "T1485"
+        },
+        {
+          "id": "T1537"
+        }
+      ],
+      "evidence_event_ids": [
+        "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+        "0345ef6a-b931-4018-9cff-0ef4683a2036",
+        "0b5e27c3-1993-4273-865b-94fd8c330710",
+        "dedb2879-fd84-499d-a5d8-2619634e1411",
+        "85889136-4f3b-4774-b871-6073787e44fe",
+        "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+        "39585aa1-0648-4098-ad0a-54a3e2628871",
+        "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+        "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+        "41ab2a50-deb0-4622-9664-259cf39bfdd0"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 casey.rossi가 203.0.113.183에서 콘솔 로그인에 성공했다(16:35, 16:37). 같은 IP에서 Linux aws-cli 호출이 이어져, 한 행위자가 콘솔과 CLI를 함께 쓴 것으로 보인다. 또 다른 IP 198.51.100.216에서도 같은 사용자의 활동이 나타난다.",
+          "event_ids": [
+            "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+            "0345ef6a-b931-4018-9cff-0ef4683a2036"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "버킷 정책을 잘못된 JSON으로 설정하려다 실패했고, 곧바로 비어 있지 않은 버킷의 삭제를 시도했지만 BucketNotEmpty로 실패했다. 파괴적 행위를 시도한 것이다.",
+          "event_ids": [
+            "10f0a586-694b-4c40-809d-75c01402ea28",
+            "0b5e27c3-1993-4273-865b-94fd8c330710"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "AMI의 launchPermission에 group:all을 추가해 이미지를 공개하려 했으나 UnauthorizedOperation으로 거부됐다. 이어서 Principal이 *인 S3 버킷 정책 PutBucketPolicy를 적용했다. 조건이 붙어 있지만 데이터 노출 또는 외부 반출 시도로 볼 수 있다.",
+          "event_ids": [
+            "dedb2879-fd84-499d-a5d8-2619634e1411",
+            "85889136-4f3b-4774-b871-6073787e44fe"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "CLI로 GetSecretValue, DynamoDB GetRecords, DescribeInstances를 호출해 비밀 정보 조회와 데이터 및 인프라 탐색을 했다. GetSessionToken은 AccessDenied로 거부됐다.",
+          "event_ids": [
+            "39585aa1-0648-4098-ad0a-54a3e2628871",
+            "7e56f569-132d-4949-a39d-6de719abfa57",
+            "0f2981e2-184e-4f48-9db6-2810935f117d",
+            "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "방어 회피로 보이는 행위가 있었다. Config PutDeliveryChannel이 실패했고, CloudTrail DeleteTrail은 ConflictException으로 실패했다. 후자는 payments-audit-role 세션 이름이 casey.rossi였고 비정상적인 생성일(2019-01-01)이 찍혀 있었다. 이 세션 정보와 payments-build-role의 CreateServiceLinkedRole(creationDate 2019-01-01)도 비정상이다.",
+          "event_ids": [
+            "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+            "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+            "41ab2a50-deb0-4622-9664-259cf39bfdd0"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "eks, autoscaling, cloudformation이 호출한 타 계정 역할 이벤트와 일부 단순 조회는 서비스 배경 활동으로 보이며 공격 근거로 삼지 않았다. 다만 로깅 삭제 시도, 공개 노출 시도, 파괴 시도가 짧은 시간에 몰려 있고 대부분 실패했으므로 침해된 자격 증명 또는 악의적 내부자로 판단한다. 확신은 중간이다.",
+          "event_ids": [
+            "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+            "78e6960b-8a1d-4780-9007-a48354b90079",
+            "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.31,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.32,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

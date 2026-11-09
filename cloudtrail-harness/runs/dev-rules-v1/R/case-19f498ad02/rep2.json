@@ -1,0 +1,550 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R",
+    "case_id": "case-19f498ad02",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "low",
+    "techniques": [
+      "T1098.001",
+      "T1485"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098.001",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c4"
+        ]
+      },
+      {
+        "id": "T1485",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+      "06ec5204-9319-42e5-aa25-926610874395"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "web-writer-role 세션(AssumedRole, MFA true)이 198.51.100.115에서 Boto3로 iam CreateAccessKey를 호출했다. 대상 사용자 지정 없이(requestParameters=null) 호출했고 키 쿼터(2개) 초과로 LimitExceededException과 함께 실패했다. 추가 자격 증명을 만들려는 시도로 해석된다.",
+        "event_ids": [
+          "99123849-5881-4eab-aa3c-1628f5ccbb5e"
+        ],
+        "claim_ids": [
+          "c1",
+          "c4"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "13초 뒤 같은 세션·IP·UA로 kms DisableKey를 keyId=1에 호출했다. 해당 키가 없어 NotFoundException으로 실패했다. 키 ID가 정상 형식이 아니어서 추측이나 테스트성 호출로 보이며, 성공했다면 암호화 데이터 접근 불가로 이어질 수 있는 파괴적 행위다.",
+        "event_ids": [
+          "06ec5204-9319-42e5-aa25-926610874395"
+        ],
+        "claim_ids": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "CreateAccessKey가 쿼터 초과로 실패했다. 요청 파라미터는 없다.",
+        "fields": [
+          {
+            "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+            "path": "eventName",
+            "value": "CreateAccessKey"
+          },
+          {
+            "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+            "path": "errorCode",
+            "value": "LimitExceededException"
+          },
+          {
+            "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+            "path": "requestParameters",
+            "value": "null"
+          },
+          {
+            "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "DisableKey가 keyId=1에 대해 NotFoundException으로 실패했다.",
+        "fields": [
+          {
+            "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+            "path": "eventName",
+            "value": "DisableKey"
+          },
+          {
+            "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+            "path": "errorCode",
+            "value": "NotFoundException"
+          },
+          {
+            "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+            "path": "requestParameters.keyId",
+            "value": "1"
+          },
+          {
+            "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "두 이벤트는 같은 세션 키, IP, UA를 쓰고 13초 간격이다. 세션 creationDate는 2019-01-01로 실제 발급 시각으로 보기 어렵다.",
+        "fields": [
+          {
+            "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.115"
+          },
+          {
+            "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.115"
+          },
+          {
+            "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2019-01-01T00:00:00Z"
+          },
+          {
+            "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+            "path": "eventTime",
+            "value": "2025-09-16T16:29:43Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "서로 무관한 두 가지 민감한 변경 API(자격 증명 생성, 암호화 키 비활성화)를 연달아 시도한 것은 권한·자원 탐색 또는 지속성·파괴 시도로 해석된다. 둘 다 실패해 실제 영향은 없다. 정상 업무 기준선이 없어 확신은 낮다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 세션이 추가 액세스 키를 만들어 지속성을 확보하려 하고, 이어서 KMS 키 비활성화로 영향을 주려 시도했다.",
+        "supporting_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "두 호출이 모두 실패했고, 성공한 후속 행위는 이 묶음에 없다. 악성 의도를 직접 확인해 주는 이벤트는 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자나 개발자가 권한·쿼터 동작을 테스트하거나 스크립트를 점검했다. keyId=1은 테스트용 값일 수 있다.",
+        "supporting_ids": [
+          "c2"
+        ],
+        "refuting_ids": [
+          "c1",
+          "c3"
+        ],
+        "refuting_note": "정상 운영 작업임을 보여 주는 이벤트(변경 티켓, 사전 읽기 호출 등)는 찾았으나 없음. 역할 이름은 정당성 근거로 쓰지 않았다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "web-writer-role의 평소 API 호출 기준선(IAM·KMS 호출 이력)은 어떠한가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.115가 조직이 허용한 출발지인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 세션 키를 발급한 AssumeRole 이벤트는 누가 언제 어디서 호출했나?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "CreateAccessKey가 실제로 어느 IAM 사용자를 대상으로 했나?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::848465082292:assumed-role/web-writer-role",
+      "credential_type": "임시 자격 증명 (STS 세션 키 ASIA..., MFA 인증됨)",
+      "session_issuer_arn": "arn:aws:iam::848465082292:role/web-writer-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.115",
+        "user_agent": "Boto3/1.40.65 md/Botocore#1.40.65 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.40.65",
+        "count": 2,
+        "first_seen": "2025-09-16T16:29:30Z",
+        "last_seen": "2025-09-16T16:29:43Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+        "06ec5204-9319-42e5-aa25-926610874395"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "단일 행위만으로 판단하지 않았다. 자격 증명 생성 시도와 KMS 키 비활성화 시도 두 건이 같은 세션에서 연달아 일어났다. 둘 다 실패했으므로 확신도는 낮다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 읽기 전용 호출, 서비스(invokedBy) 행위, 성공한 변경 호출이 없다. 성공한 키 생성이나 키 비활성화는 확인되지 않았다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com",
+            "kms.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-2"
+          ],
+          "time_from": "2025-09-16T16:29:30Z",
+          "time_to": "2025-09-16T16:29:43Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"low\",\"techniques\":[\"T1098.001\",\"T1485\"],\"technique_basis\":[{\"id\":\"T1098.001\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c4\"]},{\"id\":\"T1485\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c4\"]}],\"evidence_event_ids\":[\"99123849-5881-4eab-aa3c-1628f5ccbb5e\",\"06ec5204-9319-42e5-aa25-926610874395\"],\"narrative_steps\":[{\"order\":1,\"text\":\"web-writer-role 세션(AssumedRole, MFA true)이 198.51.100.115에서 Boto3로 iam CreateAccessKey를 호출했다. 대상 사용자 지정 없이(requestParameters=null) 호출했고 키 쿼터(2개) 초과로 LimitExceededException과 함께 실패했다. 추가 자격 증명을 만들려는 시도로 해석된다.\",\"event_ids\":[\"99123849-5881-4eab-aa3c-1628f5ccbb5e\"],\"claim_ids\":[\"c1\",\"c4\"]},{\"order\":2,\"text\":\"13초 뒤 같은 세션·IP·UA로 kms DisableKey를 keyId=1에 호출했다. 해당 키가 없어 NotFoundException으로 실패했다. 키 ID가 정상 형식이 아니어서 추측이나 테스트성 호출로 보이며, 성공했다면 암호화 데이터 접근 불가로 이어질 수 있는 파괴적 행위다.\",\"event_ids\":[\"06ec5204-9319-42e5-aa25-926610874395\"],\"claim_ids\":[\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"CreateAccessKey가 쿼터 초과로 실패했다. 요청 파라미터는 없다.\",\"fields\":[{\"event_id\":\"99123849-5881-4eab-aa3c-1628f5ccbb5e\",\"path\":\"eventName\",\"value\":\"CreateAccessKey\"},{\"event_id\":\"99123849-5881-4eab-aa3c-1628f5ccbb5e\",\"path\":\"errorCode\",\"value\":\"LimitExceededException\"},{\"event_id\":\"99123849-5881-4eab-aa3c-1628f5ccbb5e\",\"path\":\"requestParameters\",\"value\":\"null\"},{\"event_id\":\"99123849-5881-4eab-aa3c-1628f5ccbb5e\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"DisableKey가 keyId=1에 대해 NotFoundException으로 실패했다.\",\"fields\":[{\"event_id\":\"06ec5204-9319-42e5-aa25-926610874395\",\"path\":\"eventName\",\"value\":\"DisableKey\"},{\"event_id\":\"06ec5204-9319-42e5-aa25-926610874395\",\"path\":\"errorCode\",\"value\":\"NotFoundException\"},{\"event_id\":\"06ec5204-9319-42e5-aa25-926610874395\",\"path\":\"requestParameters.keyId\",\"value\":\"1\"},{\"event_id\":\"06ec5204-9319-42e5-aa25-926610874395\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"두 이벤트는 같은 세션 키, IP, UA를 쓰고 13초 간격이다. 세션 creationDate는 2019-01-01로 실제 발급 시각으로 보기 어렵다.\",\"fields\":[{\"event_id\":\"99123849-5881-4eab-aa3c-1628f5ccbb5e\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.115\"},{\"event_id\":\"06ec5204-9319-42e5-aa25-926610874395\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.115\"},{\"event_id\":\"99123849-5881-4eab-aa3c-1628f5ccbb5e\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2019-01-01T00:00:00Z\"},{\"event_id\":\"06ec5204-9319-42e5-aa25-926610874395\",\"path\":\"eventTime\",\"value\":\"2025-09-16T16:29:43Z\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"서로 무관한 두 가지 민감한 변경 API(자격 증명 생성, 암호화 키 비활성화)를 연달아 시도한 것은 권한·자원 탐색 또는 지속성·파괴 시도로 해석된다. 둘 다 실패해 실제 영향은 없다. 정상 업무 기준선이 없어 확신은 낮다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 세션이 추가 액세스 키를 만들어 지속성을 확보하려 하고, 이어서 KMS 키 비활성화로 영향을 주려 시도했다.\",\"supporting_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"],\"refuting_ids\":[],\"refuting_note\":\"두 호출이 모두 실패했고, 성공한 후속 행위는 이 묶음에 없다. 악성 의도를 직접 확인해 주는 이벤트는 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"관리자나 개발자가 권한·쿼터 동작을 테스트하거나 스크립트를 점검했다. keyId=1은 테스트용 값일 수 있다.\",\"supporting_ids\":[\"c2\"],\"refuting_ids\":[\"c1\",\"c3\"],\"refuting_note\":\"정상 운영 작업임을 보여 주는 이벤트(변경 티켓, 사전 읽기 호출 등)는 찾았으나 없음. 역할 이름은 정당성 근거로 쓰지 않았다.\"}],\"unknowns\":[{\"question\":\"web-writer-role의 평소 API 호출 기준선(IAM·KMS 호출 이력)은 어떠한가?\",\"would_change_verdict\":true},{\"question\":\"198.51.100.115가 조직이 허용한 출발지인가?\",\"would_change_verdict\":true},{\"question\":\"이 세션 키를 발급한 AssumeRole 이벤트는 누가 언제 어디서 호출했나?\",\"would_change_verdict\":true},{\"question\":\"CreateAccessKey가 실제로 어느 IAM 사용자를 대상으로 했나?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::848465082292:assumed-role/web-writer-role\",\"credential_type\":\"임시 자격 증명 (STS 세션 키 ASIA..., MFA 인증됨)\",\"session_issuer_arn\":\"arn:aws:iam::848465082292:role/web-writer-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.115\",\"user_agent\":\"Boto3/1.40.65 md/Botocore#1.40.65 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.40.65\",\"count\":2,\"first_seen\":\"2025-09-16T16:29:30Z\",\"last_seen\":\"2025-09-16T16:29:43Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"99123849-5881-4eab-aa3c-1628f5ccbb5e\",\"06ec5204-9319-42e5-aa25-926610874395\"]},\"service_events\":[],\"high_risk_rationale\":\"단일 행위만으로 판단하지 않았다. 자격 증명 생성 시도와 KMS 키 비활성화 시도 두 건이 같은 세션에서 연달아 일어났다. 둘 다 실패했으므로 확신도는 낮다.\",\"negative_statements\":[{\"text\":\"이 묶음에는 읽기 전용 호출, 서비스(invokedBy) 행위, 성공한 변경 호출이 없다. 성공한 키 생성이나 키 비활성화는 확인되지 않았다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\",\"kms.amazonaws.com\"],\"regions\":[\"eu-central-2\"],\"time_from\":\"2025-09-16T16:29:30Z\",\"time_to\":\"2025-09-16T16:29:43Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "5b27cbb1602a087f93cc3ed219937ca97772421592255cfb117007a669b37f1d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "3282cce00814bb34f474f6a3c9a7653b9fccd226eb565e8c0b2a8a2ba8f91ceb",
+    "started_at": "2026-11-07T09:47:56.011+00:00",
+    "ended_at": "2026-11-07T09:48:26.506+00:00",
+    "duration_ms": 28936,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4200,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 7361
+    },
+    "total_cost_usd": 0.042740099999999996,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "low",
+      "techniques": [
+        "T1098.001",
+        "T1485"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098.001",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c4"
+          ]
+        },
+        {
+          "id": "T1485",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+        "06ec5204-9319-42e5-aa25-926610874395"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "web-writer-role 세션(AssumedRole, MFA true)이 198.51.100.115에서 Boto3로 iam CreateAccessKey를 호출했다. 대상 사용자 지정 없이(requestParameters=null) 호출했고 키 쿼터(2개) 초과로 LimitExceededException과 함께 실패했다. 추가 자격 증명을 만들려는 시도로 해석된다.",
+          "event_ids": [
+            "99123849-5881-4eab-aa3c-1628f5ccbb5e"
+          ],
+          "claim_ids": [
+            "c1",
+            "c4"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "13초 뒤 같은 세션·IP·UA로 kms DisableKey를 keyId=1에 호출했다. 해당 키가 없어 NotFoundException으로 실패했다. 키 ID가 정상 형식이 아니어서 추측이나 테스트성 호출로 보이며, 성공했다면 암호화 데이터 접근 불가로 이어질 수 있는 파괴적 행위다.",
+          "event_ids": [
+            "06ec5204-9319-42e5-aa25-926610874395"
+          ],
+          "claim_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "CreateAccessKey가 쿼터 초과로 실패했다. 요청 파라미터는 없다.",
+          "fields": [
+            {
+              "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+              "path": "eventName",
+              "value": "CreateAccessKey"
+            },
+            {
+              "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+              "path": "errorCode",
+              "value": "LimitExceededException"
+            },
+            {
+              "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+              "path": "requestParameters",
+              "value": "null"
+            },
+            {
+              "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "DisableKey가 keyId=1에 대해 NotFoundException으로 실패했다.",
+          "fields": [
+            {
+              "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+              "path": "eventName",
+              "value": "DisableKey"
+            },
+            {
+              "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+              "path": "errorCode",
+              "value": "NotFoundException"
+            },
+            {
+              "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+              "path": "requestParameters.keyId",
+              "value": "1"
+            },
+            {
+              "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "두 이벤트는 같은 세션 키, IP, UA를 쓰고 13초 간격이다. 세션 creationDate는 2019-01-01로 실제 발급 시각으로 보기 어렵다.",
+          "fields": [
+            {
+              "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.115"
+            },
+            {
+              "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.115"
+            },
+            {
+              "event_id": "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2019-01-01T00:00:00Z"
+            },
+            {
+              "event_id": "06ec5204-9319-42e5-aa25-926610874395",
+              "path": "eventTime",
+              "value": "2025-09-16T16:29:43Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "서로 무관한 두 가지 민감한 변경 API(자격 증명 생성, 암호화 키 비활성화)를 연달아 시도한 것은 권한·자원 탐색 또는 지속성·파괴 시도로 해석된다. 둘 다 실패해 실제 영향은 없다. 정상 업무 기준선이 없어 확신은 낮다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 세션이 추가 액세스 키를 만들어 지속성을 확보하려 하고, 이어서 KMS 키 비활성화로 영향을 주려 시도했다.",
+          "supporting_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "두 호출이 모두 실패했고, 성공한 후속 행위는 이 묶음에 없다. 악성 의도를 직접 확인해 주는 이벤트는 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자나 개발자가 권한·쿼터 동작을 테스트하거나 스크립트를 점검했다. keyId=1은 테스트용 값일 수 있다.",
+          "supporting_ids": [
+            "c2"
+          ],
+          "refuting_ids": [
+            "c1",
+            "c3"
+          ],
+          "refuting_note": "정상 운영 작업임을 보여 주는 이벤트(변경 티켓, 사전 읽기 호출 등)는 찾았으나 없음. 역할 이름은 정당성 근거로 쓰지 않았다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "web-writer-role의 평소 API 호출 기준선(IAM·KMS 호출 이력)은 어떠한가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.115가 조직이 허용한 출발지인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 세션 키를 발급한 AssumeRole 이벤트는 누가 언제 어디서 호출했나?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "CreateAccessKey가 실제로 어느 IAM 사용자를 대상으로 했나?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::848465082292:assumed-role/web-writer-role",
+        "credential_type": "임시 자격 증명 (STS 세션 키 ASIA..., MFA 인증됨)",
+        "session_issuer_arn": "arn:aws:iam::848465082292:role/web-writer-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.115",
+          "user_agent": "Boto3/1.40.65 md/Botocore#1.40.65 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.40.65",
+          "count": 2,
+          "first_seen": "2025-09-16T16:29:30Z",
+          "last_seen": "2025-09-16T16:29:43Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "99123849-5881-4eab-aa3c-1628f5ccbb5e",
+          "06ec5204-9319-42e5-aa25-926610874395"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "단일 행위만으로 판단하지 않았다. 자격 증명 생성 시도와 KMS 키 비활성화 시도 두 건이 같은 세션에서 연달아 일어났다. 둘 다 실패했으므로 확신도는 낮다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 읽기 전용 호출, 서비스(invokedBy) 행위, 성공한 변경 호출이 없다. 성공한 키 생성이나 키 비활성화는 확인되지 않았다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com",
+              "kms.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-2"
+            ],
+            "time_from": "2025-09-16T16:29:30Z",
+            "time_to": "2025-09-16T16:29:43Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.53,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.43,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

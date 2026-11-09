@@ -1,0 +1,482 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-61d8bb504a",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 1건뿐이고 실패(NoSuchEntity)한 CloudFormation 경유 AttachRolePolicy 호출이다. 해당 스택(CreateStack/UpdateStack) 이벤트, 역할 생성 이력, 정책 존재 여부, jordan.brooks 세션의 AssumeRole 이벤트가 없어 정상 배포인지 권한 상승 시도인지 가릴 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "5f4845ee-0b5c-4057-87eb-e2586432f789"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-09T02:01:35Z, payments-audit-role 세션(jordan.brooks)이 invokedBy=cloudformation.amazonaws.com으로 IAM AttachRolePolicy를 호출했다. 대상 역할 JqlaxfIouxtrdpZjrc-1111에 AWS 관리형 정책 fwsxzbn-policy를 붙이려 했으나 NoSuchEntity로 실패했다. 변경은 일어나지 않았다.",
+        "event_ids": [
+          "5f4845ee-0b5c-4057-87eb-e2586432f789"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole이며 ARN은 payments-audit-role/jordan.brooks, 임시 자격 증명(ASIA 키)이고 MFA 인증 true다.",
+        "fields": [
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::218450730460:assumed-role/payments-audit-role/jordan.brooks"
+          },
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          },
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::218450730460:role/payments-audit-role"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "호출은 AttachRolePolicy이며 NoSuchEntity로 실패했고 readOnly=false(변경 시도)지만 responseElements가 null이라 실제 변경은 없다.",
+        "fields": [
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "eventName",
+            "value": "AttachRolePolicy"
+          },
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "errorCode",
+            "value": "NoSuchEntity"
+          },
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "invokedBy와 userAgent가 cloudformation.amazonaws.com이라 서비스 경유 호출이다. 그러나 sourceIPAddress는 서비스명이 아닌 198.51.100.227이고, userIdentity에 오타 필드 accesKeyId=1111, 세션 creationDate=2019-01-01T00:00:00Z 같은 비정상 값이 있다.",
+        "fields": [
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "userIdentity.invokedBy",
+            "value": "cloudformation.amazonaws.com"
+          },
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.227"
+          },
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2019-01-01T00:00:00Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "대상 역할명(접미 -1111)과 정책명(fwsxzbn-policy)이 무작위 형태라 CloudFormation 생성 리소스 또는 합성 값으로 보이나, 이것만으로 정상·악성을 가를 수 없다. 단일 실패 호출이며 권한 상승 성공 근거가 없다.",
+        "fields": [
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "requestParameters.roleName",
+            "value": "JqlaxfIouxtrdpZjrc-1111"
+          },
+          {
+            "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+            "path": "requestParameters.policyArn",
+            "value": "arn:aws:iam::aws:policy/fwsxzbn-policy"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취되었거나 조작된 세션이 CloudFormation을 경유해 역할에 정책을 붙여 권한을 확대하려 했다.",
+        "supporting_ids": [
+          "c3"
+        ],
+        "refuting_ids": [
+          "c2"
+        ],
+        "refuting_note": "호출이 NoSuchEntity로 실패해 변경이 없었고 단일 이벤트뿐이다. 반복 시도·후속 행위는 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "CloudFormation 스택 배포 중 생성 순서나 정책 참조 오류로 정상 AttachRolePolicy가 실패했다.",
+        "supporting_ids": [
+          "c2",
+          "c4"
+        ],
+        "refuting_ids": [
+          "c3"
+        ],
+        "refuting_note": "소스 IP가 서비스명이 아닌 IP이고 필드 값(accesKeyId 오타, 2019 세션 생성일)이 비정상이다. 스택 이벤트가 없어 정상 배포를 입증하지 못한다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "같은 시각 전후 CloudFormation 스택 이벤트(CreateStack/UpdateStack)와 대상 역할 CreateRole 이벤트가 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "jordan.brooks 세션의 AssumeRole 출처 IP와 이후 활동은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "fwsxzbn-policy 정책이 계정에 존재했거나 존재한 적이 있는가?",
+        "would_change_verdict": false
+      },
+      {
+        "question": "198.51.100.227이 조직의 정상 주소인가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::218450730460:assumed-role/payments-audit-role/jordan.brooks",
+      "credential_type": "임시 자격 증명(STS, ASIA2B7S7MPMHZNYRAHO)",
+      "session_issuer_arn": "arn:aws:iam::218450730460:role/payments-audit-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.227",
+        "user_agent": "cloudformation.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-09T02:01:35Z",
+        "last_seen": "2025-10-09T02:01:35Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "5f4845ee-0b5c-4057-87eb-e2586432f789"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=cloudformation.amazonaws.com으로 서비스 경유 호출이다. 다른 근거가 없어 행위자에게 귀속하지 않는다."
+      }
+    ],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 해당 호출 외 후속 IAM 변경, 성공한 정책 연결, 반복 시도 이벤트가 없다(본 범위: 케이스 내 1건).",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-7"
+          ],
+          "time_from": "2025-10-09T02:01:35Z",
+          "time_to": "2025-10-09T02:01:35Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 1건뿐이고 실패(NoSuchEntity)한 CloudFormation 경유 AttachRolePolicy 호출이다. 해당 스택(CreateStack/UpdateStack) 이벤트, 역할 생성 이력, 정책 존재 여부, jordan.brooks 세션의 AssumeRole 이벤트가 없어 정상 배포인지 권한 상승 시도인지 가릴 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"5f4845ee-0b5c-4057-87eb-e2586432f789\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-09T02:01:35Z, payments-audit-role 세션(jordan.brooks)이 invokedBy=cloudformation.amazonaws.com으로 IAM AttachRolePolicy를 호출했다. 대상 역할 JqlaxfIouxtrdpZjrc-1111에 AWS 관리형 정책 fwsxzbn-policy를 붙이려 했으나 NoSuchEntity로 실패했다. 변경은 일어나지 않았다.\",\"event_ids\":[\"5f4845ee-0b5c-4057-87eb-e2586432f789\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole이며 ARN은 payments-audit-role/jordan.brooks, 임시 자격 증명(ASIA 키)이고 MFA 인증 true다.\",\"fields\":[{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::218450730460:assumed-role/payments-audit-role/jordan.brooks\"},{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"},{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::218450730460:role/payments-audit-role\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"호출은 AttachRolePolicy이며 NoSuchEntity로 실패했고 readOnly=false(변경 시도)지만 responseElements가 null이라 실제 변경은 없다.\",\"fields\":[{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"eventName\",\"value\":\"AttachRolePolicy\"},{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"errorCode\",\"value\":\"NoSuchEntity\"},{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"invokedBy와 userAgent가 cloudformation.amazonaws.com이라 서비스 경유 호출이다. 그러나 sourceIPAddress는 서비스명이 아닌 198.51.100.227이고, userIdentity에 오타 필드 accesKeyId=1111, 세션 creationDate=2019-01-01T00:00:00Z 같은 비정상 값이 있다.\",\"fields\":[{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"userIdentity.invokedBy\",\"value\":\"cloudformation.amazonaws.com\"},{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.227\"},{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2019-01-01T00:00:00Z\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"대상 역할명(접미 -1111)과 정책명(fwsxzbn-policy)이 무작위 형태라 CloudFormation 생성 리소스 또는 합성 값으로 보이나, 이것만으로 정상·악성을 가를 수 없다. 단일 실패 호출이며 권한 상승 성공 근거가 없다.\",\"fields\":[{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"requestParameters.roleName\",\"value\":\"JqlaxfIouxtrdpZjrc-1111\"},{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"path\":\"requestParameters.policyArn\",\"value\":\"arn:aws:iam::aws:policy/fwsxzbn-policy\"}],\"derived_from\":[\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취되었거나 조작된 세션이 CloudFormation을 경유해 역할에 정책을 붙여 권한을 확대하려 했다.\",\"supporting_ids\":[\"c3\"],\"refuting_ids\":[\"c2\"],\"refuting_note\":\"호출이 NoSuchEntity로 실패해 변경이 없었고 단일 이벤트뿐이다. 반복 시도·후속 행위는 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"CloudFormation 스택 배포 중 생성 순서나 정책 참조 오류로 정상 AttachRolePolicy가 실패했다.\",\"supporting_ids\":[\"c2\",\"c4\"],\"refuting_ids\":[\"c3\"],\"refuting_note\":\"소스 IP가 서비스명이 아닌 IP이고 필드 값(accesKeyId 오타, 2019 세션 생성일)이 비정상이다. 스택 이벤트가 없어 정상 배포를 입증하지 못한다.\"}],\"unknowns\":[{\"question\":\"같은 시각 전후 CloudFormation 스택 이벤트(CreateStack/UpdateStack)와 대상 역할 CreateRole 이벤트가 있는가?\",\"would_change_verdict\":true},{\"question\":\"jordan.brooks 세션의 AssumeRole 출처 IP와 이후 활동은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"fwsxzbn-policy 정책이 계정에 존재했거나 존재한 적이 있는가?\",\"would_change_verdict\":false},{\"question\":\"198.51.100.227이 조직의 정상 주소인가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::218450730460:assumed-role/payments-audit-role/jordan.brooks\",\"credential_type\":\"임시 자격 증명(STS, ASIA2B7S7MPMHZNYRAHO)\",\"session_issuer_arn\":\"arn:aws:iam::218450730460:role/payments-audit-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.227\",\"user_agent\":\"cloudformation.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-09T02:01:35Z\",\"last_seen\":\"2025-10-09T02:01:35Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"5f4845ee-0b5c-4057-87eb-e2586432f789\"]},\"service_events\":[{\"event_id\":\"5f4845ee-0b5c-4057-87eb-e2586432f789\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=cloudformation.amazonaws.com으로 서비스 경유 호출이다. 다른 근거가 없어 행위자에게 귀속하지 않는다.\"}],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 해당 호출 외 후속 IAM 변경, 성공한 정책 연결, 반복 시도 이벤트가 없다(본 범위: 케이스 내 1건).\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"ap-southeast-7\"],\"time_from\":\"2025-10-09T02:01:35Z\",\"time_to\":\"2025-10-09T02:01:35Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "f71a553b456e966866a0aa782e6eae8bb483e68d03c098af6f62893c19d52437",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "08a054813f8b7b940dc8393548bed10e04b94d7cc2625f0e3001beddd4014d32",
+    "started_at": "2026-11-07T13:03:10.490+00:00",
+    "ended_at": "2026-11-07T13:03:37.838+00:00",
+    "duration_ms": 23071,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3684,
+      "cache_creation_input_tokens": 1499,
+      "cache_read_input_tokens": 13902
+    },
+    "total_cost_usd": 0.044230200000000004,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 1건뿐이고 실패(NoSuchEntity)한 CloudFormation 경유 AttachRolePolicy 호출이다. 해당 스택(CreateStack/UpdateStack) 이벤트, 역할 생성 이력, 정책 존재 여부, jordan.brooks 세션의 AssumeRole 이벤트가 없어 정상 배포인지 권한 상승 시도인지 가릴 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "5f4845ee-0b5c-4057-87eb-e2586432f789"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-09T02:01:35Z, payments-audit-role 세션(jordan.brooks)이 invokedBy=cloudformation.amazonaws.com으로 IAM AttachRolePolicy를 호출했다. 대상 역할 JqlaxfIouxtrdpZjrc-1111에 AWS 관리형 정책 fwsxzbn-policy를 붙이려 했으나 NoSuchEntity로 실패했다. 변경은 일어나지 않았다.",
+          "event_ids": [
+            "5f4845ee-0b5c-4057-87eb-e2586432f789"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole이며 ARN은 payments-audit-role/jordan.brooks, 임시 자격 증명(ASIA 키)이고 MFA 인증 true다.",
+          "fields": [
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::218450730460:assumed-role/payments-audit-role/jordan.brooks"
+            },
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            },
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::218450730460:role/payments-audit-role"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "호출은 AttachRolePolicy이며 NoSuchEntity로 실패했고 readOnly=false(변경 시도)지만 responseElements가 null이라 실제 변경은 없다.",
+          "fields": [
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "eventName",
+              "value": "AttachRolePolicy"
+            },
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "errorCode",
+              "value": "NoSuchEntity"
+            },
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "invokedBy와 userAgent가 cloudformation.amazonaws.com이라 서비스 경유 호출이다. 그러나 sourceIPAddress는 서비스명이 아닌 198.51.100.227이고, userIdentity에 오타 필드 accesKeyId=1111, 세션 creationDate=2019-01-01T00:00:00Z 같은 비정상 값이 있다.",
+          "fields": [
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "userIdentity.invokedBy",
+              "value": "cloudformation.amazonaws.com"
+            },
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.227"
+            },
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2019-01-01T00:00:00Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "대상 역할명(접미 -1111)과 정책명(fwsxzbn-policy)이 무작위 형태라 CloudFormation 생성 리소스 또는 합성 값으로 보이나, 이것만으로 정상·악성을 가를 수 없다. 단일 실패 호출이며 권한 상승 성공 근거가 없다.",
+          "fields": [
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "requestParameters.roleName",
+              "value": "JqlaxfIouxtrdpZjrc-1111"
+            },
+            {
+              "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+              "path": "requestParameters.policyArn",
+              "value": "arn:aws:iam::aws:policy/fwsxzbn-policy"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취되었거나 조작된 세션이 CloudFormation을 경유해 역할에 정책을 붙여 권한을 확대하려 했다.",
+          "supporting_ids": [
+            "c3"
+          ],
+          "refuting_ids": [
+            "c2"
+          ],
+          "refuting_note": "호출이 NoSuchEntity로 실패해 변경이 없었고 단일 이벤트뿐이다. 반복 시도·후속 행위는 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "CloudFormation 스택 배포 중 생성 순서나 정책 참조 오류로 정상 AttachRolePolicy가 실패했다.",
+          "supporting_ids": [
+            "c2",
+            "c4"
+          ],
+          "refuting_ids": [
+            "c3"
+          ],
+          "refuting_note": "소스 IP가 서비스명이 아닌 IP이고 필드 값(accesKeyId 오타, 2019 세션 생성일)이 비정상이다. 스택 이벤트가 없어 정상 배포를 입증하지 못한다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "같은 시각 전후 CloudFormation 스택 이벤트(CreateStack/UpdateStack)와 대상 역할 CreateRole 이벤트가 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "jordan.brooks 세션의 AssumeRole 출처 IP와 이후 활동은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "fwsxzbn-policy 정책이 계정에 존재했거나 존재한 적이 있는가?",
+          "would_change_verdict": false
+        },
+        {
+          "question": "198.51.100.227이 조직의 정상 주소인가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::218450730460:assumed-role/payments-audit-role/jordan.brooks",
+        "credential_type": "임시 자격 증명(STS, ASIA2B7S7MPMHZNYRAHO)",
+        "session_issuer_arn": "arn:aws:iam::218450730460:role/payments-audit-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.227",
+          "user_agent": "cloudformation.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-09T02:01:35Z",
+          "last_seen": "2025-10-09T02:01:35Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "5f4845ee-0b5c-4057-87eb-e2586432f789"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "5f4845ee-0b5c-4057-87eb-e2586432f789",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=cloudformation.amazonaws.com으로 서비스 경유 호출이다. 다른 근거가 없어 행위자에게 귀속하지 않는다."
+        }
+      ],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 해당 호출 외 후속 IAM 변경, 성공한 정책 연결, 반복 시도 이벤트가 없다(본 범위: 케이스 내 1건).",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-7"
+            ],
+            "time_from": "2025-10-09T02:01:35Z",
+            "time_to": "2025-10-09T02:01:35Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.05,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.45,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

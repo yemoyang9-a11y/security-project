@@ -1,0 +1,654 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C1",
+    "case_id": "case-42cd96b522",
+    "rep": 2
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 2건뿐이라 Lambda 함수 설정 변경(레이어 연결)이 정상 배포인지 악성 변조인지 가를 맥락이 없다. 레이어 ws-wycwb:1의 내용과 출처, 이 세션의 이전 활동, 같은 시점의 CloudFormation 스택 작업 기록이 없다. 세션 메타데이터(creationDate 2019-01-01, sessionIssuer userName과 역할 이름 불일치)도 이상하지만 그것만으로 공격자 활동이라고 단정할 수 없다. 정상임을 보여 주는 근거 이벤트도 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+      "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "11:12:23Z, analytics-writer-role 세션이 콘솔 UserAgent로 eu-west-3의 Lambda 함수 ws-wwtoub-yfygtsnq 설정을 변경(UpdateFunctionConfiguration)했다. 응답에 레이어 ws-wycwb:1이 연결된 것으로 나타난다. 이 호출은 상태를 바꾸는 호출(readOnly=false)이다.",
+        "event_ids": [
+          "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "3초 뒤인 11:12:26Z, 같은 세션 자격 증명으로 KMS Decrypt가 호출되었다. sourceIPAddress와 userAgent가 cloudformation.amazonaws.com이라 AWS 서비스가 대신 호출한 것으로 보이며, 서비스 행위로 분류하고 행위자에게 돌리지 않는다. requestParameters는 null이라 대상 키는 알 수 없다.",
+        "event_ids": [
+          "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+        ],
+        "claim_ids": [
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "두 이벤트의 앞뒤 맥락이 없어 레이어 연결이 정당한 배포인지 판단할 수 없다. 그래서 undetermined로 판정한다.",
+        "event_ids": [
+          "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+          "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+        ],
+        "claim_ids": [
+          "c6"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole이며 ARN에 세션 이름이 없고, 세션 발급 주체는 IAM 역할 analytics-writer-role이다.",
+        "fields": [
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          },
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::908571605969:assumed-role/analytics-writer-role"
+          },
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::908571605969:role/analytics-writer-role"
+          },
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIAWVMCTBZ3VUBJRQCP"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "Lambda 함수 구성 변경 호출이 성공했고 레이어 ws-wycwb:1이 응답에 나타난다. 오류 코드는 없다.",
+        "fields": [
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "eventName",
+            "value": "UpdateFunctionConfiguration20150331v2"
+          },
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "requestParameters.functionName",
+            "value": "ws-wwtoub-yfygtsnq"
+          },
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "responseElements.layers[0].arn",
+            "value": "arn:aws:lambda:eu-west-3:908571605969:layer:ws-wycwb:1"
+          },
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "세션 메타데이터가 비정상이다. creationDate가 2019-01-01이라 이벤트 시각(2025)과 크게 어긋나고, sessionIssuer.userName(search-batch-role)이 역할 이름(analytics-writer-role)과 다르다. 이 값들은 로그 변형이나 합성 데이터일 수도 있어 단독으로 악성의 근거가 되지 않는다. 세션 이름은 정당성의 근거로도 쓰지 않는다. MFA 인증 값은 true이다.",
+        "fields": [
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2019-01-01T00:00:00Z"
+          },
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "userIdentity.sessionContext.sessionIssuer.userName",
+            "value": "search-batch-role"
+          },
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "KMS Decrypt 호출의 출발지와 UserAgent가 모두 cloudformation.amazonaws.com이다. 요청·응답 본문은 null이다.",
+        "fields": [
+          {
+            "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+            "path": "eventName",
+            "value": "Decrypt"
+          },
+          {
+            "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+            "path": "sourceIPAddress",
+            "value": "cloudformation.amazonaws.com"
+          },
+          {
+            "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+            "path": "userAgent",
+            "value": "cloudformation.amazonaws.com"
+          },
+          {
+            "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+            "path": "requestParameters",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "KMS Decrypt는 CloudFormation 서비스가 역할 자격 증명으로 대신 수행한 서비스 행위로 본다. 다른 근거가 없으므로 행위자의 의도적 복호화로 돌리지 않는다. invokedBy 필드는 없고 출발지 값으로만 판단한 것이다.",
+        "fields": [
+          {
+            "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+            "path": "sourceIPAddress",
+            "value": "cloudformation.amazonaws.com"
+          },
+          {
+            "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          }
+        ]
+      },
+      {
+        "id": "c6",
+        "basis": "inferred",
+        "text": "정상을 보여 주는 근거도, 악성을 확정할 근거도 없다. 변경 호출은 Lambda 구성 변경 1건뿐이고, 이 하나만으로 suspicious 판정을 하지 않는다. 레이어 연결은 코드 변조 경로가 될 수 있지만 레이어 내용을 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "responseElements.layers[0].arn",
+            "value": "arn:aws:lambda:eu-west-3:908571605969:layer:ws-wycwb:1"
+          },
+          {
+            "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "path": "userAgent",
+            "value": "console.amazonaws.com"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취했거나 비정상 세션인 역할 자격 증명으로 Lambda 함수에 악성 레이어를 연결해 코드 실행이나 지속성을 노렸다.",
+        "supporting_event_ids": [
+          "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 레이어가 악성임을 보이는 이벤트나 실패·탐색 흔적 같은 추가 공격 행위는 이 2건 범위에 없다. 단 MFA 인증 true인 콘솔 세션이라는 점은 약한 반증이다."
+      },
+      {
+        "kind": "benign",
+        "text": "운영자가 콘솔에서 Lambda 레이어를 갱신하고, 연관된 CloudFormation 스택 작업이 KMS 복호화를 수행한 정상 배포다.",
+        "supporting_event_ids": [
+          "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+          "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "직접 반박하는 이벤트는 없다. 다만 2019-01-01 creationDate와 발급 주체 userName 불일치가 설명되지 않고, 두 이벤트가 같은 배포에 속한다는 근거(스택 이름 등)가 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "레이어 ws-wycwb:1의 생성 주체, 생성 시각, 내용(코드)은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 세션(accessKeyId ASIAWVMCTBZ3VUBJRQCP)의 이전·이후 CloudTrail 활동과 AssumeRole 발급 이벤트는 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 시점에 CloudFormation 스택 생성·업데이트 이벤트가 있었고 이 Lambda 함수와 KMS 키가 그 스택에 속하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "192.0.2.143이 조직의 정상 관리 대역인가, 이 역할의 평소 접속 위치인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "Decrypt가 어떤 KMS 키를 대상으로 했는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::908571605969:assumed-role/analytics-writer-role",
+      "credential_type": "임시 자격 증명(STS, accessKeyId ASIA...), mfaAuthenticated=true",
+      "session_issuer_arn": "arn:aws:iam::908571605969:role/analytics-writer-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.143",
+        "user_agent": "console.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-11T11:12:23Z",
+        "last_seen": "2025-09-11T11:12:23Z"
+      },
+      {
+        "source_ip": "cloudformation.amazonaws.com",
+        "user_agent": "cloudformation.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-11T11:12:26Z",
+        "last_seen": "2025-09-11T11:12:26Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+        "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+        "attributed_to_actor": false,
+        "reason": "sourceIPAddress와 userAgent가 cloudformation.amazonaws.com이라 AWS 서비스가 대신 수행한 호출로 본다. 행위자와 연결할 다른 근거가 없다. readOnly=false로 기록되었지만 Decrypt는 보통 읽기 성격이라 로그 기록이 이례적이다."
+      }
+    ],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음 2건에서는 errorCode가 있는 실패 호출이 없었고, 읽기 전용(readOnly=true) 호출과 IAM·STS 권한 변경 호출도 없었다.",
+        "scope": {
+          "event_sources": [
+            "lambda.amazonaws.com",
+            "kms.amazonaws.com"
+          ],
+          "regions": [
+            "eu-west-3"
+          ],
+          "time_from": "2025-09-11T11:12:23Z",
+          "time_to": "2025-09-11T11:12:26Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c5",
+      "c6"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 2건뿐이라 Lambda 함수 설정 변경(레이어 연결)이 정상 배포인지 악성 변조인지 가를 맥락이 없다. 레이어 ws-wycwb:1의 내용과 출처, 이 세션의 이전 활동, 같은 시점의 CloudFormation 스택 작업 기록이 없다. 세션 메타데이터(creationDate 2019-01-01, sessionIssuer userName과 역할 이름 불일치)도 이상하지만 그것만으로 공격자 활동이라고 단정할 수 없다. 정상임을 보여 주는 근거 이벤트도 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\"],\"narrative_steps\":[{\"order\":1,\"text\":\"11:12:23Z, analytics-writer-role 세션이 콘솔 UserAgent로 eu-west-3의 Lambda 함수 ws-wwtoub-yfygtsnq 설정을 변경(UpdateFunctionConfiguration)했다. 응답에 레이어 ws-wycwb:1이 연결된 것으로 나타난다. 이 호출은 상태를 바꾸는 호출(readOnly=false)이다.\",\"event_ids\":[\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]},{\"order\":2,\"text\":\"3초 뒤인 11:12:26Z, 같은 세션 자격 증명으로 KMS Decrypt가 호출되었다. sourceIPAddress와 userAgent가 cloudformation.amazonaws.com이라 AWS 서비스가 대신 호출한 것으로 보이며, 서비스 행위로 분류하고 행위자에게 돌리지 않는다. requestParameters는 null이라 대상 키는 알 수 없다.\",\"event_ids\":[\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\"],\"claim_ids\":[\"c4\",\"c5\"]},{\"order\":3,\"text\":\"두 이벤트의 앞뒤 맥락이 없어 레이어 연결이 정당한 배포인지 판단할 수 없다. 그래서 undetermined로 판정한다.\",\"event_ids\":[\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\"],\"claim_ids\":[\"c6\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole이며 ARN에 세션 이름이 없고, 세션 발급 주체는 IAM 역할 analytics-writer-role이다.\",\"fields\":[{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"},{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::908571605969:assumed-role/analytics-writer-role\"},{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::908571605969:role/analytics-writer-role\"},{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIAWVMCTBZ3VUBJRQCP\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"Lambda 함수 구성 변경 호출이 성공했고 레이어 ws-wycwb:1이 응답에 나타난다. 오류 코드는 없다.\",\"fields\":[{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"eventName\",\"value\":\"UpdateFunctionConfiguration20150331v2\"},{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"requestParameters.functionName\",\"value\":\"ws-wwtoub-yfygtsnq\"},{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"responseElements.layers[0].arn\",\"value\":\"arn:aws:lambda:eu-west-3:908571605969:layer:ws-wycwb:1\"},{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"세션 메타데이터가 비정상이다. creationDate가 2019-01-01이라 이벤트 시각(2025)과 크게 어긋나고, sessionIssuer.userName(search-batch-role)이 역할 이름(analytics-writer-role)과 다르다. 이 값들은 로그 변형이나 합성 데이터일 수도 있어 단독으로 악성의 근거가 되지 않는다. 세션 이름은 정당성의 근거로도 쓰지 않는다. MFA 인증 값은 true이다.\",\"fields\":[{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2019-01-01T00:00:00Z\"},{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"userIdentity.sessionContext.sessionIssuer.userName\",\"value\":\"search-batch-role\"},{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"}],\"derived_from\":[\"c1\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"KMS Decrypt 호출의 출발지와 UserAgent가 모두 cloudformation.amazonaws.com이다. 요청·응답 본문은 null이다.\",\"fields\":[{\"event_id\":\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\",\"path\":\"eventName\",\"value\":\"Decrypt\"},{\"event_id\":\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\",\"path\":\"sourceIPAddress\",\"value\":\"cloudformation.amazonaws.com\"},{\"event_id\":\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\",\"path\":\"userAgent\",\"value\":\"cloudformation.amazonaws.com\"},{\"event_id\":\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\",\"path\":\"requestParameters\",\"value\":\"null\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"KMS Decrypt는 CloudFormation 서비스가 역할 자격 증명으로 대신 수행한 서비스 행위로 본다. 다른 근거가 없으므로 행위자의 의도적 복호화로 돌리지 않는다. invokedBy 필드는 없고 출발지 값으로만 판단한 것이다.\",\"fields\":[{\"event_id\":\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\",\"path\":\"sourceIPAddress\",\"value\":\"cloudformation.amazonaws.com\"},{\"event_id\":\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"}],\"derived_from\":[\"c4\"]},{\"id\":\"c6\",\"basis\":\"inferred\",\"text\":\"정상을 보여 주는 근거도, 악성을 확정할 근거도 없다. 변경 호출은 Lambda 구성 변경 1건뿐이고 이 하나만으로 suspicious 판정을 하지 않는다. 레이어 연결은 코드 변조 경로가 될 수 있지만 레이어 내용을 알 수 없다.\",\"fields\":[{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"responseElements.layers[0].arn\",\"value\":\"arn:aws:lambda:eu-west-3:908571605969:layer:ws-wycwb:1\"},{\"event_id\":\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"path\":\"userAgent\",\"value\":\"console.amazonaws.com\"}],\"derived_from\":[\"c2\",\"c3\",\"c5\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취했거나 비정상 세션인 역할 자격 증명으로 Lambda 함수에 악성 레이어를 연결해 코드 실행이나 지속성을 노렸다.\",\"supporting_event_ids\":[\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 레이어가 악성임을 보이는 이벤트나 실패·탐색 흔적 같은 추가 공격 행위는 이 2건 범위에 없다. 단 MFA 인증 true인 콘솔 세션이라는 점은 약한 반증이다.\"},{\"kind\":\"benign\",\"text\":\"운영자가 콘솔에서 Lambda 레이어를 갱신하고, 연관된 CloudFormation 스택 작업이 KMS 복호화를 수행한 정상 배포다.\",\"supporting_event_ids\":[\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\"],\"refuting_event_ids\":[],\"refuting_note\":\"직접 반박하는 이벤트는 없다. 다만 2019-01-01 creationDate와 발급 주체 userName 불일치가 설명되지 않고, 두 이벤트가 같은 배포에 속한다는 근거(스택 이름 등)가 없다.\"}],\"unknowns\":[{\"question\":\"레이어 ws-wycwb:1의 생성 주체, 생성 시각, 내용(코드)은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"이 세션(accessKeyId ASIAWVMCTBZ3VUBJRQCP)의 이전·이후 CloudTrail 활동과 AssumeRole 발급 이벤트는 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"같은 시점에 CloudFormation 스택 생성·업데이트 이벤트가 있었고 이 Lambda 함수와 KMS 키가 그 스택에 속하는가?\",\"would_change_verdict\":true},{\"question\":\"192.0.2.143이 조직의 정상 관리 대역인가, 이 역할의 평소 접속 위치인가?\",\"would_change_verdict\":true},{\"question\":\"Decrypt가 어떤 KMS 키를 대상으로 했는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::908571605969:assumed-role/analytics-writer-role\",\"credential_type\":\"임시 자격 증명(STS, accessKeyId ASIA...), mfaAuthenticated=true\",\"session_issuer_arn\":\"arn:aws:iam::908571605969:role/analytics-writer-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.143\",\"user_agent\":\"console.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-11T11:12:23Z\",\"last_seen\":\"2025-09-11T11:12:23Z\"},{\"source_ip\":\"cloudformation.amazonaws.com\",\"user_agent\":\"cloudformation.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-11T11:12:26Z\",\"last_seen\":\"2025-09-11T11:12:26Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9\",\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\"]},\"service_events\":[{\"event_id\":\"4d7ce3e8-b375-4457-aa86-3aab488c96fe\",\"attributed_to_actor\":false,\"reason\":\"sourceIPAddress와 userAgent가 cloudformation.amazonaws.com이라 AWS 서비스가 대신 수행한 호출로 본다. 행위자와 연결할 다른 근거가 없다. readOnly=false로 기록되었지만 Decrypt는 보통 읽기 성격이라 로그 기록이 이례적이다.\"}],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음 2건에서는 errorCode가 있는 실패 호출이 없었고, 읽기 전용(readOnly=true) 호출과 IAM·STS 권한 변경 호출도 없었다.\",\"scope\":{\"event_sources\":[\"lambda.amazonaws.com\",\"kms.amazonaws.com\"],\"regions\":[\"eu-west-3\"],\"time_from\":\"2025-09-11T11:12:23Z\",\"time_to\":\"2025-09-11T11:12:26Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c5\",\"c6\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "df645a81025dd2569e151bfa2fdfe4642fae2473c41164d4f0d2997270968410",
+    "started_at": "2026-11-07T15:04:02.953+00:00",
+    "ended_at": "2026-11-07T15:05:10.385+00:00",
+    "duration_ms": 65308,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 11013,
+      "cache_creation_input_tokens": 9241,
+      "cache_read_input_tokens": 22378
+    },
+    "total_cost_usd": 0.1493398,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 2건뿐이라 Lambda 함수 설정 변경(레이어 연결)이 정상 배포인지 악성 변조인지 가를 맥락이 없다. 레이어 ws-wycwb:1의 내용과 출처, 이 세션의 이전 활동, 같은 시점의 CloudFormation 스택 작업 기록이 없다. 세션 메타데이터(creationDate 2019-01-01, sessionIssuer userName과 역할 이름 불일치)도 이상하지만 그것만으로 공격자 활동이라고 단정할 수 없다. 정상임을 보여 주는 근거 이벤트도 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+        "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "11:12:23Z, analytics-writer-role 세션이 콘솔 UserAgent로 eu-west-3의 Lambda 함수 ws-wwtoub-yfygtsnq 설정을 변경(UpdateFunctionConfiguration)했다. 응답에 레이어 ws-wycwb:1이 연결된 것으로 나타난다. 이 호출은 상태를 바꾸는 호출(readOnly=false)이다.",
+          "event_ids": [
+            "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "3초 뒤인 11:12:26Z, 같은 세션 자격 증명으로 KMS Decrypt가 호출되었다. sourceIPAddress와 userAgent가 cloudformation.amazonaws.com이라 AWS 서비스가 대신 호출한 것으로 보이며, 서비스 행위로 분류하고 행위자에게 돌리지 않는다. requestParameters는 null이라 대상 키는 알 수 없다.",
+          "event_ids": [
+            "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+          ],
+          "claim_ids": [
+            "c4",
+            "c5"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "두 이벤트의 앞뒤 맥락이 없어 레이어 연결이 정당한 배포인지 판단할 수 없다. 그래서 undetermined로 판정한다.",
+          "event_ids": [
+            "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+          ],
+          "claim_ids": [
+            "c6"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole이며 ARN에 세션 이름이 없고, 세션 발급 주체는 IAM 역할 analytics-writer-role이다.",
+          "fields": [
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            },
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::908571605969:assumed-role/analytics-writer-role"
+            },
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::908571605969:role/analytics-writer-role"
+            },
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIAWVMCTBZ3VUBJRQCP"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "Lambda 함수 구성 변경 호출이 성공했고 레이어 ws-wycwb:1이 응답에 나타난다. 오류 코드는 없다.",
+          "fields": [
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "eventName",
+              "value": "UpdateFunctionConfiguration20150331v2"
+            },
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "requestParameters.functionName",
+              "value": "ws-wwtoub-yfygtsnq"
+            },
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "responseElements.layers[0].arn",
+              "value": "arn:aws:lambda:eu-west-3:908571605969:layer:ws-wycwb:1"
+            },
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "세션 메타데이터가 비정상이다. creationDate가 2019-01-01이라 이벤트 시각(2025)과 크게 어긋나고, sessionIssuer.userName(search-batch-role)이 역할 이름(analytics-writer-role)과 다르다. 이 값들은 로그 변형이나 합성 데이터일 수도 있어 단독으로 악성의 근거가 되지 않는다. 세션 이름은 정당성의 근거로도 쓰지 않는다. MFA 인증 값은 true이다.",
+          "fields": [
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2019-01-01T00:00:00Z"
+            },
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "userIdentity.sessionContext.sessionIssuer.userName",
+              "value": "search-batch-role"
+            },
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            }
+          ],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "KMS Decrypt 호출의 출발지와 UserAgent가 모두 cloudformation.amazonaws.com이다. 요청·응답 본문은 null이다.",
+          "fields": [
+            {
+              "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+              "path": "eventName",
+              "value": "Decrypt"
+            },
+            {
+              "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+              "path": "sourceIPAddress",
+              "value": "cloudformation.amazonaws.com"
+            },
+            {
+              "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+              "path": "userAgent",
+              "value": "cloudformation.amazonaws.com"
+            },
+            {
+              "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+              "path": "requestParameters",
+              "value": "null"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "KMS Decrypt는 CloudFormation 서비스가 역할 자격 증명으로 대신 수행한 서비스 행위로 본다. 다른 근거가 없으므로 행위자의 의도적 복호화로 돌리지 않는다. invokedBy 필드는 없고 출발지 값으로만 판단한 것이다.",
+          "fields": [
+            {
+              "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+              "path": "sourceIPAddress",
+              "value": "cloudformation.amazonaws.com"
+            },
+            {
+              "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            }
+          ],
+          "derived_from": [
+            "c4"
+          ]
+        },
+        {
+          "id": "c6",
+          "basis": "inferred",
+          "text": "정상을 보여 주는 근거도, 악성을 확정할 근거도 없다. 변경 호출은 Lambda 구성 변경 1건뿐이고 이 하나만으로 suspicious 판정을 하지 않는다. 레이어 연결은 코드 변조 경로가 될 수 있지만 레이어 내용을 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "responseElements.layers[0].arn",
+              "value": "arn:aws:lambda:eu-west-3:908571605969:layer:ws-wycwb:1"
+            },
+            {
+              "event_id": "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+              "path": "userAgent",
+              "value": "console.amazonaws.com"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3",
+            "c5"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취했거나 비정상 세션인 역할 자격 증명으로 Lambda 함수에 악성 레이어를 연결해 코드 실행이나 지속성을 노렸다.",
+          "supporting_event_ids": [
+            "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 레이어가 악성임을 보이는 이벤트나 실패·탐색 흔적 같은 추가 공격 행위는 이 2건 범위에 없다. 단 MFA 인증 true인 콘솔 세션이라는 점은 약한 반증이다."
+        },
+        {
+          "kind": "benign",
+          "text": "운영자가 콘솔에서 Lambda 레이어를 갱신하고, 연관된 CloudFormation 스택 작업이 KMS 복호화를 수행한 정상 배포다.",
+          "supporting_event_ids": [
+            "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+            "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "직접 반박하는 이벤트는 없다. 다만 2019-01-01 creationDate와 발급 주체 userName 불일치가 설명되지 않고, 두 이벤트가 같은 배포에 속한다는 근거(스택 이름 등)가 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "레이어 ws-wycwb:1의 생성 주체, 생성 시각, 내용(코드)은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 세션(accessKeyId ASIAWVMCTBZ3VUBJRQCP)의 이전·이후 CloudTrail 활동과 AssumeRole 발급 이벤트는 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 시점에 CloudFormation 스택 생성·업데이트 이벤트가 있었고 이 Lambda 함수와 KMS 키가 그 스택에 속하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "192.0.2.143이 조직의 정상 관리 대역인가, 이 역할의 평소 접속 위치인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "Decrypt가 어떤 KMS 키를 대상으로 했는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::908571605969:assumed-role/analytics-writer-role",
+        "credential_type": "임시 자격 증명(STS, accessKeyId ASIA...), mfaAuthenticated=true",
+        "session_issuer_arn": "arn:aws:iam::908571605969:role/analytics-writer-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.143",
+          "user_agent": "console.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-11T11:12:23Z",
+          "last_seen": "2025-09-11T11:12:23Z"
+        },
+        {
+          "source_ip": "cloudformation.amazonaws.com",
+          "user_agent": "cloudformation.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-11T11:12:26Z",
+          "last_seen": "2025-09-11T11:12:26Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "9ff3cde0-fdf0-4127-b4ae-c11976ee8fc9",
+          "4d7ce3e8-b375-4457-aa86-3aab488c96fe"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "4d7ce3e8-b375-4457-aa86-3aab488c96fe",
+          "attributed_to_actor": false,
+          "reason": "sourceIPAddress와 userAgent가 cloudformation.amazonaws.com이라 AWS 서비스가 대신 수행한 호출로 본다. 행위자와 연결할 다른 근거가 없다. readOnly=false로 기록되었지만 Decrypt는 보통 읽기 성격이라 로그 기록이 이례적이다."
+        }
+      ],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음 2건에서는 errorCode가 있는 실패 호출이 없었고, 읽기 전용(readOnly=true) 호출과 IAM·STS 권한 변경 호출도 없었다.",
+          "scope": {
+            "event_sources": [
+              "lambda.amazonaws.com",
+              "kms.amazonaws.com"
+            ],
+            "regions": [
+              "eu-west-3"
+            ],
+            "time_from": "2025-09-11T11:12:23Z",
+            "time_to": "2025-09-11T11:12:26Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c5",
+        "c6"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.57,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.49,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

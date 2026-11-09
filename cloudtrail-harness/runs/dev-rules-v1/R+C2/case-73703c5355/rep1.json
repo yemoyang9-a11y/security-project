@@ -1,0 +1,458 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-73703c5355",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 이벤트가 1건뿐이다. 실패한 PutBucketVersioning 하나만 있어 앞뒤 행위(사전 탐색, 권한 변경, 다른 버킷 접근)가 없다. 이 사용자의 평소 활동, 버킷 소유 여부, 변경 요청 여부도 알 수 없어 정상 관리 작업인지 공격자 활동인지 가릴 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "bf404dbd-9725-40b8-bf35-045404ba5e24"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-08T22:26:16Z, IAM 사용자 alex.hayes가 장기 액세스 키(AKIA)로 ap-southeast-2의 S3 버킷에 PutBucketVersioning(Status=Enabled, MfaDelete=Disabled)을 요청했다. 요청은 AccessDenied로 실패해 변경은 적용되지 않았다. 같은 묶음에 다른 이벤트는 없다.",
+        "event_ids": [
+          "bf404dbd-9725-40b8-bf35-045404ba5e24"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser alex.hayes이며 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::323027592867:user/alex.hayes"
+          },
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAEPX4PHGKZJB2IYWP"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "버킷 버전 관리를 Enabled로 켜는 변경성 호출이 AccessDenied로 실패했다.",
+        "fields": [
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "eventName",
+            "value": "PutBucketVersioning"
+          },
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "requestParameters.VersioningConfiguration.Status",
+            "value": "Enabled"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "요청은 Windows의 aws-cli/2.34.32(MSI 설치)에서 IP 198.51.100.105로 들어왔다.",
+        "fields": [
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.105"
+          },
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "userAgent",
+            "value": "aws-cli/2.34.32 md/awscrt#0.32.1 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "버전 관리 활성화는 데이터 보호를 강화하는 방향이다. 단일 실패 호출만으로는 악성 의도를 뒷받침하지 못하며, 이 사용자에게 권한이 없다는 점만 확인된다. requestParameters.host와 bucketName이 서로 다른 값으로 보이지만 이것만으로 의미를 단정할 수 없다.",
+        "fields": [
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "requestParameters.host",
+            "value": "xwqivx-asxjkw-usnzu-fllyhcaijt.s3.amazonaws.com"
+          },
+          {
+            "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+            "path": "requestParameters.bucketName",
+            "value": "exsnkgmq-tape-asxjkw"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 alex.hayes 키로 공격자가 버킷 설정을 바꾸려 시도했다(권한 탐색 또는 버킷 설정 조작).",
+        "supporting_ids": [
+          "c2"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "공격 흐름을 보여 주는 앞뒤 이벤트를 찾았으나 없음. 버전 관리 활성화 자체는 파괴적이거나 은닉적이지 않다."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자가 정상적으로 버전 관리를 켜려 했으나 권한이 부족해 거부되었다.",
+        "supporting_ids": [
+          "c1",
+          "c3"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "정상성을 확정할 근거 이벤트(변경 요청, 이후 권한 부여 후 성공 등)를 찾았으나 없음. 사용자 이름은 정당성의 근거로 쓰지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "alex.hayes가 평소 이 IP와 CLI 환경에서 S3 설정 변경을 하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "해당 버킷에 대한 변경 작업 요청이나 승인이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후에 같은 키로 다른 호출(탐색, 권한 변경, 데이터 접근)이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "requestParameters.host와 bucketName이 다른 이유는 무엇인가(로그 가공 또는 익명화 가능성)?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::323027592867:user/alex.hayes",
+      "credential_type": "장기 액세스 키(AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.105",
+        "user_agent": "aws-cli/2.34.32 md/awscrt#0.32.1 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-09-08T22:26:16Z",
+        "last_seen": "2025-09-08T22:26:16Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "bf404dbd-9725-40b8-bf35-045404ba5e24"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스의 이벤트에서는 성공한 변경 호출, 읽기 호출, 서비스(invokedBy) 이벤트를 찾지 못했다. 이벤트가 1건뿐이어서 이는 활동이 없었다는 증거가 아니다.",
+        "scope": {
+          "event_sources": [
+            "s3.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-2"
+          ],
+          "time_from": "2025-09-08T22:26:16Z",
+          "time_to": "2025-09-08T22:26:16Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 이벤트가 1건뿐이다. 실패한 PutBucketVersioning 하나만 있어 앞뒤 행위(사전 탐색, 권한 변경, 다른 버킷 접근)가 없다. 이 사용자의 평소 활동, 버킷 소유 여부, 변경 요청 여부도 알 수 없어 정상 관리 작업인지 공격자 활동인지 가릴 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"bf404dbd-9725-40b8-bf35-045404ba5e24\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-08T22:26:16Z, IAM 사용자 alex.hayes가 장기 액세스 키(AKIA)로 ap-southeast-2의 S3 버킷에 PutBucketVersioning(Status=Enabled, MfaDelete=Disabled)을 요청했다. 요청은 AccessDenied로 실패해 변경은 적용되지 않았다. 같은 묶음에 다른 이벤트는 없다.\",\"event_ids\":[\"bf404dbd-9725-40b8-bf35-045404ba5e24\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser alex.hayes이며 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::323027592867:user/alex.hayes\"},{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAEPX4PHGKZJB2IYWP\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"버킷 버전 관리를 Enabled로 켜는 변경성 호출이 AccessDenied로 실패했다.\",\"fields\":[{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"eventName\",\"value\":\"PutBucketVersioning\"},{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"requestParameters.VersioningConfiguration.Status\",\"value\":\"Enabled\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"요청은 Windows의 aws-cli/2.34.32(MSI 설치)에서 IP 198.51.100.105로 들어왔다.\",\"fields\":[{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.105\"},{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.34.32 md/awscrt#0.32.1 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"버전 관리 활성화는 데이터 보호를 강화하는 방향이다. 단일 실패 호출만으로는 악성 의도를 뒷받침하지 못하며, 이 사용자에게 권한이 없다는 점만 확인된다. requestParameters.host와 bucketName이 서로 다른 값으로 보이지만 이것만으로 의미를 단정할 수 없다.\",\"fields\":[{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"requestParameters.host\",\"value\":\"xwqivx-asxjkw-usnzu-fllyhcaijt.s3.amazonaws.com\"},{\"event_id\":\"bf404dbd-9725-40b8-bf35-045404ba5e24\",\"path\":\"requestParameters.bucketName\",\"value\":\"exsnkgmq-tape-asxjkw\"}],\"derived_from\":[\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 alex.hayes 키로 공격자가 버킷 설정을 바꾸려 시도했다(권한 탐색 또는 버킷 설정 조작).\",\"supporting_ids\":[\"c2\"],\"refuting_ids\":[],\"refuting_note\":\"공격 흐름을 보여 주는 앞뒤 이벤트를 찾았으나 없음. 버전 관리 활성화 자체는 파괴적이거나 은닉적이지 않다.\"},{\"kind\":\"benign\",\"text\":\"담당자가 정상적으로 버전 관리를 켜려 했으나 권한이 부족해 거부되었다.\",\"supporting_ids\":[\"c1\",\"c3\"],\"refuting_ids\":[],\"refuting_note\":\"정상성을 확정할 근거 이벤트(변경 요청, 이후 권한 부여 후 성공 등)를 찾았으나 없음. 사용자 이름은 정당성의 근거로 쓰지 않는다.\"}],\"unknowns\":[{\"question\":\"alex.hayes가 평소 이 IP와 CLI 환경에서 S3 설정 변경을 하는가?\",\"would_change_verdict\":true},{\"question\":\"해당 버킷에 대한 변경 작업 요청이나 승인이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후에 같은 키로 다른 호출(탐색, 권한 변경, 데이터 접근)이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"requestParameters.host와 bucketName이 다른 이유는 무엇인가(로그 가공 또는 익명화 가능성)?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::323027592867:user/alex.hayes\",\"credential_type\":\"장기 액세스 키(AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.105\",\"user_agent\":\"aws-cli/2.34.32 md/awscrt#0.32.1 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":1,\"first_seen\":\"2025-09-08T22:26:16Z\",\"last_seen\":\"2025-09-08T22:26:16Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"bf404dbd-9725-40b8-bf35-045404ba5e24\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스의 이벤트에서는 성공한 변경 호출, 읽기 호출, 서비스(invokedBy) 이벤트를 찾지 못했다. 이벤트가 1건뿐이어서 이는 활동이 없었다는 증거가 아니다.\",\"scope\":{\"event_sources\":[\"s3.amazonaws.com\"],\"regions\":[\"ap-southeast-2\"],\"time_from\":\"2025-09-08T22:26:16Z\",\"time_to\":\"2025-09-08T22:26:16Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "f71a553b456e966866a0aa782e6eae8bb483e68d03c098af6f62893c19d52437",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "60cce57dd2f91b07369932b255fda515f0a81f1fdc8bc5519f5aee798e6201a9",
+    "started_at": "2026-11-07T13:08:39.888+00:00",
+    "ended_at": "2026-11-07T13:09:04.772+00:00",
+    "duration_ms": 20861,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3363,
+      "cache_creation_input_tokens": 1436,
+      "cache_read_input_tokens": 13902
+    },
+    "total_cost_usd": 0.0407682,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 이벤트가 1건뿐이다. 실패한 PutBucketVersioning 하나만 있어 앞뒤 행위(사전 탐색, 권한 변경, 다른 버킷 접근)가 없다. 이 사용자의 평소 활동, 버킷 소유 여부, 변경 요청 여부도 알 수 없어 정상 관리 작업인지 공격자 활동인지 가릴 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "bf404dbd-9725-40b8-bf35-045404ba5e24"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-08T22:26:16Z, IAM 사용자 alex.hayes가 장기 액세스 키(AKIA)로 ap-southeast-2의 S3 버킷에 PutBucketVersioning(Status=Enabled, MfaDelete=Disabled)을 요청했다. 요청은 AccessDenied로 실패해 변경은 적용되지 않았다. 같은 묶음에 다른 이벤트는 없다.",
+          "event_ids": [
+            "bf404dbd-9725-40b8-bf35-045404ba5e24"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser alex.hayes이며 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::323027592867:user/alex.hayes"
+            },
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAEPX4PHGKZJB2IYWP"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "버킷 버전 관리를 Enabled로 켜는 변경성 호출이 AccessDenied로 실패했다.",
+          "fields": [
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "eventName",
+              "value": "PutBucketVersioning"
+            },
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "requestParameters.VersioningConfiguration.Status",
+              "value": "Enabled"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "요청은 Windows의 aws-cli/2.34.32(MSI 설치)에서 IP 198.51.100.105로 들어왔다.",
+          "fields": [
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.105"
+            },
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "userAgent",
+              "value": "aws-cli/2.34.32 md/awscrt#0.32.1 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "버전 관리 활성화는 데이터 보호를 강화하는 방향이다. 단일 실패 호출만으로는 악성 의도를 뒷받침하지 못하며, 이 사용자에게 권한이 없다는 점만 확인된다. requestParameters.host와 bucketName이 서로 다른 값으로 보이지만 이것만으로 의미를 단정할 수 없다.",
+          "fields": [
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "requestParameters.host",
+              "value": "xwqivx-asxjkw-usnzu-fllyhcaijt.s3.amazonaws.com"
+            },
+            {
+              "event_id": "bf404dbd-9725-40b8-bf35-045404ba5e24",
+              "path": "requestParameters.bucketName",
+              "value": "exsnkgmq-tape-asxjkw"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 alex.hayes 키로 공격자가 버킷 설정을 바꾸려 시도했다(권한 탐색 또는 버킷 설정 조작).",
+          "supporting_ids": [
+            "c2"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "공격 흐름을 보여 주는 앞뒤 이벤트를 찾았으나 없음. 버전 관리 활성화 자체는 파괴적이거나 은닉적이지 않다."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자가 정상적으로 버전 관리를 켜려 했으나 권한이 부족해 거부되었다.",
+          "supporting_ids": [
+            "c1",
+            "c3"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "정상성을 확정할 근거 이벤트(변경 요청, 이후 권한 부여 후 성공 등)를 찾았으나 없음. 사용자 이름은 정당성의 근거로 쓰지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "alex.hayes가 평소 이 IP와 CLI 환경에서 S3 설정 변경을 하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "해당 버킷에 대한 변경 작업 요청이나 승인이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후에 같은 키로 다른 호출(탐색, 권한 변경, 데이터 접근)이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "requestParameters.host와 bucketName이 다른 이유는 무엇인가(로그 가공 또는 익명화 가능성)?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::323027592867:user/alex.hayes",
+        "credential_type": "장기 액세스 키(AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.105",
+          "user_agent": "aws-cli/2.34.32 md/awscrt#0.32.1 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-09-08T22:26:16Z",
+          "last_seen": "2025-09-08T22:26:16Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "bf404dbd-9725-40b8-bf35-045404ba5e24"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스의 이벤트에서는 성공한 변경 호출, 읽기 호출, 서비스(invokedBy) 이벤트를 찾지 못했다. 이벤트가 1건뿐이어서 이는 활동이 없었다는 증거가 아니다.",
+          "scope": {
+            "event_sources": [
+              "s3.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-2"
+            ],
+            "time_from": "2025-09-08T22:26:16Z",
+            "time_to": "2025-09-08T22:26:16Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.09,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.45,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

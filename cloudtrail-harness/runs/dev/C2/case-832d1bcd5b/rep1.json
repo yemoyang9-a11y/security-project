@@ -1,0 +1,244 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "C2",
+    "case_id": "case-832d1bcd5b",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "high",
+    "techniques": [
+      "T1078.004",
+      "T1562.008",
+      "T1562.001",
+      "T1530",
+      "T1580",
+      "T1526",
+      "T1098",
+      "T1578.002",
+      "T1485",
+      "T1496",
+      "T1526",
+      "T1087.004",
+      "T1069.003",
+      "T1548",
+      "T1537"
+    ],
+    "evidence_event_ids": [
+      "7f57972a-b241-4393-b85a-1d6cdfedd489",
+      "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+      "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+      "e3353e64-cca0-439d-915c-fc4c3df95189",
+      "88e3c61a-9246-4747-ab04-cffec63e0da4",
+      "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+      "26026af1-93b4-48f8-892c-6433dd60d338",
+      "c5758163-1adc-4c6e-985c-d6a4168120bd",
+      "5431121f-1b63-47c3-83f3-c32f8eba461b",
+      "b938a605-0baf-48f2-b4ed-759873ca3075",
+      "15792655-d202-4d33-ba70-863659d77ade"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 morgan.garcia의 장기 액세스 키(AKIA...)가 단일 IP 192.0.2.42, Windows의 Boto3 환경에서 약 1분 30초 안에 서로 무관한 서비스(S3, IAM, Lambda, RDS, EC2, STS, CloudTrail, CodeBuild, SSM)에 걸쳐 API를 연쇄 호출했다. 사람이 정상 업무로 하는 패턴이 아니라 스크립트에 의한 자동화된 공격 시뮬레이션 성격이다.",
+        "event_ids": [
+          "b938a605-0baf-48f2-b4ed-759873ca3075",
+          "15792655-d202-4d33-ba70-863659d77ade"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "CopyObject로 KMS 키를 지정해 객체를 자기 자신에게 복사(재암호화)했고, ListAccessKeys로 계정의 액세스 키를 조회하는 등 데이터 접근과 계정 정찰을 수행했다.",
+        "event_ids": [
+          "b938a605-0baf-48f2-b4ed-759873ca3075",
+          "15792655-d202-4d33-ba70-863659d77ade"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "Lambda 함수 삭제, S3 버킷 퍼블릭 액세스 차단 삭제 및 버킷 암호화 삭제(여러 건)를 수행해 방어 및 데이터 보호 설정을 약화시켰고 리소스를 파괴했다.",
+        "event_ids": [
+          "88e3c61a-9246-4747-ab04-cffec63e0da4",
+          "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+          "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+          "e3353e64-cca0-439d-915c-fc4c3df95189"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "CloudTrail PutEventSelectors로 트레일의 이벤트 선택기를 변경(데이터 이벤트 리소스를 빈 값으로 설정)해 데이터 이벤트 로깅을 무력화하려 했다. 방어 회피 행위이다.",
+        "event_ids": [
+          "7f57972a-b241-4393-b85a-1d6cdfedd489"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "다른 역할(jxazwkd-role)을 AssumeRole 했고, 스냅샷에서 RDS 인스턴스를 복원하고 같은 식별자로 CreateDBInstance를 호출해 publiclyAccessible=true 비암호화 DB를 만들었다. 또한 DeleteDBInstance는 AccessDenied로 거부되었으며, 이는 권한 범위를 넘는 시도를 보여준다.",
+        "event_ids": [
+          "26026af1-93b4-48f8-892c-6433dd60d338",
+          "c5758163-1adc-4c6e-985c-d6a4168120bd",
+          "5431121f-1b63-47c3-83f3-c32f8eba461b",
+          "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "DescribeRouteTables, DescribeNetworkAcls, SSM DescribeParameters, CodeBuild CreateProject, CreateSecurityGroup 등 네트워크와 구성 정찰 및 인프라 생성을 이어갔다. 여러 이벤트에서 eventSource와 eventName이 서로 맞지 않고 requestID가 재사용되는 등 로그 형식도 비정상적이다.",
+        "event_ids": [
+          "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+          "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+          "54d1b46d-0381-490f-a30c-b39949376198",
+          "855c1c26-12ab-43e4-82f1-2fd3647d584d",
+          "908eff44-e0a9-4e5f-84da-cf5716c7123f"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"high\",\"techniques\":[\"T1078.004\",\"T1562.008\",\"T1562.001\",\"T1530\",\"T1580\",\"T1526\",\"T1098\",\"T1578.002\",\"T1485\",\"T1496\",\"T1526\",\"T1087.004\",\"T1069.003\",\"T1548\",\"T1537\"],\"evidence_event_ids\":[\"7f57972a-b241-4393-b85a-1d6cdfedd489\",\"428365b2-cc19-4753-abf9-4ec4d3efce7b\",\"5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e\",\"e3353e64-cca0-439d-915c-fc4c3df95189\",\"88e3c61a-9246-4747-ab04-cffec63e0da4\",\"7c5c2d4f-b4d6-4aa3-b997-ad32213378cf\",\"26026af1-93b4-48f8-892c-6433dd60d338\",\"c5758163-1adc-4c6e-985c-d6a4168120bd\",\"5431121f-1b63-47c3-83f3-c32f8eba461b\",\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"15792655-d202-4d33-ba70-863659d77ade\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 morgan.garcia의 장기 액세스 키(AKIA...)가 단일 IP 192.0.2.42, Windows의 Boto3 환경에서 약 1분 30초 안에 서로 무관한 서비스(S3, IAM, Lambda, RDS, EC2, STS, CloudTrail, CodeBuild, SSM)에 걸쳐 API를 연쇄 호출했다. 사람이 정상 업무로 하는 패턴이 아니라 스크립트에 의한 자동화된 공격 시뮬레이션 성격이다.\",\"event_ids\":[\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"15792655-d202-4d33-ba70-863659d77ade\"]},{\"order\":2,\"text\":\"CopyObject로 KMS 키를 지정해 객체를 자기 자신에게 복사(재암호화)했고, ListAccessKeys로 계정의 액세스 키를 조회하는 등 데이터 접근과 계정 정찰을 수행했다.\",\"event_ids\":[\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"15792655-d202-4d33-ba70-863659d77ade\"]},{\"order\":3,\"text\":\"Lambda 함수 삭제, S3 버킷 퍼블릭 액세스 차단 삭제 및 버킷 암호화 삭제(여러 건)를 수행해 방어 및 데이터 보호 설정을 약화시켰고 리소스를 파괴했다.\",\"event_ids\":[\"88e3c61a-9246-4747-ab04-cffec63e0da4\",\"428365b2-cc19-4753-abf9-4ec4d3efce7b\",\"5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e\",\"e3353e64-cca0-439d-915c-fc4c3df95189\"]},{\"order\":4,\"text\":\"CloudTrail PutEventSelectors로 트레일의 이벤트 선택기를 변경(데이터 이벤트 리소스를 빈 값으로 설정)해 데이터 이벤트 로깅을 무력화하려 했다. 방어 회피 행위이다.\",\"event_ids\":[\"7f57972a-b241-4393-b85a-1d6cdfedd489\"]},{\"order\":5,\"text\":\"다른 역할(jxazwkd-role)을 AssumeRole 했고, 스냅샷에서 RDS 인스턴스를 복원하고 같은 식별자로 CreateDBInstance를 호출해 publiclyAccessible=true 비암호화 DB를 만들었다. 또한 DeleteDBInstance는 AccessDenied로 거부되었으며, 이는 권한 범위를 넘는 시도를 보여준다.\",\"event_ids\":[\"26026af1-93b4-48f8-892c-6433dd60d338\",\"c5758163-1adc-4c6e-985c-d6a4168120bd\",\"5431121f-1b63-47c3-83f3-c32f8eba461b\",\"7c5c2d4f-b4d6-4aa3-b997-ad32213378cf\"]},{\"order\":6,\"text\":\"DescribeRouteTables, DescribeNetworkAcls, SSM DescribeParameters, CodeBuild CreateProject, CreateSecurityGroup 등 네트워크와 구성 정찰 및 인프라 생성을 이어갔다. 여러 이벤트에서 eventSource와 eventName이 서로 맞지 않고 requestID가 재사용되는 등 로그 형식도 비정상적이다.\",\"event_ids\":[\"1c10d412-59ca-44e9-86ed-e98565dd84e7\",\"fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf\",\"54d1b46d-0381-490f-a30c-b39949376198\",\"855c1c26-12ab-43e4-82f1-2fd3647d584d\",\"908eff44-e0a9-4e5f-84da-cf5716c7123f\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de973c63f5ab68d955c6a130b133a77910236ffb1fc1b9df2e4757d6d5de8cfe",
+    "fingerprint": {
+      "system_append": "7100e24f049ae34e6182680f22da9dd4039441403d1b6c905bf998537dbf7cb0",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "e7eca43b0ad6cd4faad9bec8d949b7119df7e9a5199461e446a289497d12ef1d",
+    "started_at": "2026-11-07T08:24:39.138+00:00",
+    "ended_at": "2026-11-07T08:24:58.913+00:00",
+    "duration_ms": 15792,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1911,
+      "cache_creation_input_tokens": 14676,
+      "cache_read_input_tokens": 11308
+    },
+    "total_cost_usd": 0.0789488,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "high",
+      "techniques": [
+        "T1078.004",
+        "T1562.008",
+        "T1562.001",
+        "T1530",
+        "T1580",
+        "T1526",
+        "T1098",
+        "T1578.002",
+        "T1485",
+        "T1496",
+        "T1526",
+        "T1087.004",
+        "T1069.003",
+        "T1548",
+        "T1537"
+      ],
+      "evidence_event_ids": [
+        "7f57972a-b241-4393-b85a-1d6cdfedd489",
+        "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+        "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+        "e3353e64-cca0-439d-915c-fc4c3df95189",
+        "88e3c61a-9246-4747-ab04-cffec63e0da4",
+        "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+        "26026af1-93b4-48f8-892c-6433dd60d338",
+        "c5758163-1adc-4c6e-985c-d6a4168120bd",
+        "5431121f-1b63-47c3-83f3-c32f8eba461b",
+        "b938a605-0baf-48f2-b4ed-759873ca3075",
+        "15792655-d202-4d33-ba70-863659d77ade"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 morgan.garcia의 장기 액세스 키(AKIA...)가 단일 IP 192.0.2.42, Windows의 Boto3 환경에서 약 1분 30초 안에 서로 무관한 서비스(S3, IAM, Lambda, RDS, EC2, STS, CloudTrail, CodeBuild, SSM)에 걸쳐 API를 연쇄 호출했다. 사람이 정상 업무로 하는 패턴이 아니라 스크립트에 의한 자동화된 공격 시뮬레이션 성격이다.",
+          "event_ids": [
+            "b938a605-0baf-48f2-b4ed-759873ca3075",
+            "15792655-d202-4d33-ba70-863659d77ade"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "CopyObject로 KMS 키를 지정해 객체를 자기 자신에게 복사(재암호화)했고, ListAccessKeys로 계정의 액세스 키를 조회하는 등 데이터 접근과 계정 정찰을 수행했다.",
+          "event_ids": [
+            "b938a605-0baf-48f2-b4ed-759873ca3075",
+            "15792655-d202-4d33-ba70-863659d77ade"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "Lambda 함수 삭제, S3 버킷 퍼블릭 액세스 차단 삭제 및 버킷 암호화 삭제(여러 건)를 수행해 방어 및 데이터 보호 설정을 약화시켰고 리소스를 파괴했다.",
+          "event_ids": [
+            "88e3c61a-9246-4747-ab04-cffec63e0da4",
+            "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+            "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+            "e3353e64-cca0-439d-915c-fc4c3df95189"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "CloudTrail PutEventSelectors로 트레일의 이벤트 선택기를 변경(데이터 이벤트 리소스를 빈 값으로 설정)해 데이터 이벤트 로깅을 무력화하려 했다. 방어 회피 행위이다.",
+          "event_ids": [
+            "7f57972a-b241-4393-b85a-1d6cdfedd489"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "다른 역할(jxazwkd-role)을 AssumeRole 했고, 스냅샷에서 RDS 인스턴스를 복원하고 같은 식별자로 CreateDBInstance를 호출해 publiclyAccessible=true 비암호화 DB를 만들었다. 또한 DeleteDBInstance는 AccessDenied로 거부되었으며, 이는 권한 범위를 넘는 시도를 보여준다.",
+          "event_ids": [
+            "26026af1-93b4-48f8-892c-6433dd60d338",
+            "c5758163-1adc-4c6e-985c-d6a4168120bd",
+            "5431121f-1b63-47c3-83f3-c32f8eba461b",
+            "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "DescribeRouteTables, DescribeNetworkAcls, SSM DescribeParameters, CodeBuild CreateProject, CreateSecurityGroup 등 네트워크와 구성 정찰 및 인프라 생성을 이어갔다. 여러 이벤트에서 eventSource와 eventName이 서로 맞지 않고 requestID가 재사용되는 등 로그 형식도 비정상적이다.",
+          "event_ids": [
+            "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+            "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+            "54d1b46d-0381-490f-a30c-b39949376198",
+            "855c1c26-12ab-43e4-82f1-2fd3647d584d",
+            "908eff44-e0a9-4e5f-84da-cf5716c7123f"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.34,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.42,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

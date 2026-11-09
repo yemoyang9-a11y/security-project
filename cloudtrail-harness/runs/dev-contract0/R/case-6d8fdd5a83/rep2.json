@@ -1,0 +1,1208 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R",
+    "case_id": "case-6d8fdd5a83",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "T1580",
+        "provenance": "memory",
+        "claim_ids": [
+          "c9"
+        ]
+      },
+      {
+        "id": "T1555.006",
+        "provenance": "memory",
+        "claim_ids": [
+          "c6"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "dedb2879-fd84-499d-a5d8-2619634e1411",
+      "0b5e27c3-1993-4273-865b-94fd8c330710",
+      "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+      "85889136-4f3b-4774-b871-6073787e44fe",
+      "10f0a586-694b-4c40-809d-75c01402ea28",
+      "39585aa1-0648-4098-ad0a-54a3e2628871"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "16:35:28~16:35:31에 casey.rossi 명의로 TrafficMirror 대상 조회와 DynamoDB 테이블 조회(읽기)가 발생한다. 출처는 각각 'AWS Internal'과 198.51.100.216(콘솔 UA)이다.",
+        "event_ids": [
+          "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+          "60602b9c-e327-4d76-989e-a487f11f244e"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "16:35:45 203.0.113.183에서 Edge 브라우저로 ConsoleLogin에 성공한다. 2초 뒤 같은 IP에서 aws-cli(Linux)로 S3 PutBucketPolicy(정책 값 'invalid-json-policy')를 호출하고, 1초 뒤 DeleteBucket은 BucketNotEmpty로 실패한다.",
+        "event_ids": [
+          "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+          "10f0a586-694b-4c40-809d-75c01402ea28",
+          "0b5e27c3-1993-4273-865b-94fd8c330710"
+        ],
+        "claim_ids": [
+          "c1",
+          "c4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "16:36:21~16:37:17 EKS, Autoscaling이 서비스 행위로 DescribeInstances와 TerminateInstances를 호출한다. 두 호출 모두 다른 계정 소속 세션이며, 행위자 활동으로 귀속하지 않는다. 같은 구간에 198.51.100.216 콘솔 UA로 Lambda UpdateFunctionCode가 발생한다.",
+        "event_ids": [
+          "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+          "36edf9f3-5fdb-4ccf-982c-8637defc24d0",
+          "78e6960b-8a1d-4780-9007-a48354b90079"
+        ],
+        "claim_ids": [
+          "c7",
+          "c8"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "16:37:19~16:37:28 ConsoleLogin이 한 번 더 성공한다. 198.51.100.216에서 aws-cli로 DynamoDB GetRecords와 Secrets Manager GetSecretValue가 호출되는데, 두 이벤트 모두 userIdentity가 없다. 203.0.113.183에서는 AMI(ami-1111)를 전체 공개(group=all)하려는 ModifyImageAttribute가 UnauthorizedOperation으로 실패한다. 이어서 Principal '*'에 s3:GetObject를 허용하는 PutBucketPolicy(IP/Org/VPC 조건 포함)가 성공한다.",
+        "event_ids": [
+          "0345ef6a-b931-4018-9cff-0ef4683a2036",
+          "7e56f569-132d-4949-a39d-6de719abfa57",
+          "39585aa1-0648-4098-ad0a-54a3e2628871",
+          "dedb2879-fd84-499d-a5d8-2619634e1411",
+          "85889136-4f3b-4774-b871-6073787e44fe"
+        ],
+        "claim_ids": [
+          "c5",
+          "c6",
+          "c10"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "16:37:50~16:38:30 PutObject가 발생한다. CloudFormation 서비스 행위(DetachUserGroup)도 있다. GetSessionToken은 AccessDenied로 실패하고, 이어서 aws-cli DescribeInstances가 호출된다. 모두 203.0.113.183 aws-cli 세션이다.",
+        "event_ids": [
+          "742b51b0-0e92-489b-829e-5a9b8f25ae8e",
+          "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8",
+          "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+          "0f2981e2-184e-4f48-9db6-2810935f117d"
+        ],
+        "claim_ids": [
+          "c9",
+          "c11"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "16:38:24~16:38:42 198.51.100.216에서 invokedBy가 붙은 IAM CreateServiceLinkedRole, Config PutDeliveryChannel 실패, IAM DeleteGroupPolicy 실패(NoSuchEntity), 그리고 CloudTrail DeleteTrail 시도(ConflictException)가 이어진다. DeleteTrail은 invokedBy=cloudformation이 있어 서비스 행위로 분류하고, 판정 근거에서는 제외한다.",
+        "event_ids": [
+          "41ab2a50-deb0-4622-9664-259cf39bfdd0",
+          "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+          "5ce51494-81f2-4b17-989c-f69a68be4ba4",
+          "8e55394b-cf57-47bf-b352-f3cbfd42d3e0"
+        ],
+        "claim_ids": [
+          "c12"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "casey.rossi IAMUser가 203.0.113.183에서 Edge 브라우저로 콘솔 로그인에 성공했다(2회).",
+        "fields": [
+          {
+            "event_id": "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+            "path": "responseElements.ConsoleLogin",
+            "value": "Success"
+          },
+          {
+            "event_id": "0345ef6a-b931-4018-9cff-0ef4683a2036",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.183"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "inferred",
+        "text": "같은 사용자명이 두 출처 IP(203.0.113.183, 198.51.100.216)와 서로 다른 클라이언트(콘솔 UA, Linux aws-cli, Windows Edge)로 3분 안에 활동했다. 사용자명은 정당성 근거가 아니므로, 자격 증명이 한 사람의 정상 사용인지 확인되지 않는다.",
+        "fields": [
+          {
+            "event_id": "60602b9c-e327-4d76-989e-a487f11f244e",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.216"
+          },
+          {
+            "event_id": "10f0a586-694b-4c40-809d-75c01402ea28",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.183"
+          }
+        ],
+        "derived_from": [
+          "c1"
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "첫 이벤트의 sourceIPAddress와 userAgent가 'AWS Internal'이다.",
+        "fields": [
+          {
+            "event_id": "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+            "path": "sourceIPAddress",
+            "value": "AWS Internal"
+          },
+          {
+            "event_id": "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+            "path": "readOnly",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "S3 정책 값을 'invalid-json-policy'로 하는 PutBucketPolicy가 호출됐고, 1초 뒤 DeleteBucket이 BucketNotEmpty로 실패했다. DeleteBucket에는 eventSource와 userIdentity.arn이 없다.",
+        "fields": [
+          {
+            "event_id": "10f0a586-694b-4c40-809d-75c01402ea28",
+            "path": "requestParameters.bucketPolicy",
+            "value": "invalid-json-policy"
+          },
+          {
+            "event_id": "0b5e27c3-1993-4273-865b-94fd8c330710",
+            "path": "errorCode",
+            "value": "BucketNotEmpty"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "AMI를 전체 공개(group=all)하려는 ModifyImageAttribute가 UnauthorizedOperation 오류를 냈다. responseElements._return=true라서 오류 코드와 모순된다.",
+        "fields": [
+          {
+            "event_id": "dedb2879-fd84-499d-a5d8-2619634e1411",
+            "path": "errorCode",
+            "value": "UnauthorizedOperation"
+          },
+          {
+            "event_id": "dedb2879-fd84-499d-a5d8-2619634e1411",
+            "path": "requestParameters.launchPermission.add.items[0].group",
+            "value": "all"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "GetSecretValue와 GetRecords가 198.51.100.216에서 aws-cli로 호출됐다. 두 이벤트 모두 userIdentity가 없어 주체를 특정할 수 없다. 접근 대상 시크릿 이름도 requestParameters가 null이라 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "39585aa1-0648-4098-ad0a-54a3e2628871",
+            "path": "eventName",
+            "value": "GetSecretValue"
+          },
+          {
+            "event_id": "39585aa1-0648-4098-ad0a-54a3e2628871",
+            "path": "requestParameters",
+            "value": "null"
+          },
+          {
+            "event_id": "7e56f569-132d-4949-a39d-6de719abfa57",
+            "path": "eventName",
+            "value": "GetRecords"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c7",
+        "basis": "observed",
+        "text": "EKS와 Autoscaling 이벤트는 invokedBy가 있는 서비스 행위이고, 다른 계정(207699695098, 537934586489)의 세션이다.",
+        "fields": [
+          {
+            "event_id": "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+            "path": "userIdentity.invokedBy",
+            "value": "eks.amazonaws.com"
+          },
+          {
+            "event_id": "78e6960b-8a1d-4780-9007-a48354b90079",
+            "path": "userIdentity.invokedBy",
+            "value": "autoscaling.amazonaws.com"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c8",
+        "basis": "observed",
+        "text": "Lambda 함수 코드가 콘솔 UA로 변경됐다. 같은 requestID(97612f4c...)가 DescribeTable, UpdateFunctionCode, CreateServiceLinkedRole, PutDeliveryChannel, DeleteGroupPolicy 이벤트에 반복된다.",
+        "fields": [
+          {
+            "event_id": "36edf9f3-5fdb-4ccf-982c-8637defc24d0",
+            "path": "eventName",
+            "value": "UpdateFunctionCode20150331"
+          },
+          {
+            "event_id": "36edf9f3-5fdb-4ccf-982c-8637defc24d0",
+            "path": "requestID",
+            "value": "97612f4c-896f-406b-9ab0-1f1a4a4ff863"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c9",
+        "basis": "observed",
+        "text": "GetSessionToken이 AccessDenied로 실패했고 DescribeInstances가 이어졌다. 둘 다 203.0.113.183 aws-cli 세션이다.",
+        "fields": [
+          {
+            "event_id": "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "0f2981e2-184e-4f48-9db6-2810935f117d",
+            "path": "eventName",
+            "value": "DescribeInstances"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c10",
+        "basis": "observed",
+        "text": "PutBucketPolicy가 Principal '*'에 Resource '*'의 s3:GetObject를 허용한다. 조건은 사설 IP 대역, PrincipalOrgID, aws:SourceVpc이다. 오류 없이 기록됐다.",
+        "fields": [
+          {
+            "event_id": "85889136-4f3b-4774-b871-6073787e44fe",
+            "path": "requestParameters.bucketPolicy.Statement[0].Principal",
+            "value": "*"
+          },
+          {
+            "event_id": "85889136-4f3b-4774-b871-6073787e44fe",
+            "path": "requestParameters.bucketPolicy.Statement[0].Condition.StringEquals.aws:PrincipalOrgID",
+            "value": "o-wkxz123456"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c11",
+        "basis": "inferred",
+        "text": "약 3분 안에 공개 AMI 시도, 버킷 삭제, 토큰 발급 시도, 버킷 정책 변경 등 서로 무관한 여러 서비스의 변경·권한 확인 호출이 이어졌고, 그중 3건이 거부 또는 실패했다. 단일 정상 작업 흐름으로 설명하기 어렵고 권한 탐색이나 시도 후 실패 패턴과 부합한다. 다만 개별 호출의 위험도는 낮거나 중간이다.",
+        "fields": [
+          {
+            "event_id": "dedb2879-fd84-499d-a5d8-2619634e1411",
+            "path": "errorCode",
+            "value": "UnauthorizedOperation"
+          },
+          {
+            "event_id": "0b5e27c3-1993-4273-865b-94fd8c330710",
+            "path": "errorCode",
+            "value": "BucketNotEmpty"
+          },
+          {
+            "event_id": "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          }
+        ],
+        "derived_from": [
+          "c4",
+          "c5",
+          "c9",
+          "c10"
+        ]
+      },
+      {
+        "id": "c12",
+        "basis": "observed",
+        "text": "CloudTrail DeleteTrail이 ConflictException으로 실패했다. userIdentity.invokedBy가 cloudformation.amazonaws.com이고 sourceIPAddress는 198.51.100.216, userAgent는 브라우저다. 서비스 행위 표지와 외부 IP·브라우저 UA가 서로 모순이다. 다른 근거가 없어 행위자에게 귀속하지 않고 판정 근거에서 제외한다. 이 이벤트의 requestID(f36f6f13...)는 ModifyImageAttribute와 같다.",
+        "fields": [
+          {
+            "event_id": "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+            "path": "errorCode",
+            "value": "ConflictException"
+          },
+          {
+            "event_id": "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+            "path": "userIdentity.invokedBy",
+            "value": "cloudformation.amazonaws.com"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취됐거나 권한 없는 casey.rossi 자격 증명으로 두 IP에서 정찰, 공개 노출(AMI·S3), 버킷 삭제, 시크릿 조회, 로그·구성 변경을 시도했다.",
+        "supporting_ids": [
+          "c2",
+          "c5",
+          "c6",
+          "c10",
+          "c11"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "악성 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 단일 호출의 위험도가 낮고 대부분 실패했다. 필드 모순과 requestID 중복으로 로그 신뢰성이 떨어진다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자나 테스트 자동화가 인프라 변경, 정리, 권한 검증 작업을 한꺼번에 수행했다.",
+        "supporting_ids": [],
+        "refuting_ids": [
+          "c11",
+          "c5",
+          "c10"
+        ],
+        "refuting_note": "정상성을 보여 주는 이벤트(변경 티켓, 사내 IP, MFA 확인 등)는 찾았으나 없음. 근거 없이 사용자명이나 역할명을 정당성 근거로 쓰지 않았다. 무관한 여러 서비스에 걸친 시도·실패 패턴과 공개 노출 시도가 정상 작업 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "203.0.113.183과 198.51.100.216이 조직의 승인된 사무실·VPN·점프 호스트 IP인지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 시간대에 승인된 모의침투, 보안 테스트, 정리 작업 또는 변경 티켓이 있었는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "userIdentity가 없는 GetSecretValue·GetRecords·DeleteBucket의 실제 주체와 접근한 시크릿 이름",
+        "would_change_verdict": true
+      },
+      {
+        "question": "PutBucketPolicy가 적용된 버킷 이름(requestParameters에 없음)과 PutObject 대상, 정책 적용 후 실제 노출 여부",
+        "would_change_verdict": false
+      },
+      {
+        "question": "성공한 변경(UpdateFunctionCode, PutBucketPolicy, PutObject)의 대상과 내용",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": null,
+      "credential_type": "확인 불가(콘솔 로그인과 aws-cli 호출이 함께 있으나 accessKeyId 필드 없음)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "AWS Internal",
+        "user_agent": "AWS Internal",
+        "count": 1,
+        "first_seen": "2025-10-01T16:35:28Z",
+        "last_seen": "2025-10-01T16:35:28Z"
+      },
+      {
+        "source_ip": "198.51.100.216",
+        "user_agent": "console.amazonaws.com",
+        "count": 4,
+        "first_seen": "2025-10-01T16:35:31Z",
+        "last_seen": "2025-10-01T16:38:36Z"
+      },
+      {
+        "source_ip": "203.0.113.183",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0",
+        "count": 3,
+        "first_seen": "2025-10-01T16:35:45Z",
+        "last_seen": "2025-10-01T16:37:25Z"
+      },
+      {
+        "source_ip": "203.0.113.183",
+        "user_agent": "aws-cli/2.35.11 ... os/linux#6.8.0-1033-aws ... distrib#ubuntu.24",
+        "count": 6,
+        "first_seen": "2025-10-01T16:35:47Z",
+        "last_seen": "2025-10-01T16:38:30Z"
+      },
+      {
+        "source_ip": "198.51.100.216",
+        "user_agent": "aws-cli/2.35.11 ... os/linux#6.8.0-1033-aws ... distrib#ubuntu.24",
+        "count": 2,
+        "first_seen": "2025-10-01T16:37:20Z",
+        "last_seen": "2025-10-01T16:37:24Z"
+      },
+      {
+        "source_ip": "eks.amazonaws.com",
+        "user_agent": "eks.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-01T16:36:21Z",
+        "last_seen": "2025-10-01T16:36:21Z"
+      },
+      {
+        "source_ip": "autoscaling.amazonaws.com",
+        "user_agent": "autoscaling.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-01T16:37:17Z",
+        "last_seen": "2025-10-01T16:37:17Z"
+      },
+      {
+        "source_ip": "cloudformation.amazonaws.com",
+        "user_agent": "cloudformation.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-01T16:37:51Z",
+        "last_seen": "2025-10-01T16:37:51Z"
+      },
+      {
+        "source_ip": "198.51.100.216",
+        "user_agent": "signin.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-01T16:38:24Z",
+        "last_seen": "2025-10-01T16:38:24Z"
+      },
+      {
+        "source_ip": "198.51.100.216",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0",
+        "count": 1,
+        "first_seen": "2025-10-01T16:38:42Z",
+        "last_seen": "2025-10-01T16:38:42Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+        "60602b9c-e327-4d76-989e-a487f11f244e",
+        "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+        "7e56f569-132d-4949-a39d-6de719abfa57",
+        "39585aa1-0648-4098-ad0a-54a3e2628871",
+        "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8",
+        "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+        "0f2981e2-184e-4f48-9db6-2810935f117d"
+      ],
+      "mutating_event_ids": [
+        "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+        "10f0a586-694b-4c40-809d-75c01402ea28",
+        "0b5e27c3-1993-4273-865b-94fd8c330710",
+        "36edf9f3-5fdb-4ccf-982c-8637defc24d0",
+        "78e6960b-8a1d-4780-9007-a48354b90079",
+        "0345ef6a-b931-4018-9cff-0ef4683a2036",
+        "dedb2879-fd84-499d-a5d8-2619634e1411",
+        "85889136-4f3b-4774-b871-6073787e44fe",
+        "742b51b0-0e92-489b-829e-5a9b8f25ae8e",
+        "41ab2a50-deb0-4622-9664-259cf39bfdd0",
+        "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+        "5ce51494-81f2-4b17-989c-f69a68be4ba4",
+        "8e55394b-cf57-47bf-b352-f3cbfd42d3e0"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=eks.amazonaws.com이고 다른 계정(207699695098)의 세션이다. 행위자 귀속 근거가 없다."
+      },
+      {
+        "event_id": "78e6960b-8a1d-4780-9007-a48354b90079",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=autoscaling.amazonaws.com이고 다른 계정(537934586489)의 서비스 연결 역할이다. Autoscaling의 정상 인스턴스 종료로 볼 수 있고 행위자 귀속 근거가 없다."
+      },
+      {
+        "event_id": "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=cloudformation.amazonaws.com이고 다른 계정(814405643517)의 역할이다. readOnly=true인데 이벤트 이름은 변경성이라 필드가 모순된다. 행위자 귀속 근거가 없다."
+      },
+      {
+        "event_id": "41ab2a50-deb0-4622-9664-259cf39bfdd0",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=signin.amazonaws.com이 있다. 주체는 payments-build-role이라는 IAMUser로 casey.rossi와 다르고 creationDate도 2019-01-01이라 이상하다. 다른 근거가 없어 행위자에게 돌리지 않는다."
+      },
+      {
+        "event_id": "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=cloudformation.amazonaws.com이 있다. 외부 IP·브라우저 UA와 모순되지만 R05에 따라 다른 근거 없이 귀속하지 않고, 판정 근거에서 제외한다."
+      }
+    ],
+    "high_risk_rationale": "ModifyImageAttribute(AMI를 group=all로 공개)는 UnauthorizedOperation으로 실패했지만 데이터 노출을 겨냥한 고위험 시도다. 이 시도 하나로 판정하지 않았다. 같은 세션의 실패한 DeleteBucket과 GetSessionToken, 성공한 PutBucketPolicy(Principal '*')와 함께 판단했다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에서 IAM 자격 증명 생성(CreateAccessKey, CreateUser), 정책 연결(AttachUserPolicy 등), CloudTrail 중지·삭제 성공은 관찰되지 않았다. DeleteTrail은 ConflictException으로 실패했다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com",
+            "cloudtrail.amazonaws.com",
+            "sts.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-4"
+          ],
+          "time_from": "2025-10-01T16:35:28Z",
+          "time_to": "2025-10-01T16:38:42Z"
+        }
+      },
+      {
+        "text": "이 묶음에는 정상 활동을 입증하는 이벤트(사내 IP 확인, 변경 티켓, 자동화 표지 등)가 없었다.",
+        "scope": {
+          "event_sources": [
+            "전체 21개 이벤트"
+          ],
+          "regions": [
+            "ap-southeast-4"
+          ],
+          "time_from": "2025-10-01T16:35:28Z",
+          "time_to": "2025-10-01T16:38:42Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c5",
+      "c6",
+      "c10",
+      "c11"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]},{\"id\":\"T1580\",\"provenance\":\"memory\",\"claim_ids\":[\"c9\"]},{\"id\":\"T1555.006\",\"provenance\":\"memory\",\"claim_ids\":[\"c6\"]}],\"evidence_event_ids\":[\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"0b5e27c3-1993-4273-865b-94fd8c330710\",\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\",\"85889136-4f3b-4774-b871-6073787e44fe\",\"10f0a586-694b-4c40-809d-75c01402ea28\",\"39585aa1-0648-4098-ad0a-54a3e2628871\"],\"narrative_steps\":[{\"order\":1,\"text\":\"16:35:28~16:35:31에 casey.rossi 명의로 TrafficMirror 대상 조회와 DynamoDB 테이블 조회(읽기)가 발생한다. 출처는 각각 'AWS Internal'과 198.51.100.216(콘솔 UA)이다.\",\"event_ids\":[\"315fcfc8-6102-4373-a7f4-1e4268c6b762\",\"60602b9c-e327-4d76-989e-a487f11f244e\"],\"claim_ids\":[\"c3\"]},{\"order\":2,\"text\":\"16:35:45 203.0.113.183에서 Edge 브라우저로 ConsoleLogin에 성공한다. 2초 뒤 같은 IP에서 aws-cli(Linux)로 S3 PutBucketPolicy(정책 값 'invalid-json-policy')를 호출하고, 1초 뒤 DeleteBucket은 BucketNotEmpty로 실패한다.\",\"event_ids\":[\"cf915007-40cf-4b9c-b25f-58f2893ad6df\",\"10f0a586-694b-4c40-809d-75c01402ea28\",\"0b5e27c3-1993-4273-865b-94fd8c330710\"],\"claim_ids\":[\"c1\",\"c4\"]},{\"order\":3,\"text\":\"16:36:21~16:37:17 EKS, Autoscaling이 서비스 행위로 DescribeInstances와 TerminateInstances를 호출한다. 두 호출 모두 다른 계정 소속 세션이며, 행위자 활동으로 귀속하지 않는다. 같은 구간에 198.51.100.216 콘솔 UA로 Lambda UpdateFunctionCode가 발생한다.\",\"event_ids\":[\"a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f\",\"36edf9f3-5fdb-4ccf-982c-8637defc24d0\",\"78e6960b-8a1d-4780-9007-a48354b90079\"],\"claim_ids\":[\"c7\",\"c8\"]},{\"order\":4,\"text\":\"16:37:19~16:37:28 ConsoleLogin이 한 번 더 성공한다. 198.51.100.216에서 aws-cli로 DynamoDB GetRecords와 Secrets Manager GetSecretValue가 호출되는데, 두 이벤트 모두 userIdentity가 없다. 203.0.113.183에서는 AMI(ami-1111)를 전체 공개(group=all)하려는 ModifyImageAttribute가 UnauthorizedOperation으로 실패한다. 이어서 Principal '*'에 s3:GetObject를 허용하는 PutBucketPolicy(IP/Org/VPC 조건 포함)가 성공한다.\",\"event_ids\":[\"0345ef6a-b931-4018-9cff-0ef4683a2036\",\"7e56f569-132d-4949-a39d-6de719abfa57\",\"39585aa1-0648-4098-ad0a-54a3e2628871\",\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"85889136-4f3b-4774-b871-6073787e44fe\"],\"claim_ids\":[\"c5\",\"c6\",\"c10\"]},{\"order\":5,\"text\":\"16:37:50~16:38:30 PutObject가 발생한다. CloudFormation 서비스 행위(DetachUserGroup)도 있다. GetSessionToken은 AccessDenied로 실패하고, 이어서 aws-cli DescribeInstances가 호출된다. 모두 203.0.113.183 aws-cli 세션이다.\",\"event_ids\":[\"742b51b0-0e92-489b-829e-5a9b8f25ae8e\",\"c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8\",\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\",\"0f2981e2-184e-4f48-9db6-2810935f117d\"],\"claim_ids\":[\"c9\",\"c11\"]},{\"order\":6,\"text\":\"16:38:24~16:38:42 198.51.100.216에서 invokedBy가 붙은 IAM CreateServiceLinkedRole, Config PutDeliveryChannel 실패, IAM DeleteGroupPolicy 실패(NoSuchEntity), 그리고 CloudTrail DeleteTrail 시도(ConflictException)가 이어진다. DeleteTrail은 invokedBy=cloudformation이 있어 서비스 행위로 분류하고, 판정 근거에서는 제외한다.\",\"event_ids\":[\"41ab2a50-deb0-4622-9664-259cf39bfdd0\",\"bf85dde0-0d6a-4175-9b59-0e0eb96e93f4\",\"5ce51494-81f2-4b17-989c-f69a68be4ba4\",\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\"],\"claim_ids\":[\"c12\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"casey.rossi IAMUser가 203.0.113.183에서 Edge 브라우저로 콘솔 로그인에 성공했다(2회).\",\"fields\":[{\"event_id\":\"cf915007-40cf-4b9c-b25f-58f2893ad6df\",\"path\":\"responseElements.ConsoleLogin\",\"value\":\"Success\"},{\"event_id\":\"0345ef6a-b931-4018-9cff-0ef4683a2036\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.183\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"inferred\",\"text\":\"같은 사용자명이 두 출처 IP(203.0.113.183, 198.51.100.216)와 서로 다른 클라이언트(콘솔 UA, Linux aws-cli, Windows Edge)로 3분 안에 활동했다. 사용자명은 정당성 근거가 아니므로, 자격 증명이 한 사람의 정상 사용인지 확인되지 않는다.\",\"fields\":[{\"event_id\":\"60602b9c-e327-4d76-989e-a487f11f244e\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.216\"},{\"event_id\":\"10f0a586-694b-4c40-809d-75c01402ea28\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.183\"}],\"derived_from\":[\"c1\"]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"첫 이벤트의 sourceIPAddress와 userAgent가 'AWS Internal'이다.\",\"fields\":[{\"event_id\":\"315fcfc8-6102-4373-a7f4-1e4268c6b762\",\"path\":\"sourceIPAddress\",\"value\":\"AWS Internal\"},{\"event_id\":\"315fcfc8-6102-4373-a7f4-1e4268c6b762\",\"path\":\"readOnly\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"S3 정책 값을 'invalid-json-policy'로 하는 PutBucketPolicy가 호출됐고, 1초 뒤 DeleteBucket이 BucketNotEmpty로 실패했다. DeleteBucket에는 eventSource와 userIdentity.arn이 없다.\",\"fields\":[{\"event_id\":\"10f0a586-694b-4c40-809d-75c01402ea28\",\"path\":\"requestParameters.bucketPolicy\",\"value\":\"invalid-json-policy\"},{\"event_id\":\"0b5e27c3-1993-4273-865b-94fd8c330710\",\"path\":\"errorCode\",\"value\":\"BucketNotEmpty\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"AMI를 전체 공개(group=all)하려는 ModifyImageAttribute가 UnauthorizedOperation 오류를 냈다. responseElements._return=true라서 오류 코드와 모순된다.\",\"fields\":[{\"event_id\":\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"path\":\"errorCode\",\"value\":\"UnauthorizedOperation\"},{\"event_id\":\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"path\":\"requestParameters.launchPermission.add.items[0].group\",\"value\":\"all\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"GetSecretValue와 GetRecords가 198.51.100.216에서 aws-cli로 호출됐다. 두 이벤트 모두 userIdentity가 없어 주체를 특정할 수 없다. 접근 대상 시크릿 이름도 requestParameters가 null이라 알 수 없다.\",\"fields\":[{\"event_id\":\"39585aa1-0648-4098-ad0a-54a3e2628871\",\"path\":\"eventName\",\"value\":\"GetSecretValue\"},{\"event_id\":\"39585aa1-0648-4098-ad0a-54a3e2628871\",\"path\":\"requestParameters\",\"value\":\"null\"},{\"event_id\":\"7e56f569-132d-4949-a39d-6de719abfa57\",\"path\":\"eventName\",\"value\":\"GetRecords\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"observed\",\"text\":\"EKS와 Autoscaling 이벤트는 invokedBy가 있는 서비스 행위이고, 다른 계정(207699695098, 537934586489)의 세션이다.\",\"fields\":[{\"event_id\":\"a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f\",\"path\":\"userIdentity.invokedBy\",\"value\":\"eks.amazonaws.com\"},{\"event_id\":\"78e6960b-8a1d-4780-9007-a48354b90079\",\"path\":\"userIdentity.invokedBy\",\"value\":\"autoscaling.amazonaws.com\"}],\"derived_from\":[]},{\"id\":\"c8\",\"basis\":\"observed\",\"text\":\"Lambda 함수 코드가 콘솔 UA로 변경됐다. 같은 requestID(97612f4c...)가 DescribeTable, UpdateFunctionCode, CreateServiceLinkedRole, PutDeliveryChannel, DeleteGroupPolicy 이벤트에 반복된다.\",\"fields\":[{\"event_id\":\"36edf9f3-5fdb-4ccf-982c-8637defc24d0\",\"path\":\"eventName\",\"value\":\"UpdateFunctionCode20150331\"},{\"event_id\":\"36edf9f3-5fdb-4ccf-982c-8637defc24d0\",\"path\":\"requestID\",\"value\":\"97612f4c-896f-406b-9ab0-1f1a4a4ff863\"}],\"derived_from\":[]},{\"id\":\"c9\",\"basis\":\"observed\",\"text\":\"GetSessionToken이 AccessDenied로 실패했고 DescribeInstances가 이어졌다. 둘 다 203.0.113.183 aws-cli 세션이다.\",\"fields\":[{\"event_id\":\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"0f2981e2-184e-4f48-9db6-2810935f117d\",\"path\":\"eventName\",\"value\":\"DescribeInstances\"}],\"derived_from\":[]},{\"id\":\"c10\",\"basis\":\"observed\",\"text\":\"PutBucketPolicy가 Principal '*'에 Resource '*'의 s3:GetObject를 허용한다. 조건은 사설 IP 대역, PrincipalOrgID, aws:SourceVpc이다. 오류 없이 기록됐다.\",\"fields\":[{\"event_id\":\"85889136-4f3b-4774-b871-6073787e44fe\",\"path\":\"requestParameters.bucketPolicy.Statement[0].Principal\",\"value\":\"*\"},{\"event_id\":\"85889136-4f3b-4774-b871-6073787e44fe\",\"path\":\"requestParameters.bucketPolicy.Statement[0].Condition.StringEquals.aws:PrincipalOrgID\",\"value\":\"o-wkxz123456\"}],\"derived_from\":[]},{\"id\":\"c11\",\"basis\":\"inferred\",\"text\":\"약 3분 안에 공개 AMI 시도, 버킷 삭제, 토큰 발급 시도, 버킷 정책 변경 등 서로 무관한 여러 서비스의 변경·권한 확인 호출이 이어졌고, 그중 3건이 거부 또는 실패했다. 단일 정상 작업 흐름으로 설명하기 어렵고 권한 탐색이나 시도 후 실패 패턴과 부합한다. 다만 개별 호출의 위험도는 낮거나 중간이다.\",\"fields\":[{\"event_id\":\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"path\":\"errorCode\",\"value\":\"UnauthorizedOperation\"},{\"event_id\":\"0b5e27c3-1993-4273-865b-94fd8c330710\",\"path\":\"errorCode\",\"value\":\"BucketNotEmpty\"},{\"event_id\":\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"}],\"derived_from\":[\"c4\",\"c5\",\"c9\",\"c10\"]},{\"id\":\"c12\",\"basis\":\"observed\",\"text\":\"CloudTrail DeleteTrail이 ConflictException으로 실패했다. userIdentity.invokedBy가 cloudformation.amazonaws.com이고 sourceIPAddress는 198.51.100.216, userAgent는 브라우저다. 서비스 행위 표지와 외부 IP·브라우저 UA가 서로 모순이다. 다른 근거가 없어 행위자에게 귀속하지 않고 판정 근거에서 제외한다. 이 이벤트의 requestID(f36f6f13...)는 ModifyImageAttribute와 같다.\",\"fields\":[{\"event_id\":\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\",\"path\":\"errorCode\",\"value\":\"ConflictException\"},{\"event_id\":\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\",\"path\":\"userIdentity.invokedBy\",\"value\":\"cloudformation.amazonaws.com\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취됐거나 권한 없는 casey.rossi 자격 증명으로 두 IP에서 정찰, 공개 노출(AMI·S3), 버킷 삭제, 시크릿 조회, 로그·구성 변경을 시도했다.\",\"supporting_ids\":[\"c2\",\"c5\",\"c6\",\"c10\",\"c11\"],\"refuting_ids\":[],\"refuting_note\":\"악성 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 단일 호출의 위험도가 낮고 대부분 실패했다. 필드 모순과 requestID 중복으로 로그 신뢰성이 떨어진다.\"},{\"kind\":\"benign\",\"text\":\"관리자나 테스트 자동화가 인프라 변경, 정리, 권한 검증 작업을 한꺼번에 수행했다.\",\"supporting_ids\":[],\"refuting_ids\":[\"c11\",\"c5\",\"c10\"],\"refuting_note\":\"정상성을 보여 주는 이벤트(변경 티켓, 사내 IP, MFA 확인 등)는 찾았으나 없음. 근거 없이 사용자명이나 역할명을 정당성 근거로 쓰지 않았다. 무관한 여러 서비스에 걸친 시도·실패 패턴과 공개 노출 시도가 정상 작업 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"203.0.113.183과 198.51.100.216이 조직의 승인된 사무실·VPN·점프 호스트 IP인지\",\"would_change_verdict\":true},{\"question\":\"이 시간대에 승인된 모의침투, 보안 테스트, 정리 작업 또는 변경 티켓이 있었는지\",\"would_change_verdict\":true},{\"question\":\"userIdentity가 없는 GetSecretValue·GetRecords·DeleteBucket의 실제 주체와 접근한 시크릿 이름\",\"would_change_verdict\":true},{\"question\":\"PutBucketPolicy가 적용된 버킷 이름(requestParameters에 없음)과 PutObject 대상, 정책 적용 후 실제 노출 여부\",\"would_change_verdict\":false},{\"question\":\"성공한 변경(UpdateFunctionCode, PutBucketPolicy, PutObject)의 대상과 내용\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":null,\"credential_type\":\"확인 불가(콘솔 로그인과 aws-cli 호출이 함께 있으나 accessKeyId 필드 없음)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"AWS Internal\",\"user_agent\":\"AWS Internal\",\"count\":1,\"first_seen\":\"2025-10-01T16:35:28Z\",\"last_seen\":\"2025-10-01T16:35:28Z\"},{\"source_ip\":\"198.51.100.216\",\"user_agent\":\"console.amazonaws.com\",\"count\":4,\"first_seen\":\"2025-10-01T16:35:31Z\",\"last_seen\":\"2025-10-01T16:38:36Z\"},{\"source_ip\":\"203.0.113.183\",\"user_agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0\",\"count\":3,\"first_seen\":\"2025-10-01T16:35:45Z\",\"last_seen\":\"2025-10-01T16:37:25Z\"},{\"source_ip\":\"203.0.113.183\",\"user_agent\":\"aws-cli/2.35.11 ... os/linux#6.8.0-1033-aws ... distrib#ubuntu.24\",\"count\":6,\"first_seen\":\"2025-10-01T16:35:47Z\",\"last_seen\":\"2025-10-01T16:38:30Z\"},{\"source_ip\":\"198.51.100.216\",\"user_agent\":\"aws-cli/2.35.11 ... os/linux#6.8.0-1033-aws ... distrib#ubuntu.24\",\"count\":2,\"first_seen\":\"2025-10-01T16:37:20Z\",\"last_seen\":\"2025-10-01T16:37:24Z\"},{\"source_ip\":\"eks.amazonaws.com\",\"user_agent\":\"eks.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-01T16:36:21Z\",\"last_seen\":\"2025-10-01T16:36:21Z\"},{\"source_ip\":\"autoscaling.amazonaws.com\",\"user_agent\":\"autoscaling.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-01T16:37:17Z\",\"last_seen\":\"2025-10-01T16:37:17Z\"},{\"source_ip\":\"cloudformation.amazonaws.com\",\"user_agent\":\"cloudformation.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-01T16:37:51Z\",\"last_seen\":\"2025-10-01T16:37:51Z\"},{\"source_ip\":\"198.51.100.216\",\"user_agent\":\"signin.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-01T16:38:24Z\",\"last_seen\":\"2025-10-01T16:38:24Z\"},{\"source_ip\":\"198.51.100.216\",\"user_agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0\",\"count\":1,\"first_seen\":\"2025-10-01T16:38:42Z\",\"last_seen\":\"2025-10-01T16:38:42Z\"}],\"call_split\":{\"read_only_event_ids\":[\"315fcfc8-6102-4373-a7f4-1e4268c6b762\",\"60602b9c-e327-4d76-989e-a487f11f244e\",\"a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f\",\"7e56f569-132d-4949-a39d-6de719abfa57\",\"39585aa1-0648-4098-ad0a-54a3e2628871\",\"c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8\",\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\",\"0f2981e2-184e-4f48-9db6-2810935f117d\"],\"mutating_event_ids\":[\"cf915007-40cf-4b9c-b25f-58f2893ad6df\",\"10f0a586-694b-4c40-809d-75c01402ea28\",\"0b5e27c3-1993-4273-865b-94fd8c330710\",\"36edf9f3-5fdb-4ccf-982c-8637defc24d0\",\"78e6960b-8a1d-4780-9007-a48354b90079\",\"0345ef6a-b931-4018-9cff-0ef4683a2036\",\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"85889136-4f3b-4774-b871-6073787e44fe\",\"742b51b0-0e92-489b-829e-5a9b8f25ae8e\",\"41ab2a50-deb0-4622-9664-259cf39bfdd0\",\"bf85dde0-0d6a-4175-9b59-0e0eb96e93f4\",\"5ce51494-81f2-4b17-989c-f69a68be4ba4\",\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\"]},\"service_events\":[{\"event_id\":\"a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=eks.amazonaws.com이고 다른 계정(207699695098)의 세션이다. 행위자 귀속 근거가 없다.\"},{\"event_id\":\"78e6960b-8a1d-4780-9007-a48354b90079\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=autoscaling.amazonaws.com이고 다른 계정(537934586489)의 서비스 연결 역할이다. Autoscaling의 정상 인스턴스 종료로 볼 수 있고 행위자 귀속 근거가 없다.\"},{\"event_id\":\"c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=cloudformation.amazonaws.com이고 다른 계정(814405643517)의 역할이다. readOnly=true인데 이벤트 이름은 변경성이라 필드가 모순된다. 행위자 귀속 근거가 없다.\"},{\"event_id\":\"41ab2a50-deb0-4622-9664-259cf39bfdd0\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=signin.amazonaws.com이 있다. 주체는 payments-build-role이라는 IAMUser로 casey.rossi와 다르고 creationDate도 2019-01-01이라 이상하다. 다른 근거가 없어 행위자에게 돌리지 않는다.\"},{\"event_id\":\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=cloudformation.amazonaws.com이 있다. 외부 IP·브라우저 UA와 모순되지만 R05에 따라 다른 근거 없이 귀속하지 않고, 판정 근거에서 제외한다.\"}],\"high_risk_rationale\":\"ModifyImageAttribute(AMI를 group=all로 공개)는 UnauthorizedOperation으로 실패했지만 데이터 노출을 겨냥한 고위험 시도다. 이 시도 하나로 판정하지 않았다. 같은 세션의 실패한 DeleteBucket과 GetSessionToken, 성공한 PutBucketPolicy(Principal '*')와 함께 판단했다.\",\"negative_statements\":[{\"text\":\"이 묶음에서 IAM 자격 증명 생성(CreateAccessKey, CreateUser), 정책 연결(AttachUserPolicy 등), CloudTrail 중지·삭제 성공은 관찰되지 않았다. DeleteTrail은 ConflictException으로 실패했다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\",\"cloudtrail.amazonaws.com\",\"sts.amazonaws.com\"],\"regions\":[\"ap-southeast-4\"],\"time_from\":\"2025-10-01T16:35:28Z\",\"time_to\":\"2025-10-01T16:38:42Z\"}},{\"text\":\"이 묶음에는 정상 활동을 입증하는 이벤트(사내 IP 확인, 변경 티켓, 자동화 표지 등)가 없었다.\",\"scope\":{\"event_sources\":[\"전체 21개 이벤트\"],\"regions\":[\"ap-southeast-4\"],\"time_from\":\"2025-10-01T16:35:28Z\",\"time_to\":\"2025-10-01T16:38:42Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c5\",\"c6\",\"c10\",\"c11\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "811a19fc0f758529b44f0a7ab18f42421d3397405a7c5ed60db2b476e128e833",
+    "fingerprint": {
+      "system_append": "2fd15ba1ac617503e33d8f558a03c39b97b79c31d22ff13da1401d62b6fa9078",
+      "schema": "d2720203c5eed14c42218467a1fb7c6796d256d2572c7a5d0c08450d970cb519",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "24cc70e76595af02e5130f1073612be940b08eeaecf050deb66aff594c26ecef",
+    "started_at": "2026-11-06T07:28:44.715+00:00",
+    "ended_at": "2026-11-06T07:30:08.232+00:00",
+    "duration_ms": 81730,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 12668,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 15203
+    },
+    "total_cost_usd": 0.12820430000000002,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "T1580",
+          "provenance": "memory",
+          "claim_ids": [
+            "c9"
+          ]
+        },
+        {
+          "id": "T1555.006",
+          "provenance": "memory",
+          "claim_ids": [
+            "c6"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "dedb2879-fd84-499d-a5d8-2619634e1411",
+        "0b5e27c3-1993-4273-865b-94fd8c330710",
+        "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+        "85889136-4f3b-4774-b871-6073787e44fe",
+        "10f0a586-694b-4c40-809d-75c01402ea28",
+        "39585aa1-0648-4098-ad0a-54a3e2628871"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "16:35:28~16:35:31에 casey.rossi 명의로 TrafficMirror 대상 조회와 DynamoDB 테이블 조회(읽기)가 발생한다. 출처는 각각 'AWS Internal'과 198.51.100.216(콘솔 UA)이다.",
+          "event_ids": [
+            "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+            "60602b9c-e327-4d76-989e-a487f11f244e"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "16:35:45 203.0.113.183에서 Edge 브라우저로 ConsoleLogin에 성공한다. 2초 뒤 같은 IP에서 aws-cli(Linux)로 S3 PutBucketPolicy(정책 값 'invalid-json-policy')를 호출하고, 1초 뒤 DeleteBucket은 BucketNotEmpty로 실패한다.",
+          "event_ids": [
+            "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+            "10f0a586-694b-4c40-809d-75c01402ea28",
+            "0b5e27c3-1993-4273-865b-94fd8c330710"
+          ],
+          "claim_ids": [
+            "c1",
+            "c4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "16:36:21~16:37:17 EKS, Autoscaling이 서비스 행위로 DescribeInstances와 TerminateInstances를 호출한다. 두 호출 모두 다른 계정 소속 세션이며, 행위자 활동으로 귀속하지 않는다. 같은 구간에 198.51.100.216 콘솔 UA로 Lambda UpdateFunctionCode가 발생한다.",
+          "event_ids": [
+            "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+            "36edf9f3-5fdb-4ccf-982c-8637defc24d0",
+            "78e6960b-8a1d-4780-9007-a48354b90079"
+          ],
+          "claim_ids": [
+            "c7",
+            "c8"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "16:37:19~16:37:28 ConsoleLogin이 한 번 더 성공한다. 198.51.100.216에서 aws-cli로 DynamoDB GetRecords와 Secrets Manager GetSecretValue가 호출되는데, 두 이벤트 모두 userIdentity가 없다. 203.0.113.183에서는 AMI(ami-1111)를 전체 공개(group=all)하려는 ModifyImageAttribute가 UnauthorizedOperation으로 실패한다. 이어서 Principal '*'에 s3:GetObject를 허용하는 PutBucketPolicy(IP/Org/VPC 조건 포함)가 성공한다.",
+          "event_ids": [
+            "0345ef6a-b931-4018-9cff-0ef4683a2036",
+            "7e56f569-132d-4949-a39d-6de719abfa57",
+            "39585aa1-0648-4098-ad0a-54a3e2628871",
+            "dedb2879-fd84-499d-a5d8-2619634e1411",
+            "85889136-4f3b-4774-b871-6073787e44fe"
+          ],
+          "claim_ids": [
+            "c5",
+            "c6",
+            "c10"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "16:37:50~16:38:30 PutObject가 발생한다. CloudFormation 서비스 행위(DetachUserGroup)도 있다. GetSessionToken은 AccessDenied로 실패하고, 이어서 aws-cli DescribeInstances가 호출된다. 모두 203.0.113.183 aws-cli 세션이다.",
+          "event_ids": [
+            "742b51b0-0e92-489b-829e-5a9b8f25ae8e",
+            "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8",
+            "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+            "0f2981e2-184e-4f48-9db6-2810935f117d"
+          ],
+          "claim_ids": [
+            "c9",
+            "c11"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "16:38:24~16:38:42 198.51.100.216에서 invokedBy가 붙은 IAM CreateServiceLinkedRole, Config PutDeliveryChannel 실패, IAM DeleteGroupPolicy 실패(NoSuchEntity), 그리고 CloudTrail DeleteTrail 시도(ConflictException)가 이어진다. DeleteTrail은 invokedBy=cloudformation이 있어 서비스 행위로 분류하고, 판정 근거에서는 제외한다.",
+          "event_ids": [
+            "41ab2a50-deb0-4622-9664-259cf39bfdd0",
+            "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+            "5ce51494-81f2-4b17-989c-f69a68be4ba4",
+            "8e55394b-cf57-47bf-b352-f3cbfd42d3e0"
+          ],
+          "claim_ids": [
+            "c12"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "casey.rossi IAMUser가 203.0.113.183에서 Edge 브라우저로 콘솔 로그인에 성공했다(2회).",
+          "fields": [
+            {
+              "event_id": "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+              "path": "responseElements.ConsoleLogin",
+              "value": "Success"
+            },
+            {
+              "event_id": "0345ef6a-b931-4018-9cff-0ef4683a2036",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.183"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "inferred",
+          "text": "같은 사용자명이 두 출처 IP(203.0.113.183, 198.51.100.216)와 서로 다른 클라이언트(콘솔 UA, Linux aws-cli, Windows Edge)로 3분 안에 활동했다. 사용자명은 정당성 근거가 아니므로, 자격 증명이 한 사람의 정상 사용인지 확인되지 않는다.",
+          "fields": [
+            {
+              "event_id": "60602b9c-e327-4d76-989e-a487f11f244e",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.216"
+            },
+            {
+              "event_id": "10f0a586-694b-4c40-809d-75c01402ea28",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.183"
+            }
+          ],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "첫 이벤트의 sourceIPAddress와 userAgent가 'AWS Internal'이다.",
+          "fields": [
+            {
+              "event_id": "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+              "path": "sourceIPAddress",
+              "value": "AWS Internal"
+            },
+            {
+              "event_id": "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+              "path": "readOnly",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "S3 정책 값을 'invalid-json-policy'로 하는 PutBucketPolicy가 호출됐고, 1초 뒤 DeleteBucket이 BucketNotEmpty로 실패했다. DeleteBucket에는 eventSource와 userIdentity.arn이 없다.",
+          "fields": [
+            {
+              "event_id": "10f0a586-694b-4c40-809d-75c01402ea28",
+              "path": "requestParameters.bucketPolicy",
+              "value": "invalid-json-policy"
+            },
+            {
+              "event_id": "0b5e27c3-1993-4273-865b-94fd8c330710",
+              "path": "errorCode",
+              "value": "BucketNotEmpty"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "AMI를 전체 공개(group=all)하려는 ModifyImageAttribute가 UnauthorizedOperation 오류를 냈다. responseElements._return=true라서 오류 코드와 모순된다.",
+          "fields": [
+            {
+              "event_id": "dedb2879-fd84-499d-a5d8-2619634e1411",
+              "path": "errorCode",
+              "value": "UnauthorizedOperation"
+            },
+            {
+              "event_id": "dedb2879-fd84-499d-a5d8-2619634e1411",
+              "path": "requestParameters.launchPermission.add.items[0].group",
+              "value": "all"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "GetSecretValue와 GetRecords가 198.51.100.216에서 aws-cli로 호출됐다. 두 이벤트 모두 userIdentity가 없어 주체를 특정할 수 없다. 접근 대상 시크릿 이름도 requestParameters가 null이라 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "39585aa1-0648-4098-ad0a-54a3e2628871",
+              "path": "eventName",
+              "value": "GetSecretValue"
+            },
+            {
+              "event_id": "39585aa1-0648-4098-ad0a-54a3e2628871",
+              "path": "requestParameters",
+              "value": "null"
+            },
+            {
+              "event_id": "7e56f569-132d-4949-a39d-6de719abfa57",
+              "path": "eventName",
+              "value": "GetRecords"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "observed",
+          "text": "EKS와 Autoscaling 이벤트는 invokedBy가 있는 서비스 행위이고, 다른 계정(207699695098, 537934586489)의 세션이다.",
+          "fields": [
+            {
+              "event_id": "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+              "path": "userIdentity.invokedBy",
+              "value": "eks.amazonaws.com"
+            },
+            {
+              "event_id": "78e6960b-8a1d-4780-9007-a48354b90079",
+              "path": "userIdentity.invokedBy",
+              "value": "autoscaling.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c8",
+          "basis": "observed",
+          "text": "Lambda 함수 코드가 콘솔 UA로 변경됐다. 같은 requestID(97612f4c...)가 DescribeTable, UpdateFunctionCode, CreateServiceLinkedRole, PutDeliveryChannel, DeleteGroupPolicy 이벤트에 반복된다.",
+          "fields": [
+            {
+              "event_id": "36edf9f3-5fdb-4ccf-982c-8637defc24d0",
+              "path": "eventName",
+              "value": "UpdateFunctionCode20150331"
+            },
+            {
+              "event_id": "36edf9f3-5fdb-4ccf-982c-8637defc24d0",
+              "path": "requestID",
+              "value": "97612f4c-896f-406b-9ab0-1f1a4a4ff863"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c9",
+          "basis": "observed",
+          "text": "GetSessionToken이 AccessDenied로 실패했고 DescribeInstances가 이어졌다. 둘 다 203.0.113.183 aws-cli 세션이다.",
+          "fields": [
+            {
+              "event_id": "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "0f2981e2-184e-4f48-9db6-2810935f117d",
+              "path": "eventName",
+              "value": "DescribeInstances"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c10",
+          "basis": "observed",
+          "text": "PutBucketPolicy가 Principal '*'에 Resource '*'의 s3:GetObject를 허용한다. 조건은 사설 IP 대역, PrincipalOrgID, aws:SourceVpc이다. 오류 없이 기록됐다.",
+          "fields": [
+            {
+              "event_id": "85889136-4f3b-4774-b871-6073787e44fe",
+              "path": "requestParameters.bucketPolicy.Statement[0].Principal",
+              "value": "*"
+            },
+            {
+              "event_id": "85889136-4f3b-4774-b871-6073787e44fe",
+              "path": "requestParameters.bucketPolicy.Statement[0].Condition.StringEquals.aws:PrincipalOrgID",
+              "value": "o-wkxz123456"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c11",
+          "basis": "inferred",
+          "text": "약 3분 안에 공개 AMI 시도, 버킷 삭제, 토큰 발급 시도, 버킷 정책 변경 등 서로 무관한 여러 서비스의 변경·권한 확인 호출이 이어졌고, 그중 3건이 거부 또는 실패했다. 단일 정상 작업 흐름으로 설명하기 어렵고 권한 탐색이나 시도 후 실패 패턴과 부합한다. 다만 개별 호출의 위험도는 낮거나 중간이다.",
+          "fields": [
+            {
+              "event_id": "dedb2879-fd84-499d-a5d8-2619634e1411",
+              "path": "errorCode",
+              "value": "UnauthorizedOperation"
+            },
+            {
+              "event_id": "0b5e27c3-1993-4273-865b-94fd8c330710",
+              "path": "errorCode",
+              "value": "BucketNotEmpty"
+            },
+            {
+              "event_id": "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            }
+          ],
+          "derived_from": [
+            "c4",
+            "c5",
+            "c9",
+            "c10"
+          ]
+        },
+        {
+          "id": "c12",
+          "basis": "observed",
+          "text": "CloudTrail DeleteTrail이 ConflictException으로 실패했다. userIdentity.invokedBy가 cloudformation.amazonaws.com이고 sourceIPAddress는 198.51.100.216, userAgent는 브라우저다. 서비스 행위 표지와 외부 IP·브라우저 UA가 서로 모순이다. 다른 근거가 없어 행위자에게 귀속하지 않고 판정 근거에서 제외한다. 이 이벤트의 requestID(f36f6f13...)는 ModifyImageAttribute와 같다.",
+          "fields": [
+            {
+              "event_id": "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+              "path": "errorCode",
+              "value": "ConflictException"
+            },
+            {
+              "event_id": "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+              "path": "userIdentity.invokedBy",
+              "value": "cloudformation.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취됐거나 권한 없는 casey.rossi 자격 증명으로 두 IP에서 정찰, 공개 노출(AMI·S3), 버킷 삭제, 시크릿 조회, 로그·구성 변경을 시도했다.",
+          "supporting_ids": [
+            "c2",
+            "c5",
+            "c6",
+            "c10",
+            "c11"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "악성 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 단일 호출의 위험도가 낮고 대부분 실패했다. 필드 모순과 requestID 중복으로 로그 신뢰성이 떨어진다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자나 테스트 자동화가 인프라 변경, 정리, 권한 검증 작업을 한꺼번에 수행했다.",
+          "supporting_ids": [],
+          "refuting_ids": [
+            "c11",
+            "c5",
+            "c10"
+          ],
+          "refuting_note": "정상성을 보여 주는 이벤트(변경 티켓, 사내 IP, MFA 확인 등)는 찾았으나 없음. 근거 없이 사용자명이나 역할명을 정당성 근거로 쓰지 않았다. 무관한 여러 서비스에 걸친 시도·실패 패턴과 공개 노출 시도가 정상 작업 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "203.0.113.183과 198.51.100.216이 조직의 승인된 사무실·VPN·점프 호스트 IP인지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 시간대에 승인된 모의침투, 보안 테스트, 정리 작업 또는 변경 티켓이 있었는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "userIdentity가 없는 GetSecretValue·GetRecords·DeleteBucket의 실제 주체와 접근한 시크릿 이름",
+          "would_change_verdict": true
+        },
+        {
+          "question": "PutBucketPolicy가 적용된 버킷 이름(requestParameters에 없음)과 PutObject 대상, 정책 적용 후 실제 노출 여부",
+          "would_change_verdict": false
+        },
+        {
+          "question": "성공한 변경(UpdateFunctionCode, PutBucketPolicy, PutObject)의 대상과 내용",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": null,
+        "credential_type": "확인 불가(콘솔 로그인과 aws-cli 호출이 함께 있으나 accessKeyId 필드 없음)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "AWS Internal",
+          "user_agent": "AWS Internal",
+          "count": 1,
+          "first_seen": "2025-10-01T16:35:28Z",
+          "last_seen": "2025-10-01T16:35:28Z"
+        },
+        {
+          "source_ip": "198.51.100.216",
+          "user_agent": "console.amazonaws.com",
+          "count": 4,
+          "first_seen": "2025-10-01T16:35:31Z",
+          "last_seen": "2025-10-01T16:38:36Z"
+        },
+        {
+          "source_ip": "203.0.113.183",
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0",
+          "count": 3,
+          "first_seen": "2025-10-01T16:35:45Z",
+          "last_seen": "2025-10-01T16:37:25Z"
+        },
+        {
+          "source_ip": "203.0.113.183",
+          "user_agent": "aws-cli/2.35.11 ... os/linux#6.8.0-1033-aws ... distrib#ubuntu.24",
+          "count": 6,
+          "first_seen": "2025-10-01T16:35:47Z",
+          "last_seen": "2025-10-01T16:38:30Z"
+        },
+        {
+          "source_ip": "198.51.100.216",
+          "user_agent": "aws-cli/2.35.11 ... os/linux#6.8.0-1033-aws ... distrib#ubuntu.24",
+          "count": 2,
+          "first_seen": "2025-10-01T16:37:20Z",
+          "last_seen": "2025-10-01T16:37:24Z"
+        },
+        {
+          "source_ip": "eks.amazonaws.com",
+          "user_agent": "eks.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-01T16:36:21Z",
+          "last_seen": "2025-10-01T16:36:21Z"
+        },
+        {
+          "source_ip": "autoscaling.amazonaws.com",
+          "user_agent": "autoscaling.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-01T16:37:17Z",
+          "last_seen": "2025-10-01T16:37:17Z"
+        },
+        {
+          "source_ip": "cloudformation.amazonaws.com",
+          "user_agent": "cloudformation.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-01T16:37:51Z",
+          "last_seen": "2025-10-01T16:37:51Z"
+        },
+        {
+          "source_ip": "198.51.100.216",
+          "user_agent": "signin.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-01T16:38:24Z",
+          "last_seen": "2025-10-01T16:38:24Z"
+        },
+        {
+          "source_ip": "198.51.100.216",
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) ... Chrome/156.0.0.0 Safari/537.36 Edg/156.0.0.0",
+          "count": 1,
+          "first_seen": "2025-10-01T16:38:42Z",
+          "last_seen": "2025-10-01T16:38:42Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+          "60602b9c-e327-4d76-989e-a487f11f244e",
+          "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+          "7e56f569-132d-4949-a39d-6de719abfa57",
+          "39585aa1-0648-4098-ad0a-54a3e2628871",
+          "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8",
+          "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+          "0f2981e2-184e-4f48-9db6-2810935f117d"
+        ],
+        "mutating_event_ids": [
+          "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+          "10f0a586-694b-4c40-809d-75c01402ea28",
+          "0b5e27c3-1993-4273-865b-94fd8c330710",
+          "36edf9f3-5fdb-4ccf-982c-8637defc24d0",
+          "78e6960b-8a1d-4780-9007-a48354b90079",
+          "0345ef6a-b931-4018-9cff-0ef4683a2036",
+          "dedb2879-fd84-499d-a5d8-2619634e1411",
+          "85889136-4f3b-4774-b871-6073787e44fe",
+          "742b51b0-0e92-489b-829e-5a9b8f25ae8e",
+          "41ab2a50-deb0-4622-9664-259cf39bfdd0",
+          "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+          "5ce51494-81f2-4b17-989c-f69a68be4ba4",
+          "8e55394b-cf57-47bf-b352-f3cbfd42d3e0"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=eks.amazonaws.com이고 다른 계정(207699695098)의 세션이다. 행위자 귀속 근거가 없다."
+        },
+        {
+          "event_id": "78e6960b-8a1d-4780-9007-a48354b90079",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=autoscaling.amazonaws.com이고 다른 계정(537934586489)의 서비스 연결 역할이다. Autoscaling의 정상 인스턴스 종료로 볼 수 있고 행위자 귀속 근거가 없다."
+        },
+        {
+          "event_id": "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=cloudformation.amazonaws.com이고 다른 계정(814405643517)의 역할이다. readOnly=true인데 이벤트 이름은 변경성이라 필드가 모순된다. 행위자 귀속 근거가 없다."
+        },
+        {
+          "event_id": "41ab2a50-deb0-4622-9664-259cf39bfdd0",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=signin.amazonaws.com이 있다. 주체는 payments-build-role이라는 IAMUser로 casey.rossi와 다르고 creationDate도 2019-01-01이라 이상하다. 다른 근거가 없어 행위자에게 돌리지 않는다."
+        },
+        {
+          "event_id": "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=cloudformation.amazonaws.com이 있다. 외부 IP·브라우저 UA와 모순되지만 R05에 따라 다른 근거 없이 귀속하지 않고, 판정 근거에서 제외한다."
+        }
+      ],
+      "high_risk_rationale": "ModifyImageAttribute(AMI를 group=all로 공개)는 UnauthorizedOperation으로 실패했지만 데이터 노출을 겨냥한 고위험 시도다. 이 시도 하나로 판정하지 않았다. 같은 세션의 실패한 DeleteBucket과 GetSessionToken, 성공한 PutBucketPolicy(Principal '*')와 함께 판단했다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에서 IAM 자격 증명 생성(CreateAccessKey, CreateUser), 정책 연결(AttachUserPolicy 등), CloudTrail 중지·삭제 성공은 관찰되지 않았다. DeleteTrail은 ConflictException으로 실패했다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com",
+              "cloudtrail.amazonaws.com",
+              "sts.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-4"
+            ],
+            "time_from": "2025-10-01T16:35:28Z",
+            "time_to": "2025-10-01T16:38:42Z"
+          }
+        },
+        {
+          "text": "이 묶음에는 정상 활동을 입증하는 이벤트(사내 IP 확인, 변경 티켓, 자동화 표지 등)가 없었다.",
+          "scope": {
+            "event_sources": [
+              "전체 21개 이벤트"
+            ],
+            "regions": [
+              "ap-southeast-4"
+            ],
+            "time_from": "2025-10-01T16:35:28Z",
+            "time_to": "2025-10-01T16:38:42Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c5",
+        "c6",
+        "c10",
+        "c11"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.26,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.32,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

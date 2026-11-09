@@ -68,7 +68,7 @@ def sigma_case_result(case: dict, matches: list[dict], policy: Literal["all", "n
         "verdict": "suspicious" if kept else "benign",
         "undetermined_reason": None,
         "confidence": None,
-        "techniques": [{"id": tid} for tid in sorted({tid for match in kept for tid in match["technique_ids"]})],
+        "techniques": sorted({tid for match in kept for tid in match["technique_ids"]}),
         "evidence_event_ids": sorted({event_id for entry in entries for event_id in entry["event_ids"]}),
         "narrative_steps": [],
         "sigma": {"rules": entries},

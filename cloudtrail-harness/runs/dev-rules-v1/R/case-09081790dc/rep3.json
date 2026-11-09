@@ -1,0 +1,509 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R",
+    "case_id": "case-09081790dc",
+    "rep": 3
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 하나뿐이고 실패한 PutBucketAcl 호출(ACL을 private으로 설정하려는 시도)이다. 악성 의도를 보여 주는 앞뒤 행위가 없고, 정상 업무임을 보여 주는 근거(변경 요청, 이전 정상 호출 이력 등)도 없다. 같은 주체의 다른 활동, 버킷 소유 및 용도, billing-audit-role의 일반 권한 범위가 있어야 판단할 수 있다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-14T14:59:51Z, MFA로 인증된 billing-audit-role 세션이 198.51.100.25에서 aws-cli로 eu-central-2의 버킷 gpjguz에 PutBucketAcl(x-amz-acl=private)을 호출했다. AccessDenied로 실패해 변경은 적용되지 않았다. 앞뒤 이벤트는 케이스에 없다.",
+        "event_ids": [
+          "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole이며 billing-audit-role 역할 세션이다. 임시 자격 증명(ASIA 키)을 쓰고 MFA 인증이 true다.",
+        "fields": [
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::873740052187:assumed-role/billing-audit-role"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::873740052187:role/billing-audit-role"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "변경형 호출(readOnly=false)인 PutBucketAcl이 AccessDenied로 실패했다. 요청한 ACL은 private이다.",
+        "fields": [
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "eventName",
+            "value": "PutBucketAcl"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "requestParameters.x-amz-acl",
+            "value": "[\"private\"]"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "세션 creationDate가 2019-01-01T00:00:00Z로 이벤트 시각과 6년 이상 차이 나고, 세션 이름 없이 역할 이름만 있는 ARN이다. 이상 징후일 수 있으나 이것만으로는 판단 근거가 되지 않는다.",
+        "fields": [
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2019-01-01T00:00:00Z"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "소스 IP는 198.51.100.25이고 userAgent는 aws-cli/2.32.32(Linux, Amazon Linux 2023 배포판)이다.",
+        "fields": [
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.25"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "userAgent",
+            "value": "aws-cli/2.32.32 md/awscrt#0.29.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64"
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "요청이 ACL을 private으로 되돌리는 방향이므로 공개 노출을 만드는 시도로 보이지 않는다. 다만 결과가 실패이고 맥락이 없어 의도는 확정할 수 없다. 청구 감사 역할이 S3 ACL을 변경하려는 것은 역할의 통상 업무와 맞지 않아 보이나, 역할의 정상 권한 범위를 모르므로 추정에 그친다.",
+        "fields": [
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "requestParameters.x-amz-acl",
+            "value": "[\"private\"]"
+          },
+          {
+            "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 역할 자격 증명으로 공격자가 버킷 ACL을 변경해 보려고 권한을 탐색했다.",
+        "supporting_ids": [
+          "c2",
+          "c3"
+        ],
+        "refuting_ids": [
+          "c5"
+        ],
+        "refuting_note": "요청한 ACL이 private이라 노출을 확대하는 방향이 아니다. 같은 주체의 추가 탐색이나 변경 호출은 이 케이스에서 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "운영자나 자동화가 버킷을 private으로 정리하려 했으나 권한이 없어 거부되었다.",
+        "supporting_ids": [
+          "c1",
+          "c4",
+          "c5"
+        ],
+        "refuting_ids": [
+          "c3"
+        ],
+        "refuting_note": "정상 업무임을 직접 보여 주는 이벤트(변경 요청, 이전 정상 이력)는 찾았으나 없음. 비정상적인 세션 creationDate가 약한 반증이다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "billing-audit-role이 S3 버킷 ACL을 바꿀 권한과 업무 사유가 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.25는 조직이 아는 주소인가? 이 역할의 평소 접속 위치와 같은가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 세션이나 키(ASIAR7SKLLB6SJTR3KCP)로 이 호출 전후에 어떤 호출이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "버킷 gpjguz의 소유자, 용도, 현재 ACL과 퍼블릭 액세스 차단 설정은 어떤가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "creationDate가 2019-01-01로 기록된 이유는 무엇인가? 로그 가공 때문인가, 실제 세션 속성인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::873740052187:assumed-role/billing-audit-role",
+      "credential_type": "임시 자격 증명(STS, accessKeyId ASIAR7SKLLB6SJTR3KCP)",
+      "session_issuer_arn": "arn:aws:iam::873740052187:role/billing-audit-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.25",
+        "user_agent": "aws-cli/2.32.32 md/awscrt#0.29.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-10-14T14:59:51Z",
+        "last_seen": "2025-10-14T14:59:51Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 다른 이벤트가 없다. 같은 주체의 추가 호출, 탐색 호출, 자격 증명 생성, 데이터 접근은 찾았으나 없음. 서비스(invokedBy) 이벤트도 없음.",
+        "scope": {
+          "event_sources": [
+            "s3.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-2"
+          ],
+          "time_from": "2025-10-14T14:59:51Z",
+          "time_to": "2025-10-14T14:59:51Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c5"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 하나뿐이고 실패한 PutBucketAcl 호출(ACL을 private으로 설정하려는 시도)이다. 악성 의도를 보여 주는 앞뒤 행위가 없고, 정상 업무임을 보여 주는 근거(변경 요청, 이전 정상 호출 이력 등)도 없다. 같은 주체의 다른 활동, 버킷 소유 및 용도, billing-audit-role의 일반 권한 범위가 있어야 판단할 수 있다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-14T14:59:51Z, MFA로 인증된 billing-audit-role 세션이 198.51.100.25에서 aws-cli로 eu-central-2의 버킷 gpjguz에 PutBucketAcl(x-amz-acl=private)을 호출했다. AccessDenied로 실패해 변경은 적용되지 않았다. 앞뒤 이벤트는 케이스에 없다.\",\"event_ids\":[\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole이며 billing-audit-role 역할 세션이다. 임시 자격 증명(ASIA 키)을 쓰고 MFA 인증이 true다.\",\"fields\":[{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::873740052187:assumed-role/billing-audit-role\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::873740052187:role/billing-audit-role\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"변경형 호출(readOnly=false)인 PutBucketAcl이 AccessDenied로 실패했다. 요청한 ACL은 private이다.\",\"fields\":[{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"eventName\",\"value\":\"PutBucketAcl\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"requestParameters.x-amz-acl\",\"value\":\"[\\\"private\\\"]\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"세션 creationDate가 2019-01-01T00:00:00Z로 이벤트 시각과 6년 이상 차이 나고, 세션 이름 없이 역할 이름만 있는 ARN이다. 이상 징후일 수 있으나 이것만으로는 판단 근거가 되지 않는다.\",\"fields\":[{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2019-01-01T00:00:00Z\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"소스 IP는 198.51.100.25이고 userAgent는 aws-cli/2.32.32(Linux, Amazon Linux 2023 배포판)이다.\",\"fields\":[{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.25\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.32.32 md/awscrt#0.29.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"요청이 ACL을 private으로 되돌리는 방향이므로 공개 노출을 만드는 시도로 보이지 않는다. 다만 결과가 실패이고 맥락이 없어 의도는 확정할 수 없다. 청구 감사 역할이 S3 ACL을 변경하려는 것은 통상 업무와 맞지 않아 보이나, 역할의 정상 권한 범위를 모르므로 추정에 그친다.\",\"fields\":[{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"requestParameters.x-amz-acl\",\"value\":\"[\\\"private\\\"]\"},{\"event_id\":\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"}],\"derived_from\":[\"c1\",\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 역할 자격 증명으로 공격자가 버킷 ACL을 변경해 보려고 권한을 탐색했다.\",\"supporting_ids\":[\"c2\",\"c3\"],\"refuting_ids\":[\"c5\"],\"refuting_note\":\"요청한 ACL이 private이라 노출을 확대하는 방향이 아니다. 같은 주체의 추가 탐색이나 변경 호출은 이 케이스에서 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"운영자나 자동화가 버킷을 private으로 정리하려 했으나 권한이 없어 거부되었다.\",\"supporting_ids\":[\"c1\",\"c4\",\"c5\"],\"refuting_ids\":[\"c3\"],\"refuting_note\":\"정상 업무임을 직접 보여 주는 이벤트(변경 요청, 이전 정상 이력)는 찾았으나 없음. 비정상적인 세션 creationDate가 약한 반증이다.\"}],\"unknowns\":[{\"question\":\"billing-audit-role이 S3 버킷 ACL을 바꿀 권한과 업무 사유가 있는가?\",\"would_change_verdict\":true},{\"question\":\"198.51.100.25는 조직이 아는 주소인가? 이 역할의 평소 접속 위치와 같은가?\",\"would_change_verdict\":true},{\"question\":\"같은 세션이나 키(ASIAR7SKLLB6SJTR3KCP)로 이 호출 전후에 어떤 호출이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"버킷 gpjguz의 소유자, 용도, 현재 ACL과 퍼블릭 액세스 차단 설정은 어떤가?\",\"would_change_verdict\":true},{\"question\":\"creationDate가 2019-01-01로 기록된 이유는 무엇인가? 로그 가공 때문인가, 실제 세션 속성인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::873740052187:assumed-role/billing-audit-role\",\"credential_type\":\"임시 자격 증명(STS, accessKeyId ASIAR7SKLLB6SJTR3KCP)\",\"session_issuer_arn\":\"arn:aws:iam::873740052187:role/billing-audit-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.25\",\"user_agent\":\"aws-cli/2.32.32 md/awscrt#0.29.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off\",\"count\":1,\"first_seen\":\"2025-10-14T14:59:51Z\",\"last_seen\":\"2025-10-14T14:59:51Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"53c82180-fd76-4e54-b7fd-24de1f8b6f86\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 다른 이벤트가 없다. 같은 주체의 추가 호출, 탐색 호출, 자격 증명 생성, 데이터 접근은 찾았으나 없음. 서비스(invokedBy) 이벤트도 없음.\",\"scope\":{\"event_sources\":[\"s3.amazonaws.com\"],\"regions\":[\"eu-central-2\"],\"time_from\":\"2025-10-14T14:59:51Z\",\"time_to\":\"2025-10-14T14:59:51Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "5b27cbb1602a087f93cc3ed219937ca97772421592255cfb117007a669b37f1d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "549963d4eb1c9695e8b9cda622b0c8a00becdd13dbd9572333fa35c4f58bf3e9",
+    "started_at": "2026-11-07T09:43:02.429+00:00",
+    "ended_at": "2026-11-07T09:43:47.536+00:00",
+    "duration_ms": 43171,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 7517,
+      "cache_creation_input_tokens": 6143,
+      "cache_read_input_tokens": 13518
+    },
+    "total_cost_usd": 0.10110179999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 하나뿐이고 실패한 PutBucketAcl 호출(ACL을 private으로 설정하려는 시도)이다. 악성 의도를 보여 주는 앞뒤 행위가 없고, 정상 업무임을 보여 주는 근거(변경 요청, 이전 정상 호출 이력 등)도 없다. 같은 주체의 다른 활동, 버킷 소유 및 용도, billing-audit-role의 일반 권한 범위가 있어야 판단할 수 있다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-14T14:59:51Z, MFA로 인증된 billing-audit-role 세션이 198.51.100.25에서 aws-cli로 eu-central-2의 버킷 gpjguz에 PutBucketAcl(x-amz-acl=private)을 호출했다. AccessDenied로 실패해 변경은 적용되지 않았다. 앞뒤 이벤트는 케이스에 없다.",
+          "event_ids": [
+            "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole이며 billing-audit-role 역할 세션이다. 임시 자격 증명(ASIA 키)을 쓰고 MFA 인증이 true다.",
+          "fields": [
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::873740052187:assumed-role/billing-audit-role"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::873740052187:role/billing-audit-role"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "변경형 호출(readOnly=false)인 PutBucketAcl이 AccessDenied로 실패했다. 요청한 ACL은 private이다.",
+          "fields": [
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "eventName",
+              "value": "PutBucketAcl"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "requestParameters.x-amz-acl",
+              "value": "[\"private\"]"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "세션 creationDate가 2019-01-01T00:00:00Z로 이벤트 시각과 6년 이상 차이 나고, 세션 이름 없이 역할 이름만 있는 ARN이다. 이상 징후일 수 있으나 이것만으로는 판단 근거가 되지 않는다.",
+          "fields": [
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2019-01-01T00:00:00Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "소스 IP는 198.51.100.25이고 userAgent는 aws-cli/2.32.32(Linux, Amazon Linux 2023 배포판)이다.",
+          "fields": [
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.25"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "userAgent",
+              "value": "aws-cli/2.32.32 md/awscrt#0.29.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "요청이 ACL을 private으로 되돌리는 방향이므로 공개 노출을 만드는 시도로 보이지 않는다. 다만 결과가 실패이고 맥락이 없어 의도는 확정할 수 없다. 청구 감사 역할이 S3 ACL을 변경하려는 것은 통상 업무와 맞지 않아 보이나, 역할의 정상 권한 범위를 모르므로 추정에 그친다.",
+          "fields": [
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "requestParameters.x-amz-acl",
+              "value": "[\"private\"]"
+            },
+            {
+              "event_id": "53c82180-fd76-4e54-b7fd-24de1f8b6f86",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 역할 자격 증명으로 공격자가 버킷 ACL을 변경해 보려고 권한을 탐색했다.",
+          "supporting_ids": [
+            "c2",
+            "c3"
+          ],
+          "refuting_ids": [
+            "c5"
+          ],
+          "refuting_note": "요청한 ACL이 private이라 노출을 확대하는 방향이 아니다. 같은 주체의 추가 탐색이나 변경 호출은 이 케이스에서 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "운영자나 자동화가 버킷을 private으로 정리하려 했으나 권한이 없어 거부되었다.",
+          "supporting_ids": [
+            "c1",
+            "c4",
+            "c5"
+          ],
+          "refuting_ids": [
+            "c3"
+          ],
+          "refuting_note": "정상 업무임을 직접 보여 주는 이벤트(변경 요청, 이전 정상 이력)는 찾았으나 없음. 비정상적인 세션 creationDate가 약한 반증이다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "billing-audit-role이 S3 버킷 ACL을 바꿀 권한과 업무 사유가 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.25는 조직이 아는 주소인가? 이 역할의 평소 접속 위치와 같은가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 세션이나 키(ASIAR7SKLLB6SJTR3KCP)로 이 호출 전후에 어떤 호출이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "버킷 gpjguz의 소유자, 용도, 현재 ACL과 퍼블릭 액세스 차단 설정은 어떤가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "creationDate가 2019-01-01로 기록된 이유는 무엇인가? 로그 가공 때문인가, 실제 세션 속성인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::873740052187:assumed-role/billing-audit-role",
+        "credential_type": "임시 자격 증명(STS, accessKeyId ASIAR7SKLLB6SJTR3KCP)",
+        "session_issuer_arn": "arn:aws:iam::873740052187:role/billing-audit-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.25",
+          "user_agent": "aws-cli/2.32.32 md/awscrt#0.29.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-10-14T14:59:51Z",
+          "last_seen": "2025-10-14T14:59:51Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "53c82180-fd76-4e54-b7fd-24de1f8b6f86"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 다른 이벤트가 없다. 같은 주체의 추가 호출, 탐색 호출, 자격 증명 생성, 데이터 접근은 찾았으나 없음. 서비스(invokedBy) 이벤트도 없음.",
+          "scope": {
+            "event_sources": [
+              "s3.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-2"
+            ],
+            "time_from": "2025-10-14T14:59:51Z",
+            "time_to": "2025-10-14T14:59:51Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.49,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.43,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

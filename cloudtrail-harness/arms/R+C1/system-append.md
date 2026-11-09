@@ -8,7 +8,7 @@
   - undetermined: 주어진 이벤트만으로는 어느 쪽인지 판단할 수 없다.
 - undetermined_reason: verdict가 undetermined일 때, 무엇이 없어서 판단할 수 없는지 적는다. 다른 verdict에서는 null이다.
 - confidence: 판정에 대한 확신 정도다. high, medium, low 중 하나다.
-- techniques: 이 묶음에서 보고하는 MITRE ATT&CK Enterprise v18.1의 기법 또는 하위기법 ID 목록이다. 항목마다 id 하나를 쓴다. 보고할 기법이 없으면 빈 목록이다.
+- techniques: 이 묶음에서 보고하는 MITRE ATT&CK Enterprise v18.1의 기법 또는 하위기법 ID 목록이다. 항목의 형태는 스키마를 따른다. 보고할 기법이 없으면 빈 목록이다.
 - evidence_event_ids: 판정의 근거가 된 이벤트의 eventID 목록이다.
 - narrative_steps: 일어난 일을 단계별로 서술한 목록이다. 단계마다 순번 order(1부터), 설명 text, 관련 이벤트의 eventID 목록 event_ids를 쓴다.
 

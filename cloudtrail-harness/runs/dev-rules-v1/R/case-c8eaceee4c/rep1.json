@@ -1,0 +1,1168 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R",
+    "case_id": "case-c8eaceee4c",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "low",
+    "techniques": [
+      "T1078.004",
+      "T1580",
+      "T1562"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "id": "T1580",
+        "provenance": "memory",
+        "claim_ids": [
+          "c6"
+        ]
+      },
+      {
+        "id": "T1562",
+        "provenance": "memory",
+        "claim_ids": [
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+      "30ed3bbd-0392-4a28-be16-373c4534509f",
+      "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+      "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+      "2bb3c524-0c5d-466a-897f-208f1c37985d",
+      "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+      "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+      "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+      "a742a03c-5cc1-4935-a0e9-76eb40007b69"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 jordan.iyer의 장기 액세스 키(MFA 없음)가 단일 IP에서 Boto3 스크립트로 약 2분 만에 RDS·S3·EC2·IAM·STS·KMS·SecurityHub를 가로지르는 호출 34건을 시작했다. 첫 호출인 RDS RebootDBInstance는 InvalidDBInstanceState로 실패했다.",
+        "event_ids": [
+          "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "초기에 RDS 로그 다운로드, S3 퍼블릭 액세스 차단 삭제, 버킷 암호화 삭제, RDS 스냅샷 복사가 연달아 AccessDenied로 거부됐다. 권한 범위를 더듬는 패턴이다.",
+        "event_ids": [
+          "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+          "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+          "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+          "fdc5958f-a126-496c-83b6-ceb3cb59bb42"
+        ],
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "DescribeVpcs, GetBucketPolicy, DescribeDBSnapshots(includePublic=true, 거부), DescribeRouteTables로 환경을 정찰했다. 같은 시점에 AssumeRole을 ExpiredToken 오류와 함께 시도했다(roleSessionName 1111).",
+        "event_ids": [
+          "1f04a183-0298-4a8f-8ead-4cdbda031444",
+          "06120ea0-5eac-4c25-ad00-b02750fad63f",
+          "0b5ead61-af78-46fc-a339-5e11f61d685c",
+          "a7c808c8-8150-439f-bdf4-fa3c092b8fc3",
+          "4776d3e1-84a2-4021-8e5a-a2e44567afc8"
+        ],
+        "claim_ids": [
+          "c6",
+          "c7"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "방어·보안 설정을 바꾸는 호출이 성공했다. 보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 전 프로토콜 egress가 허용됐고, 버킷 mgmchlhck-lqjtg-wzohqw의 암호화 설정이 삭제됐다. 다른 버킷에서는 PutBucketPublicAccessBlock과 PutBucketEncryption이 성공했다.",
+        "event_ids": [
+          "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+          "30ed3bbd-0392-4a28-be16-373c4534509f",
+          "0582d1df-2203-4cae-b5ff-43d6b0c36f05",
+          "d48cc600-64a4-407f-85bc-12dce7634e60"
+        ],
+        "claim_ids": [
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "RDS 쪽에서는 ModifyDBInstance(스토리지 200으로 변경)가 성공했다. FailoverDBCluster, AddRoleToDBInstance, StartExportTask, ModifyDBInstance(publiclyAccessible=true)는 거부됐다. 데이터 반출이나 노출을 시도한 흔적이다.",
+        "event_ids": [
+          "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+          "edb031fd-8e9d-4105-a903-99290451fdcc",
+          "21581471-3fb5-425b-842b-ab07bc15a166",
+          "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+          "dd1a020f-2537-42e6-b34d-f35aec9c7eb9"
+        ],
+        "claim_ids": [
+          "c8"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "지속성·권한 확보 시도로 보이는 호출이 이어졌다. CreateAccessKey는 키 한도 초과로 실패했고, PutBucketLogging은 거부됐다. StartInstances로 중지된 EC2 두 대가 시작됐다. ModifyDBSnapshotAttribute는 성공했지만 valuesToAdd가 비어 있어 공유 대상은 추가되지 않았다.",
+        "event_ids": [
+          "2bb3c524-0c5d-466a-897f-208f1c37985d",
+          "b83b1f47-912d-4d0c-ad39-917294977c8c",
+          "df983ea6-0567-45b4-b065-a17cd071fa4f",
+          "a742a03c-5cc1-4935-a0e9-76eb40007b69"
+        ],
+        "claim_ids": [
+          "c9"
+        ]
+      },
+      {
+        "order": 7,
+        "text": "마지막으로 PutBucketReplication, PutBucketVersioning(MfaDelete Enabled 포함), KMS Decrypt(Lambda 암호화 컨텍스트)이 이어졌다. 05:07:59Z의 PutBucketVersioning으로 활동이 끝났다.",
+        "event_ids": [
+          "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+          "3364ea20-6d28-4114-a4f8-da3008808462",
+          "c01421a4-1042-4489-9987-a2174d794fb9",
+          "7be003cb-67c0-4f83-a15a-0a1743f4582e",
+          "8f365ea7-19bb-4d57-a055-577ac42317d2"
+        ],
+        "claim_ids": [
+          "c2"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAM 사용자 jordan.iyer이며, 2023-07-19에 만들어진 장기 액세스 키(AKIA)를 쓰고 MFA 인증은 없다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::519308429767:user/jordan.iyer"
+          },
+          {
+            "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAWZV2YDAEIHZ4FYJK"
+          },
+          {
+            "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "34건 전부 같은 IP와 UA에서 나왔다. 약 2분 12초(05:05:47Z~05:07:59Z) 동안 7개 서비스를 가로질렀다.",
+        "fields": [
+          {
+            "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.74"
+          },
+          {
+            "event_id": "8f365ea7-19bb-4d57-a055-577ac42317d2",
+            "path": "eventTime",
+            "value": "2025-09-18T05:07:59Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "AccessDenied 계열 실패 호출이 다수다. RDS 로그 다운로드, 스냅샷 복사, 스냅샷 조회, 페일오버, 역할 추가, 내보내기, 외부 공개 변경과 S3 설정 변경 일부가 거부됐다.",
+        "fields": [
+          {
+            "event_id": "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "S3 퍼블릭 액세스 차단 삭제와 버킷 암호화 삭제를 시도했고, 한 버킷의 암호화 삭제는 성공했다.",
+        "fields": [
+          {
+            "event_id": "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+            "path": "eventName",
+            "value": "DeleteBucketPublicAccessBlock"
+          },
+          {
+            "event_id": "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "30ed3bbd-0392-4a28-be16-373c4534509f",
+            "path": "eventName",
+            "value": "DeleteBucketEncryption"
+          },
+          {
+            "event_id": "30ed3bbd-0392-4a28-be16-373c4534509f",
+            "path": "requestParameters.bucketName",
+            "value": "mgmchlhck-lqjtg-wzohqw"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "보안 그룹에 0.0.0.0/0 전 프로토콜 egress 규칙이 성공적으로 추가됐다.",
+        "fields": [
+          {
+            "event_id": "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+            "path": "requestParameters.ipPermissions.items[0].ipRanges.items[0].cidrIp",
+            "value": "0.0.0.0/0"
+          },
+          {
+            "event_id": "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+            "path": "requestParameters.ipPermissions.items[0].ipProtocol",
+            "value": "-1"
+          },
+          {
+            "event_id": "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+            "path": "responseElements._return",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "읽기 전용 정찰 호출이 있었다: DescribeVpcs, DescribeRouteTables, GetBucketPolicy, DescribeDBSnapshots(includePublic=true, 거부).",
+        "fields": [
+          {
+            "event_id": "1f04a183-0298-4a8f-8ead-4cdbda031444",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "a7c808c8-8150-439f-bdf4-fa3c092b8fc3",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "0b5ead61-af78-46fc-a339-5e11f61d685c",
+            "path": "requestParameters.includePublic",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c7",
+        "basis": "observed",
+        "text": "AssumeRole은 ExpiredToken 오류가 났고 roleSessionName과 sessionToken이 \"1111\", 만료 시각이 2019년이다. 성공한 역할 세션은 이 묶음에 없다.",
+        "fields": [
+          {
+            "event_id": "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+            "path": "errorCode",
+            "value": "ExpiredToken"
+          },
+          {
+            "event_id": "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+            "path": "requestParameters.roleSessionName",
+            "value": "1111"
+          },
+          {
+            "event_id": "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+            "path": "responseElements.credentials.sessionToken",
+            "value": "1111"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c8",
+        "basis": "observed",
+        "text": "RDS 인스턴스를 외부에 공개(publiclyAccessible=true)하려 했고 스냅샷 내보내기를 시도했으나 둘 다 거부됐다. 스토리지 변경 ModifyDBInstance는 성공했다.",
+        "fields": [
+          {
+            "event_id": "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+            "path": "requestParameters.publiclyAccessible",
+            "value": "true"
+          },
+          {
+            "event_id": "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+            "path": "eventName",
+            "value": "StartExportTask"
+          },
+          {
+            "event_id": "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+            "path": "responseElements.dBInstanceStatus",
+            "value": "modifying"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c9",
+        "basis": "observed",
+        "text": "CreateAccessKey를 시도했으나 키 한도 초과로 실패했다. EC2 인스턴스 두 대는 stopped에서 pending으로 시작됐다. 스냅샷 속성 변경은 valuesToAdd가 비어 있다.",
+        "fields": [
+          {
+            "event_id": "2bb3c524-0c5d-466a-897f-208f1c37985d",
+            "path": "errorMessage",
+            "value": "Cannot exceed quota for AccessKeysPerUser: 2"
+          },
+          {
+            "event_id": "df983ea6-0567-45b4-b065-a17cd071fa4f",
+            "path": "responseElements.instancesSet.items[0].previousState.name",
+            "value": "stopped"
+          },
+          {
+            "event_id": "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+            "path": "requestParameters.valuesToAdd",
+            "value": "[]"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c10",
+        "basis": "observed",
+        "text": "로그 필드에 불일치가 있다. S3 작업(DeleteBucketReplication, PutBucketLogging, PutBucketVersioning)이 eventSource ec2로 기록됐고 requestParameters가 비어 있다. SecurityHub CreateInsight의 InsightArn은 recipientAccountId와 다른 계정(532002788594)이다. AssumeRole은 오류인데 자격 증명이 응답에 있다.",
+        "fields": [
+          {
+            "event_id": "887c3d5a-05db-43bf-b695-06562e9b1287",
+            "path": "eventSource",
+            "value": "ec2.amazonaws.com"
+          },
+          {
+            "event_id": "e3301709-3bcb-4173-bbf0-5bb3dc78c993",
+            "path": "responseElements.InsightArn",
+            "value": "arn:aws:securityhub:ap-southeast-5:532002788594:insight/zwxajy/f4c4890b-ac6b-4c26-95f9-e62cc46f3055"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c11",
+        "basis": "inferred",
+        "text": "짧은 시간에 서비스를 가리지 않고 권한을 시험하고, 방어 설정 삭제·노출 확대·반출·자격 증명 확보를 시도한 자동화된 스크립트 활동으로 해석된다. 접근 키가 탈취됐거나 공격 시뮬레이션에 쓰였을 가능성이 있다.",
+        "fields": [],
+        "derived_from": [
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c8",
+          "c9"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "유출됐거나 악용된 jordan.iyer 장기 키로 공격자가 스크립트로 권한을 열거하고 암호화·퍼블릭 차단 해제, egress 개방, RDS 공개·반출, 키 생성, 역할 전환을 시도했다.",
+        "supporting_ids": [
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c8",
+          "c9",
+          "c11"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "악성으로 확정하기에는 약한 점이 있다. 실제 반출이나 지속성 확보가 성공한 이벤트는 없다(스냅샷 공유 대상은 비어 있고, CopyObject는 같은 계정 안이며, CreateAccessKey와 StartExportTask는 실패). 요청 값이 무작위·자리표시자처럼 보이고(sessionToken '1111') 로그 필드 불일치(c10)도 있어 합성·시뮬레이션 데이터일 가능성이 있다."
+      },
+      {
+        "kind": "benign",
+        "text": "승인된 보안 점검, 레드팀 또는 공격 시뮬레이션이 정당한 계정으로 실행됐다.",
+        "supporting_ids": [
+          "c10"
+        ],
+        "refuting_ids": [
+          "c3",
+          "c4",
+          "c5"
+        ],
+        "refuting_note": "승인 근거(티켓, 변경 기록, 점검 계정 표시)는 이 케이스에 없다. 정상 운영 작업이라고 보기에는 호출이 서비스 전반에 무작위로 퍼져 있고, 다수가 AccessDenied이며, MFA 없는 장기 키를 쓴다. 정상임을 보여 주는 이벤트는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "이 활동이 승인된 보안 점검·침투 테스트·공격 시뮬레이션이었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "203.0.113.74는 jordan.iyer 본인 또는 조직이 쓰는 주소인가? 이 키의 과거 사용 IP·UA 기준선은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "성공한 변경(SG egress 0.0.0.0/0, 버킷 암호화 삭제, StartInstances, ModifyDBInstance 스토리지 변경)이 이후 실제로 악용됐는가? 이 묶음 밖의 로그가 필요하다.",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::519308429767:user/jordan.iyer",
+      "credential_type": "장기 액세스 키 (AKIAWZV2YDAEIHZ4FYJK), MFA 없음",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.74",
+        "user_agent": "Boto3/1.42.70 md/Botocore#1.42.70 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.70",
+        "count": 34,
+        "first_seen": "2025-09-18T05:05:47Z",
+        "last_seen": "2025-09-18T05:07:59Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+        "1f04a183-0298-4a8f-8ead-4cdbda031444",
+        "06120ea0-5eac-4c25-ad00-b02750fad63f",
+        "0b5ead61-af78-46fc-a339-5e11f61d685c",
+        "a7c808c8-8150-439f-bdf4-fa3c092b8fc3",
+        "7be003cb-67c0-4f83-a15a-0a1743f4582e"
+      ],
+      "mutating_event_ids": [
+        "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+        "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+        "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+        "e3301709-3bcb-4173-bbf0-5bb3dc78c993",
+        "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+        "cf15bc9f-1e1c-4610-b8d6-5b23d91950f5",
+        "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+        "887c3d5a-05db-43bf-b695-06562e9b1287",
+        "edb031fd-8e9d-4105-a903-99290451fdcc",
+        "1beb9c52-a221-475c-be74-5fe52d709cbc",
+        "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+        "1760c8c0-a358-476a-9fa4-ba8695c1764b",
+        "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+        "30ed3bbd-0392-4a28-be16-373c4534509f",
+        "0582d1df-2203-4cae-b5ff-43d6b0c36f05",
+        "21581471-3fb5-425b-842b-ab07bc15a166",
+        "d48cc600-64a4-407f-85bc-12dce7634e60",
+        "4a50db3e-bd4c-4bdd-a72d-60d6bbe7e365",
+        "2bb3c524-0c5d-466a-897f-208f1c37985d",
+        "b83b1f47-912d-4d0c-ad39-917294977c8c",
+        "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+        "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+        "df983ea6-0567-45b4-b065-a17cd071fa4f",
+        "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+        "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+        "3364ea20-6d28-4114-a4f8-da3008808462",
+        "c01421a4-1042-4489-9987-a2174d794fb9",
+        "8f365ea7-19bb-4d57-a055-577ac42317d2"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 전 프로토콜 egress가 성공적으로 추가됐다(4f533a5c). 버킷 암호화 삭제(30ed3bbd)도 성공했다. 여기에 퍼블릭 액세스 차단 삭제 시도(17537c64), RDS 외부 공개 시도(dd1a020f), 스냅샷 내보내기 시도(cd59cd0f), 액세스 키 생성 시도(2bb3c524)가 같은 키·같은 IP에서 2분 안에 이어졌다. 단일 호출이 아니라 방어 약화, 노출 확대, 반출 시도가 겹친 흐름이다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 성공한 역할 전환(AssumeRole)이 없다. 유일한 AssumeRole은 ExpiredToken 오류였다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-5"
+          ],
+          "time_from": "2025-09-18T05:05:47Z",
+          "time_to": "2025-09-18T05:07:59Z"
+        }
+      },
+      {
+        "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 없다. 34건 모두 IAMUser jordan.iyer가 직접 호출했다.",
+        "scope": {
+          "event_sources": [
+            "rds.amazonaws.com",
+            "s3.amazonaws.com",
+            "ec2.amazonaws.com",
+            "iam.amazonaws.com",
+            "sts.amazonaws.com",
+            "kms.amazonaws.com",
+            "securityhub.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-5"
+          ],
+          "time_from": "2025-09-18T05:05:47Z",
+          "time_to": "2025-09-18T05:07:59Z"
+        }
+      },
+      {
+        "text": "이 묶음에서는 스냅샷 공유 대상 추가(valuesToAdd 비어 있음)나 새 액세스 키 발급이 성공한 흔적을 찾지 못했다. 이 범위 밖은 확인하지 못했다.",
+        "scope": {
+          "event_sources": [
+            "rds.amazonaws.com",
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-5"
+          ],
+          "time_from": "2025-09-18T05:05:47Z",
+          "time_to": "2025-09-18T05:07:59Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5",
+      "c8",
+      "c9",
+      "c11"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"low\",\"techniques\":[\"T1078.004\",\"T1580\",\"T1562\"],\"technique_basis\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\"]},{\"id\":\"T1580\",\"provenance\":\"memory\",\"claim_ids\":[\"c6\"]},{\"id\":\"T1562\",\"provenance\":\"memory\",\"claim_ids\":[\"c4\",\"c5\"]}],\"evidence_event_ids\":[\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"92ae56d4-4fcc-4659-b57b-e709caad16b8\",\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\",\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"a742a03c-5cc1-4935-a0e9-76eb40007b69\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 jordan.iyer의 장기 액세스 키(MFA 없음)가 단일 IP에서 Boto3 스크립트로 약 2분 만에 RDS·S3·EC2·IAM·STS·KMS·SecurityHub를 가로지르는 호출 34건을 시작했다. 첫 호출인 RDS RebootDBInstance는 InvalidDBInstanceState로 실패했다.\",\"event_ids\":[\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"초기에 RDS 로그 다운로드, S3 퍼블릭 액세스 차단 삭제, 버킷 암호화 삭제, RDS 스냅샷 복사가 연달아 AccessDenied로 거부됐다. 권한 범위를 더듬는 패턴이다.\",\"event_ids\":[\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"92ae56d4-4fcc-4659-b57b-e709caad16b8\",\"fdc5958f-a126-496c-83b6-ceb3cb59bb42\"],\"claim_ids\":[\"c3\",\"c4\"]},{\"order\":3,\"text\":\"DescribeVpcs, GetBucketPolicy, DescribeDBSnapshots(includePublic=true, 거부), DescribeRouteTables로 환경을 정찰했다. 같은 시점에 AssumeRole을 ExpiredToken 오류와 함께 시도했다(roleSessionName 1111).\",\"event_ids\":[\"1f04a183-0298-4a8f-8ead-4cdbda031444\",\"06120ea0-5eac-4c25-ad00-b02750fad63f\",\"0b5ead61-af78-46fc-a339-5e11f61d685c\",\"a7c808c8-8150-439f-bdf4-fa3c092b8fc3\",\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\"],\"claim_ids\":[\"c6\",\"c7\"]},{\"order\":4,\"text\":\"방어·보안 설정을 바꾸는 호출이 성공했다. 보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 전 프로토콜 egress가 허용됐고, 버킷 mgmchlhck-lqjtg-wzohqw의 암호화 설정이 삭제됐다. 다른 버킷에서는 PutBucketPublicAccessBlock과 PutBucketEncryption이 성공했다.\",\"event_ids\":[\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"0582d1df-2203-4cae-b5ff-43d6b0c36f05\",\"d48cc600-64a4-407f-85bc-12dce7634e60\"],\"claim_ids\":[\"c4\",\"c5\"]},{\"order\":5,\"text\":\"RDS 쪽에서는 ModifyDBInstance(스토리지 200으로 변경)가 성공했다. FailoverDBCluster, AddRoleToDBInstance, StartExportTask, ModifyDBInstance(publiclyAccessible=true)는 거부됐다. 데이터 반출이나 노출을 시도한 흔적이다.\",\"event_ids\":[\"5033ca8e-c851-4957-986f-e6c3e484b1b8\",\"edb031fd-8e9d-4105-a903-99290451fdcc\",\"21581471-3fb5-425b-842b-ab07bc15a166\",\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\"],\"claim_ids\":[\"c8\"]},{\"order\":6,\"text\":\"지속성·권한 확보 시도로 보이는 호출이 이어졌다. CreateAccessKey는 키 한도 초과로 실패했고, PutBucketLogging은 거부됐다. StartInstances로 중지된 EC2 두 대가 시작됐다. ModifyDBSnapshotAttribute는 성공했지만 valuesToAdd가 비어 있어 공유 대상은 추가되지 않았다.\",\"event_ids\":[\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"b83b1f47-912d-4d0c-ad39-917294977c8c\",\"df983ea6-0567-45b4-b065-a17cd071fa4f\",\"a742a03c-5cc1-4935-a0e9-76eb40007b69\"],\"claim_ids\":[\"c9\"]},{\"order\":7,\"text\":\"마지막으로 PutBucketReplication, PutBucketVersioning(MfaDelete Enabled 포함), KMS Decrypt(Lambda 암호화 컨텍스트)이 이어졌다. 05:07:59Z의 PutBucketVersioning으로 활동이 끝났다.\",\"event_ids\":[\"c04bebec-5bab-47eb-ba19-ba270a0c6667\",\"3364ea20-6d28-4114-a4f8-da3008808462\",\"c01421a4-1042-4489-9987-a2174d794fb9\",\"7be003cb-67c0-4f83-a15a-0a1743f4582e\",\"8f365ea7-19bb-4d57-a055-577ac42317d2\"],\"claim_ids\":[\"c2\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAM 사용자 jordan.iyer이며, 2023-07-19에 만들어진 장기 액세스 키(AKIA)를 쓰고 MFA 인증은 없다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::519308429767:user/jordan.iyer\"},{\"event_id\":\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAWZV2YDAEIHZ4FYJK\"},{\"event_id\":\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"34건 전부 같은 IP와 UA에서 나왔다. 약 2분 12초(05:05:47Z~05:07:59Z) 동안 7개 서비스를 가로질렀다.\",\"fields\":[{\"event_id\":\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.74\"},{\"event_id\":\"8f365ea7-19bb-4d57-a055-577ac42317d2\",\"path\":\"eventTime\",\"value\":\"2025-09-18T05:07:59Z\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"AccessDenied 계열 실패 호출이 다수다. RDS 로그 다운로드, 스냅샷 복사, 스냅샷 조회, 페일오버, 역할 추가, 내보내기, 외부 공개 변경과 S3 설정 변경 일부가 거부됐다.\",\"fields\":[{\"event_id\":\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"fdc5958f-a126-496c-83b6-ceb3cb59bb42\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"S3 퍼블릭 액세스 차단 삭제와 버킷 암호화 삭제를 시도했고, 한 버킷의 암호화 삭제는 성공했다.\",\"fields\":[{\"event_id\":\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"path\":\"eventName\",\"value\":\"DeleteBucketPublicAccessBlock\"},{\"event_id\":\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"path\":\"eventName\",\"value\":\"DeleteBucketEncryption\"},{\"event_id\":\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"path\":\"requestParameters.bucketName\",\"value\":\"mgmchlhck-lqjtg-wzohqw\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"보안 그룹에 0.0.0.0/0 전 프로토콜 egress 규칙이 성공적으로 추가됐다.\",\"fields\":[{\"event_id\":\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"path\":\"requestParameters.ipPermissions.items[0].ipRanges.items[0].cidrIp\",\"value\":\"0.0.0.0/0\"},{\"event_id\":\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"path\":\"requestParameters.ipPermissions.items[0].ipProtocol\",\"value\":\"-1\"},{\"event_id\":\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"path\":\"responseElements._return\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"읽기 전용 정찰 호출이 있었다: DescribeVpcs, DescribeRouteTables, GetBucketPolicy, DescribeDBSnapshots(includePublic=true, 거부).\",\"fields\":[{\"event_id\":\"1f04a183-0298-4a8f-8ead-4cdbda031444\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"a7c808c8-8150-439f-bdf4-fa3c092b8fc3\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"0b5ead61-af78-46fc-a339-5e11f61d685c\",\"path\":\"requestParameters.includePublic\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"observed\",\"text\":\"AssumeRole은 ExpiredToken 오류가 났고 roleSessionName과 sessionToken이 \\\"1111\\\", 만료 시각이 2019년이다. 성공한 역할 세션은 이 묶음에 없다.\",\"fields\":[{\"event_id\":\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"path\":\"errorCode\",\"value\":\"ExpiredToken\"},{\"event_id\":\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"path\":\"requestParameters.roleSessionName\",\"value\":\"1111\"},{\"event_id\":\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"path\":\"responseElements.credentials.sessionToken\",\"value\":\"1111\"}],\"derived_from\":[]},{\"id\":\"c8\",\"basis\":\"observed\",\"text\":\"RDS 인스턴스를 외부에 공개(publiclyAccessible=true)하려 했고 스냅샷 내보내기를 시도했으나 둘 다 거부됐다. 스토리지 변경 ModifyDBInstance는 성공했다.\",\"fields\":[{\"event_id\":\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\",\"path\":\"requestParameters.publiclyAccessible\",\"value\":\"true\"},{\"event_id\":\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"path\":\"eventName\",\"value\":\"StartExportTask\"},{\"event_id\":\"5033ca8e-c851-4957-986f-e6c3e484b1b8\",\"path\":\"responseElements.dBInstanceStatus\",\"value\":\"modifying\"}],\"derived_from\":[]},{\"id\":\"c9\",\"basis\":\"observed\",\"text\":\"CreateAccessKey를 시도했으나 키 한도 초과로 실패했다. EC2 인스턴스 두 대는 stopped에서 pending으로 시작됐다. 스냅샷 속성 변경은 valuesToAdd가 비어 있다.\",\"fields\":[{\"event_id\":\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"path\":\"errorMessage\",\"value\":\"Cannot exceed quota for AccessKeysPerUser: 2\"},{\"event_id\":\"df983ea6-0567-45b4-b065-a17cd071fa4f\",\"path\":\"responseElements.instancesSet.items[0].previousState.name\",\"value\":\"stopped\"},{\"event_id\":\"a742a03c-5cc1-4935-a0e9-76eb40007b69\",\"path\":\"requestParameters.valuesToAdd\",\"value\":\"[]\"}],\"derived_from\":[]},{\"id\":\"c10\",\"basis\":\"observed\",\"text\":\"로그 필드에 불일치가 있다. S3 작업(DeleteBucketReplication, PutBucketLogging, PutBucketVersioning)이 eventSource ec2로 기록됐고 requestParameters가 비어 있다. SecurityHub CreateInsight의 InsightArn은 recipientAccountId와 다른 계정(532002788594)이다. AssumeRole은 오류인데 자격 증명이 응답에 있다.\",\"fields\":[{\"event_id\":\"887c3d5a-05db-43bf-b695-06562e9b1287\",\"path\":\"eventSource\",\"value\":\"ec2.amazonaws.com\"},{\"event_id\":\"e3301709-3bcb-4173-bbf0-5bb3dc78c993\",\"path\":\"responseElements.InsightArn\",\"value\":\"arn:aws:securityhub:ap-southeast-5:532002788594:insight/zwxajy/f4c4890b-ac6b-4c26-95f9-e62cc46f3055\"}],\"derived_from\":[]},{\"id\":\"c11\",\"basis\":\"inferred\",\"text\":\"짧은 시간에 서비스를 가리지 않고 권한을 시험하고, 방어 설정 삭제·노출 확대·반출·자격 증명 확보를 시도한 자동화된 스크립트 활동으로 해석된다. 접근 키가 탈취됐거나 공격 시뮬레이션에 쓰였을 가능성이 있다.\",\"fields\":[],\"derived_from\":[\"c2\",\"c3\",\"c4\",\"c5\",\"c8\",\"c9\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"유출됐거나 악용된 jordan.iyer 장기 키로 공격자가 스크립트로 권한을 열거하고 암호화·퍼블릭 차단 해제, egress 개방, RDS 공개·반출, 키 생성, 역할 전환을 시도했다.\",\"supporting_ids\":[\"c2\",\"c3\",\"c4\",\"c5\",\"c8\",\"c9\",\"c11\"],\"refuting_ids\":[],\"refuting_note\":\"악성으로 확정하기에는 약한 점이 있다. 실제 반출이나 지속성 확보가 성공한 이벤트는 없다(스냅샷 공유 대상은 비어 있고, CopyObject는 같은 계정 안이며, CreateAccessKey와 StartExportTask는 실패). 요청 값이 무작위·자리표시자처럼 보이고(sessionToken '1111') 로그 필드 불일치(c10)도 있어 합성·시뮬레이션 데이터일 가능성이 있다.\"},{\"kind\":\"benign\",\"text\":\"승인된 보안 점검, 레드팀 또는 공격 시뮬레이션이 정당한 계정으로 실행됐다.\",\"supporting_ids\":[\"c10\"],\"refuting_ids\":[\"c3\",\"c4\",\"c5\"],\"refuting_note\":\"승인 근거(티켓, 변경 기록, 점검 계정 표시)는 이 케이스에 없다. 정상 운영 작업이라고 보기에는 호출이 서비스 전반에 무작위로 퍼져 있고, 다수가 AccessDenied이며, MFA 없는 장기 키를 쓴다. 정상임을 보여 주는 이벤트는 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"이 활동이 승인된 보안 점검·침투 테스트·공격 시뮬레이션이었는가?\",\"would_change_verdict\":true},{\"question\":\"203.0.113.74는 jordan.iyer 본인 또는 조직이 쓰는 주소인가? 이 키의 과거 사용 IP·UA 기준선은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"성공한 변경(SG egress 0.0.0.0/0, 버킷 암호화 삭제, StartInstances, ModifyDBInstance 스토리지 변경)이 이후 실제로 악용됐는가? 이 묶음 밖의 로그가 필요하다.\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::519308429767:user/jordan.iyer\",\"credential_type\":\"장기 액세스 키 (AKIAWZV2YDAEIHZ4FYJK), MFA 없음\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.74\",\"user_agent\":\"Boto3/1.42.70 md/Botocore#1.42.70 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.70\",\"count\":34,\"first_seen\":\"2025-09-18T05:05:47Z\",\"last_seen\":\"2025-09-18T05:07:59Z\"}],\"call_split\":{\"read_only_event_ids\":[\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"1f04a183-0298-4a8f-8ead-4cdbda031444\",\"06120ea0-5eac-4c25-ad00-b02750fad63f\",\"0b5ead61-af78-46fc-a339-5e11f61d685c\",\"a7c808c8-8150-439f-bdf4-fa3c092b8fc3\",\"7be003cb-67c0-4f83-a15a-0a1743f4582e\"],\"mutating_event_ids\":[\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"fdc5958f-a126-496c-83b6-ceb3cb59bb42\",\"e3301709-3bcb-4173-bbf0-5bb3dc78c993\",\"92ae56d4-4fcc-4659-b57b-e709caad16b8\",\"cf15bc9f-1e1c-4610-b8d6-5b23d91950f5\",\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"887c3d5a-05db-43bf-b695-06562e9b1287\",\"edb031fd-8e9d-4105-a903-99290451fdcc\",\"1beb9c52-a221-475c-be74-5fe52d709cbc\",\"5033ca8e-c851-4957-986f-e6c3e484b1b8\",\"1760c8c0-a358-476a-9fa4-ba8695c1764b\",\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"0582d1df-2203-4cae-b5ff-43d6b0c36f05\",\"21581471-3fb5-425b-842b-ab07bc15a166\",\"d48cc600-64a4-407f-85bc-12dce7634e60\",\"4a50db3e-bd4c-4bdd-a72d-60d6bbe7e365\",\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"b83b1f47-912d-4d0c-ad39-917294977c8c\",\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\",\"df983ea6-0567-45b4-b065-a17cd071fa4f\",\"a742a03c-5cc1-4935-a0e9-76eb40007b69\",\"c04bebec-5bab-47eb-ba19-ba270a0c6667\",\"3364ea20-6d28-4114-a4f8-da3008808462\",\"c01421a4-1042-4489-9987-a2174d794fb9\",\"8f365ea7-19bb-4d57-a055-577ac42317d2\"]},\"service_events\":[],\"high_risk_rationale\":\"보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 전 프로토콜 egress가 성공적으로 추가됐다(4f533a5c). 버킷 암호화 삭제(30ed3bbd)도 성공했다. 여기에 퍼블릭 액세스 차단 삭제 시도(17537c64), RDS 외부 공개 시도(dd1a020f), 스냅샷 내보내기 시도(cd59cd0f), 액세스 키 생성 시도(2bb3c524)가 같은 키·같은 IP에서 2분 안에 이어졌다. 단일 호출이 아니라 방어 약화, 노출 확대, 반출 시도가 겹친 흐름이다.\",\"negative_statements\":[{\"text\":\"이 묶음에는 성공한 역할 전환(AssumeRole)이 없다. 유일한 AssumeRole은 ExpiredToken 오류였다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\"],\"regions\":[\"ap-southeast-5\"],\"time_from\":\"2025-09-18T05:05:47Z\",\"time_to\":\"2025-09-18T05:07:59Z\"}},{\"text\":\"invokedBy가 있거나 AWS 서비스 주체인 이벤트는 없다. 34건 모두 IAMUser jordan.iyer가 직접 호출했다.\",\"scope\":{\"event_sources\":[\"rds.amazonaws.com\",\"s3.amazonaws.com\",\"ec2.amazonaws.com\",\"iam.amazonaws.com\",\"sts.amazonaws.com\",\"kms.amazonaws.com\",\"securityhub.amazonaws.com\"],\"regions\":[\"ap-southeast-5\"],\"time_from\":\"2025-09-18T05:05:47Z\",\"time_to\":\"2025-09-18T05:07:59Z\"}},{\"text\":\"이 묶음에서는 스냅샷 공유 대상 추가(valuesToAdd 비어 있음)나 새 액세스 키 발급이 성공한 흔적을 찾지 못했다. 이 범위 밖은 확인하지 못했다.\",\"scope\":{\"event_sources\":[\"rds.amazonaws.com\",\"iam.amazonaws.com\"],\"regions\":[\"ap-southeast-5\"],\"time_from\":\"2025-09-18T05:05:47Z\",\"time_to\":\"2025-09-18T05:07:59Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\",\"c8\",\"c9\",\"c11\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "5b27cbb1602a087f93cc3ed219937ca97772421592255cfb117007a669b37f1d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "6eacdfaf81de5b7aca80106fd495389aa6c020107949ef6fcc9bd61bda57450e",
+    "started_at": "2026-11-07T13:54:30.477+00:00",
+    "ended_at": "2026-11-07T13:55:54.327+00:00",
+    "duration_ms": 81790,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 12069,
+      "cache_creation_input_tokens": 22745,
+      "cache_read_input_tokens": 5417
+    },
+    "total_cost_usd": 0.2122157,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "low",
+      "techniques": [
+        "T1078.004",
+        "T1580",
+        "T1562"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "T1580",
+          "provenance": "memory",
+          "claim_ids": [
+            "c6"
+          ]
+        },
+        {
+          "id": "T1562",
+          "provenance": "memory",
+          "claim_ids": [
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+        "30ed3bbd-0392-4a28-be16-373c4534509f",
+        "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+        "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+        "2bb3c524-0c5d-466a-897f-208f1c37985d",
+        "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+        "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+        "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+        "a742a03c-5cc1-4935-a0e9-76eb40007b69"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 jordan.iyer의 장기 액세스 키(MFA 없음)가 단일 IP에서 Boto3 스크립트로 약 2분 만에 RDS·S3·EC2·IAM·STS·KMS·SecurityHub를 가로지르는 호출 34건을 시작했다. 첫 호출인 RDS RebootDBInstance는 InvalidDBInstanceState로 실패했다.",
+          "event_ids": [
+            "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "초기에 RDS 로그 다운로드, S3 퍼블릭 액세스 차단 삭제, 버킷 암호화 삭제, RDS 스냅샷 복사가 연달아 AccessDenied로 거부됐다. 권한 범위를 더듬는 패턴이다.",
+          "event_ids": [
+            "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+            "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+            "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+            "fdc5958f-a126-496c-83b6-ceb3cb59bb42"
+          ],
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "DescribeVpcs, GetBucketPolicy, DescribeDBSnapshots(includePublic=true, 거부), DescribeRouteTables로 환경을 정찰했다. 같은 시점에 AssumeRole을 ExpiredToken 오류와 함께 시도했다(roleSessionName 1111).",
+          "event_ids": [
+            "1f04a183-0298-4a8f-8ead-4cdbda031444",
+            "06120ea0-5eac-4c25-ad00-b02750fad63f",
+            "0b5ead61-af78-46fc-a339-5e11f61d685c",
+            "a7c808c8-8150-439f-bdf4-fa3c092b8fc3",
+            "4776d3e1-84a2-4021-8e5a-a2e44567afc8"
+          ],
+          "claim_ids": [
+            "c6",
+            "c7"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "방어·보안 설정을 바꾸는 호출이 성공했다. 보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 전 프로토콜 egress가 허용됐고, 버킷 mgmchlhck-lqjtg-wzohqw의 암호화 설정이 삭제됐다. 다른 버킷에서는 PutBucketPublicAccessBlock과 PutBucketEncryption이 성공했다.",
+          "event_ids": [
+            "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+            "30ed3bbd-0392-4a28-be16-373c4534509f",
+            "0582d1df-2203-4cae-b5ff-43d6b0c36f05",
+            "d48cc600-64a4-407f-85bc-12dce7634e60"
+          ],
+          "claim_ids": [
+            "c4",
+            "c5"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "RDS 쪽에서는 ModifyDBInstance(스토리지 200으로 변경)가 성공했다. FailoverDBCluster, AddRoleToDBInstance, StartExportTask, ModifyDBInstance(publiclyAccessible=true)는 거부됐다. 데이터 반출이나 노출을 시도한 흔적이다.",
+          "event_ids": [
+            "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+            "edb031fd-8e9d-4105-a903-99290451fdcc",
+            "21581471-3fb5-425b-842b-ab07bc15a166",
+            "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+            "dd1a020f-2537-42e6-b34d-f35aec9c7eb9"
+          ],
+          "claim_ids": [
+            "c8"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "지속성·권한 확보 시도로 보이는 호출이 이어졌다. CreateAccessKey는 키 한도 초과로 실패했고, PutBucketLogging은 거부됐다. StartInstances로 중지된 EC2 두 대가 시작됐다. ModifyDBSnapshotAttribute는 성공했지만 valuesToAdd가 비어 있어 공유 대상은 추가되지 않았다.",
+          "event_ids": [
+            "2bb3c524-0c5d-466a-897f-208f1c37985d",
+            "b83b1f47-912d-4d0c-ad39-917294977c8c",
+            "df983ea6-0567-45b4-b065-a17cd071fa4f",
+            "a742a03c-5cc1-4935-a0e9-76eb40007b69"
+          ],
+          "claim_ids": [
+            "c9"
+          ]
+        },
+        {
+          "order": 7,
+          "text": "마지막으로 PutBucketReplication, PutBucketVersioning(MfaDelete Enabled 포함), KMS Decrypt(Lambda 암호화 컨텍스트)이 이어졌다. 05:07:59Z의 PutBucketVersioning으로 활동이 끝났다.",
+          "event_ids": [
+            "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+            "3364ea20-6d28-4114-a4f8-da3008808462",
+            "c01421a4-1042-4489-9987-a2174d794fb9",
+            "7be003cb-67c0-4f83-a15a-0a1743f4582e",
+            "8f365ea7-19bb-4d57-a055-577ac42317d2"
+          ],
+          "claim_ids": [
+            "c2"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAM 사용자 jordan.iyer이며, 2023-07-19에 만들어진 장기 액세스 키(AKIA)를 쓰고 MFA 인증은 없다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::519308429767:user/jordan.iyer"
+            },
+            {
+              "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAWZV2YDAEIHZ4FYJK"
+            },
+            {
+              "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "34건 전부 같은 IP와 UA에서 나왔다. 약 2분 12초(05:05:47Z~05:07:59Z) 동안 7개 서비스를 가로질렀다.",
+          "fields": [
+            {
+              "event_id": "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.74"
+            },
+            {
+              "event_id": "8f365ea7-19bb-4d57-a055-577ac42317d2",
+              "path": "eventTime",
+              "value": "2025-09-18T05:07:59Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "AccessDenied 계열 실패 호출이 다수다. RDS 로그 다운로드, 스냅샷 복사, 스냅샷 조회, 페일오버, 역할 추가, 내보내기, 외부 공개 변경과 S3 설정 변경 일부가 거부됐다.",
+          "fields": [
+            {
+              "event_id": "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "S3 퍼블릭 액세스 차단 삭제와 버킷 암호화 삭제를 시도했고, 한 버킷의 암호화 삭제는 성공했다.",
+          "fields": [
+            {
+              "event_id": "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+              "path": "eventName",
+              "value": "DeleteBucketPublicAccessBlock"
+            },
+            {
+              "event_id": "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "30ed3bbd-0392-4a28-be16-373c4534509f",
+              "path": "eventName",
+              "value": "DeleteBucketEncryption"
+            },
+            {
+              "event_id": "30ed3bbd-0392-4a28-be16-373c4534509f",
+              "path": "requestParameters.bucketName",
+              "value": "mgmchlhck-lqjtg-wzohqw"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "보안 그룹에 0.0.0.0/0 전 프로토콜 egress 규칙이 성공적으로 추가됐다.",
+          "fields": [
+            {
+              "event_id": "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+              "path": "requestParameters.ipPermissions.items[0].ipRanges.items[0].cidrIp",
+              "value": "0.0.0.0/0"
+            },
+            {
+              "event_id": "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+              "path": "requestParameters.ipPermissions.items[0].ipProtocol",
+              "value": "-1"
+            },
+            {
+              "event_id": "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+              "path": "responseElements._return",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "읽기 전용 정찰 호출이 있었다: DescribeVpcs, DescribeRouteTables, GetBucketPolicy, DescribeDBSnapshots(includePublic=true, 거부).",
+          "fields": [
+            {
+              "event_id": "1f04a183-0298-4a8f-8ead-4cdbda031444",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "a7c808c8-8150-439f-bdf4-fa3c092b8fc3",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "0b5ead61-af78-46fc-a339-5e11f61d685c",
+              "path": "requestParameters.includePublic",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "observed",
+          "text": "AssumeRole은 ExpiredToken 오류가 났고 roleSessionName과 sessionToken이 \"1111\", 만료 시각이 2019년이다. 성공한 역할 세션은 이 묶음에 없다.",
+          "fields": [
+            {
+              "event_id": "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+              "path": "errorCode",
+              "value": "ExpiredToken"
+            },
+            {
+              "event_id": "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+              "path": "requestParameters.roleSessionName",
+              "value": "1111"
+            },
+            {
+              "event_id": "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+              "path": "responseElements.credentials.sessionToken",
+              "value": "1111"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c8",
+          "basis": "observed",
+          "text": "RDS 인스턴스를 외부에 공개(publiclyAccessible=true)하려 했고 스냅샷 내보내기를 시도했으나 둘 다 거부됐다. 스토리지 변경 ModifyDBInstance는 성공했다.",
+          "fields": [
+            {
+              "event_id": "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+              "path": "requestParameters.publiclyAccessible",
+              "value": "true"
+            },
+            {
+              "event_id": "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+              "path": "eventName",
+              "value": "StartExportTask"
+            },
+            {
+              "event_id": "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+              "path": "responseElements.dBInstanceStatus",
+              "value": "modifying"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c9",
+          "basis": "observed",
+          "text": "CreateAccessKey를 시도했으나 키 한도 초과로 실패했다. EC2 인스턴스 두 대는 stopped에서 pending으로 시작됐다. 스냅샷 속성 변경은 valuesToAdd가 비어 있다.",
+          "fields": [
+            {
+              "event_id": "2bb3c524-0c5d-466a-897f-208f1c37985d",
+              "path": "errorMessage",
+              "value": "Cannot exceed quota for AccessKeysPerUser: 2"
+            },
+            {
+              "event_id": "df983ea6-0567-45b4-b065-a17cd071fa4f",
+              "path": "responseElements.instancesSet.items[0].previousState.name",
+              "value": "stopped"
+            },
+            {
+              "event_id": "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+              "path": "requestParameters.valuesToAdd",
+              "value": "[]"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c10",
+          "basis": "observed",
+          "text": "로그 필드에 불일치가 있다. S3 작업(DeleteBucketReplication, PutBucketLogging, PutBucketVersioning)이 eventSource ec2로 기록됐고 requestParameters가 비어 있다. SecurityHub CreateInsight의 InsightArn은 recipientAccountId와 다른 계정(532002788594)이다. AssumeRole은 오류인데 자격 증명이 응답에 있다.",
+          "fields": [
+            {
+              "event_id": "887c3d5a-05db-43bf-b695-06562e9b1287",
+              "path": "eventSource",
+              "value": "ec2.amazonaws.com"
+            },
+            {
+              "event_id": "e3301709-3bcb-4173-bbf0-5bb3dc78c993",
+              "path": "responseElements.InsightArn",
+              "value": "arn:aws:securityhub:ap-southeast-5:532002788594:insight/zwxajy/f4c4890b-ac6b-4c26-95f9-e62cc46f3055"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c11",
+          "basis": "inferred",
+          "text": "짧은 시간에 서비스를 가리지 않고 권한을 시험하고, 방어 설정 삭제·노출 확대·반출·자격 증명 확보를 시도한 자동화된 스크립트 활동으로 해석된다. 접근 키가 탈취됐거나 공격 시뮬레이션에 쓰였을 가능성이 있다.",
+          "fields": [],
+          "derived_from": [
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "c8",
+            "c9"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "유출됐거나 악용된 jordan.iyer 장기 키로 공격자가 스크립트로 권한을 열거하고 암호화·퍼블릭 차단 해제, egress 개방, RDS 공개·반출, 키 생성, 역할 전환을 시도했다.",
+          "supporting_ids": [
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "c8",
+            "c9",
+            "c11"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "악성으로 확정하기에는 약한 점이 있다. 실제 반출이나 지속성 확보가 성공한 이벤트는 없다(스냅샷 공유 대상은 비어 있고, CopyObject는 같은 계정 안이며, CreateAccessKey와 StartExportTask는 실패). 요청 값이 무작위·자리표시자처럼 보이고(sessionToken '1111') 로그 필드 불일치(c10)도 있어 합성·시뮬레이션 데이터일 가능성이 있다."
+        },
+        {
+          "kind": "benign",
+          "text": "승인된 보안 점검, 레드팀 또는 공격 시뮬레이션이 정당한 계정으로 실행됐다.",
+          "supporting_ids": [
+            "c10"
+          ],
+          "refuting_ids": [
+            "c3",
+            "c4",
+            "c5"
+          ],
+          "refuting_note": "승인 근거(티켓, 변경 기록, 점검 계정 표시)는 이 케이스에 없다. 정상 운영 작업이라고 보기에는 호출이 서비스 전반에 무작위로 퍼져 있고, 다수가 AccessDenied이며, MFA 없는 장기 키를 쓴다. 정상임을 보여 주는 이벤트는 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "이 활동이 승인된 보안 점검·침투 테스트·공격 시뮬레이션이었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "203.0.113.74는 jordan.iyer 본인 또는 조직이 쓰는 주소인가? 이 키의 과거 사용 IP·UA 기준선은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "성공한 변경(SG egress 0.0.0.0/0, 버킷 암호화 삭제, StartInstances, ModifyDBInstance 스토리지 변경)이 이후 실제로 악용됐는가? 이 묶음 밖의 로그가 필요하다.",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::519308429767:user/jordan.iyer",
+        "credential_type": "장기 액세스 키 (AKIAWZV2YDAEIHZ4FYJK), MFA 없음",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.74",
+          "user_agent": "Boto3/1.42.70 md/Botocore#1.42.70 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.70",
+          "count": 34,
+          "first_seen": "2025-09-18T05:05:47Z",
+          "last_seen": "2025-09-18T05:07:59Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+          "1f04a183-0298-4a8f-8ead-4cdbda031444",
+          "06120ea0-5eac-4c25-ad00-b02750fad63f",
+          "0b5ead61-af78-46fc-a339-5e11f61d685c",
+          "a7c808c8-8150-439f-bdf4-fa3c092b8fc3",
+          "7be003cb-67c0-4f83-a15a-0a1743f4582e"
+        ],
+        "mutating_event_ids": [
+          "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+          "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+          "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+          "e3301709-3bcb-4173-bbf0-5bb3dc78c993",
+          "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+          "cf15bc9f-1e1c-4610-b8d6-5b23d91950f5",
+          "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+          "887c3d5a-05db-43bf-b695-06562e9b1287",
+          "edb031fd-8e9d-4105-a903-99290451fdcc",
+          "1beb9c52-a221-475c-be74-5fe52d709cbc",
+          "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+          "1760c8c0-a358-476a-9fa4-ba8695c1764b",
+          "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+          "30ed3bbd-0392-4a28-be16-373c4534509f",
+          "0582d1df-2203-4cae-b5ff-43d6b0c36f05",
+          "21581471-3fb5-425b-842b-ab07bc15a166",
+          "d48cc600-64a4-407f-85bc-12dce7634e60",
+          "4a50db3e-bd4c-4bdd-a72d-60d6bbe7e365",
+          "2bb3c524-0c5d-466a-897f-208f1c37985d",
+          "b83b1f47-912d-4d0c-ad39-917294977c8c",
+          "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+          "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+          "df983ea6-0567-45b4-b065-a17cd071fa4f",
+          "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+          "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+          "3364ea20-6d28-4114-a4f8-da3008808462",
+          "c01421a4-1042-4489-9987-a2174d794fb9",
+          "8f365ea7-19bb-4d57-a055-577ac42317d2"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 전 프로토콜 egress가 성공적으로 추가됐다(4f533a5c). 버킷 암호화 삭제(30ed3bbd)도 성공했다. 여기에 퍼블릭 액세스 차단 삭제 시도(17537c64), RDS 외부 공개 시도(dd1a020f), 스냅샷 내보내기 시도(cd59cd0f), 액세스 키 생성 시도(2bb3c524)가 같은 키·같은 IP에서 2분 안에 이어졌다. 단일 호출이 아니라 방어 약화, 노출 확대, 반출 시도가 겹친 흐름이다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 성공한 역할 전환(AssumeRole)이 없다. 유일한 AssumeRole은 ExpiredToken 오류였다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-5"
+            ],
+            "time_from": "2025-09-18T05:05:47Z",
+            "time_to": "2025-09-18T05:07:59Z"
+          }
+        },
+        {
+          "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 없다. 34건 모두 IAMUser jordan.iyer가 직접 호출했다.",
+          "scope": {
+            "event_sources": [
+              "rds.amazonaws.com",
+              "s3.amazonaws.com",
+              "ec2.amazonaws.com",
+              "iam.amazonaws.com",
+              "sts.amazonaws.com",
+              "kms.amazonaws.com",
+              "securityhub.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-5"
+            ],
+            "time_from": "2025-09-18T05:05:47Z",
+            "time_to": "2025-09-18T05:07:59Z"
+          }
+        },
+        {
+          "text": "이 묶음에서는 스냅샷 공유 대상 추가(valuesToAdd 비어 있음)나 새 액세스 키 발급이 성공한 흔적을 찾지 못했다. 이 범위 밖은 확인하지 못했다.",
+          "scope": {
+            "event_sources": [
+              "rds.amazonaws.com",
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-5"
+            ],
+            "time_from": "2025-09-18T05:05:47Z",
+            "time_to": "2025-09-18T05:07:59Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c8",
+        "c9",
+        "c11"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.32,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.47,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

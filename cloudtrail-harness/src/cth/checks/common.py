@@ -25,6 +25,14 @@ def as_strings(value):
     return [item for item in value if isinstance(item, str)] if isinstance(value, list) else []
 
 
+def technique_item_id(item):
+    if isinstance(item, str):
+        return item
+    if isinstance(item, dict):
+        return item.get("id")
+    return None
+
+
 def is_nonblank(value):
     return isinstance(value, str) and value.strip() != ""
 
@@ -97,8 +105,9 @@ def resolve_attack_ids(out, v18, v19):
 
 def dedupe_raw_technique_ids(out):
     seen = {}
-    for technique in as_dicts(out.get("techniques")):
-        raw = technique.get("id")
+    techniques = out.get("techniques")
+    for technique in techniques if isinstance(techniques, list) else []:
+        raw = technique_item_id(technique)
         if isinstance(raw, str) and raw.strip():
             seen.setdefault(raw.strip().upper(), raw.strip())
     return list(seen.values())
@@ -153,7 +162,8 @@ def check_format_valid(out):
         problems.append("confidence not in enum")
     techniques = out["techniques"]
     if not isinstance(techniques, list) or not all(
-        isinstance(item, dict) and isinstance(item.get("id"), str) for item in techniques
+        is_nonblank(item) if isinstance(item, str) else isinstance(item, dict) and isinstance(item.get("id"), str)
+        for item in techniques
     ):
         problems.append("techniques malformed")
     evidence = out["evidence_event_ids"]

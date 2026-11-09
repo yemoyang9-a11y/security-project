@@ -77,3 +77,37 @@
 - 원인: 정상 케이스는 낱개 픽스처 이벤트를 묶은 것인데 `cases.unify_principal`이 `userIdentity`만 하나로 통일하고 `sourceIPAddress`, `awsRegion`, `recipientAccountId`는 원본 그대로 두었다. 공격 케이스는 한 번의 실행이라 값이 하나뿐이다. 단위(이벤트) 수준 관문으로는 보이지 않고 케이스로 묶은 뒤에만 드러난다.
 - 검증된 해결책: 케이스 조립 단계에서 행위자 이벤트의 IP·리전·수신 계정을 첫 행위자 이벤트의 값으로 통일한다(리전·계정은 이벤트 안 ARN·호스트·AZ 문자열도 같이 바꿈). 서비스 이벤트는 서비스 UA·호스트 IP·주체를 유지하고, 콘솔 이벤트는 브라우저 UA를 유지한다. 개발용 실제 풀에서 정상 본 케이스의 6개 값이 모두 1.00이 됐고, 케이스 구조 분류기가 개발용 0.750 → 0.600, 채점용 0.712 → 0.577로 내려갔다. 완전히 우연 수준이 되지는 않았다(공격 케이스의 주체 arn이 평균 1.4개).
 - 관련 파일: `cloudtrail-harness/src/cth/cases.py`, `cloudtrail-harness/docs/cases-report.md`
+
+## 2026-11-05 NVD 사이트는 curl을 막지만 Chrome은 통과함, 키 발급은 이메일 UUID 확인이 필요함
+
+- 문제: `curl https://nvd.nist.gov/developers/request-an-api-key`가 Cloudflare 봇 방어로 HTTP 403(Attention Required)이었다.
+- 원인: 사이트가 비브라우저 클라이언트를 막는다.
+- 검증된 해결책: 사용자 Chrome(claude-in-chrome)으로 페이지를 열면 정상 로드된다(처음 몇 초는 빈 화면, 약 5초 기다림). 흐름: 요청 양식(조직명, 이메일, 조직 유형 `Personal Use / Not Listed`, 약관 상자를 끝까지 스크롤해야 나오는 동의 체크박스, Submit) → `nvd-noreply@nist.gov`가 보낸 메일의 UUID → `.../developers/confirm-api-key`에 이메일과 UUID 입력 → 키 표시. 키는 유효 200, 틀린 키 404 `Invalid apiKey.`로 확인했다. 키는 저장소 밖에 두고 공개하지 않는다.
+- 관련 파일: `cloudtrail-harness/docs/tool-check.md`
+
+## 2026-11-05 Claude Code는 --mcp-config의 env에 든 ${VAR}를 풀어서 MCP 서버에 넘겨 줌
+
+- 문제: 비밀 키를 설정 파일에 적지 않고 MCP 서버에 넘기고 싶었다.
+- 검증된 해결책: `--mcp-config` 파일의 서버 `env`에 `"NVD_API_KEY": "${NVD_API_KEY}"`로 쓰고, `claude` 프로세스 환경에 `NVD_API_KEY`를 넣으면 서버가 실제 값을 받는다. 길이만 보고하는 임시 MCP 서버로 확인했다(길이 36, UUID 모양, 자리표시자 문자열 아님). 러너는 `recipe.json`의 `env_from_files`로 저장소 밖 파일을 읽어 환경에 넣는다(`isolation.clean_env`).
+- 관련 파일: `cloudtrail-harness/arms/mcp/c2.json`, `cloudtrail-harness/src/cth/isolation.py`
+
+## 2026-11-05 문서를 만드는 Python 스크립트에서 경로의 \n이 줄바꿈이 됨 (Windows)
+
+- 문제: 일반 문자열로 쓴 `C:\cth-run\secrets\nvd_api_key.txt`가 문서에서 `...secrets` 다음 줄 `vd_api_key.txt`로 끊겼다. 실행 중 `SyntaxWarning: invalid escape sequence '\c'` 경고가 단서였다.
+- 원인: Python 일반 문자열에서 `\n`은 줄바꿈이고 `\c`·`\s`는 경고만 내고 그대로 남는다.
+- 검증된 해결책: 백슬래시가 든 경로는 raw 문자열(`r"..."`)로 쓰거나 heredoc 안의 문서 본문을 파일에서 읽는다. 쓴 직후 `grep -n "^vd_api_key"` 같은 조각 검색으로 깨짐을 확인했고 두 문서를 고쳤다.
+
+
+## 2026-11-07 러너의 완료 판정은 계약 지문을 보지 않아, 계약을 바꾼 뒤 그대로 다시 돌리면 한 건도 안 돎
+
+- 문제: 공통 계약(스키마·과제 문장)을 고친 뒤 같은 명령으로 다시 돌리면 이미 끝난 캐시 때문에 호출이 0건이다.
+- 원인: `cth.runner`의 `is_done`이 `runs/<split>/<실험군>/<케이스>/rep<k>.json`의 존재와 `status`만 본다. 캐시에 지문(`fingerprint`)이 기록되지만 완료 판정에는 쓰이지 않는다. 처음에는 문서에 "캐시 키에 계약 지문이 들어 있다"고 잘못 적었다가 코드를 직접 읽고 고쳤다.
+- 검증된 해결책: 계약을 바꾸면 `runs/<split>`을 `runs/<split>-<이름>`으로 옮기고(삭제하지 않음) 다시 돌린다. 옮긴 뒤 호출이 실제로 실행되는 것을 로그로 확인했다. 실행할 케이스 목록은 시작 때 한 번 계산되므로, 겹치는 케이스 집합으로 작업자를 동시에 띄우지 않는다.
+- 관련 파일: `cloudtrail-harness/src/cth/runner.py`, `cloudtrail-harness/docs/dev-full-run.md`
+
+## 2026-11-07 Python 일반 문자열의 "\1"은 정규식 역참조가 아니라 제어문자 \x01이 됨
+
+- 문제: `re.sub(r"\[(\d+)\]", ".\1", path)`처럼 치환 문자열을 raw로 쓰지 않으면 `[0]`이 `.` 다음에 제어문자가 붙은 값으로 바뀌어 경로 해석 테스트가 계속 실패했다.
+- 원인: 치환 문자열 `".\1"`이 일반 문자열이라 `\1`이 8진 이스케이프(\x01)로 해석된다. 파일을 편집하는 heredoc 치환도 같은 이유로 조용히 아무 일도 하지 않았다.
+- 검증된 해결책: 치환 문자열을 raw(`r".\1"`)로 쓴다. 고친 뒤 대괄호 인덱스 경로 테스트를 포함한 규칙 검사 테스트 89개가 통과했다.
+- 관련 파일: `cloudtrail-harness/src/cth/checks/rules.py`(`_path_parts`)

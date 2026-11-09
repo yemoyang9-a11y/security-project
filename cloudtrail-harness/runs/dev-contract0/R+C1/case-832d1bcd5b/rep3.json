@@ -1,0 +1,886 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C1",
+    "case_id": "case-832d1bcd5b",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c4"
+        ]
+      },
+      {
+        "id": "T1562",
+        "provenance": "memory",
+        "claim_ids": [
+          "c5"
+        ]
+      },
+      {
+        "id": "T1580",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "id": "T1087.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "7f57972a-b241-4393-b85a-1d6cdfedd489",
+      "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+      "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+      "e3353e64-cca0-439d-915c-fc4c3df95189",
+      "5431121f-1b63-47c3-83f3-c32f8eba461b",
+      "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+      "88e3c61a-9246-4747-ab04-cffec63e0da4",
+      "26026af1-93b4-48f8-892c-6433dd60d338",
+      "15792655-d202-4d33-ba70-863659d77ade"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "morgan.garcia IAM 사용자의 장기 액세스 키가 단일 IP에서 Boto3(Windows)로 약 90초 동안 21건을 호출한다. 시작은 S3 CopyObject이고 이어서 ListAccessKeys 조회가 있다.",
+        "event_ids": [
+          "b938a605-0baf-48f2-b4ed-759873ca3075",
+          "15792655-d202-4d33-ba70-863659d77ade"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "Lambda 함수 삭제와, 버킷 퍼블릭 액세스 차단 삭제 및 버킷 암호화 삭제(2회)가 이어진다. 보호 설정을 약화하는 행위다.",
+        "event_ids": [
+          "88e3c61a-9246-4747-ab04-cffec63e0da4",
+          "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+          "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+          "e3353e64-cca0-439d-915c-fc4c3df95189"
+        ],
+        "claim_ids": [
+          "c5"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "RDS 스냅샷 복원과 CreateDBInstance가 실행된다. CreateDBInstance 응답은 publiclyAccessible=true, storageEncrypted=false다. DeleteDBInstance는 AccessDenied로 실패했다.",
+        "event_ids": [
+          "c5758163-1adc-4c6e-985c-d6a4168120bd",
+          "5431121f-1b63-47c3-83f3-c32f8eba461b",
+          "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf"
+        ],
+        "claim_ids": [
+          "c6",
+          "c7"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "라우트 테이블과 NACL을 조회하고 다른 역할(jxazwkd-role)로 AssumeRole을 수행한다.",
+        "event_ids": [
+          "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+          "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+          "26026af1-93b4-48f8-892c-6433dd60d338"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "CloudTrail PutEventSelectors로 트레일 이벤트 선택자를 변경하는데, dataResources가 비어 있다.",
+        "event_ids": [
+          "7f57972a-b241-4393-b85a-1d6cdfedd489"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "이후 CodeBuild 프로젝트 생성, 보안 그룹 생성, SSM 파라미터 조회 등 추가 변경과 탐색이 이어진다.",
+        "event_ids": [
+          "54d1b46d-0381-490f-a30c-b39949376198",
+          "908eff44-e0a9-4e5f-84da-cf5716c7123f",
+          "855c1c26-12ab-43e4-82f1-2fd3647d584d",
+          "24ea15fb-bf14-4693-9426-4783cc73fa3d"
+        ],
+        "claim_ids": [
+          "c2"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser morgan.garcia이고 장기 액세스 키(AKIA)를 쓴다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "b938a605-0baf-48f2-b4ed-759873ca3075",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "b938a605-0baf-48f2-b4ed-759873ca3075",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::728520638278:user/morgan.garcia"
+          },
+          {
+            "event_id": "b938a605-0baf-48f2-b4ed-759873ca3075",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA6FOU3MH43KQ5MNSR"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "모든 이벤트가 동일 IP·UA에서 17:51:44~17:53:15 사이에 발생했다. 변경 호출이 다수이고 여러 서비스(S3, Lambda, RDS, EC2, STS, CloudTrail, CodeBuild)에 걸친다.",
+        "fields": [
+          {
+            "event_id": "b938a605-0baf-48f2-b4ed-759873ca3075",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.42"
+          },
+          {
+            "event_id": "908eff44-e0a9-4e5f-84da-cf5716c7123f",
+            "path": "eventTime",
+            "value": "2025-10-31T17:53:15Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "계정 키 목록, 라우트 테이블, NACL, SSM 파라미터를 조회하는 읽기 호출이 있다.",
+        "fields": [
+          {
+            "event_id": "15792655-d202-4d33-ba70-863659d77ade",
+            "path": "eventName",
+            "value": "ListAccessKeys"
+          },
+          {
+            "event_id": "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+            "path": "eventName",
+            "value": "DescribeRouteTables"
+          },
+          {
+            "event_id": "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+            "path": "eventName",
+            "value": "DescribeNetworkAcls"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "CloudTrail 트레일의 이벤트 선택자를 변경했고 dataResources가 비어 있다. 데이터 이벤트 로깅 축소 가능성이 있으나 변경 전 설정은 케이스에 없다.",
+        "fields": [
+          {
+            "event_id": "7f57972a-b241-4393-b85a-1d6cdfedd489",
+            "path": "eventName",
+            "value": "PutEventSelectors"
+          },
+          {
+            "event_id": "7f57972a-b241-4393-b85a-1d6cdfedd489",
+            "path": "requestParameters.eventSelectors[0].dataResources",
+            "value": "[]"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "퍼블릭 액세스 차단 삭제와 암호화 삭제 호출이 서로 가까운 시각에 이어졌다. 보호 통제 약화 패턴이다. 일부 이벤트는 eventSource가 ec2로 기록되는 등 필드가 일관되지 않다.",
+        "fields": [
+          {
+            "event_id": "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+            "path": "eventName",
+            "value": "DeleteBucketPublicAccessBlock"
+          },
+          {
+            "event_id": "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+            "path": "eventName",
+            "value": "DeleteBucketEncryption"
+          },
+          {
+            "event_id": "e3353e64-cca0-439d-915c-fc4c3df95189",
+            "path": "eventName",
+            "value": "DeleteBucketEncryption"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "CreateDBInstance 응답이 외부 공개와 비암호화 설정을 보인다.",
+        "fields": [
+          {
+            "event_id": "5431121f-1b63-47c3-83f3-c32f8eba461b",
+            "path": "responseElements.publiclyAccessible",
+            "value": "true"
+          },
+          {
+            "event_id": "5431121f-1b63-47c3-83f3-c32f8eba461b",
+            "path": "responseElements.storageEncrypted",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c7",
+        "basis": "observed",
+        "text": "DeleteDBInstance가 AccessDenied로 실패했다. errorMessage에는 호출자(morgan.garcia)와 다른 sam.jensen이 적혀 있어 로그 정합성이 의심된다.",
+        "fields": [
+          {
+            "event_id": "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+            "path": "errorMessage",
+            "value": "User: arn:aws:iam::728520638278:user/sam.jensen is not authorized to perform: rds:DeleteDBInstance"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 morgan.garcia 액세스 키로 공격자가 계정을 탐색하고 로깅과 암호화·공개 차단을 약화한 뒤 공개 DB와 빌드 프로젝트를 만들었다.",
+        "supporting_ids": [
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "단일 IP·UA 하나만 보이며 정당한 사용자의 것인지 판단할 비교 기준이 없다. 이벤트 필드 불일치(eventSource, errorMessage 사용자명)는 로그 품질 문제일 수 있다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자나 DevOps가 인프라 정리·테스트 자동화 스크립트를 실행했다.",
+        "supporting_ids": [],
+        "refuting_ids": [
+          "c4",
+          "c5",
+          "c6"
+        ],
+        "refuting_note": "정상 작업임을 보여 주는 이벤트(변경 티켓, 알려진 자동화 주체, 평소 IP 등)를 찾았으나 없음. 90초 안에 여러 서비스에서 보호 통제 해제와 로그 설정 변경이 몰린 점은 일반 운영 패턴과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "192.0.2.42와 Windows Boto3 UA가 morgan.garcia의 평소 접속 기준과 일치하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "PutEventSelectors 변경 전 트레일 설정은 무엇이며 로깅이 실제로 축소되었는가?",
+        "would_change_verdict": false
+      },
+      {
+        "question": "해당 작업에 대한 승인된 변경 요청이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "eventSource/eventName 불일치와 errorMessage의 sam.jensen은 로그 수집·가공 문제인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::728520638278:user/morgan.garcia",
+      "credential_type": "장기 액세스 키 (AKIA6FOU3MH43KQ5MNSR)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.42",
+        "user_agent": "Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15",
+        "count": 21,
+        "first_seen": "2025-10-31T17:51:44Z",
+        "last_seen": "2025-10-31T17:53:15Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "15792655-d202-4d33-ba70-863659d77ade",
+        "cdd93320-a7f2-4330-8417-0a5d48b348a4",
+        "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+        "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+        "855c1c26-12ab-43e4-82f1-2fd3647d584d"
+      ],
+      "mutating_event_ids": [
+        "b938a605-0baf-48f2-b4ed-759873ca3075",
+        "88e3c61a-9246-4747-ab04-cffec63e0da4",
+        "f5405ddb-b8b3-443b-9ac8-282eaf469157",
+        "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+        "c5758163-1adc-4c6e-985c-d6a4168120bd",
+        "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+        "26026af1-93b4-48f8-892c-6433dd60d338",
+        "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+        "54d1b46d-0381-490f-a30c-b39949376198",
+        "5431121f-1b63-47c3-83f3-c32f8eba461b",
+        "e3353e64-cca0-439d-915c-fc4c3df95189",
+        "7f57972a-b241-4393-b85a-1d6cdfedd489",
+        "00f1d30e-2886-4ccb-97dc-93526d95a3e9",
+        "24ea15fb-bf14-4693-9426-4783cc73fa3d",
+        "5058da76-920c-46df-bf0b-db8e4d2da380",
+        "908eff44-e0a9-4e5f-84da-cf5716c7123f"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "CloudTrail 이벤트 선택자 변경(PutEventSelectors)은 감사 로깅을 약화할 수 있는 방어 회피 행위다. 여기에 퍼블릭 액세스 차단·암호화 삭제와 공개 RDS 생성이 90초 안에 함께 나타나 근거가 2건 이상이다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에서는 invokedBy가 있는 이벤트나 AWS 서비스 주체의 이벤트를 찾지 못했다. 모든 이벤트가 IAMUser 직접 호출이다.",
+        "scope": {
+          "event_sources": [
+            "s3",
+            "iam",
+            "lambda",
+            "rds",
+            "ec2",
+            "sts",
+            "cloudtrail",
+            "codebuild",
+            "ssm"
+          ],
+          "regions": [
+            "eu-south-2"
+          ],
+          "time_from": "2025-10-31T17:51:44Z",
+          "time_to": "2025-10-31T17:53:15Z"
+        }
+      },
+      {
+        "text": "정상 변경 승인이나 알려진 자동화를 보여 주는 이벤트는 이 케이스 범위에서 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "s3",
+            "iam",
+            "lambda",
+            "rds",
+            "ec2",
+            "sts",
+            "cloudtrail",
+            "codebuild",
+            "ssm"
+          ],
+          "regions": [
+            "eu-south-2"
+          ],
+          "time_from": "2025-10-31T17:51:44Z",
+          "time_to": "2025-10-31T17:53:15Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4",
+      "c5",
+      "c6"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\"]},{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c4\"]},{\"id\":\"T1562\",\"provenance\":\"memory\",\"claim_ids\":[\"c5\"]},{\"id\":\"T1580\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\"]},{\"id\":\"T1087.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\"]}],\"evidence_event_ids\":[\"7f57972a-b241-4393-b85a-1d6cdfedd489\",\"428365b2-cc19-4753-abf9-4ec4d3efce7b\",\"5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e\",\"e3353e64-cca0-439d-915c-fc4c3df95189\",\"5431121f-1b63-47c3-83f3-c32f8eba461b\",\"7c5c2d4f-b4d6-4aa3-b997-ad32213378cf\",\"88e3c61a-9246-4747-ab04-cffec63e0da4\",\"26026af1-93b4-48f8-892c-6433dd60d338\",\"15792655-d202-4d33-ba70-863659d77ade\"],\"narrative_steps\":[{\"order\":1,\"text\":\"morgan.garcia IAM 사용자의 장기 액세스 키가 단일 IP에서 Boto3(Windows)로 약 90초 동안 21건을 호출한다. 시작은 S3 CopyObject이고 이어서 ListAccessKeys 조회가 있다.\",\"event_ids\":[\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"15792655-d202-4d33-ba70-863659d77ade\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"Lambda 함수 삭제와, 버킷 퍼블릭 액세스 차단 삭제 및 버킷 암호화 삭제(2회)가 이어진다. 보호 설정을 약화하는 행위다.\",\"event_ids\":[\"88e3c61a-9246-4747-ab04-cffec63e0da4\",\"428365b2-cc19-4753-abf9-4ec4d3efce7b\",\"5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e\",\"e3353e64-cca0-439d-915c-fc4c3df95189\"],\"claim_ids\":[\"c5\"]},{\"order\":3,\"text\":\"RDS 스냅샷 복원과 CreateDBInstance가 실행된다. CreateDBInstance 응답은 publiclyAccessible=true, storageEncrypted=false다. DeleteDBInstance는 AccessDenied로 실패했다.\",\"event_ids\":[\"c5758163-1adc-4c6e-985c-d6a4168120bd\",\"5431121f-1b63-47c3-83f3-c32f8eba461b\",\"7c5c2d4f-b4d6-4aa3-b997-ad32213378cf\"],\"claim_ids\":[\"c6\",\"c7\"]},{\"order\":4,\"text\":\"라우트 테이블과 NACL을 조회하고 다른 역할(jxazwkd-role)로 AssumeRole을 수행한다.\",\"event_ids\":[\"1c10d412-59ca-44e9-86ed-e98565dd84e7\",\"fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf\",\"26026af1-93b4-48f8-892c-6433dd60d338\"],\"claim_ids\":[\"c3\"]},{\"order\":5,\"text\":\"CloudTrail PutEventSelectors로 트레일 이벤트 선택자를 변경하는데, dataResources가 비어 있다.\",\"event_ids\":[\"7f57972a-b241-4393-b85a-1d6cdfedd489\"],\"claim_ids\":[\"c4\"]},{\"order\":6,\"text\":\"이후 CodeBuild 프로젝트 생성, 보안 그룹 생성, SSM 파라미터 조회 등 추가 변경과 탐색이 이어진다.\",\"event_ids\":[\"54d1b46d-0381-490f-a30c-b39949376198\",\"908eff44-e0a9-4e5f-84da-cf5716c7123f\",\"855c1c26-12ab-43e4-82f1-2fd3647d584d\",\"24ea15fb-bf14-4693-9426-4783cc73fa3d\"],\"claim_ids\":[\"c2\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser morgan.garcia이고 장기 액세스 키(AKIA)를 쓴다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::728520638278:user/morgan.garcia\"},{\"event_id\":\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA6FOU3MH43KQ5MNSR\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"모든 이벤트가 동일 IP·UA에서 17:51:44~17:53:15 사이에 발생했다. 변경 호출이 다수이고 여러 서비스(S3, Lambda, RDS, EC2, STS, CloudTrail, CodeBuild)에 걸친다.\",\"fields\":[{\"event_id\":\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.42\"},{\"event_id\":\"908eff44-e0a9-4e5f-84da-cf5716c7123f\",\"path\":\"eventTime\",\"value\":\"2025-10-31T17:53:15Z\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"계정 키 목록, 라우트 테이블, NACL, SSM 파라미터를 조회하는 읽기 호출이 있다.\",\"fields\":[{\"event_id\":\"15792655-d202-4d33-ba70-863659d77ade\",\"path\":\"eventName\",\"value\":\"ListAccessKeys\"},{\"event_id\":\"1c10d412-59ca-44e9-86ed-e98565dd84e7\",\"path\":\"eventName\",\"value\":\"DescribeRouteTables\"},{\"event_id\":\"fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf\",\"path\":\"eventName\",\"value\":\"DescribeNetworkAcls\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"CloudTrail 트레일의 이벤트 선택자를 변경했고 dataResources가 비어 있다. 데이터 이벤트 로깅 축소 가능성이 있으나 변경 전 설정은 케이스에 없다.\",\"fields\":[{\"event_id\":\"7f57972a-b241-4393-b85a-1d6cdfedd489\",\"path\":\"eventName\",\"value\":\"PutEventSelectors\"},{\"event_id\":\"7f57972a-b241-4393-b85a-1d6cdfedd489\",\"path\":\"requestParameters.eventSelectors[0].dataResources\",\"value\":\"[]\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"퍼블릭 액세스 차단 삭제와 암호화 삭제 호출이 서로 가까운 시각에 이어졌다. 보호 통제 약화 패턴이다. 일부 이벤트는 eventSource가 ec2로 기록되는 등 필드가 일관되지 않다.\",\"fields\":[{\"event_id\":\"428365b2-cc19-4753-abf9-4ec4d3efce7b\",\"path\":\"eventName\",\"value\":\"DeleteBucketPublicAccessBlock\"},{\"event_id\":\"5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e\",\"path\":\"eventName\",\"value\":\"DeleteBucketEncryption\"},{\"event_id\":\"e3353e64-cca0-439d-915c-fc4c3df95189\",\"path\":\"eventName\",\"value\":\"DeleteBucketEncryption\"}],\"derived_from\":[\"c2\"]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"CreateDBInstance 응답이 외부 공개와 비암호화 설정을 보인다.\",\"fields\":[{\"event_id\":\"5431121f-1b63-47c3-83f3-c32f8eba461b\",\"path\":\"responseElements.publiclyAccessible\",\"value\":\"true\"},{\"event_id\":\"5431121f-1b63-47c3-83f3-c32f8eba461b\",\"path\":\"responseElements.storageEncrypted\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"observed\",\"text\":\"DeleteDBInstance가 AccessDenied로 실패했다. errorMessage에는 호출자(morgan.garcia)와 다른 sam.jensen이 적혀 있어 로그 정합성이 의심된다.\",\"fields\":[{\"event_id\":\"7c5c2d4f-b4d6-4aa3-b997-ad32213378cf\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"7c5c2d4f-b4d6-4aa3-b997-ad32213378cf\",\"path\":\"errorMessage\",\"value\":\"User: arn:aws:iam::728520638278:user/sam.jensen is not authorized to perform: rds:DeleteDBInstance\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 morgan.garcia 액세스 키로 공격자가 계정을 탐색하고 로깅과 암호화·공개 차단을 약화한 뒤 공개 DB와 빌드 프로젝트를 만들었다.\",\"supporting_ids\":[\"c2\",\"c3\",\"c4\",\"c5\",\"c6\"],\"refuting_ids\":[],\"refuting_note\":\"단일 IP·UA 하나만 보이며 정당한 사용자의 것인지 판단할 비교 기준이 없다. 이벤트 필드 불일치(eventSource, errorMessage 사용자명)는 로그 품질 문제일 수 있다.\"},{\"kind\":\"benign\",\"text\":\"관리자나 DevOps가 인프라 정리·테스트 자동화 스크립트를 실행했다.\",\"supporting_ids\":[],\"refuting_ids\":[\"c4\",\"c5\",\"c6\"],\"refuting_note\":\"정상 작업임을 보여 주는 이벤트(변경 티켓, 알려진 자동화 주체, 평소 IP 등)를 찾았으나 없음. 90초 안에 여러 서비스에서 보호 통제 해제와 로그 설정 변경이 몰린 점은 일반 운영 패턴과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"192.0.2.42와 Windows Boto3 UA가 morgan.garcia의 평소 접속 기준과 일치하는가?\",\"would_change_verdict\":true},{\"question\":\"PutEventSelectors 변경 전 트레일 설정은 무엇이며 로깅이 실제로 축소되었는가?\",\"would_change_verdict\":false},{\"question\":\"해당 작업에 대한 승인된 변경 요청이 있는가?\",\"would_change_verdict\":true},{\"question\":\"eventSource/eventName 불일치와 errorMessage의 sam.jensen은 로그 수집·가공 문제인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::728520638278:user/morgan.garcia\",\"credential_type\":\"장기 액세스 키 (AKIA6FOU3MH43KQ5MNSR)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.42\",\"user_agent\":\"Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15\",\"count\":21,\"first_seen\":\"2025-10-31T17:51:44Z\",\"last_seen\":\"2025-10-31T17:53:15Z\"}],\"call_split\":{\"read_only_event_ids\":[\"15792655-d202-4d33-ba70-863659d77ade\",\"cdd93320-a7f2-4330-8417-0a5d48b348a4\",\"1c10d412-59ca-44e9-86ed-e98565dd84e7\",\"fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf\",\"855c1c26-12ab-43e4-82f1-2fd3647d584d\"],\"mutating_event_ids\":[\"b938a605-0baf-48f2-b4ed-759873ca3075\",\"88e3c61a-9246-4747-ab04-cffec63e0da4\",\"f5405ddb-b8b3-443b-9ac8-282eaf469157\",\"428365b2-cc19-4753-abf9-4ec4d3efce7b\",\"c5758163-1adc-4c6e-985c-d6a4168120bd\",\"5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e\",\"26026af1-93b4-48f8-892c-6433dd60d338\",\"7c5c2d4f-b4d6-4aa3-b997-ad32213378cf\",\"54d1b46d-0381-490f-a30c-b39949376198\",\"5431121f-1b63-47c3-83f3-c32f8eba461b\",\"e3353e64-cca0-439d-915c-fc4c3df95189\",\"7f57972a-b241-4393-b85a-1d6cdfedd489\",\"00f1d30e-2886-4ccb-97dc-93526d95a3e9\",\"24ea15fb-bf14-4693-9426-4783cc73fa3d\",\"5058da76-920c-46df-bf0b-db8e4d2da380\",\"908eff44-e0a9-4e5f-84da-cf5716c7123f\"]},\"service_events\":[],\"high_risk_rationale\":\"CloudTrail 이벤트 선택자 변경(PutEventSelectors)은 감사 로깅을 약화할 수 있는 방어 회피 행위다. 여기에 퍼블릭 액세스 차단·암호화 삭제와 공개 RDS 생성이 90초 안에 함께 나타나 근거가 2건 이상이다.\",\"negative_statements\":[{\"text\":\"이 케이스에서는 invokedBy가 있는 이벤트나 AWS 서비스 주체의 이벤트를 찾지 못했다. 모든 이벤트가 IAMUser 직접 호출이다.\",\"scope\":{\"event_sources\":[\"s3\",\"iam\",\"lambda\",\"rds\",\"ec2\",\"sts\",\"cloudtrail\",\"codebuild\",\"ssm\"],\"regions\":[\"eu-south-2\"],\"time_from\":\"2025-10-31T17:51:44Z\",\"time_to\":\"2025-10-31T17:53:15Z\"}},{\"text\":\"정상 변경 승인이나 알려진 자동화를 보여 주는 이벤트는 이 케이스 범위에서 찾지 못했다.\",\"scope\":{\"event_sources\":[\"s3\",\"iam\",\"lambda\",\"rds\",\"ec2\",\"sts\",\"cloudtrail\",\"codebuild\",\"ssm\"],\"regions\":[\"eu-south-2\"],\"time_from\":\"2025-10-31T17:51:44Z\",\"time_to\":\"2025-10-31T17:53:15Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\",\"c5\",\"c6\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "dcda316ccb608586ce0992f4b0f7cae780136b9befc9ff855e40f5c2754b5a38",
+    "fingerprint": {
+      "system_append": "2fd15ba1ac617503e33d8f558a03c39b97b79c31d22ff13da1401d62b6fa9078",
+      "schema": "d2720203c5eed14c42218467a1fb7c6796d256d2572c7a5d0c08450d970cb519",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "e7eca43b0ad6cd4faad9bec8d949b7119df7e9a5199461e446a289497d12ef1d",
+    "started_at": "2026-11-06T08:43:51.900+00:00",
+    "ended_at": "2026-11-06T08:44:45.231+00:00",
+    "duration_ms": 48443,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6998,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 23822
+    },
+    "total_cost_usd": 0.0723662,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c4"
+          ]
+        },
+        {
+          "id": "T1562",
+          "provenance": "memory",
+          "claim_ids": [
+            "c5"
+          ]
+        },
+        {
+          "id": "T1580",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "id": "T1087.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "7f57972a-b241-4393-b85a-1d6cdfedd489",
+        "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+        "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+        "e3353e64-cca0-439d-915c-fc4c3df95189",
+        "5431121f-1b63-47c3-83f3-c32f8eba461b",
+        "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+        "88e3c61a-9246-4747-ab04-cffec63e0da4",
+        "26026af1-93b4-48f8-892c-6433dd60d338",
+        "15792655-d202-4d33-ba70-863659d77ade"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "morgan.garcia IAM 사용자의 장기 액세스 키가 단일 IP에서 Boto3(Windows)로 약 90초 동안 21건을 호출한다. 시작은 S3 CopyObject이고 이어서 ListAccessKeys 조회가 있다.",
+          "event_ids": [
+            "b938a605-0baf-48f2-b4ed-759873ca3075",
+            "15792655-d202-4d33-ba70-863659d77ade"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "Lambda 함수 삭제와, 버킷 퍼블릭 액세스 차단 삭제 및 버킷 암호화 삭제(2회)가 이어진다. 보호 설정을 약화하는 행위다.",
+          "event_ids": [
+            "88e3c61a-9246-4747-ab04-cffec63e0da4",
+            "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+            "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+            "e3353e64-cca0-439d-915c-fc4c3df95189"
+          ],
+          "claim_ids": [
+            "c5"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "RDS 스냅샷 복원과 CreateDBInstance가 실행된다. CreateDBInstance 응답은 publiclyAccessible=true, storageEncrypted=false다. DeleteDBInstance는 AccessDenied로 실패했다.",
+          "event_ids": [
+            "c5758163-1adc-4c6e-985c-d6a4168120bd",
+            "5431121f-1b63-47c3-83f3-c32f8eba461b",
+            "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf"
+          ],
+          "claim_ids": [
+            "c6",
+            "c7"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "라우트 테이블과 NACL을 조회하고 다른 역할(jxazwkd-role)로 AssumeRole을 수행한다.",
+          "event_ids": [
+            "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+            "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+            "26026af1-93b4-48f8-892c-6433dd60d338"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "CloudTrail PutEventSelectors로 트레일 이벤트 선택자를 변경하는데, dataResources가 비어 있다.",
+          "event_ids": [
+            "7f57972a-b241-4393-b85a-1d6cdfedd489"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "이후 CodeBuild 프로젝트 생성, 보안 그룹 생성, SSM 파라미터 조회 등 추가 변경과 탐색이 이어진다.",
+          "event_ids": [
+            "54d1b46d-0381-490f-a30c-b39949376198",
+            "908eff44-e0a9-4e5f-84da-cf5716c7123f",
+            "855c1c26-12ab-43e4-82f1-2fd3647d584d",
+            "24ea15fb-bf14-4693-9426-4783cc73fa3d"
+          ],
+          "claim_ids": [
+            "c2"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser morgan.garcia이고 장기 액세스 키(AKIA)를 쓴다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "b938a605-0baf-48f2-b4ed-759873ca3075",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "b938a605-0baf-48f2-b4ed-759873ca3075",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::728520638278:user/morgan.garcia"
+            },
+            {
+              "event_id": "b938a605-0baf-48f2-b4ed-759873ca3075",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA6FOU3MH43KQ5MNSR"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "모든 이벤트가 동일 IP·UA에서 17:51:44~17:53:15 사이에 발생했다. 변경 호출이 다수이고 여러 서비스(S3, Lambda, RDS, EC2, STS, CloudTrail, CodeBuild)에 걸친다.",
+          "fields": [
+            {
+              "event_id": "b938a605-0baf-48f2-b4ed-759873ca3075",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.42"
+            },
+            {
+              "event_id": "908eff44-e0a9-4e5f-84da-cf5716c7123f",
+              "path": "eventTime",
+              "value": "2025-10-31T17:53:15Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "계정 키 목록, 라우트 테이블, NACL, SSM 파라미터를 조회하는 읽기 호출이 있다.",
+          "fields": [
+            {
+              "event_id": "15792655-d202-4d33-ba70-863659d77ade",
+              "path": "eventName",
+              "value": "ListAccessKeys"
+            },
+            {
+              "event_id": "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+              "path": "eventName",
+              "value": "DescribeRouteTables"
+            },
+            {
+              "event_id": "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+              "path": "eventName",
+              "value": "DescribeNetworkAcls"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "CloudTrail 트레일의 이벤트 선택자를 변경했고 dataResources가 비어 있다. 데이터 이벤트 로깅 축소 가능성이 있으나 변경 전 설정은 케이스에 없다.",
+          "fields": [
+            {
+              "event_id": "7f57972a-b241-4393-b85a-1d6cdfedd489",
+              "path": "eventName",
+              "value": "PutEventSelectors"
+            },
+            {
+              "event_id": "7f57972a-b241-4393-b85a-1d6cdfedd489",
+              "path": "requestParameters.eventSelectors[0].dataResources",
+              "value": "[]"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "퍼블릭 액세스 차단 삭제와 암호화 삭제 호출이 서로 가까운 시각에 이어졌다. 보호 통제 약화 패턴이다. 일부 이벤트는 eventSource가 ec2로 기록되는 등 필드가 일관되지 않다.",
+          "fields": [
+            {
+              "event_id": "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+              "path": "eventName",
+              "value": "DeleteBucketPublicAccessBlock"
+            },
+            {
+              "event_id": "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+              "path": "eventName",
+              "value": "DeleteBucketEncryption"
+            },
+            {
+              "event_id": "e3353e64-cca0-439d-915c-fc4c3df95189",
+              "path": "eventName",
+              "value": "DeleteBucketEncryption"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "CreateDBInstance 응답이 외부 공개와 비암호화 설정을 보인다.",
+          "fields": [
+            {
+              "event_id": "5431121f-1b63-47c3-83f3-c32f8eba461b",
+              "path": "responseElements.publiclyAccessible",
+              "value": "true"
+            },
+            {
+              "event_id": "5431121f-1b63-47c3-83f3-c32f8eba461b",
+              "path": "responseElements.storageEncrypted",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "observed",
+          "text": "DeleteDBInstance가 AccessDenied로 실패했다. errorMessage에는 호출자(morgan.garcia)와 다른 sam.jensen이 적혀 있어 로그 정합성이 의심된다.",
+          "fields": [
+            {
+              "event_id": "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+              "path": "errorMessage",
+              "value": "User: arn:aws:iam::728520638278:user/sam.jensen is not authorized to perform: rds:DeleteDBInstance"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 morgan.garcia 액세스 키로 공격자가 계정을 탐색하고 로깅과 암호화·공개 차단을 약화한 뒤 공개 DB와 빌드 프로젝트를 만들었다.",
+          "supporting_ids": [
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "c6"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "단일 IP·UA 하나만 보이며 정당한 사용자의 것인지 판단할 비교 기준이 없다. 이벤트 필드 불일치(eventSource, errorMessage 사용자명)는 로그 품질 문제일 수 있다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자나 DevOps가 인프라 정리·테스트 자동화 스크립트를 실행했다.",
+          "supporting_ids": [],
+          "refuting_ids": [
+            "c4",
+            "c5",
+            "c6"
+          ],
+          "refuting_note": "정상 작업임을 보여 주는 이벤트(변경 티켓, 알려진 자동화 주체, 평소 IP 등)를 찾았으나 없음. 90초 안에 여러 서비스에서 보호 통제 해제와 로그 설정 변경이 몰린 점은 일반 운영 패턴과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "192.0.2.42와 Windows Boto3 UA가 morgan.garcia의 평소 접속 기준과 일치하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "PutEventSelectors 변경 전 트레일 설정은 무엇이며 로깅이 실제로 축소되었는가?",
+          "would_change_verdict": false
+        },
+        {
+          "question": "해당 작업에 대한 승인된 변경 요청이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "eventSource/eventName 불일치와 errorMessage의 sam.jensen은 로그 수집·가공 문제인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::728520638278:user/morgan.garcia",
+        "credential_type": "장기 액세스 키 (AKIA6FOU3MH43KQ5MNSR)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.42",
+          "user_agent": "Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15",
+          "count": 21,
+          "first_seen": "2025-10-31T17:51:44Z",
+          "last_seen": "2025-10-31T17:53:15Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "15792655-d202-4d33-ba70-863659d77ade",
+          "cdd93320-a7f2-4330-8417-0a5d48b348a4",
+          "1c10d412-59ca-44e9-86ed-e98565dd84e7",
+          "fe64d5b1-6fdb-4fe4-b372-feef2cfa69cf",
+          "855c1c26-12ab-43e4-82f1-2fd3647d584d"
+        ],
+        "mutating_event_ids": [
+          "b938a605-0baf-48f2-b4ed-759873ca3075",
+          "88e3c61a-9246-4747-ab04-cffec63e0da4",
+          "f5405ddb-b8b3-443b-9ac8-282eaf469157",
+          "428365b2-cc19-4753-abf9-4ec4d3efce7b",
+          "c5758163-1adc-4c6e-985c-d6a4168120bd",
+          "5fadc877-ca2a-4d48-b2e6-6ccf4c101d2e",
+          "26026af1-93b4-48f8-892c-6433dd60d338",
+          "7c5c2d4f-b4d6-4aa3-b997-ad32213378cf",
+          "54d1b46d-0381-490f-a30c-b39949376198",
+          "5431121f-1b63-47c3-83f3-c32f8eba461b",
+          "e3353e64-cca0-439d-915c-fc4c3df95189",
+          "7f57972a-b241-4393-b85a-1d6cdfedd489",
+          "00f1d30e-2886-4ccb-97dc-93526d95a3e9",
+          "24ea15fb-bf14-4693-9426-4783cc73fa3d",
+          "5058da76-920c-46df-bf0b-db8e4d2da380",
+          "908eff44-e0a9-4e5f-84da-cf5716c7123f"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "CloudTrail 이벤트 선택자 변경(PutEventSelectors)은 감사 로깅을 약화할 수 있는 방어 회피 행위다. 여기에 퍼블릭 액세스 차단·암호화 삭제와 공개 RDS 생성이 90초 안에 함께 나타나 근거가 2건 이상이다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에서는 invokedBy가 있는 이벤트나 AWS 서비스 주체의 이벤트를 찾지 못했다. 모든 이벤트가 IAMUser 직접 호출이다.",
+          "scope": {
+            "event_sources": [
+              "s3",
+              "iam",
+              "lambda",
+              "rds",
+              "ec2",
+              "sts",
+              "cloudtrail",
+              "codebuild",
+              "ssm"
+            ],
+            "regions": [
+              "eu-south-2"
+            ],
+            "time_from": "2025-10-31T17:51:44Z",
+            "time_to": "2025-10-31T17:53:15Z"
+          }
+        },
+        {
+          "text": "정상 변경 승인이나 알려진 자동화를 보여 주는 이벤트는 이 케이스 범위에서 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "s3",
+              "iam",
+              "lambda",
+              "rds",
+              "ec2",
+              "sts",
+              "cloudtrail",
+              "codebuild",
+              "ssm"
+            ],
+            "regions": [
+              "eu-south-2"
+            ],
+            "time_from": "2025-10-31T17:51:44Z",
+            "time_to": "2025-10-31T17:53:15Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4",
+        "c5",
+        "c6"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.86,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.38,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

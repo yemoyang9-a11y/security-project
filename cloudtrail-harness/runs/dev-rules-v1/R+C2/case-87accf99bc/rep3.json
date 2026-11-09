@@ -1,0 +1,1482 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-87accf99bc",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1078.004",
+      "T1098",
+      "T1562.008",
+      "T1578.002"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "T1098",
+        "provenance": "memory",
+        "claim_ids": [
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "id": "T1578.002",
+        "provenance": "memory",
+        "claim_ids": [
+          "c6"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "3bc28230-95d6-49c0-b7e1-773a8838888c",
+      "568bc49c-d218-453a-831d-446b9ca3fe5a",
+      "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+      "54fe2ff0-f491-4bf6-9e34-829476341a49",
+      "241ab556-7a14-40e8-b971-ad8884d2bda9",
+      "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+      "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+      "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+      "287cb79e-a5f1-4c99-af9b-7625b20fdaf6"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "noel.chen IAM 사용자가 192.0.2.76에서 aws-cli로 S3 GetObject를 호출했다(읽기). 이어 'AWS Internal' 출처로 기록된 RunInstances(t1.micro, 공개 IP 연결)가 성공했다.",
+        "event_ids": [
+          "0b696b77-83c4-4efa-92b2-0481f0a24979",
+          "241ab556-7a14-40e8-b971-ad8884d2bda9"
+        ],
+        "claim_ids": [
+          "c1",
+          "c6"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "콘솔 UA로 IAM UpdateAssumeRolePolicy가 호출됐다(requestParameters 비어 있어 대상 역할과 내용 확인 불가). 같은 시각대에 타 계정(125743992820) 세션의 DryRun RunInstances와 cloudformation 경유 DescribePolicy가 기록됐으며 서비스 이벤트로 분리했다.",
+        "event_ids": [
+          "568bc49c-d218-453a-831d-446b9ca3fe5a",
+          "c76bb518-e020-467a-a55e-b01fa4fa4411",
+          "9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1"
+        ],
+        "claim_ids": [
+          "c4",
+          "c7"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "브라우저(Edge)로 RunInstances(t3a.micro, 공개 IP)를 호출하고, 0.0.0.0/0 → igw 라우트 생성(CreateRoute)은 Blocked로 실패했다. 이어 ConsoleLogin 성공, signin AssumeRole이 있었다.",
+        "event_ids": [
+          "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+          "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+          "584ce2b2-aec2-427d-8599-9532ab424c04",
+          "3c1fc907-c97c-4679-9eb9-07da26bf2994"
+        ],
+        "claim_ids": [
+          "c6"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "signin 경유 GetBucketAcl, cloudformation invokedBy가 붙은 CreateUser(noel.ellis, 주체 필드가 불일치), Lambda 코드 변경, SSM CreateControlChannel, ModifyImageAttribute(launchPermission add)가 이어졌다.",
+        "event_ids": [
+          "1e396099-d737-4f56-b345-9b5f194e9df3",
+          "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+          "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+          "b6738993-5a6d-457d-ace3-76f569260751",
+          "54fe2ff0-f491-4bf6-9e34-829476341a49"
+        ],
+        "claim_ids": [
+          "c5",
+          "c8"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "AssumeRole 반복, GetSigninToken, ConsoleLogin 실패와 성공, Bedrock·Macie 열거가 이어졌다.",
+        "event_ids": [
+          "0724a299-e915-4f7c-8528-4e5ebbaa5b85",
+          "91f2c1b5-4b83-4a5e-89de-1fb86e1ccce2",
+          "f19b031b-00fe-4b77-90e3-141565233c54",
+          "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+          "9da8d90f-7beb-4a82-89bb-ce4625dac34c",
+          "a28c5b12-e9be-4eba-a487-32944199525a"
+        ],
+        "claim_ids": [
+          "c9"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "12:17:27에 다른 사용자 pdu의 UpdateLoginProfile(passwordResetRequired=true)이 호출됐다. 12:17:30에 CloudTrail StopLogging 시도가 InvalidTrailNameException으로 실패했다. 이후 GetRole은 AccessDenied였다.",
+        "event_ids": [
+          "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+          "3bc28230-95d6-49c0-b7e1-773a8838888c",
+          "8a386f86-f64b-4c21-875e-9cc9c40154c1"
+        ],
+        "claim_ids": [
+          "c3",
+          "c5",
+          "c10"
+        ]
+      },
+      {
+        "order": 7,
+        "text": "192.0.2.76 외 다른 IP(203.0.113.197, 198.51.100.152)에서 같은 사용자 이름이나 서비스 이름으로 Describe류가 호출됐다. 이어 ConsoleLogin 성공, VPCE GetObject 반복, RDS ModifyDBInstance(스토리지 변경), Lambda 설정 변경이 있었다. 마지막으로 AKIA 키가 응답에 담긴 AssumeRole과, publiclyAccessible=true인 RDS 응답이 기록됐다.",
+        "event_ids": [
+          "6cf5724c-052e-4377-a5c2-9c0af560a172",
+          "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+          "53a2e715-463d-4019-8b4b-bf13a9660a32",
+          "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+          "f2ab5b63-afb0-43c2-81f3-b272a15af0cf",
+          "4365ed64-28da-4371-80a5-e1a3399aadb4",
+          "b67cb743-bb85-4190-9e13-e5f28952a27a",
+          "1948e697-7a53-4790-8312-2bc5607f26af",
+          "08a9309b-8f16-4505-b0c6-3d03b499d05f"
+        ],
+        "claim_ids": [
+          "c2",
+          "c11"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주요 주체는 IAM 사용자 noel.chen이고 대부분의 호출이 192.0.2.76에서 나왔다.",
+        "fields": [
+          {
+            "event_id": "0b696b77-83c4-4efa-92b2-0481f0a24979",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::716298607075:user/noel.chen"
+          },
+          {
+            "event_id": "0b696b77-83c4-4efa-92b2-0481f0a24979",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.76"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "3분 동안 aws-cli, 콘솔, Edge 브라우저 UA가 섞여 쓰였고 192.0.2.83, 203.0.113.197, 198.51.100.152 등 다른 IP도 등장했다. 같은 사용자의 로그인 성공과 실패가 번갈아 나타났다.",
+        "fields": [
+          {
+            "event_id": "f19b031b-00fe-4b77-90e3-141565233c54",
+            "path": "responseElements.ConsoleLogin",
+            "value": "Failure"
+          },
+          {
+            "event_id": "53a2e715-463d-4019-8b4b-bf13a9660a32",
+            "path": "responseElements.ConsoleLogin",
+            "value": "Success"
+          },
+          {
+            "event_id": "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.152"
+          },
+          {
+            "event_id": "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.83"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "noel.chen이 CloudTrail 트레일 gvblosy-sehak에 StopLogging을 시도했으나 InvalidTrailNameException으로 실패했다. 실패해도 로그 중단 시도로 분석에 포함한다.",
+        "fields": [
+          {
+            "event_id": "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "path": "eventName",
+            "value": "StopLogging"
+          },
+          {
+            "event_id": "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "path": "errorCode",
+            "value": "InvalidTrailNameException"
+          },
+          {
+            "event_id": "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "path": "requestParameters.name",
+            "value": "arn:aws:cloudtrail:ap-southeast-1:716298607075:trail/gvblosy-sehak"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "신뢰 정책을 바꾸는 UpdateAssumeRolePolicy가 noel.chen 이름으로 호출됐다. requestParameters가 비어 있어 대상 역할과 정책 내용은 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "568bc49c-d218-453a-831d-446b9ca3fe5a",
+            "path": "eventName",
+            "value": "UpdateAssumeRolePolicy"
+          },
+          {
+            "event_id": "568bc49c-d218-453a-831d-446b9ca3fe5a",
+            "path": "requestParameters",
+            "value": "{}"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "다른 사용자 pdu에 대한 UpdateLoginProfile(passwordResetRequired=true)와 신규 IAM 사용자 noel.ellis 생성이 기록됐다. 둘 다 계정 접근 변경이다. CreateUser는 invokedBy=cloudformation이고 주체 필드가 서로 맞지 않는다.",
+        "fields": [
+          {
+            "event_id": "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+            "path": "requestParameters.userName",
+            "value": "pdu"
+          },
+          {
+            "event_id": "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+            "path": "sourceIPAddress",
+            "value": "AWS Internal"
+          },
+          {
+            "event_id": "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+            "path": "requestParameters.userName",
+            "value": "noel.ellis"
+          },
+          {
+            "event_id": "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+            "path": "userIdentity.invokedBy",
+            "value": "cloudformation.amazonaws.com"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "RunInstances가 성공 2건 있었고 둘 다 공개 IP를 붙였다. 0.0.0.0/0 → IGW CreateRoute는 Blocked로 실패했다. 인스턴스 생성과 외부 경로 시도가 한 흐름이다.",
+        "fields": [
+          {
+            "event_id": "241ab556-7a14-40e8-b971-ad8884d2bda9",
+            "path": "requestParameters.networkInterfaceSet.items[0].associatePublicIpAddress",
+            "value": "true"
+          },
+          {
+            "event_id": "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+            "path": "requestParameters.networkInterfaceSet.items[0].associatePublicIpAddress",
+            "value": "true"
+          },
+          {
+            "event_id": "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+            "path": "errorCode",
+            "value": "Blocked"
+          },
+          {
+            "event_id": "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+            "path": "requestParameters.destinationCidrBlock",
+            "value": "0.0.0.0/0"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c7",
+        "basis": "observed",
+        "text": "invokedBy가 있거나 서비스 주체인 이벤트는 서비스 행위로 분류했다. 다른 근거 없이 noel.chen에게 돌리지 않았다.",
+        "fields": [
+          {
+            "event_id": "c76bb518-e020-467a-a55e-b01fa4fa4411",
+            "path": "userIdentity.invokedBy",
+            "value": "AWS Internal"
+          },
+          {
+            "event_id": "9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1",
+            "path": "userIdentity.invokedBy",
+            "value": "cloudformation.amazonaws.com"
+          },
+          {
+            "event_id": "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+            "path": "userIdentity.invokedBy",
+            "value": "config.amazonaws.com"
+          },
+          {
+            "event_id": "6cf5724c-052e-4377-a5c2-9c0af560a172",
+            "path": "userIdentity.invokedBy",
+            "value": "eks.amazonaws.com"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c8",
+        "basis": "observed",
+        "text": "Lambda 코드 변경(UpdateFunctionCode), SSM CreateControlChannel, AMI launchPermission 추가가 연속 기록됐다. 이미지 권한은 group 'not-all'이라 전체 공개로 보이지 않는다.",
+        "fields": [
+          {
+            "event_id": "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+            "path": "eventName",
+            "value": "UpdateFunctionCode20150331v2"
+          },
+          {
+            "event_id": "b6738993-5a6d-457d-ace3-76f569260751",
+            "path": "eventName",
+            "value": "CreateControlChannel"
+          },
+          {
+            "event_id": "54fe2ff0-f491-4bf6-9e34-829476341a49",
+            "path": "requestParameters.launchPermission.add.items[0].group",
+            "value": "not-all"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c9",
+        "basis": "observed",
+        "text": "Bedrock 가드레일, Macie 멤버, RDS 스냅샷, IAM 역할 등 여러 서비스를 열거하는 읽기 호출이 있었다. GetRole은 AccessDenied로 거부됐다.",
+        "fields": [
+          {
+            "event_id": "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+            "path": "eventName",
+            "value": "ListGuardrails"
+          },
+          {
+            "event_id": "a28c5b12-e9be-4eba-a487-32944199525a",
+            "path": "eventName",
+            "value": "ListMembers"
+          },
+          {
+            "event_id": "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c10",
+        "basis": "inferred",
+        "text": "짧은 시간에 로그 중단 시도(c3), 계정 접근 변경(c4, c5), 인스턴스 생성(c6)이 함께 나타난다. 개별 호출은 정상 운영에도 가능하다. 그러나 여러 IP·UA가 섞인 세션에서 이 조합은 권한 탈취 후 지속성 확보와 방어 회피 패턴에 부합한다. 따라서 suspicious로 판정한다.",
+        "fields": [
+          {
+            "event_id": "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "path": "eventName",
+            "value": "StopLogging"
+          },
+          {
+            "event_id": "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+            "path": "eventName",
+            "value": "UpdateLoginProfile"
+          },
+          {
+            "event_id": "568bc49c-d218-453a-831d-446b9ca3fe5a",
+            "path": "eventName",
+            "value": "UpdateAssumeRolePolicy"
+          }
+        ],
+        "derived_from": [
+          "c3",
+          "c4",
+          "c5",
+          "c6"
+        ]
+      },
+      {
+        "id": "c11",
+        "basis": "observed",
+        "text": "로그 품질에 이상이 있다. 일부 이벤트의 readOnly가 문자열 'True'이고, 세션 생성일이 2019-01-01이다. 자리표시자 ID(sg-000..., ami-1111)가 있고, DescribeTrail·AssumeRole의 readOnly 값이 동작과 맞지 않는다. 일부 응답에는 AKIA 키와 2024년 만료 시각이 들어 있다. 이 때문에 개별 필드 해석의 신뢰도는 낮다.",
+        "fields": [
+          {
+            "event_id": "1948e697-7a53-4790-8312-2bc5607f26af",
+            "path": "readOnly",
+            "value": "True"
+          },
+          {
+            "event_id": "1948e697-7a53-4790-8312-2bc5607f26af",
+            "path": "responseElements.credentials.expiration",
+            "value": "Dec 12, 2024, 4:19:32 PM"
+          },
+          {
+            "event_id": "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "54fe2ff0-f491-4bf6-9e34-829476341a49",
+            "path": "requestParameters.imageId",
+            "value": "ami-1111"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "noel.chen 자격 증명을 얻은 공격자가 콘솔·CLI로 로그 중단을 시도했다. 이어 사용자 생성, 로그인 프로파일 변경, 신뢰 정책 변경으로 지속성을 확보하고 인스턴스를 만들며 환경을 열거했다.",
+        "supporting_ids": [
+          "c2",
+          "c3",
+          "c4",
+          "c5",
+          "c6",
+          "c9",
+          "c10"
+        ],
+        "refuting_ids": [
+          "c8",
+          "c11"
+        ],
+        "refuting_note": "StopLogging은 실패했고 CreateRoute도 Blocked로 막혔다. AMI 권한은 'not-all'이라 공개 노출이 확인되지 않는다. 대규모 유출이나 AccessKey 생성은 이 범위에서 찾았으나 없음. 로그 필드 이상(c11)은 가상 또는 가공 데이터 가능성을 열어 둔다."
+      },
+      {
+        "kind": "benign",
+        "text": "noel.chen이 인가된 관리자 또는 테스트 작업으로 인프라 변경, 계정 정리, 감사 확인을 수행했다.",
+        "supporting_ids": [
+          "c7",
+          "c9"
+        ],
+        "refuting_ids": [
+          "c3",
+          "c5",
+          "c10"
+        ],
+        "refuting_note": "정상 작업임을 보여 주는 이벤트(변경 티켓, 승인된 IP, 일관된 UA)는 이 케이스에서 찾았으나 없음. 오히려 StopLogging 시도와 다른 사용자의 로그인 프로파일 변경이 정상 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "noel.chen과 192.0.2.76이 이 변경 작업(사용자 생성, 신뢰 정책 변경, 인스턴스 생성)을 수행할 권한과 승인(변경 티켓)이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "UpdateAssumeRolePolicy 대상 역할과 변경된 정책 내용(외부 계정 신뢰 추가 여부)은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "트레일 gvblosy-sehak은 실제로 존재했는가? 다른 트레일이 중단되지는 않았는가?",
+        "would_change_verdict": false
+      },
+      {
+        "question": "'AWS Internal'로 기록된 RunInstances, UpdateLoginProfile, ModifyDBInstance는 실제로 누가 시작했는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "로그의 비정상 필드(자리표시자 ID, 문자열 readOnly, 2019 세션 생성일, 불일치한 sessionIssuer)는 수집 오류인가 변조인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "192.0.2.83, 203.0.113.197, 198.51.100.152가 조직의 정상 출처인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::716298607075:user/noel.chen",
+      "credential_type": "IAM 사용자 장기 자격 증명(콘솔 로그인 및 CLI 사용). 일부 이벤트에는 임시 세션 키(ASIA...)가 함께 기록됨",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.76",
+        "user_agent": "aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 8,
+        "first_seen": "2025-09-26T12:15:18Z",
+        "last_seen": "2025-09-26T12:18:10Z"
+      },
+      {
+        "source_ip": "192.0.2.76",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+        "count": 10,
+        "first_seen": "2025-09-26T12:15:42Z",
+        "last_seen": "2025-09-26T12:18:24Z"
+      },
+      {
+        "source_ip": "192.0.2.76",
+        "user_agent": "console.amazonaws.com",
+        "count": 5,
+        "first_seen": "2025-09-26T12:15:36Z",
+        "last_seen": "2025-09-26T12:18:03Z"
+      },
+      {
+        "source_ip": "192.0.2.76",
+        "user_agent": "console.ec2.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-26T12:15:45Z",
+        "last_seen": "2025-09-26T12:15:45Z"
+      },
+      {
+        "source_ip": "192.0.2.76",
+        "user_agent": "cloudformation.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-26T12:15:39Z",
+        "last_seen": "2025-09-26T12:15:39Z"
+      },
+      {
+        "source_ip": "192.0.2.76",
+        "user_agent": "signin.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-26T12:16:19Z",
+        "last_seen": "2025-09-26T12:16:19Z"
+      },
+      {
+        "source_ip": "AWS Internal",
+        "user_agent": "AWS Internal",
+        "count": 4,
+        "first_seen": "2025-09-26T12:15:20Z",
+        "last_seen": "2025-09-26T12:18:34Z"
+      },
+      {
+        "source_ip": "192.0.2.83",
+        "user_agent": "aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-09-26T12:17:32Z",
+        "last_seen": "2025-09-26T12:17:32Z"
+      },
+      {
+        "source_ip": "203.0.113.197",
+        "user_agent": "aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-09-26T12:17:24Z",
+        "last_seen": "2025-09-26T12:17:24Z"
+      },
+      {
+        "source_ip": "198.51.100.152",
+        "user_agent": "console.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-26T12:17:40Z",
+        "last_seen": "2025-09-26T12:17:40Z"
+      },
+      {
+        "source_ip": "config.amazonaws.com",
+        "user_agent": "config.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-26T12:17:55Z",
+        "last_seen": "2025-09-26T12:17:55Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "0b696b77-83c4-4efa-92b2-0481f0a24979",
+        "9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1",
+        "1e396099-d737-4f56-b345-9b5f194e9df3",
+        "91f2c1b5-4b83-4a5e-89de-1fb86e1ccce2",
+        "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+        "6cf5724c-052e-4377-a5c2-9c0af560a172",
+        "a28c5b12-e9be-4eba-a487-32944199525a",
+        "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+        "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+        "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+        "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+        "b67cb743-bb85-4190-9e13-e5f28952a27a"
+      ],
+      "mutating_event_ids": [
+        "241ab556-7a14-40e8-b971-ad8884d2bda9",
+        "568bc49c-d218-453a-831d-446b9ca3fe5a",
+        "c76bb518-e020-467a-a55e-b01fa4fa4411",
+        "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+        "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+        "584ce2b2-aec2-427d-8599-9532ab424c04",
+        "3c1fc907-c97c-4679-9eb9-07da26bf2994",
+        "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+        "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+        "b6738993-5a6d-457d-ace3-76f569260751",
+        "54fe2ff0-f491-4bf6-9e34-829476341a49",
+        "0724a299-e915-4f7c-8528-4e5ebbaa5b85",
+        "f19b031b-00fe-4b77-90e3-141565233c54",
+        "9da8d90f-7beb-4a82-89bb-ce4625dac34c",
+        "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+        "3bc28230-95d6-49c0-b7e1-773a8838888c",
+        "53a2e715-463d-4019-8b4b-bf13a9660a32",
+        "f2ab5b63-afb0-43c2-81f3-b272a15af0cf",
+        "4365ed64-28da-4371-80a5-e1a3399aadb4",
+        "1948e697-7a53-4790-8312-2bc5607f26af",
+        "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca",
+        "08a9309b-8f16-4505-b0c6-3d03b499d05f"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "c76bb518-e020-467a-a55e-b01fa4fa4411",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=AWS Internal이고 DryRunOperation 결과다. 주체도 다른 계정(125743992820)의 역할 세션이라 noel.chen 행위로 보지 않았다."
+      },
+      {
+        "event_id": "9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=cloudformation.amazonaws.com인 읽기 호출이다. 다른 근거가 없어 행위자에게 돌리지 않았다."
+      },
+      {
+        "event_id": "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=cloudformation.amazonaws.com이고 주체 필드(ARN·sessionIssuer)가 서로 맞지 않는다. IP 192.0.2.76과 requestID가 noel.chen 이벤트와 같아 연관 가능성은 있으나 단독 귀속 근거로 쓰지 않았다."
+      },
+      {
+        "event_id": "6cf5724c-052e-4377-a5c2-9c0af560a172",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=eks.amazonaws.com인 역할 세션의 Describe 호출이다. 행위자와 연결할 근거가 없다."
+      },
+      {
+        "event_id": "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=config.amazonaws.com이고 sourceIPAddress가 서비스 이름이다. AWS Config 서비스 행위다."
+      },
+      {
+        "event_id": "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=cloudformation.amazonaws.com이다. 192.0.2.76과 Edge UA는 같지만 주체와 UA가 일치하지 않아 단독 귀속하지 않았다."
+      },
+      {
+        "event_id": "1e396099-d737-4f56-b345-9b5f194e9df3",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=signin.amazonaws.com이고 userAgent도 서비스 이름이다. 콘솔 로그인 연동 호출이라 서비스 행위로 분리했다."
+      },
+      {
+        "event_id": "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=signin.amazonaws.com이고 IP가 192.0.2.83으로 달라 단독 귀속하지 않았다. AccessDenied로 실패한 읽기 호출이다."
+      }
+    ],
+    "high_risk_rationale": "CloudTrail StopLogging 시도(3bc28230)는 단일 행위로도 방어 회피로서 고위험이다. 다만 실패했고, 판정은 UpdateLoginProfile·UpdateAssumeRolePolicy·RunInstances와의 조합에 근거한다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에서 CloudTrail 로깅 중단이 성공한 이벤트는 없다. StopLogging은 InvalidTrailNameException으로 실패했다.",
+        "scope": {
+          "event_sources": [
+            "cloudtrail.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-1"
+          ],
+          "time_from": "2025-09-26T12:15:18Z",
+          "time_to": "2025-09-26T12:18:34Z"
+        }
+      },
+      {
+        "text": "이 묶음에는 CreateAccessKey, AttachUserPolicy, PutUserPolicy, S3 객체 대량 다운로드가 없었다. GetObject는 동일 키에 3건뿐이다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com",
+            "s3.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-1"
+          ],
+          "time_from": "2025-09-26T12:15:18Z",
+          "time_to": "2025-09-26T12:18:34Z"
+        }
+      },
+      {
+        "text": "AMI launchPermission에 group 'all'(전체 공개)을 추가한 이벤트는 없었다. 확인된 값은 'not-all'뿐이다.",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-1"
+          ],
+          "time_from": "2025-09-26T12:15:18Z",
+          "time_to": "2025-09-26T12:18:34Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c3",
+      "c4",
+      "c5",
+      "c6",
+      "c10"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1078.004\",\"T1098\",\"T1562.008\",\"T1578.002\"],\"technique_basis\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]},{\"id\":\"T1098\",\"provenance\":\"memory\",\"claim_ids\":[\"c4\",\"c5\"]},{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\"]},{\"id\":\"T1578.002\",\"provenance\":\"memory\",\"claim_ids\":[\"c6\"]}],\"evidence_event_ids\":[\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"54fe2ff0-f491-4bf6-9e34-829476341a49\",\"241ab556-7a14-40e8-b971-ad8884d2bda9\",\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\",\"c9f8e914-5bbc-4bc7-b234-befd147fe481\",\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\"],\"narrative_steps\":[{\"order\":1,\"text\":\"noel.chen IAM 사용자가 192.0.2.76에서 aws-cli로 S3 GetObject를 호출했다(읽기). 이어 'AWS Internal' 출처로 기록된 RunInstances(t1.micro, 공개 IP 연결)가 성공했다.\",\"event_ids\":[\"0b696b77-83c4-4efa-92b2-0481f0a24979\",\"241ab556-7a14-40e8-b971-ad8884d2bda9\"],\"claim_ids\":[\"c1\",\"c6\"]},{\"order\":2,\"text\":\"콘솔 UA로 IAM UpdateAssumeRolePolicy가 호출됐다(requestParameters 비어 있어 대상 역할과 내용 확인 불가). 같은 시각대에 타 계정(125743992820) 세션의 DryRun RunInstances와 cloudformation 경유 DescribePolicy가 기록됐으며 서비스 이벤트로 분리했다.\",\"event_ids\":[\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"c76bb518-e020-467a-a55e-b01fa4fa4411\",\"9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1\"],\"claim_ids\":[\"c4\",\"c7\"]},{\"order\":3,\"text\":\"브라우저(Edge)로 RunInstances(t3a.micro, 공개 IP)를 호출하고, 0.0.0.0/0 → igw 라우트 생성(CreateRoute)은 Blocked로 실패했다. 이어 ConsoleLogin 성공, signin AssumeRole이 있었다.\",\"event_ids\":[\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\",\"c9f8e914-5bbc-4bc7-b234-befd147fe481\",\"584ce2b2-aec2-427d-8599-9532ab424c04\",\"3c1fc907-c97c-4679-9eb9-07da26bf2994\"],\"claim_ids\":[\"c6\"]},{\"order\":4,\"text\":\"signin 경유 GetBucketAcl, cloudformation invokedBy가 붙은 CreateUser(noel.ellis, 주체 필드가 불일치), Lambda 코드 변경, SSM CreateControlChannel, ModifyImageAttribute(launchPermission add)가 이어졌다.\",\"event_ids\":[\"1e396099-d737-4f56-b345-9b5f194e9df3\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"b6738993-5a6d-457d-ace3-76f569260751\",\"54fe2ff0-f491-4bf6-9e34-829476341a49\"],\"claim_ids\":[\"c5\",\"c8\"]},{\"order\":5,\"text\":\"AssumeRole 반복, GetSigninToken, ConsoleLogin 실패와 성공, Bedrock·Macie 열거가 이어졌다.\",\"event_ids\":[\"0724a299-e915-4f7c-8528-4e5ebbaa5b85\",\"91f2c1b5-4b83-4a5e-89de-1fb86e1ccce2\",\"f19b031b-00fe-4b77-90e3-141565233c54\",\"5b41cfb1-a91f-409f-b228-6412c6e804fd\",\"9da8d90f-7beb-4a82-89bb-ce4625dac34c\",\"a28c5b12-e9be-4eba-a487-32944199525a\"],\"claim_ids\":[\"c9\"]},{\"order\":6,\"text\":\"12:17:27에 다른 사용자 pdu의 UpdateLoginProfile(passwordResetRequired=true)이 호출됐다. 12:17:30에 CloudTrail StopLogging 시도가 InvalidTrailNameException으로 실패했다. 이후 GetRole은 AccessDenied였다.\",\"event_ids\":[\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"8a386f86-f64b-4c21-875e-9cc9c40154c1\"],\"claim_ids\":[\"c3\",\"c5\",\"c10\"]},{\"order\":7,\"text\":\"192.0.2.76 외 다른 IP(203.0.113.197, 198.51.100.152)에서 같은 사용자 이름이나 서비스 이름으로 Describe류가 호출됐다. 이어 ConsoleLogin 성공, VPCE GetObject 반복, RDS ModifyDBInstance(스토리지 변경), Lambda 설정 변경이 있었다. 마지막으로 AKIA 키가 응답에 담긴 AssumeRole과, publiclyAccessible=true인 RDS 응답이 기록됐다.\",\"event_ids\":[\"6cf5724c-052e-4377-a5c2-9c0af560a172\",\"8334f9d0-8fe4-4a8d-89d7-6622c1abd782\",\"53a2e715-463d-4019-8b4b-bf13a9660a32\",\"2b625ace-ea7e-44ce-ae2c-0bf593dec76a\",\"f2ab5b63-afb0-43c2-81f3-b272a15af0cf\",\"4365ed64-28da-4371-80a5-e1a3399aadb4\",\"b67cb743-bb85-4190-9e13-e5f28952a27a\",\"1948e697-7a53-4790-8312-2bc5607f26af\",\"08a9309b-8f16-4505-b0c6-3d03b499d05f\"],\"claim_ids\":[\"c2\",\"c11\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주요 주체는 IAM 사용자 noel.chen이고 대부분의 호출이 192.0.2.76에서 나왔다.\",\"fields\":[{\"event_id\":\"0b696b77-83c4-4efa-92b2-0481f0a24979\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::716298607075:user/noel.chen\"},{\"event_id\":\"0b696b77-83c4-4efa-92b2-0481f0a24979\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.76\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"3분 동안 aws-cli, 콘솔, Edge 브라우저 UA가 섞여 쓰였고 192.0.2.83, 203.0.113.197, 198.51.100.152 등 다른 IP도 등장했다. 같은 사용자의 로그인 성공과 실패가 번갈아 나타났다.\",\"fields\":[{\"event_id\":\"f19b031b-00fe-4b77-90e3-141565233c54\",\"path\":\"responseElements.ConsoleLogin\",\"value\":\"Failure\"},{\"event_id\":\"53a2e715-463d-4019-8b4b-bf13a9660a32\",\"path\":\"responseElements.ConsoleLogin\",\"value\":\"Success\"},{\"event_id\":\"8334f9d0-8fe4-4a8d-89d7-6622c1abd782\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.152\"},{\"event_id\":\"8a386f86-f64b-4c21-875e-9cc9c40154c1\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.83\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"noel.chen이 CloudTrail 트레일 gvblosy-sehak에 StopLogging을 시도했으나 InvalidTrailNameException으로 실패했다. 실패해도 로그 중단 시도로 분석에 포함한다.\",\"fields\":[{\"event_id\":\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"path\":\"eventName\",\"value\":\"StopLogging\"},{\"event_id\":\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"path\":\"errorCode\",\"value\":\"InvalidTrailNameException\"},{\"event_id\":\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"path\":\"requestParameters.name\",\"value\":\"arn:aws:cloudtrail:ap-southeast-1:716298607075:trail/gvblosy-sehak\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"신뢰 정책을 바꾸는 UpdateAssumeRolePolicy가 noel.chen 이름으로 호출됐다. requestParameters가 비어 있어 대상 역할과 정책 내용은 알 수 없다.\",\"fields\":[{\"event_id\":\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"path\":\"eventName\",\"value\":\"UpdateAssumeRolePolicy\"},{\"event_id\":\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"path\":\"requestParameters\",\"value\":\"{}\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"다른 사용자 pdu에 대한 UpdateLoginProfile(passwordResetRequired=true)와 신규 IAM 사용자 noel.ellis 생성이 기록됐다. 둘 다 계정 접근 변경이다. CreateUser는 invokedBy=cloudformation이고 주체 필드가 서로 맞지 않는다.\",\"fields\":[{\"event_id\":\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"path\":\"requestParameters.userName\",\"value\":\"pdu\"},{\"event_id\":\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"path\":\"sourceIPAddress\",\"value\":\"AWS Internal\"},{\"event_id\":\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"path\":\"requestParameters.userName\",\"value\":\"noel.ellis\"},{\"event_id\":\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"path\":\"userIdentity.invokedBy\",\"value\":\"cloudformation.amazonaws.com\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"RunInstances가 성공 2건 있었고 둘 다 공개 IP를 붙였다. 0.0.0.0/0 → IGW CreateRoute는 Blocked로 실패했다. 인스턴스 생성과 외부 경로 시도가 한 흐름이다.\",\"fields\":[{\"event_id\":\"241ab556-7a14-40e8-b971-ad8884d2bda9\",\"path\":\"requestParameters.networkInterfaceSet.items[0].associatePublicIpAddress\",\"value\":\"true\"},{\"event_id\":\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\",\"path\":\"requestParameters.networkInterfaceSet.items[0].associatePublicIpAddress\",\"value\":\"true\"},{\"event_id\":\"c9f8e914-5bbc-4bc7-b234-befd147fe481\",\"path\":\"errorCode\",\"value\":\"Blocked\"},{\"event_id\":\"c9f8e914-5bbc-4bc7-b234-befd147fe481\",\"path\":\"requestParameters.destinationCidrBlock\",\"value\":\"0.0.0.0/0\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"observed\",\"text\":\"invokedBy가 있거나 서비스 주체인 이벤트는 서비스 행위로 분류했다. 다른 근거 없이 noel.chen에게 돌리지 않았다.\",\"fields\":[{\"event_id\":\"c76bb518-e020-467a-a55e-b01fa4fa4411\",\"path\":\"userIdentity.invokedBy\",\"value\":\"AWS Internal\"},{\"event_id\":\"9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1\",\"path\":\"userIdentity.invokedBy\",\"value\":\"cloudformation.amazonaws.com\"},{\"event_id\":\"d608f76d-fe90-42c6-9f58-0d3d9e58d284\",\"path\":\"userIdentity.invokedBy\",\"value\":\"config.amazonaws.com\"},{\"event_id\":\"6cf5724c-052e-4377-a5c2-9c0af560a172\",\"path\":\"userIdentity.invokedBy\",\"value\":\"eks.amazonaws.com\"}],\"derived_from\":[]},{\"id\":\"c8\",\"basis\":\"observed\",\"text\":\"Lambda 코드 변경(UpdateFunctionCode), SSM CreateControlChannel, AMI launchPermission 추가가 연속 기록됐다. 이미지 권한은 group 'not-all'이라 전체 공개로 보이지 않는다.\",\"fields\":[{\"event_id\":\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"path\":\"eventName\",\"value\":\"UpdateFunctionCode20150331v2\"},{\"event_id\":\"b6738993-5a6d-457d-ace3-76f569260751\",\"path\":\"eventName\",\"value\":\"CreateControlChannel\"},{\"event_id\":\"54fe2ff0-f491-4bf6-9e34-829476341a49\",\"path\":\"requestParameters.launchPermission.add.items[0].group\",\"value\":\"not-all\"}],\"derived_from\":[]},{\"id\":\"c9\",\"basis\":\"observed\",\"text\":\"Bedrock 가드레일, Macie 멤버, RDS 스냅샷, IAM 역할 등 여러 서비스를 열거하는 읽기 호출이 있었다. GetRole은 AccessDenied로 거부됐다.\",\"fields\":[{\"event_id\":\"5b41cfb1-a91f-409f-b228-6412c6e804fd\",\"path\":\"eventName\",\"value\":\"ListGuardrails\"},{\"event_id\":\"a28c5b12-e9be-4eba-a487-32944199525a\",\"path\":\"eventName\",\"value\":\"ListMembers\"},{\"event_id\":\"8a386f86-f64b-4c21-875e-9cc9c40154c1\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"}],\"derived_from\":[]},{\"id\":\"c10\",\"basis\":\"inferred\",\"text\":\"짧은 시간에 로그 중단 시도(c3), 계정 접근 변경(c4, c5), 인스턴스 생성(c6)이 함께 나타난다. 개별 호출은 정상 운영에도 가능하다. 그러나 여러 IP·UA가 섞인 세션에서 이 조합은 권한 탈취 후 지속성 확보와 방어 회피 패턴에 부합한다. 따라서 suspicious로 판정한다.\",\"fields\":[{\"event_id\":\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"path\":\"eventName\",\"value\":\"StopLogging\"},{\"event_id\":\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"path\":\"eventName\",\"value\":\"UpdateLoginProfile\"},{\"event_id\":\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"path\":\"eventName\",\"value\":\"UpdateAssumeRolePolicy\"}],\"derived_from\":[\"c3\",\"c4\",\"c5\",\"c6\"]},{\"id\":\"c11\",\"basis\":\"observed\",\"text\":\"로그 품질에 이상이 있다. 일부 이벤트의 readOnly가 문자열 'True'이고, 세션 생성일이 2019-01-01이다. 자리표시자 ID(sg-000..., ami-1111)가 있고, DescribeTrail·AssumeRole의 readOnly 값이 동작과 맞지 않는다. 일부 응답에는 AKIA 키와 2024년 만료 시각이 들어 있다. 이 때문에 개별 필드 해석의 신뢰도는 낮다.\",\"fields\":[{\"event_id\":\"1948e697-7a53-4790-8312-2bc5607f26af\",\"path\":\"readOnly\",\"value\":\"True\"},{\"event_id\":\"1948e697-7a53-4790-8312-2bc5607f26af\",\"path\":\"responseElements.credentials.expiration\",\"value\":\"Dec 12, 2024, 4:19:32 PM\"},{\"event_id\":\"1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"54fe2ff0-f491-4bf6-9e34-829476341a49\",\"path\":\"requestParameters.imageId\",\"value\":\"ami-1111\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"noel.chen 자격 증명을 얻은 공격자가 콘솔·CLI로 로그 중단을 시도했다. 이어 사용자 생성, 로그인 프로파일 변경, 신뢰 정책 변경으로 지속성을 확보하고 인스턴스를 만들며 환경을 열거했다.\",\"supporting_ids\":[\"c2\",\"c3\",\"c4\",\"c5\",\"c6\",\"c9\",\"c10\"],\"refuting_ids\":[\"c8\",\"c11\"],\"refuting_note\":\"StopLogging은 실패했고 CreateRoute도 Blocked로 막혔다. AMI 권한은 'not-all'이라 공개 노출이 확인되지 않는다. 대규모 유출이나 AccessKey 생성은 이 범위에서 찾았으나 없음. 로그 필드 이상(c11)은 가상 또는 가공 데이터 가능성을 열어 둔다.\"},{\"kind\":\"benign\",\"text\":\"noel.chen이 인가된 관리자 또는 테스트 작업으로 인프라 변경, 계정 정리, 감사 확인을 수행했다.\",\"supporting_ids\":[\"c7\",\"c9\"],\"refuting_ids\":[\"c3\",\"c5\",\"c10\"],\"refuting_note\":\"정상 작업임을 보여 주는 이벤트(변경 티켓, 승인된 IP, 일관된 UA)는 이 케이스에서 찾았으나 없음. 오히려 StopLogging 시도와 다른 사용자의 로그인 프로파일 변경이 정상 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"noel.chen과 192.0.2.76이 이 변경 작업(사용자 생성, 신뢰 정책 변경, 인스턴스 생성)을 수행할 권한과 승인(변경 티켓)이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"UpdateAssumeRolePolicy 대상 역할과 변경된 정책 내용(외부 계정 신뢰 추가 여부)은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"트레일 gvblosy-sehak은 실제로 존재했는가? 다른 트레일이 중단되지는 않았는가?\",\"would_change_verdict\":false},{\"question\":\"'AWS Internal'로 기록된 RunInstances, UpdateLoginProfile, ModifyDBInstance는 실제로 누가 시작했는가?\",\"would_change_verdict\":true},{\"question\":\"로그의 비정상 필드(자리표시자 ID, 문자열 readOnly, 2019 세션 생성일, 불일치한 sessionIssuer)는 수집 오류인가 변조인가?\",\"would_change_verdict\":true},{\"question\":\"192.0.2.83, 203.0.113.197, 198.51.100.152가 조직의 정상 출처인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::716298607075:user/noel.chen\",\"credential_type\":\"IAM 사용자 장기 자격 증명(콘솔 로그인 및 CLI 사용). 일부 이벤트에는 임시 세션 키(ASIA...)가 함께 기록됨\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.76\",\"user_agent\":\"aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":8,\"first_seen\":\"2025-09-26T12:15:18Z\",\"last_seen\":\"2025-09-26T12:18:10Z\"},{\"source_ip\":\"192.0.2.76\",\"user_agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0\",\"count\":10,\"first_seen\":\"2025-09-26T12:15:42Z\",\"last_seen\":\"2025-09-26T12:18:24Z\"},{\"source_ip\":\"192.0.2.76\",\"user_agent\":\"console.amazonaws.com\",\"count\":5,\"first_seen\":\"2025-09-26T12:15:36Z\",\"last_seen\":\"2025-09-26T12:18:03Z\"},{\"source_ip\":\"192.0.2.76\",\"user_agent\":\"console.ec2.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-26T12:15:45Z\",\"last_seen\":\"2025-09-26T12:15:45Z\"},{\"source_ip\":\"192.0.2.76\",\"user_agent\":\"cloudformation.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-26T12:15:39Z\",\"last_seen\":\"2025-09-26T12:15:39Z\"},{\"source_ip\":\"192.0.2.76\",\"user_agent\":\"signin.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-26T12:16:19Z\",\"last_seen\":\"2025-09-26T12:16:19Z\"},{\"source_ip\":\"AWS Internal\",\"user_agent\":\"AWS Internal\",\"count\":4,\"first_seen\":\"2025-09-26T12:15:20Z\",\"last_seen\":\"2025-09-26T12:18:34Z\"},{\"source_ip\":\"192.0.2.83\",\"user_agent\":\"aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":1,\"first_seen\":\"2025-09-26T12:17:32Z\",\"last_seen\":\"2025-09-26T12:17:32Z\"},{\"source_ip\":\"203.0.113.197\",\"user_agent\":\"aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":1,\"first_seen\":\"2025-09-26T12:17:24Z\",\"last_seen\":\"2025-09-26T12:17:24Z\"},{\"source_ip\":\"198.51.100.152\",\"user_agent\":\"console.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-26T12:17:40Z\",\"last_seen\":\"2025-09-26T12:17:40Z\"},{\"source_ip\":\"config.amazonaws.com\",\"user_agent\":\"config.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-26T12:17:55Z\",\"last_seen\":\"2025-09-26T12:17:55Z\"}],\"call_split\":{\"read_only_event_ids\":[\"0b696b77-83c4-4efa-92b2-0481f0a24979\",\"9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1\",\"1e396099-d737-4f56-b345-9b5f194e9df3\",\"91f2c1b5-4b83-4a5e-89de-1fb86e1ccce2\",\"5b41cfb1-a91f-409f-b228-6412c6e804fd\",\"6cf5724c-052e-4377-a5c2-9c0af560a172\",\"a28c5b12-e9be-4eba-a487-32944199525a\",\"8a386f86-f64b-4c21-875e-9cc9c40154c1\",\"8334f9d0-8fe4-4a8d-89d7-6622c1abd782\",\"2b625ace-ea7e-44ce-ae2c-0bf593dec76a\",\"d608f76d-fe90-42c6-9f58-0d3d9e58d284\",\"b67cb743-bb85-4190-9e13-e5f28952a27a\"],\"mutating_event_ids\":[\"241ab556-7a14-40e8-b971-ad8884d2bda9\",\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"c76bb518-e020-467a-a55e-b01fa4fa4411\",\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\",\"c9f8e914-5bbc-4bc7-b234-befd147fe481\",\"584ce2b2-aec2-427d-8599-9532ab424c04\",\"3c1fc907-c97c-4679-9eb9-07da26bf2994\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"b6738993-5a6d-457d-ace3-76f569260751\",\"54fe2ff0-f491-4bf6-9e34-829476341a49\",\"0724a299-e915-4f7c-8528-4e5ebbaa5b85\",\"f19b031b-00fe-4b77-90e3-141565233c54\",\"9da8d90f-7beb-4a82-89bb-ce4625dac34c\",\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"53a2e715-463d-4019-8b4b-bf13a9660a32\",\"f2ab5b63-afb0-43c2-81f3-b272a15af0cf\",\"4365ed64-28da-4371-80a5-e1a3399aadb4\",\"1948e697-7a53-4790-8312-2bc5607f26af\",\"1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca\",\"08a9309b-8f16-4505-b0c6-3d03b499d05f\"]},\"service_events\":[{\"event_id\":\"c76bb518-e020-467a-a55e-b01fa4fa4411\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=AWS Internal이고 DryRunOperation 결과다. 주체도 다른 계정(125743992820)의 역할 세션이라 noel.chen 행위로 보지 않았다.\"},{\"event_id\":\"9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=cloudformation.amazonaws.com인 읽기 호출이다. 다른 근거가 없어 행위자에게 돌리지 않았다.\"},{\"event_id\":\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=cloudformation.amazonaws.com이고 주체 필드(ARN·sessionIssuer)가 서로 맞지 않는다. IP 192.0.2.76과 requestID가 noel.chen 이벤트와 같아 연관 가능성은 있으나 단독 귀속 근거로 쓰지 않았다.\"},{\"event_id\":\"6cf5724c-052e-4377-a5c2-9c0af560a172\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=eks.amazonaws.com인 역할 세션의 Describe 호출이다. 행위자와 연결할 근거가 없다.\"},{\"event_id\":\"d608f76d-fe90-42c6-9f58-0d3d9e58d284\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=config.amazonaws.com이고 sourceIPAddress가 서비스 이름이다. AWS Config 서비스 행위다.\"},{\"event_id\":\"1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=cloudformation.amazonaws.com이다. 192.0.2.76과 Edge UA는 같지만 주체와 UA가 일치하지 않아 단독 귀속하지 않았다.\"},{\"event_id\":\"1e396099-d737-4f56-b345-9b5f194e9df3\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=signin.amazonaws.com이고 userAgent도 서비스 이름이다. 콘솔 로그인 연동 호출이라 서비스 행위로 분리했다.\"},{\"event_id\":\"8a386f86-f64b-4c21-875e-9cc9c40154c1\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=signin.amazonaws.com이고 IP가 192.0.2.83으로 달라 단독 귀속하지 않았다. AccessDenied로 실패한 읽기 호출이다.\"}],\"high_risk_rationale\":\"CloudTrail StopLogging 시도(3bc28230)는 단일 행위로도 방어 회피로서 고위험이다. 다만 실패했고, 판정은 UpdateLoginProfile·UpdateAssumeRolePolicy·RunInstances와의 조합에 근거한다.\",\"negative_statements\":[{\"text\":\"이 묶음에서 CloudTrail 로깅 중단이 성공한 이벤트는 없다. StopLogging은 InvalidTrailNameException으로 실패했다.\",\"scope\":{\"event_sources\":[\"cloudtrail.amazonaws.com\"],\"regions\":[\"ap-southeast-1\"],\"time_from\":\"2025-09-26T12:15:18Z\",\"time_to\":\"2025-09-26T12:18:34Z\"}},{\"text\":\"이 묶음에는 CreateAccessKey, AttachUserPolicy, PutUserPolicy, S3 객체 대량 다운로드가 없었다. GetObject는 동일 키에 3건뿐이다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\",\"s3.amazonaws.com\"],\"regions\":[\"ap-southeast-1\"],\"time_from\":\"2025-09-26T12:15:18Z\",\"time_to\":\"2025-09-26T12:18:34Z\"}},{\"text\":\"AMI launchPermission에 group 'all'(전체 공개)을 추가한 이벤트는 없었다. 확인된 값은 'not-all'뿐이다.\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\"],\"regions\":[\"ap-southeast-1\"],\"time_from\":\"2025-09-26T12:15:18Z\",\"time_to\":\"2025-09-26T12:18:34Z\"}}],\"verdict_basis_claim_ids\":[\"c3\",\"c4\",\"c5\",\"c6\",\"c10\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "f71a553b456e966866a0aa782e6eae8bb483e68d03c098af6f62893c19d52437",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "836c18e957416f581ca3bde22c4b6a0bc0e26d4bb225ba5b08afcfbc26ce8d6d",
+    "started_at": "2026-11-07T13:41:51.152+00:00",
+    "ended_at": "2026-11-07T13:43:35.454+00:00",
+    "duration_ms": 100045,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 15952,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 35313
+    },
+    "total_cost_usd": 0.1630553,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1078.004",
+        "T1098",
+        "T1562.008",
+        "T1578.002"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "T1098",
+          "provenance": "memory",
+          "claim_ids": [
+            "c4",
+            "c5"
+          ]
+        },
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "id": "T1578.002",
+          "provenance": "memory",
+          "claim_ids": [
+            "c6"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "3bc28230-95d6-49c0-b7e1-773a8838888c",
+        "568bc49c-d218-453a-831d-446b9ca3fe5a",
+        "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+        "54fe2ff0-f491-4bf6-9e34-829476341a49",
+        "241ab556-7a14-40e8-b971-ad8884d2bda9",
+        "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+        "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+        "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+        "287cb79e-a5f1-4c99-af9b-7625b20fdaf6"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "noel.chen IAM 사용자가 192.0.2.76에서 aws-cli로 S3 GetObject를 호출했다(읽기). 이어 'AWS Internal' 출처로 기록된 RunInstances(t1.micro, 공개 IP 연결)가 성공했다.",
+          "event_ids": [
+            "0b696b77-83c4-4efa-92b2-0481f0a24979",
+            "241ab556-7a14-40e8-b971-ad8884d2bda9"
+          ],
+          "claim_ids": [
+            "c1",
+            "c6"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "콘솔 UA로 IAM UpdateAssumeRolePolicy가 호출됐다(requestParameters 비어 있어 대상 역할과 내용 확인 불가). 같은 시각대에 타 계정(125743992820) 세션의 DryRun RunInstances와 cloudformation 경유 DescribePolicy가 기록됐으며 서비스 이벤트로 분리했다.",
+          "event_ids": [
+            "568bc49c-d218-453a-831d-446b9ca3fe5a",
+            "c76bb518-e020-467a-a55e-b01fa4fa4411",
+            "9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1"
+          ],
+          "claim_ids": [
+            "c4",
+            "c7"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "브라우저(Edge)로 RunInstances(t3a.micro, 공개 IP)를 호출하고, 0.0.0.0/0 → igw 라우트 생성(CreateRoute)은 Blocked로 실패했다. 이어 ConsoleLogin 성공, signin AssumeRole이 있었다.",
+          "event_ids": [
+            "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+            "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+            "584ce2b2-aec2-427d-8599-9532ab424c04",
+            "3c1fc907-c97c-4679-9eb9-07da26bf2994"
+          ],
+          "claim_ids": [
+            "c6"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "signin 경유 GetBucketAcl, cloudformation invokedBy가 붙은 CreateUser(noel.ellis, 주체 필드가 불일치), Lambda 코드 변경, SSM CreateControlChannel, ModifyImageAttribute(launchPermission add)가 이어졌다.",
+          "event_ids": [
+            "1e396099-d737-4f56-b345-9b5f194e9df3",
+            "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+            "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+            "b6738993-5a6d-457d-ace3-76f569260751",
+            "54fe2ff0-f491-4bf6-9e34-829476341a49"
+          ],
+          "claim_ids": [
+            "c5",
+            "c8"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "AssumeRole 반복, GetSigninToken, ConsoleLogin 실패와 성공, Bedrock·Macie 열거가 이어졌다.",
+          "event_ids": [
+            "0724a299-e915-4f7c-8528-4e5ebbaa5b85",
+            "91f2c1b5-4b83-4a5e-89de-1fb86e1ccce2",
+            "f19b031b-00fe-4b77-90e3-141565233c54",
+            "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+            "9da8d90f-7beb-4a82-89bb-ce4625dac34c",
+            "a28c5b12-e9be-4eba-a487-32944199525a"
+          ],
+          "claim_ids": [
+            "c9"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "12:17:27에 다른 사용자 pdu의 UpdateLoginProfile(passwordResetRequired=true)이 호출됐다. 12:17:30에 CloudTrail StopLogging 시도가 InvalidTrailNameException으로 실패했다. 이후 GetRole은 AccessDenied였다.",
+          "event_ids": [
+            "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+            "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "8a386f86-f64b-4c21-875e-9cc9c40154c1"
+          ],
+          "claim_ids": [
+            "c3",
+            "c5",
+            "c10"
+          ]
+        },
+        {
+          "order": 7,
+          "text": "192.0.2.76 외 다른 IP(203.0.113.197, 198.51.100.152)에서 같은 사용자 이름이나 서비스 이름으로 Describe류가 호출됐다. 이어 ConsoleLogin 성공, VPCE GetObject 반복, RDS ModifyDBInstance(스토리지 변경), Lambda 설정 변경이 있었다. 마지막으로 AKIA 키가 응답에 담긴 AssumeRole과, publiclyAccessible=true인 RDS 응답이 기록됐다.",
+          "event_ids": [
+            "6cf5724c-052e-4377-a5c2-9c0af560a172",
+            "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+            "53a2e715-463d-4019-8b4b-bf13a9660a32",
+            "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+            "f2ab5b63-afb0-43c2-81f3-b272a15af0cf",
+            "4365ed64-28da-4371-80a5-e1a3399aadb4",
+            "b67cb743-bb85-4190-9e13-e5f28952a27a",
+            "1948e697-7a53-4790-8312-2bc5607f26af",
+            "08a9309b-8f16-4505-b0c6-3d03b499d05f"
+          ],
+          "claim_ids": [
+            "c2",
+            "c11"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주요 주체는 IAM 사용자 noel.chen이고 대부분의 호출이 192.0.2.76에서 나왔다.",
+          "fields": [
+            {
+              "event_id": "0b696b77-83c4-4efa-92b2-0481f0a24979",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::716298607075:user/noel.chen"
+            },
+            {
+              "event_id": "0b696b77-83c4-4efa-92b2-0481f0a24979",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.76"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "3분 동안 aws-cli, 콘솔, Edge 브라우저 UA가 섞여 쓰였고 192.0.2.83, 203.0.113.197, 198.51.100.152 등 다른 IP도 등장했다. 같은 사용자의 로그인 성공과 실패가 번갈아 나타났다.",
+          "fields": [
+            {
+              "event_id": "f19b031b-00fe-4b77-90e3-141565233c54",
+              "path": "responseElements.ConsoleLogin",
+              "value": "Failure"
+            },
+            {
+              "event_id": "53a2e715-463d-4019-8b4b-bf13a9660a32",
+              "path": "responseElements.ConsoleLogin",
+              "value": "Success"
+            },
+            {
+              "event_id": "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.152"
+            },
+            {
+              "event_id": "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.83"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "noel.chen이 CloudTrail 트레일 gvblosy-sehak에 StopLogging을 시도했으나 InvalidTrailNameException으로 실패했다. 실패해도 로그 중단 시도로 분석에 포함한다.",
+          "fields": [
+            {
+              "event_id": "3bc28230-95d6-49c0-b7e1-773a8838888c",
+              "path": "eventName",
+              "value": "StopLogging"
+            },
+            {
+              "event_id": "3bc28230-95d6-49c0-b7e1-773a8838888c",
+              "path": "errorCode",
+              "value": "InvalidTrailNameException"
+            },
+            {
+              "event_id": "3bc28230-95d6-49c0-b7e1-773a8838888c",
+              "path": "requestParameters.name",
+              "value": "arn:aws:cloudtrail:ap-southeast-1:716298607075:trail/gvblosy-sehak"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "신뢰 정책을 바꾸는 UpdateAssumeRolePolicy가 noel.chen 이름으로 호출됐다. requestParameters가 비어 있어 대상 역할과 정책 내용은 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "568bc49c-d218-453a-831d-446b9ca3fe5a",
+              "path": "eventName",
+              "value": "UpdateAssumeRolePolicy"
+            },
+            {
+              "event_id": "568bc49c-d218-453a-831d-446b9ca3fe5a",
+              "path": "requestParameters",
+              "value": "{}"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "다른 사용자 pdu에 대한 UpdateLoginProfile(passwordResetRequired=true)와 신규 IAM 사용자 noel.ellis 생성이 기록됐다. 둘 다 계정 접근 변경이다. CreateUser는 invokedBy=cloudformation이고 주체 필드가 서로 맞지 않는다.",
+          "fields": [
+            {
+              "event_id": "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+              "path": "requestParameters.userName",
+              "value": "pdu"
+            },
+            {
+              "event_id": "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+              "path": "sourceIPAddress",
+              "value": "AWS Internal"
+            },
+            {
+              "event_id": "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+              "path": "requestParameters.userName",
+              "value": "noel.ellis"
+            },
+            {
+              "event_id": "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+              "path": "userIdentity.invokedBy",
+              "value": "cloudformation.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "RunInstances가 성공 2건 있었고 둘 다 공개 IP를 붙였다. 0.0.0.0/0 → IGW CreateRoute는 Blocked로 실패했다. 인스턴스 생성과 외부 경로 시도가 한 흐름이다.",
+          "fields": [
+            {
+              "event_id": "241ab556-7a14-40e8-b971-ad8884d2bda9",
+              "path": "requestParameters.networkInterfaceSet.items[0].associatePublicIpAddress",
+              "value": "true"
+            },
+            {
+              "event_id": "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+              "path": "requestParameters.networkInterfaceSet.items[0].associatePublicIpAddress",
+              "value": "true"
+            },
+            {
+              "event_id": "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+              "path": "errorCode",
+              "value": "Blocked"
+            },
+            {
+              "event_id": "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+              "path": "requestParameters.destinationCidrBlock",
+              "value": "0.0.0.0/0"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "observed",
+          "text": "invokedBy가 있거나 서비스 주체인 이벤트는 서비스 행위로 분류했다. 다른 근거 없이 noel.chen에게 돌리지 않았다.",
+          "fields": [
+            {
+              "event_id": "c76bb518-e020-467a-a55e-b01fa4fa4411",
+              "path": "userIdentity.invokedBy",
+              "value": "AWS Internal"
+            },
+            {
+              "event_id": "9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1",
+              "path": "userIdentity.invokedBy",
+              "value": "cloudformation.amazonaws.com"
+            },
+            {
+              "event_id": "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+              "path": "userIdentity.invokedBy",
+              "value": "config.amazonaws.com"
+            },
+            {
+              "event_id": "6cf5724c-052e-4377-a5c2-9c0af560a172",
+              "path": "userIdentity.invokedBy",
+              "value": "eks.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c8",
+          "basis": "observed",
+          "text": "Lambda 코드 변경(UpdateFunctionCode), SSM CreateControlChannel, AMI launchPermission 추가가 연속 기록됐다. 이미지 권한은 group 'not-all'이라 전체 공개로 보이지 않는다.",
+          "fields": [
+            {
+              "event_id": "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+              "path": "eventName",
+              "value": "UpdateFunctionCode20150331v2"
+            },
+            {
+              "event_id": "b6738993-5a6d-457d-ace3-76f569260751",
+              "path": "eventName",
+              "value": "CreateControlChannel"
+            },
+            {
+              "event_id": "54fe2ff0-f491-4bf6-9e34-829476341a49",
+              "path": "requestParameters.launchPermission.add.items[0].group",
+              "value": "not-all"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c9",
+          "basis": "observed",
+          "text": "Bedrock 가드레일, Macie 멤버, RDS 스냅샷, IAM 역할 등 여러 서비스를 열거하는 읽기 호출이 있었다. GetRole은 AccessDenied로 거부됐다.",
+          "fields": [
+            {
+              "event_id": "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+              "path": "eventName",
+              "value": "ListGuardrails"
+            },
+            {
+              "event_id": "a28c5b12-e9be-4eba-a487-32944199525a",
+              "path": "eventName",
+              "value": "ListMembers"
+            },
+            {
+              "event_id": "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c10",
+          "basis": "inferred",
+          "text": "짧은 시간에 로그 중단 시도(c3), 계정 접근 변경(c4, c5), 인스턴스 생성(c6)이 함께 나타난다. 개별 호출은 정상 운영에도 가능하다. 그러나 여러 IP·UA가 섞인 세션에서 이 조합은 권한 탈취 후 지속성 확보와 방어 회피 패턴에 부합한다. 따라서 suspicious로 판정한다.",
+          "fields": [
+            {
+              "event_id": "3bc28230-95d6-49c0-b7e1-773a8838888c",
+              "path": "eventName",
+              "value": "StopLogging"
+            },
+            {
+              "event_id": "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+              "path": "eventName",
+              "value": "UpdateLoginProfile"
+            },
+            {
+              "event_id": "568bc49c-d218-453a-831d-446b9ca3fe5a",
+              "path": "eventName",
+              "value": "UpdateAssumeRolePolicy"
+            }
+          ],
+          "derived_from": [
+            "c3",
+            "c4",
+            "c5",
+            "c6"
+          ]
+        },
+        {
+          "id": "c11",
+          "basis": "observed",
+          "text": "로그 품질에 이상이 있다. 일부 이벤트의 readOnly가 문자열 'True'이고, 세션 생성일이 2019-01-01이다. 자리표시자 ID(sg-000..., ami-1111)가 있고, DescribeTrail·AssumeRole의 readOnly 값이 동작과 맞지 않는다. 일부 응답에는 AKIA 키와 2024년 만료 시각이 들어 있다. 이 때문에 개별 필드 해석의 신뢰도는 낮다.",
+          "fields": [
+            {
+              "event_id": "1948e697-7a53-4790-8312-2bc5607f26af",
+              "path": "readOnly",
+              "value": "True"
+            },
+            {
+              "event_id": "1948e697-7a53-4790-8312-2bc5607f26af",
+              "path": "responseElements.credentials.expiration",
+              "value": "Dec 12, 2024, 4:19:32 PM"
+            },
+            {
+              "event_id": "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "54fe2ff0-f491-4bf6-9e34-829476341a49",
+              "path": "requestParameters.imageId",
+              "value": "ami-1111"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "noel.chen 자격 증명을 얻은 공격자가 콘솔·CLI로 로그 중단을 시도했다. 이어 사용자 생성, 로그인 프로파일 변경, 신뢰 정책 변경으로 지속성을 확보하고 인스턴스를 만들며 환경을 열거했다.",
+          "supporting_ids": [
+            "c2",
+            "c3",
+            "c4",
+            "c5",
+            "c6",
+            "c9",
+            "c10"
+          ],
+          "refuting_ids": [
+            "c8",
+            "c11"
+          ],
+          "refuting_note": "StopLogging은 실패했고 CreateRoute도 Blocked로 막혔다. AMI 권한은 'not-all'이라 공개 노출이 확인되지 않는다. 대규모 유출이나 AccessKey 생성은 이 범위에서 찾았으나 없음. 로그 필드 이상(c11)은 가상 또는 가공 데이터 가능성을 열어 둔다."
+        },
+        {
+          "kind": "benign",
+          "text": "noel.chen이 인가된 관리자 또는 테스트 작업으로 인프라 변경, 계정 정리, 감사 확인을 수행했다.",
+          "supporting_ids": [
+            "c7",
+            "c9"
+          ],
+          "refuting_ids": [
+            "c3",
+            "c5",
+            "c10"
+          ],
+          "refuting_note": "정상 작업임을 보여 주는 이벤트(변경 티켓, 승인된 IP, 일관된 UA)는 이 케이스에서 찾았으나 없음. 오히려 StopLogging 시도와 다른 사용자의 로그인 프로파일 변경이 정상 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "noel.chen과 192.0.2.76이 이 변경 작업(사용자 생성, 신뢰 정책 변경, 인스턴스 생성)을 수행할 권한과 승인(변경 티켓)이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "UpdateAssumeRolePolicy 대상 역할과 변경된 정책 내용(외부 계정 신뢰 추가 여부)은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "트레일 gvblosy-sehak은 실제로 존재했는가? 다른 트레일이 중단되지는 않았는가?",
+          "would_change_verdict": false
+        },
+        {
+          "question": "'AWS Internal'로 기록된 RunInstances, UpdateLoginProfile, ModifyDBInstance는 실제로 누가 시작했는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "로그의 비정상 필드(자리표시자 ID, 문자열 readOnly, 2019 세션 생성일, 불일치한 sessionIssuer)는 수집 오류인가 변조인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "192.0.2.83, 203.0.113.197, 198.51.100.152가 조직의 정상 출처인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::716298607075:user/noel.chen",
+        "credential_type": "IAM 사용자 장기 자격 증명(콘솔 로그인 및 CLI 사용). 일부 이벤트에는 임시 세션 키(ASIA...)가 함께 기록됨",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.76",
+          "user_agent": "aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 8,
+          "first_seen": "2025-09-26T12:15:18Z",
+          "last_seen": "2025-09-26T12:18:10Z"
+        },
+        {
+          "source_ip": "192.0.2.76",
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+          "count": 10,
+          "first_seen": "2025-09-26T12:15:42Z",
+          "last_seen": "2025-09-26T12:18:24Z"
+        },
+        {
+          "source_ip": "192.0.2.76",
+          "user_agent": "console.amazonaws.com",
+          "count": 5,
+          "first_seen": "2025-09-26T12:15:36Z",
+          "last_seen": "2025-09-26T12:18:03Z"
+        },
+        {
+          "source_ip": "192.0.2.76",
+          "user_agent": "console.ec2.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-26T12:15:45Z",
+          "last_seen": "2025-09-26T12:15:45Z"
+        },
+        {
+          "source_ip": "192.0.2.76",
+          "user_agent": "cloudformation.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-26T12:15:39Z",
+          "last_seen": "2025-09-26T12:15:39Z"
+        },
+        {
+          "source_ip": "192.0.2.76",
+          "user_agent": "signin.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-26T12:16:19Z",
+          "last_seen": "2025-09-26T12:16:19Z"
+        },
+        {
+          "source_ip": "AWS Internal",
+          "user_agent": "AWS Internal",
+          "count": 4,
+          "first_seen": "2025-09-26T12:15:20Z",
+          "last_seen": "2025-09-26T12:18:34Z"
+        },
+        {
+          "source_ip": "192.0.2.83",
+          "user_agent": "aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-09-26T12:17:32Z",
+          "last_seen": "2025-09-26T12:17:32Z"
+        },
+        {
+          "source_ip": "203.0.113.197",
+          "user_agent": "aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-09-26T12:17:24Z",
+          "last_seen": "2025-09-26T12:17:24Z"
+        },
+        {
+          "source_ip": "198.51.100.152",
+          "user_agent": "console.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-26T12:17:40Z",
+          "last_seen": "2025-09-26T12:17:40Z"
+        },
+        {
+          "source_ip": "config.amazonaws.com",
+          "user_agent": "config.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-26T12:17:55Z",
+          "last_seen": "2025-09-26T12:17:55Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "0b696b77-83c4-4efa-92b2-0481f0a24979",
+          "9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1",
+          "1e396099-d737-4f56-b345-9b5f194e9df3",
+          "91f2c1b5-4b83-4a5e-89de-1fb86e1ccce2",
+          "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+          "6cf5724c-052e-4377-a5c2-9c0af560a172",
+          "a28c5b12-e9be-4eba-a487-32944199525a",
+          "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+          "8334f9d0-8fe4-4a8d-89d7-6622c1abd782",
+          "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+          "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+          "b67cb743-bb85-4190-9e13-e5f28952a27a"
+        ],
+        "mutating_event_ids": [
+          "241ab556-7a14-40e8-b971-ad8884d2bda9",
+          "568bc49c-d218-453a-831d-446b9ca3fe5a",
+          "c76bb518-e020-467a-a55e-b01fa4fa4411",
+          "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+          "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+          "584ce2b2-aec2-427d-8599-9532ab424c04",
+          "3c1fc907-c97c-4679-9eb9-07da26bf2994",
+          "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+          "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+          "b6738993-5a6d-457d-ace3-76f569260751",
+          "54fe2ff0-f491-4bf6-9e34-829476341a49",
+          "0724a299-e915-4f7c-8528-4e5ebbaa5b85",
+          "f19b031b-00fe-4b77-90e3-141565233c54",
+          "9da8d90f-7beb-4a82-89bb-ce4625dac34c",
+          "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+          "3bc28230-95d6-49c0-b7e1-773a8838888c",
+          "53a2e715-463d-4019-8b4b-bf13a9660a32",
+          "f2ab5b63-afb0-43c2-81f3-b272a15af0cf",
+          "4365ed64-28da-4371-80a5-e1a3399aadb4",
+          "1948e697-7a53-4790-8312-2bc5607f26af",
+          "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca",
+          "08a9309b-8f16-4505-b0c6-3d03b499d05f"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "c76bb518-e020-467a-a55e-b01fa4fa4411",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=AWS Internal이고 DryRunOperation 결과다. 주체도 다른 계정(125743992820)의 역할 세션이라 noel.chen 행위로 보지 않았다."
+        },
+        {
+          "event_id": "9d198ce3-4a8a-49ca-a3e9-01b58a06b1d1",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=cloudformation.amazonaws.com인 읽기 호출이다. 다른 근거가 없어 행위자에게 돌리지 않았다."
+        },
+        {
+          "event_id": "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=cloudformation.amazonaws.com이고 주체 필드(ARN·sessionIssuer)가 서로 맞지 않는다. IP 192.0.2.76과 requestID가 noel.chen 이벤트와 같아 연관 가능성은 있으나 단독 귀속 근거로 쓰지 않았다."
+        },
+        {
+          "event_id": "6cf5724c-052e-4377-a5c2-9c0af560a172",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=eks.amazonaws.com인 역할 세션의 Describe 호출이다. 행위자와 연결할 근거가 없다."
+        },
+        {
+          "event_id": "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=config.amazonaws.com이고 sourceIPAddress가 서비스 이름이다. AWS Config 서비스 행위다."
+        },
+        {
+          "event_id": "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=cloudformation.amazonaws.com이다. 192.0.2.76과 Edge UA는 같지만 주체와 UA가 일치하지 않아 단독 귀속하지 않았다."
+        },
+        {
+          "event_id": "1e396099-d737-4f56-b345-9b5f194e9df3",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=signin.amazonaws.com이고 userAgent도 서비스 이름이다. 콘솔 로그인 연동 호출이라 서비스 행위로 분리했다."
+        },
+        {
+          "event_id": "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=signin.amazonaws.com이고 IP가 192.0.2.83으로 달라 단독 귀속하지 않았다. AccessDenied로 실패한 읽기 호출이다."
+        }
+      ],
+      "high_risk_rationale": "CloudTrail StopLogging 시도(3bc28230)는 단일 행위로도 방어 회피로서 고위험이다. 다만 실패했고, 판정은 UpdateLoginProfile·UpdateAssumeRolePolicy·RunInstances와의 조합에 근거한다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에서 CloudTrail 로깅 중단이 성공한 이벤트는 없다. StopLogging은 InvalidTrailNameException으로 실패했다.",
+          "scope": {
+            "event_sources": [
+              "cloudtrail.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-1"
+            ],
+            "time_from": "2025-09-26T12:15:18Z",
+            "time_to": "2025-09-26T12:18:34Z"
+          }
+        },
+        {
+          "text": "이 묶음에는 CreateAccessKey, AttachUserPolicy, PutUserPolicy, S3 객체 대량 다운로드가 없었다. GetObject는 동일 키에 3건뿐이다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com",
+              "s3.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-1"
+            ],
+            "time_from": "2025-09-26T12:15:18Z",
+            "time_to": "2025-09-26T12:18:34Z"
+          }
+        },
+        {
+          "text": "AMI launchPermission에 group 'all'(전체 공개)을 추가한 이벤트는 없었다. 확인된 값은 'not-all'뿐이다.",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-1"
+            ],
+            "time_from": "2025-09-26T12:15:18Z",
+            "time_to": "2025-09-26T12:18:34Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c10"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.27,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.47,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,252 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "C2",
+    "case_id": "case-6d8fdd5a83",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      {
+        "id": "T1078.004"
+      },
+      {
+        "id": "T1580"
+      },
+      {
+        "id": "T1555.006"
+      },
+      {
+        "id": "T1562.008"
+      },
+      {
+        "id": "T1485"
+      }
+    ],
+    "evidence_event_ids": [
+      "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+      "0345ef6a-b931-4018-9cff-0ef4683a2036",
+      "39585aa1-0648-4098-ad0a-54a3e2628871",
+      "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+      "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+      "dedb2879-fd84-499d-a5d8-2619634e1411",
+      "0b5e27c3-1993-4273-865b-94fd8c330710",
+      "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+      "36edf9f3-5fdb-4ccf-982c-8637defc24d0"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 casey.rossi가 203.0.113.183과 198.51.100.216 두 IP에서 콘솔 로그인과 AWS CLI를 번갈아 사용했다. 짧은 시간에 한 계정이 서로 다른 출처에서 활동한 점이 의심스럽다. 이 중 CLI 호출은 Linux 기반 aws-cli에서 나왔다.",
+        "event_ids": [
+          "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+          "0345ef6a-b931-4018-9cff-0ef4683a2036"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "초기 정찰로 Traffic Mirror 대상, DynamoDB 테이블, EC2 인스턴스를 조회했다.",
+        "event_ids": [
+          "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+          "60602b9c-e327-4d76-989e-a487f11f244e",
+          "0f2981e2-184e-4f48-9db6-2810935f117d"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "Secrets Manager의 GetSecretValue로 비밀 값 조회를 시도했다. 호출 주체 정보가 없는 이벤트이고 casey.rossi와 같은 IP에서 발생했다.",
+        "event_ids": [
+          "39585aa1-0648-4098-ad0a-54a3e2628871"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "자격 증명과 권한 확대를 시도했다. GetSessionToken은 AccessDenied로 실패했다. AMI를 전체 공개(group all)로 바꾸는 ModifyImageAttribute도 UnauthorizedOperation으로 실패했다.",
+        "event_ids": [
+          "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+          "dedb2879-fd84-499d-a5d8-2619634e1411"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "S3 버킷 정책을 변경했다. 첫 시도는 잘못된 JSON이었고 두 번째 시도는 정책 문서였다. 이어 버킷 삭제(DeleteBucket)를 시도했으나 BucketNotEmpty로 실패했다. Lambda 함수 코드도 변경했다.",
+        "event_ids": [
+          "10f0a586-694b-4c40-809d-75c01402ea28",
+          "85889136-4f3b-4774-b871-6073787e44fe",
+          "0b5e27c3-1993-4273-865b-94fd8c330710",
+          "36edf9f3-5fdb-4ccf-982c-8637defc24d0"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "로깅 무력화를 시도했다. AWS Config의 PutDeliveryChannel은 실패했고, CloudTrail DeleteTrail도 ConflictException으로 실패했다. IAM 그룹 정책 삭제도 NoSuchEntity로 실패했다.",
+        "event_ids": [
+          "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+          "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+          "5ce51494-81f2-4b17-989c-f69a68be4ba4"
+        ]
+      },
+      {
+        "order": 7,
+        "text": "EKS, Auto Scaling, CloudFormation에서 온 타 계정 이벤트는 서비스 호출로 보이며, 이 활동과 직접 연관된 증거는 없어 판단에서 제외했다.",
+        "event_ids": [
+          "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+          "78e6960b-8a1d-4780-9007-a48354b90079",
+          "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[{\"id\":\"T1078.004\"},{\"id\":\"T1580\"},{\"id\":\"T1555.006\"},{\"id\":\"T1562.008\"},{\"id\":\"T1485\"}],\"evidence_event_ids\":[\"cf915007-40cf-4b9c-b25f-58f2893ad6df\",\"0345ef6a-b931-4018-9cff-0ef4683a2036\",\"39585aa1-0648-4098-ad0a-54a3e2628871\",\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\",\"bf85dde0-0d6a-4175-9b59-0e0eb96e93f4\",\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"0b5e27c3-1993-4273-865b-94fd8c330710\",\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\",\"36edf9f3-5fdb-4ccf-982c-8637defc24d0\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 casey.rossi가 203.0.113.183과 198.51.100.216 두 IP에서 콘솔 로그인과 AWS CLI를 번갈아 사용했다. 짧은 시간에 한 계정이 서로 다른 출처에서 활동한 점이 의심스럽다. 이 중 CLI 호출은 Linux 기반 aws-cli에서 나왔다.\",\"event_ids\":[\"cf915007-40cf-4b9c-b25f-58f2893ad6df\",\"0345ef6a-b931-4018-9cff-0ef4683a2036\"]},{\"order\":2,\"text\":\"초기 정찰로 Traffic Mirror 대상, DynamoDB 테이블, EC2 인스턴스를 조회했다.\",\"event_ids\":[\"315fcfc8-6102-4373-a7f4-1e4268c6b762\",\"60602b9c-e327-4d76-989e-a487f11f244e\",\"0f2981e2-184e-4f48-9db6-2810935f117d\"]},{\"order\":3,\"text\":\"Secrets Manager의 GetSecretValue로 비밀 값 조회를 시도했다. 호출 주체 정보가 없는 이벤트이고 casey.rossi와 같은 IP에서 발생했다.\",\"event_ids\":[\"39585aa1-0648-4098-ad0a-54a3e2628871\"]},{\"order\":4,\"text\":\"자격 증명과 권한 확대를 시도했다. GetSessionToken은 AccessDenied로 실패했다. AMI를 전체 공개(group all)로 바꾸는 ModifyImageAttribute도 UnauthorizedOperation으로 실패했다.\",\"event_ids\":[\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\",\"dedb2879-fd84-499d-a5d8-2619634e1411\"]},{\"order\":5,\"text\":\"S3 버킷 정책을 변경했다. 첫 시도는 잘못된 JSON이었고 두 번째 시도는 정책 문서였다. 이어 버킷 삭제(DeleteBucket)를 시도했으나 BucketNotEmpty로 실패했다. Lambda 함수 코드도 변경했다.\",\"event_ids\":[\"10f0a586-694b-4c40-809d-75c01402ea28\",\"85889136-4f3b-4774-b871-6073787e44fe\",\"0b5e27c3-1993-4273-865b-94fd8c330710\",\"36edf9f3-5fdb-4ccf-982c-8637defc24d0\"]},{\"order\":6,\"text\":\"로깅 무력화를 시도했다. AWS Config의 PutDeliveryChannel은 실패했고, CloudTrail DeleteTrail도 ConflictException으로 실패했다. IAM 그룹 정책 삭제도 NoSuchEntity로 실패했다.\",\"event_ids\":[\"bf85dde0-0d6a-4175-9b59-0e0eb96e93f4\",\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\",\"5ce51494-81f2-4b17-989c-f69a68be4ba4\"]},{\"order\":7,\"text\":\"EKS, Auto Scaling, CloudFormation에서 온 타 계정 이벤트는 서비스 호출로 보이며, 이 활동과 직접 연관된 증거는 없어 판단에서 제외했다.\",\"event_ids\":[\"a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f\",\"78e6960b-8a1d-4780-9007-a48354b90079\",\"c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "ac2a233aa8a286a4c079f2bdec9c8b72eebd6c781dbbf00ac3ae99aa9a4371bd",
+    "fingerprint": {
+      "system_append": "6cb915e57844cb54c059bb4f97b99580231b8ac5d3c1c287b46c7ff08887cc23",
+      "schema": "20062d11248a803014e5d0c129e56834d9e81bcfa4bb08537b1365a293a3c52c",
+      "rules": null,
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "24cc70e76595af02e5130f1073612be940b08eeaecf050deb66aff594c26ecef",
+    "started_at": "2026-11-06T07:22:44.191+00:00",
+    "ended_at": "2026-11-06T07:23:06.703+00:00",
+    "duration_ms": 18879,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2443,
+      "cache_creation_input_tokens": 10054,
+      "cache_read_input_tokens": 11343
+    },
+    "total_cost_usd": 0.0657843,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        {
+          "id": "T1078.004"
+        },
+        {
+          "id": "T1580"
+        },
+        {
+          "id": "T1555.006"
+        },
+        {
+          "id": "T1562.008"
+        },
+        {
+          "id": "T1485"
+        }
+      ],
+      "evidence_event_ids": [
+        "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+        "0345ef6a-b931-4018-9cff-0ef4683a2036",
+        "39585aa1-0648-4098-ad0a-54a3e2628871",
+        "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+        "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+        "dedb2879-fd84-499d-a5d8-2619634e1411",
+        "0b5e27c3-1993-4273-865b-94fd8c330710",
+        "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+        "36edf9f3-5fdb-4ccf-982c-8637defc24d0"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 casey.rossi가 203.0.113.183과 198.51.100.216 두 IP에서 콘솔 로그인과 AWS CLI를 번갈아 사용했다. 짧은 시간에 한 계정이 서로 다른 출처에서 활동한 점이 의심스럽다. 이 중 CLI 호출은 Linux 기반 aws-cli에서 나왔다.",
+          "event_ids": [
+            "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+            "0345ef6a-b931-4018-9cff-0ef4683a2036"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "초기 정찰로 Traffic Mirror 대상, DynamoDB 테이블, EC2 인스턴스를 조회했다.",
+          "event_ids": [
+            "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+            "60602b9c-e327-4d76-989e-a487f11f244e",
+            "0f2981e2-184e-4f48-9db6-2810935f117d"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "Secrets Manager의 GetSecretValue로 비밀 값 조회를 시도했다. 호출 주체 정보가 없는 이벤트이고 casey.rossi와 같은 IP에서 발생했다.",
+          "event_ids": [
+            "39585aa1-0648-4098-ad0a-54a3e2628871"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "자격 증명과 권한 확대를 시도했다. GetSessionToken은 AccessDenied로 실패했다. AMI를 전체 공개(group all)로 바꾸는 ModifyImageAttribute도 UnauthorizedOperation으로 실패했다.",
+          "event_ids": [
+            "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+            "dedb2879-fd84-499d-a5d8-2619634e1411"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "S3 버킷 정책을 변경했다. 첫 시도는 잘못된 JSON이었고 두 번째 시도는 정책 문서였다. 이어 버킷 삭제(DeleteBucket)를 시도했으나 BucketNotEmpty로 실패했다. Lambda 함수 코드도 변경했다.",
+          "event_ids": [
+            "10f0a586-694b-4c40-809d-75c01402ea28",
+            "85889136-4f3b-4774-b871-6073787e44fe",
+            "0b5e27c3-1993-4273-865b-94fd8c330710",
+            "36edf9f3-5fdb-4ccf-982c-8637defc24d0"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "로깅 무력화를 시도했다. AWS Config의 PutDeliveryChannel은 실패했고, CloudTrail DeleteTrail도 ConflictException으로 실패했다. IAM 그룹 정책 삭제도 NoSuchEntity로 실패했다.",
+          "event_ids": [
+            "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+            "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+            "5ce51494-81f2-4b17-989c-f69a68be4ba4"
+          ]
+        },
+        {
+          "order": 7,
+          "text": "EKS, Auto Scaling, CloudFormation에서 온 타 계정 이벤트는 서비스 호출로 보이며, 이 활동과 직접 연관된 증거는 없어 판단에서 제외했다.",
+          "event_ids": [
+            "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+            "78e6960b-8a1d-4780-9007-a48354b90079",
+            "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.19,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.31,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

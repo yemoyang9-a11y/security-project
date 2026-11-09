@@ -1,0 +1,530 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C1",
+    "case_id": "case-95bfd8c164",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "3개 이벤트(약 6초)뿐이고 정상 업무(정당한 작업 요청·변경 이력, 평소 접속 IP/UA 기준선)를 보여 주는 근거도, 데이터 탈취·지속성 확보 같은 악성 의도를 확정할 후속 행위도 없다. 평소 riley.jensen의 접속 위치·도구·권한 범위와 스냅샷 생성이 승인된 작업인지 알 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1580"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1580",
+        "provenance": "memory",
+        "claim_ids": [
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+      "9a998c21-a80b-4ec6-958f-9032be900ee8",
+      "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "09:02:58 riley.jensen IAM 사용자의 장기 액세스 키가 af-south-1에서 Lambda 함수 암호화 컨텍스트로 KMS Decrypt를 호출했다(읽기 전용).",
+        "event_ids": [
+          "ad83044a-4f1e-4c9b-b7b4-b505da2f0226"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "09:03:04 같은 키, IP, UA로 RDS MySQL 인스턴스의 DB 스냅샷을 생성했다(변경 호출). 스냅샷은 암호화되지 않았다.",
+        "event_ids": [
+          "9a998c21-a80b-4ec6-958f-9032be900ee8"
+        ],
+        "claim_ids": [
+          "c2"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "09:03:06 lambda:ListFunctions를 시도했으나 권한 부족으로 AccessDenied 되었다. 실패한 열거 시도다.",
+        "event_ids": [
+          "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "KMS Decrypt가 읽기 전용으로 호출되었고 암호화 컨텍스트에 Lambda 함수 ARN이 있다.",
+        "fields": [
+          {
+            "event_id": "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+            "path": "eventName",
+            "value": "Decrypt"
+          },
+          {
+            "event_id": "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+            "path": "requestParameters.encryptionContext.aws:lambda:FunctionArn",
+            "value": "arn:aws:lambda:af-south-1:368233881776:function:fiwy-bvqryrnk"
+          },
+          {
+            "event_id": "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+            "path": "readOnly",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "CreateDBSnapshot이 성공해 snapshotType automated, status creating으로 응답되었다.",
+        "fields": [
+          {
+            "event_id": "9a998c21-a80b-4ec6-958f-9032be900ee8",
+            "path": "eventName",
+            "value": "CreateDBSnapshot"
+          },
+          {
+            "event_id": "9a998c21-a80b-4ec6-958f-9032be900ee8",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "9a998c21-a80b-4ec6-958f-9032be900ee8",
+            "path": "responseElements.status",
+            "value": "creating"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "lambda:ListFunctions가 AccessDenied로 실패했다.",
+        "fields": [
+          {
+            "event_id": "466fe332-880a-4122-9fd5-91b73c4a4f0e",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "466fe332-880a-4122-9fd5-91b73c4a4f0e",
+            "path": "eventName",
+            "value": "ListFunctions20150331"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "짧은 시간 안에 복호화, 스냅샷, 함수 열거 시도가 이어진 것은 자격 증명 탈취 후 탐색·수집 패턴과 일치할 수 있으나, 관리자의 정상 작업과도 구분되지 않는다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 riley.jensen 액세스 키로 Lambda 비밀을 복호화하고 DB 스냅샷을 만들어 데이터를 수집하고, Lambda를 열거하려 했다.",
+        "supporting_event_ids": [
+          "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+          "9a998c21-a80b-4ec6-958f-9032be900ee8",
+          "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "스냅샷 공유(ModifyDBSnapshotAttribute)나 복사 같은 유출 행위는 이 3개 이벤트에서 찾았으나 없음. 악성 판정을 막는 직접 반박은 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "정당한 사용자가 AWS CLI로 정상 운영·백업 작업을 수행했고, Lambda 목록 조회는 권한이 없어 실패했다.",
+        "supporting_event_ids": [
+          "9a998c21-a80b-4ec6-958f-9032be900ee8"
+        ],
+        "refuting_event_ids": [
+          "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+        ],
+        "refuting_note": "정상성을 직접 보여 주는 이벤트(승인된 변경, 평소 IP/UA 기준선)는 찾았으나 없음. 권한 없는 열거 시도가 일상 업무와 맞는지 불명확하다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "riley.jensen의 평소 접속 IP(198.51.100.22), UA, 리전 기준선은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "스냅샷 생성이 승인된 변경 요청이나 백업 작업이었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 이벤트 이후 스냅샷 공유·복사, 키 생성 등 후속 행위가 있었는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::368233881776:user/riley.jensen",
+      "credential_type": "장기 액세스 키(AKIA3WA3ARIDXUSWYRXI)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.22",
+        "user_agent": "aws-cli/2.34.32 md/awscrt#0.32.1 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 3,
+        "first_seen": "2025-09-06T09:02:58Z",
+        "last_seen": "2025-09-06T09:03:06Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+        "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+      ],
+      "mutating_event_ids": [
+        "9a998c21-a80b-4ec6-958f-9032be900ee8"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 3개 이벤트에서는 스냅샷 공유·복사, IAM 변경, 액세스 키 생성 같은 유출·지속성 행위를 찾았으나 없었다.",
+        "scope": {
+          "event_sources": [
+            "kms.amazonaws.com",
+            "rds.amazonaws.com",
+            "lambda.amazonaws.com"
+          ],
+          "regions": [
+            "af-south-1"
+          ],
+          "time_from": "2025-09-06T09:02:58Z",
+          "time_to": "2025-09-06T09:03:06Z"
+        }
+      },
+      {
+        "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 범위에 없었다.",
+        "scope": {
+          "event_sources": [
+            "kms.amazonaws.com",
+            "rds.amazonaws.com",
+            "lambda.amazonaws.com"
+          ],
+          "regions": [
+            "af-south-1"
+          ],
+          "time_from": "2025-09-06T09:02:58Z",
+          "time_to": "2025-09-06T09:03:06Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"3개 이벤트(약 6초)뿐이고 정상 업무(정당한 작업 요청·변경 이력, 평소 접속 IP/UA 기준선)를 보여 주는 근거도, 데이터 탈취·지속성 확보 같은 악성 의도를 확정할 후속 행위도 없다. 평소 riley.jensen의 접속 위치·도구·권한 범위와 스냅샷 생성이 승인된 작업인지 알 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1580\"],\"technique_basis\":[{\"id\":\"T1580\",\"provenance\":\"memory\",\"claim_ids\":[\"c4\"]}],\"evidence_event_ids\":[\"ad83044a-4f1e-4c9b-b7b4-b505da2f0226\",\"9a998c21-a80b-4ec6-958f-9032be900ee8\",\"466fe332-880a-4122-9fd5-91b73c4a4f0e\"],\"narrative_steps\":[{\"order\":1,\"text\":\"09:02:58 riley.jensen IAM 사용자의 장기 액세스 키가 af-south-1에서 Lambda 함수 암호화 컨텍스트로 KMS Decrypt를 호출했다(읽기 전용).\",\"event_ids\":[\"ad83044a-4f1e-4c9b-b7b4-b505da2f0226\"],\"claim_ids\":[\"c1\"]},{\"order\":2,\"text\":\"09:03:04 같은 키, IP, UA로 RDS MySQL 인스턴스의 DB 스냅샷을 생성했다(변경 호출). 스냅샷은 암호화되지 않았다.\",\"event_ids\":[\"9a998c21-a80b-4ec6-958f-9032be900ee8\"],\"claim_ids\":[\"c2\"]},{\"order\":3,\"text\":\"09:03:06 lambda:ListFunctions를 시도했으나 권한 부족으로 AccessDenied 되었다. 실패한 열거 시도다.\",\"event_ids\":[\"466fe332-880a-4122-9fd5-91b73c4a4f0e\"],\"claim_ids\":[\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"KMS Decrypt가 읽기 전용으로 호출되었고 암호화 컨텍스트에 Lambda 함수 ARN이 있다.\",\"fields\":[{\"event_id\":\"ad83044a-4f1e-4c9b-b7b4-b505da2f0226\",\"path\":\"eventName\",\"value\":\"Decrypt\"},{\"event_id\":\"ad83044a-4f1e-4c9b-b7b4-b505da2f0226\",\"path\":\"requestParameters.encryptionContext.aws:lambda:FunctionArn\",\"value\":\"arn:aws:lambda:af-south-1:368233881776:function:fiwy-bvqryrnk\"},{\"event_id\":\"ad83044a-4f1e-4c9b-b7b4-b505da2f0226\",\"path\":\"readOnly\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"CreateDBSnapshot이 성공해 snapshotType automated, status creating으로 응답되었다.\",\"fields\":[{\"event_id\":\"9a998c21-a80b-4ec6-958f-9032be900ee8\",\"path\":\"eventName\",\"value\":\"CreateDBSnapshot\"},{\"event_id\":\"9a998c21-a80b-4ec6-958f-9032be900ee8\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"9a998c21-a80b-4ec6-958f-9032be900ee8\",\"path\":\"responseElements.status\",\"value\":\"creating\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"lambda:ListFunctions가 AccessDenied로 실패했다.\",\"fields\":[{\"event_id\":\"466fe332-880a-4122-9fd5-91b73c4a4f0e\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"466fe332-880a-4122-9fd5-91b73c4a4f0e\",\"path\":\"eventName\",\"value\":\"ListFunctions20150331\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"짧은 시간 안에 복호화, 스냅샷, 함수 열거 시도가 이어진 것은 자격 증명 탈취 후 탐색·수집 패턴과 일치할 수 있으나, 관리자의 정상 작업과도 구분되지 않는다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 riley.jensen 액세스 키로 Lambda 비밀을 복호화하고 DB 스냅샷을 만들어 데이터를 수집하고, Lambda를 열거하려 했다.\",\"supporting_event_ids\":[\"ad83044a-4f1e-4c9b-b7b4-b505da2f0226\",\"9a998c21-a80b-4ec6-958f-9032be900ee8\",\"466fe332-880a-4122-9fd5-91b73c4a4f0e\"],\"refuting_event_ids\":[],\"refuting_note\":\"스냅샷 공유(ModifyDBSnapshotAttribute)나 복사 같은 유출 행위는 이 3개 이벤트에서 찾았으나 없음. 악성 판정을 막는 직접 반박은 없다.\"},{\"kind\":\"benign\",\"text\":\"정당한 사용자가 AWS CLI로 정상 운영·백업 작업을 수행했고, Lambda 목록 조회는 권한이 없어 실패했다.\",\"supporting_event_ids\":[\"9a998c21-a80b-4ec6-958f-9032be900ee8\"],\"refuting_event_ids\":[\"466fe332-880a-4122-9fd5-91b73c4a4f0e\"],\"refuting_note\":\"정상성을 직접 보여 주는 이벤트(승인된 변경, 평소 IP/UA 기준선)는 찾았으나 없음. 권한 없는 열거 시도가 일상 업무와 맞는지 불명확하다.\"}],\"unknowns\":[{\"question\":\"riley.jensen의 평소 접속 IP(198.51.100.22), UA, 리전 기준선은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"스냅샷 생성이 승인된 변경 요청이나 백업 작업이었는가?\",\"would_change_verdict\":true},{\"question\":\"이 이벤트 이후 스냅샷 공유·복사, 키 생성 등 후속 행위가 있었는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::368233881776:user/riley.jensen\",\"credential_type\":\"장기 액세스 키(AKIA3WA3ARIDXUSWYRXI)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.22\",\"user_agent\":\"aws-cli/2.34.32 md/awscrt#0.32.1 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":3,\"first_seen\":\"2025-09-06T09:02:58Z\",\"last_seen\":\"2025-09-06T09:03:06Z\"}],\"call_split\":{\"read_only_event_ids\":[\"ad83044a-4f1e-4c9b-b7b4-b505da2f0226\",\"466fe332-880a-4122-9fd5-91b73c4a4f0e\"],\"mutating_event_ids\":[\"9a998c21-a80b-4ec6-958f-9032be900ee8\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 3개 이벤트에서는 스냅샷 공유·복사, IAM 변경, 액세스 키 생성 같은 유출·지속성 행위를 찾았으나 없었다.\",\"scope\":{\"event_sources\":[\"kms.amazonaws.com\",\"rds.amazonaws.com\",\"lambda.amazonaws.com\"],\"regions\":[\"af-south-1\"],\"time_from\":\"2025-09-06T09:02:58Z\",\"time_to\":\"2025-09-06T09:03:06Z\"}},{\"text\":\"invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 범위에 없었다.\",\"scope\":{\"event_sources\":[\"kms.amazonaws.com\",\"rds.amazonaws.com\",\"lambda.amazonaws.com\"],\"regions\":[\"af-south-1\"],\"time_from\":\"2025-09-06T09:02:58Z\",\"time_to\":\"2025-09-06T09:03:06Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "94cf4a772593e9d659e789d9f1050656f0cf3fca3a7604566028e7956746fd3c",
+    "started_at": "2026-11-07T15:17:20.910+00:00",
+    "ended_at": "2026-11-07T15:17:43.518+00:00",
+    "duration_ms": 20713,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3358,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 12107
+    },
+    "total_cost_usd": 0.0347947,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "3개 이벤트(약 6초)뿐이고 정상 업무(정당한 작업 요청·변경 이력, 평소 접속 IP/UA 기준선)를 보여 주는 근거도, 데이터 탈취·지속성 확보 같은 악성 의도를 확정할 후속 행위도 없다. 평소 riley.jensen의 접속 위치·도구·권한 범위와 스냅샷 생성이 승인된 작업인지 알 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1580"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1580",
+          "provenance": "memory",
+          "claim_ids": [
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+        "9a998c21-a80b-4ec6-958f-9032be900ee8",
+        "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "09:02:58 riley.jensen IAM 사용자의 장기 액세스 키가 af-south-1에서 Lambda 함수 암호화 컨텍스트로 KMS Decrypt를 호출했다(읽기 전용).",
+          "event_ids": [
+            "ad83044a-4f1e-4c9b-b7b4-b505da2f0226"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "09:03:04 같은 키, IP, UA로 RDS MySQL 인스턴스의 DB 스냅샷을 생성했다(변경 호출). 스냅샷은 암호화되지 않았다.",
+          "event_ids": [
+            "9a998c21-a80b-4ec6-958f-9032be900ee8"
+          ],
+          "claim_ids": [
+            "c2"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "09:03:06 lambda:ListFunctions를 시도했으나 권한 부족으로 AccessDenied 되었다. 실패한 열거 시도다.",
+          "event_ids": [
+            "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "KMS Decrypt가 읽기 전용으로 호출되었고 암호화 컨텍스트에 Lambda 함수 ARN이 있다.",
+          "fields": [
+            {
+              "event_id": "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+              "path": "eventName",
+              "value": "Decrypt"
+            },
+            {
+              "event_id": "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+              "path": "requestParameters.encryptionContext.aws:lambda:FunctionArn",
+              "value": "arn:aws:lambda:af-south-1:368233881776:function:fiwy-bvqryrnk"
+            },
+            {
+              "event_id": "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+              "path": "readOnly",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "CreateDBSnapshot이 성공해 snapshotType automated, status creating으로 응답되었다.",
+          "fields": [
+            {
+              "event_id": "9a998c21-a80b-4ec6-958f-9032be900ee8",
+              "path": "eventName",
+              "value": "CreateDBSnapshot"
+            },
+            {
+              "event_id": "9a998c21-a80b-4ec6-958f-9032be900ee8",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "9a998c21-a80b-4ec6-958f-9032be900ee8",
+              "path": "responseElements.status",
+              "value": "creating"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "lambda:ListFunctions가 AccessDenied로 실패했다.",
+          "fields": [
+            {
+              "event_id": "466fe332-880a-4122-9fd5-91b73c4a4f0e",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "466fe332-880a-4122-9fd5-91b73c4a4f0e",
+              "path": "eventName",
+              "value": "ListFunctions20150331"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "짧은 시간 안에 복호화, 스냅샷, 함수 열거 시도가 이어진 것은 자격 증명 탈취 후 탐색·수집 패턴과 일치할 수 있으나, 관리자의 정상 작업과도 구분되지 않는다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 riley.jensen 액세스 키로 Lambda 비밀을 복호화하고 DB 스냅샷을 만들어 데이터를 수집하고, Lambda를 열거하려 했다.",
+          "supporting_event_ids": [
+            "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+            "9a998c21-a80b-4ec6-958f-9032be900ee8",
+            "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "스냅샷 공유(ModifyDBSnapshotAttribute)나 복사 같은 유출 행위는 이 3개 이벤트에서 찾았으나 없음. 악성 판정을 막는 직접 반박은 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "정당한 사용자가 AWS CLI로 정상 운영·백업 작업을 수행했고, Lambda 목록 조회는 권한이 없어 실패했다.",
+          "supporting_event_ids": [
+            "9a998c21-a80b-4ec6-958f-9032be900ee8"
+          ],
+          "refuting_event_ids": [
+            "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+          ],
+          "refuting_note": "정상성을 직접 보여 주는 이벤트(승인된 변경, 평소 IP/UA 기준선)는 찾았으나 없음. 권한 없는 열거 시도가 일상 업무와 맞는지 불명확하다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "riley.jensen의 평소 접속 IP(198.51.100.22), UA, 리전 기준선은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "스냅샷 생성이 승인된 변경 요청이나 백업 작업이었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 이벤트 이후 스냅샷 공유·복사, 키 생성 등 후속 행위가 있었는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::368233881776:user/riley.jensen",
+        "credential_type": "장기 액세스 키(AKIA3WA3ARIDXUSWYRXI)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.22",
+          "user_agent": "aws-cli/2.34.32 md/awscrt#0.32.1 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 3,
+          "first_seen": "2025-09-06T09:02:58Z",
+          "last_seen": "2025-09-06T09:03:06Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "ad83044a-4f1e-4c9b-b7b4-b505da2f0226",
+          "466fe332-880a-4122-9fd5-91b73c4a4f0e"
+        ],
+        "mutating_event_ids": [
+          "9a998c21-a80b-4ec6-958f-9032be900ee8"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 3개 이벤트에서는 스냅샷 공유·복사, IAM 변경, 액세스 키 생성 같은 유출·지속성 행위를 찾았으나 없었다.",
+          "scope": {
+            "event_sources": [
+              "kms.amazonaws.com",
+              "rds.amazonaws.com",
+              "lambda.amazonaws.com"
+            ],
+            "regions": [
+              "af-south-1"
+            ],
+            "time_from": "2025-09-06T09:02:58Z",
+            "time_to": "2025-09-06T09:03:06Z"
+          }
+        },
+        {
+          "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 범위에 없었다.",
+          "scope": {
+            "event_sources": [
+              "kms.amazonaws.com",
+              "rds.amazonaws.com",
+              "lambda.amazonaws.com"
+            ],
+            "regions": [
+              "af-south-1"
+            ],
+            "time_from": "2025-09-06T09:02:58Z",
+            "time_to": "2025-09-06T09:03:06Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.65,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.5,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -21,7 +21,7 @@
 - **버전 고정 확인:** `get_technique T1562.008` 성공. v19에만 있는 `T1685.002`는 `Technique not found: T1685.002`다. 존재하지 않는 `T9999`도 같은 문구.
 - 빈 응답 모양(prereg 11절): 검색·목록이 비면 본문이 `[]`, 못 찾으면 `Technique not found: …` / `Group not found: …`. 모두 `isError` 없이 정상 응답으로 온다.
 - 서버 버그 하나: 하이픈이 든 검색어(`qzxwvbnm-no-such-technique-12345`)는 `Error: no such column: no`를 낸다(검색 쿼리를 SQL에 그대로 쓰는 것으로 보인다). 빈 응답이 아니라 도구 오류로 센다.
-- 캐시 DB 파일(`attack.sqlite`)을 모든 호출이 공유한다. 러너를 동시에 여러 개 돌리지 않는다.
+- 캐시 DB 파일(`attack.sqlite`)을 모든 호출이 공유한다. 2026-11-06에 서버 4개를 같은 DB로 동시에 띄워 도구 목록 29개와 `get_technique` 호출이 모두 성공했고 DB 수정 시각은 그대로였다(읽기 전용으로 보임). 러너 여러 개는 서로 다른 케이스를 맡게 해 돌릴 수 있다.
 - 확인하지 않은 것: 도구 29개 전부의 동작(`get_technique`, `search_techniques`, `get_group`, `list_techniques_by_tactic`만 호출), 설명 문구가 모델의 도구 선택에 미치는 영향.
 
 ## CVE MCP: @cyanheads/nist-nvd-mcp-server 0.4.0
@@ -32,7 +32,8 @@
 - 빈 검색: 본문이 `No CVEs returned.`이고 `structuredContent`가 `{"cves": [], "totalCount": 0, ...}`다. `isError`는 없다.
 - 없는 CVE 조회(`CVE-1999-0000`): `isError: true`, 본문이 `Error: CVE … not found in NVD.`, `reason: cve_not_found`.
 - 입력 이름을 내가 잘못 추측했을 때(`keywordSearch`, `resultsPerPage`) 서버가 `Unrecognized key`와 "이 도구가 받는 키 목록"을 돌려줬다(`keyword`, `limit` 등이 맞다). 모델도 이런 오류를 겪을 수 있다.
-- 속도 제한: README에 키가 없으면 30초에 5회라고 적혀 있다. **부하 시험은 하지 않았다.** 호출 간격을 7초로 두고 시험했다. C2 계열에서 모델이 연달아 부르면 제한에 걸릴 수 있어 위험으로 남긴다.
+- 속도 제한: README에 키가 없으면 30초에 5회, 키가 있으면 50회라고 적혀 있다. 키 없이는 부하 시험을 하지 않았고 호출 간격을 7초로 두고 시험했다.
+- **API 키(2026-11-05, 사용자 결정):** 무료 키를 발급받아 쓴다. 발급 경로: NVD 요청 페이지(Cloudflare가 `curl`을 막아 사용자 Chrome으로 진행) → 조직명·이메일·조직 유형(`Personal Use / Not Listed`) 입력과 이용약관 동의 → 이메일의 활성화 UUID를 확인 페이지에 입력 → 키 표시. 키는 저장소 밖 `C:\cth-run\secrets\nvd_api_key.txt`(현재 사용자만 읽기)에 있고 저장소에는 없다. 확인: (1) NVD API에 유효한 키로 HTTP 200, 틀린 키로 HTTP 404 `Invalid apiKey.`. (2) 키를 넣은 서버가 서로 다른 CVE 12건을 52초에 오류 없이 처리. (3) Claude Code가 `--mcp-config`의 `${NVD_API_KEY}`를 풀어서 서버가 36자 UUID 모양의 값을 받았다(길이만 보고하는 임시 서버, LLM 호출 1회). 이용약관은 이 API를 쓰는 서비스에 "This product uses the NVD API but is not endorsed or certified by the NVD." 고지를 표시해 달라고 요청하고 키를 요청자 외에게 공유하지 말라고 한다(README에 고지 반영).
 
 ## Claude를 통한 MCP 격리 (C1, C2)
 

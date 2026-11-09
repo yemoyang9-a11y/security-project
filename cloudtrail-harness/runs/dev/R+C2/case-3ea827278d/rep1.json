@@ -1,0 +1,824 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-3ea827278d",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "정상 근거(변경 요청·운영 일정, 사용자의 평소 접속 IP·클라이언트 기준선)도 악성 근거(비인가 신호, 세션 내 명령 실행, 이후 데이터 접근·변경)도 케이스에 없다. SSM 세션 안의 활동은 CloudTrail 관리 이벤트에 기록되지 않아 3대 인스턴스에 접속해 무엇을 했는지 알 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1580",
+      "T1651"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1580",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "T1651",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "c8c70052-384e-41c4-890f-50d637959837",
+      "3dff482f-a4f7-4890-b801-012d6b94e2b2",
+      "93f24322-5824-46e3-b503-7c546c3898d9",
+      "4f9144d7-faaf-4159-8562-63b138214f0c",
+      "421b1c2f-e981-4dc9-afaa-d7fd256abecc",
+      "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+      "79df590c-5fa6-480d-911a-0de4d5630da4",
+      "2186c862-a15a-4cc3-8257-8a8758e62d9d"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 sam.lopez의 장기 액세스 키(AKIA...)로 ap-south-1에서 SSM DescribeInstanceInformation을 14:36:26부터 14:38:11까지 23회 반복 호출했다. 매번 같은 인스턴스 3개(i-d3720c7af6fcff2b2, i-d0b6dcba8984de148, i-ea1d1296c1de3aa1f)를 InstanceIds 필터로 지정했다. 모두 읽기 전용이고 오류는 없다. SSM 에이전트가 온라인 상태가 될 때까지 기다리는 폴링으로 보인다.",
+        "event_ids": [
+          "c8c70052-384e-41c4-890f-50d637959837",
+          "bf49d711-5aec-4027-bf5e-c795551fc268",
+          "3dff482f-a4f7-4890-b801-012d6b94e2b2"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "14:38:13에 세션 sam.lopez-bkqs75...에 대한 TerminateSession이 기록됐다. 이 세션 ID를 반환한 StartSession(i-d3720c7af6fcff2b2)은 14:38:15에 기록돼 순서가 맞지 않는다.",
+        "event_ids": [
+          "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+          "93f24322-5824-46e3-b503-7c546c3898d9"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "14:38:15~14:38:17에 3대 인스턴스 모두에 StartSession을 연달아 호출해 세션을 열었다.",
+        "event_ids": [
+          "93f24322-5824-46e3-b503-7c546c3898d9",
+          "4f9144d7-faaf-4159-8562-63b138214f0c",
+          "421b1c2f-e981-4dc9-afaa-d7fd256abecc"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "14:38:20~14:38:21에 나머지 두 세션(i-d0b6..., i-ea1d...)을 TerminateSession으로 종료했다. 세션 유지 시간은 약 3~5초다. 세션 안에서 실행한 명령은 CloudTrail에 없다.",
+        "event_ids": [
+          "79df590c-5fa6-480d-911a-0de4d5630da4",
+          "2186c862-a15a-4cc3-8257-8a8758e62d9d"
+        ],
+        "claim_ids": [
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c0",
+        "basis": "observed",
+        "text": "주체는 IAMUser sam.lopez이고 장기 액세스 키를 쓴다. 세션 발급 주체(역할)는 없다.",
+        "fields": [
+          {
+            "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::707243802751:user/sam.lopez"
+          },
+          {
+            "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAD2DA2MQWNZ7F3DQ5"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "DescribeInstanceInformation을 같은 3개 인스턴스 필터로 23회 반복 호출했다. 모두 읽기 전용이고 errorCode는 없다.",
+        "fields": [
+          {
+            "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+            "path": "requestParameters.filters[0].values",
+            "value": "i-d3720c7af6fcff2b2,i-d0b6dcba8984de148,i-ea1d1296c1de3aa1f"
+          },
+          {
+            "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "3dff482f-a4f7-4890-b801-012d6b94e2b2",
+            "path": "eventTime",
+            "value": "2025-09-28T14:38:11Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "inferred",
+        "text": "반복 호출은 인스턴스를 새로 찾는 탐색이 아니라, 이미 알고 있는 3대의 SSM 연결 상태를 기다리는 자동화 폴링일 가능성이 높다. 같은 필터와 짧고 불규칙한 간격이 근거다. 이것만으로 악성 여부는 판단되지 않는다.",
+        "fields": [],
+        "derived_from": [
+          "c1"
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "14:38:15~14:38:17에 3대 인스턴스 각각에 StartSession을 호출했고 세션 ID를 받았다.",
+        "fields": [
+          {
+            "event_id": "93f24322-5824-46e3-b503-7c546c3898d9",
+            "path": "requestParameters.target",
+            "value": "i-d3720c7af6fcff2b2"
+          },
+          {
+            "event_id": "4f9144d7-faaf-4159-8562-63b138214f0c",
+            "path": "requestParameters.target",
+            "value": "i-ea1d1296c1de3aa1f"
+          },
+          {
+            "event_id": "421b1c2f-e981-4dc9-afaa-d7fd256abecc",
+            "path": "requestParameters.target",
+            "value": "i-d0b6dcba8984de148"
+          },
+          {
+            "event_id": "93f24322-5824-46e3-b503-7c546c3898d9",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "세션 sam.lopez-bkqs75...의 TerminateSession(14:38:13)이 같은 세션 ID를 반환한 StartSession(14:38:15)보다 앞선다.",
+        "fields": [
+          {
+            "event_id": "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+            "path": "requestParameters.sessionId",
+            "value": "sam.lopez-bkqs75qpcrtlxk5paaytrydm2e"
+          },
+          {
+            "event_id": "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+            "path": "eventTime",
+            "value": "2025-09-28T14:38:13Z"
+          },
+          {
+            "event_id": "93f24322-5824-46e3-b503-7c546c3898d9",
+            "path": "responseElements.sessionId",
+            "value": "sam.lopez-bkqs75qpcrtlxk5paaytrydm2e"
+          },
+          {
+            "event_id": "93f24322-5824-46e3-b503-7c546c3898d9",
+            "path": "eventTime",
+            "value": "2025-09-28T14:38:15Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "세션 2개는 열고 3~5초 안에 TerminateSession으로 종료했다. 세션 안의 명령, 파일 전송, 포트 포워딩은 이 케이스에 없다.",
+        "fields": [
+          {
+            "event_id": "79df590c-5fa6-480d-911a-0de4d5630da4",
+            "path": "eventTime",
+            "value": "2025-09-28T14:38:20Z"
+          },
+          {
+            "event_id": "2186c862-a15a-4cc3-8257-8a8758e62d9d",
+            "path": "eventTime",
+            "value": "2025-09-28T14:38:21Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "29개 이벤트 모두 한 IP와 한 Boto3 클라이언트(Windows 10)에서 왔다. errorCode와 invokedBy는 하나도 없다.",
+        "fields": [
+          {
+            "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.53"
+          },
+          {
+            "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+            "path": "userAgent",
+            "value": "Boto3/1.42.48 ... os/windows#10 ... lang/python#3.13.11"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c7",
+        "basis": "inferred",
+        "text": "소수 인스턴스에 짧은 세션을 연 패턴은 관리자의 접속 점검 스크립트와 침해된 키로 한 내부 이동 시도 모두와 맞는다. 이 케이스만으로는 구분할 수 없다.",
+        "fields": [],
+        "derived_from": [
+          "c2",
+          "c3",
+          "c5"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "유출된 장기 액세스 키로 공격자가 SSM Session Manager를 이용해 EC2 3대에 접속하려 했다. 연결 가능 여부를 확인한 뒤 세션을 열었다.",
+        "supporting_event_ids": [
+          "93f24322-5824-46e3-b503-7c546c3898d9",
+          "4f9144d7-faaf-4159-8562-63b138214f0c",
+          "421b1c2f-e981-4dc9-afaa-d7fd256abecc"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "악성을 직접 보여 주는 사건(권한 상승, 자격 증명 접근, 데이터 반출, 오류 연속 등)을 찾았으나 없음. 이벤트 29건 모두 같은 IP와 같은 UA에서 왔고 errorCode가 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "사용자 본인(또는 본인의 자동화 스크립트)이 Windows PC의 Boto3로 3대 인스턴스의 SSM 상태를 확인하고 세션 접속을 테스트한 뒤 곧바로 종료했다.",
+        "supporting_event_ids": [
+          "c8c70052-384e-41c4-890f-50d637959837",
+          "79df590c-5fa6-480d-911a-0de4d5630da4",
+          "2186c862-a15a-4cc3-8257-8a8758e62d9d"
+        ],
+        "refuting_event_ids": [
+          "5ef5145f-4211-48d3-a45e-d4a6a6000cad"
+        ],
+        "refuting_note": "TerminateSession(14:38:13)이 해당 세션의 StartSession(14:38:15)보다 앞서는 순서 불일치가 있다. 시계 오차나 로그 순서 문제일 수 있으나 확정할 수 없다. 이 사용자의 평소 IP·클라이언트 기준선과 변경 요청 기록이 케이스에 없어 정상으로 확정할 근거도 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "203.0.113.53과 Windows 10 + Boto3 1.42.48 조합이 sam.lopez의 평소 접속 환경인지?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "3대 인스턴스(i-d3720c7af6fcff2b2, i-d0b6dcba8984de148, i-ea1d1296c1de3aa1f)에 대한 승인된 작업이나 변경 요청이 있었는지?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "SSM 세션 로그(S3/CloudWatch)에 세션 중 입력한 명령이 있는지?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 시각 전후에 같은 액세스 키로 한 다른 API 호출(키 생성, IAM 변경, S3 접근 등)이 있는지?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "TerminateSession이 StartSession보다 먼저 기록된 원인이 시계 오차인지 로그 처리 문제인지?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::707243802751:user/sam.lopez",
+      "credential_type": "장기 액세스 키 (AKIAD2DA2MQWNZ7F3DQ5)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.53",
+        "user_agent": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48",
+        "count": 29,
+        "first_seen": "2025-09-28T14:36:26Z",
+        "last_seen": "2025-09-28T14:38:21Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "c8c70052-384e-41c4-890f-50d637959837",
+        "bf49d711-5aec-4027-bf5e-c795551fc268",
+        "e1d770c1-81b0-414d-af32-3be3341e85c9",
+        "c552b315-b832-4797-b539-14f4fed8cb33",
+        "fb5ca230-34ef-4ca0-95c3-01c5a3c89a86",
+        "cf102c45-743f-479e-aa71-9fb4b40616f5",
+        "1998b2e5-a362-436a-99c1-9f973eebc153",
+        "b0a88842-c400-4d2c-b032-69f1712d3aae",
+        "5f1fa923-d9ac-4e2a-8e68-8fc98cd9b5a2",
+        "9494584a-3493-4c64-a091-a86ece910184",
+        "9825bb25-8ccc-46f7-b44b-905fca0904ce",
+        "ca9050a3-2513-4b27-a830-6a40e91a4621",
+        "f61a4468-e078-44ba-8e95-a15fbec993fa",
+        "f067fc83-b830-40e2-a11f-3f507203bdc8",
+        "86a885cc-7858-48c1-879f-0dd8712c8add",
+        "4d2d56ce-a0bc-48e4-a629-3cab59a1899e",
+        "c120e5f7-202f-42a0-86b3-efadad3c903c",
+        "8ee26c52-1f16-4a3a-8e13-3eb1524a63ca",
+        "e0909d5d-ffae-42af-b47b-adbf60cf5b08",
+        "f8fa6a63-d0a3-4b29-97c1-6c3d689823f7",
+        "98b9ba69-de48-4c73-9284-c302fc32d2f2",
+        "189fdfa1-4a33-4329-bad7-86f13c20c511",
+        "3dff482f-a4f7-4890-b801-012d6b94e2b2"
+      ],
+      "mutating_event_ids": [
+        "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+        "93f24322-5824-46e3-b503-7c546c3898d9",
+        "4f9144d7-faaf-4159-8562-63b138214f0c",
+        "421b1c2f-e981-4dc9-afaa-d7fd256abecc",
+        "79df590c-5fa6-480d-911a-0de4d5630da4",
+        "2186c862-a15a-4cc3-8257-8a8758e62d9d"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스의 29개 이벤트에는 errorCode가 있는 실패 호출이 없고, invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없다.",
+        "scope": {
+          "event_sources": [
+            "ssm.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-1"
+          ],
+          "time_from": "2025-09-28T14:36:26Z",
+          "time_to": "2025-09-28T14:38:21Z"
+        }
+      },
+      {
+        "text": "이 케이스에는 SSM SendCommand, IAM 변경, 액세스 키 생성, 데이터 접근 이벤트가 없다. 다른 이벤트 소스와 이 시간대 밖은 보지 못했다.",
+        "scope": {
+          "event_sources": [
+            "ssm.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-1"
+          ],
+          "time_from": "2025-09-28T14:36:26Z",
+          "time_to": "2025-09-28T14:38:21Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c3",
+      "c4",
+      "c5",
+      "c7"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"정상 근거(변경 요청·운영 일정, 사용자의 평소 접속 IP·클라이언트 기준선)도 악성 근거(비인가 신호, 세션 내 명령 실행, 이후 데이터 접근·변경)도 케이스에 없다. SSM 세션 안의 활동은 CloudTrail 관리 이벤트에 기록되지 않아 3대 인스턴스에 접속해 무엇을 했는지 알 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1580\",\"T1651\"],\"technique_basis\":[{\"id\":\"T1580\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]},{\"id\":\"T1651\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\"]}],\"evidence_event_ids\":[\"c8c70052-384e-41c4-890f-50d637959837\",\"3dff482f-a4f7-4890-b801-012d6b94e2b2\",\"93f24322-5824-46e3-b503-7c546c3898d9\",\"4f9144d7-faaf-4159-8562-63b138214f0c\",\"421b1c2f-e981-4dc9-afaa-d7fd256abecc\",\"5ef5145f-4211-48d3-a45e-d4a6a6000cad\",\"79df590c-5fa6-480d-911a-0de4d5630da4\",\"2186c862-a15a-4cc3-8257-8a8758e62d9d\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 sam.lopez의 장기 액세스 키(AKIA...)로 ap-south-1에서 SSM DescribeInstanceInformation을 14:36:26부터 14:38:11까지 23회 반복 호출했다. 매번 같은 인스턴스 3개(i-d3720c7af6fcff2b2, i-d0b6dcba8984de148, i-ea1d1296c1de3aa1f)를 InstanceIds 필터로 지정했다. 모두 읽기 전용이고 오류는 없다. SSM 에이전트가 온라인 상태가 될 때까지 기다리는 폴링으로 보인다.\",\"event_ids\":[\"c8c70052-384e-41c4-890f-50d637959837\",\"bf49d711-5aec-4027-bf5e-c795551fc268\",\"3dff482f-a4f7-4890-b801-012d6b94e2b2\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"14:38:13에 세션 sam.lopez-bkqs75...에 대한 TerminateSession이 기록됐다. 이 세션 ID를 반환한 StartSession(i-d3720c7af6fcff2b2)은 14:38:15에 기록돼 순서가 맞지 않는다.\",\"event_ids\":[\"5ef5145f-4211-48d3-a45e-d4a6a6000cad\",\"93f24322-5824-46e3-b503-7c546c3898d9\"],\"claim_ids\":[\"c4\"]},{\"order\":3,\"text\":\"14:38:15~14:38:17에 3대 인스턴스 모두에 StartSession을 연달아 호출해 세션을 열었다.\",\"event_ids\":[\"93f24322-5824-46e3-b503-7c546c3898d9\",\"4f9144d7-faaf-4159-8562-63b138214f0c\",\"421b1c2f-e981-4dc9-afaa-d7fd256abecc\"],\"claim_ids\":[\"c3\"]},{\"order\":4,\"text\":\"14:38:20~14:38:21에 나머지 두 세션(i-d0b6..., i-ea1d...)을 TerminateSession으로 종료했다. 세션 유지 시간은 약 3~5초다. 세션 안에서 실행한 명령은 CloudTrail에 없다.\",\"event_ids\":[\"79df590c-5fa6-480d-911a-0de4d5630da4\",\"2186c862-a15a-4cc3-8257-8a8758e62d9d\"],\"claim_ids\":[\"c5\"]}],\"claims\":[{\"id\":\"c0\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser sam.lopez이고 장기 액세스 키를 쓴다. 세션 발급 주체(역할)는 없다.\",\"fields\":[{\"event_id\":\"c8c70052-384e-41c4-890f-50d637959837\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"c8c70052-384e-41c4-890f-50d637959837\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::707243802751:user/sam.lopez\"},{\"event_id\":\"c8c70052-384e-41c4-890f-50d637959837\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAD2DA2MQWNZ7F3DQ5\"}],\"derived_from\":[]},{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"DescribeInstanceInformation을 같은 3개 인스턴스 필터로 23회 반복 호출했다. 모두 읽기 전용이고 errorCode는 없다.\",\"fields\":[{\"event_id\":\"c8c70052-384e-41c4-890f-50d637959837\",\"path\":\"requestParameters.filters[0].values\",\"value\":\"i-d3720c7af6fcff2b2,i-d0b6dcba8984de148,i-ea1d1296c1de3aa1f\"},{\"event_id\":\"c8c70052-384e-41c4-890f-50d637959837\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"3dff482f-a4f7-4890-b801-012d6b94e2b2\",\"path\":\"eventTime\",\"value\":\"2025-09-28T14:38:11Z\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"inferred\",\"text\":\"반복 호출은 인스턴스를 새로 찾는 탐색이 아니라, 이미 알고 있는 3대의 SSM 연결 상태를 기다리는 자동화 폴링일 가능성이 높다. 같은 필터와 짧고 불규칙한 간격이 근거다. 이것만으로 악성 여부는 판단되지 않는다.\",\"fields\":[],\"derived_from\":[\"c1\"]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"14:38:15~14:38:17에 3대 인스턴스 각각에 StartSession을 호출했고 세션 ID를 받았다.\",\"fields\":[{\"event_id\":\"93f24322-5824-46e3-b503-7c546c3898d9\",\"path\":\"requestParameters.target\",\"value\":\"i-d3720c7af6fcff2b2\"},{\"event_id\":\"4f9144d7-faaf-4159-8562-63b138214f0c\",\"path\":\"requestParameters.target\",\"value\":\"i-ea1d1296c1de3aa1f\"},{\"event_id\":\"421b1c2f-e981-4dc9-afaa-d7fd256abecc\",\"path\":\"requestParameters.target\",\"value\":\"i-d0b6dcba8984de148\"},{\"event_id\":\"93f24322-5824-46e3-b503-7c546c3898d9\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"세션 sam.lopez-bkqs75...의 TerminateSession(14:38:13)이 같은 세션 ID를 반환한 StartSession(14:38:15)보다 앞선다.\",\"fields\":[{\"event_id\":\"5ef5145f-4211-48d3-a45e-d4a6a6000cad\",\"path\":\"requestParameters.sessionId\",\"value\":\"sam.lopez-bkqs75qpcrtlxk5paaytrydm2e\"},{\"event_id\":\"5ef5145f-4211-48d3-a45e-d4a6a6000cad\",\"path\":\"eventTime\",\"value\":\"2025-09-28T14:38:13Z\"},{\"event_id\":\"93f24322-5824-46e3-b503-7c546c3898d9\",\"path\":\"responseElements.sessionId\",\"value\":\"sam.lopez-bkqs75qpcrtlxk5paaytrydm2e\"},{\"event_id\":\"93f24322-5824-46e3-b503-7c546c3898d9\",\"path\":\"eventTime\",\"value\":\"2025-09-28T14:38:15Z\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"세션 2개는 열고 3~5초 안에 TerminateSession으로 종료했다. 세션 안의 명령, 파일 전송, 포트 포워딩은 이 케이스에 없다.\",\"fields\":[{\"event_id\":\"79df590c-5fa6-480d-911a-0de4d5630da4\",\"path\":\"eventTime\",\"value\":\"2025-09-28T14:38:20Z\"},{\"event_id\":\"2186c862-a15a-4cc3-8257-8a8758e62d9d\",\"path\":\"eventTime\",\"value\":\"2025-09-28T14:38:21Z\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"29개 이벤트 모두 한 IP와 한 Boto3 클라이언트(Windows 10)에서 왔다. errorCode와 invokedBy는 하나도 없다.\",\"fields\":[{\"event_id\":\"c8c70052-384e-41c4-890f-50d637959837\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.53\"},{\"event_id\":\"c8c70052-384e-41c4-890f-50d637959837\",\"path\":\"userAgent\",\"value\":\"Boto3/1.42.48 ... os/windows#10 ... lang/python#3.13.11\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"inferred\",\"text\":\"소수 인스턴스에 짧은 세션을 연 패턴은 관리자의 접속 점검 스크립트와 침해된 키로 한 내부 이동 시도 모두와 맞는다. 이 케이스만으로는 구분할 수 없다.\",\"fields\":[],\"derived_from\":[\"c2\",\"c3\",\"c5\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"유출된 장기 액세스 키로 공격자가 SSM Session Manager를 이용해 EC2 3대에 접속하려 했다. 연결 가능 여부를 확인한 뒤 세션을 열었다.\",\"supporting_event_ids\":[\"93f24322-5824-46e3-b503-7c546c3898d9\",\"4f9144d7-faaf-4159-8562-63b138214f0c\",\"421b1c2f-e981-4dc9-afaa-d7fd256abecc\"],\"refuting_event_ids\":[],\"refuting_note\":\"악성을 직접 보여 주는 사건(권한 상승, 자격 증명 접근, 데이터 반출, 오류 연속 등)을 찾았으나 없음. 이벤트 29건 모두 같은 IP와 같은 UA에서 왔고 errorCode가 없다.\"},{\"kind\":\"benign\",\"text\":\"사용자 본인(또는 본인의 자동화 스크립트)이 Windows PC의 Boto3로 3대 인스턴스의 SSM 상태를 확인하고 세션 접속을 테스트한 뒤 곧바로 종료했다.\",\"supporting_event_ids\":[\"c8c70052-384e-41c4-890f-50d637959837\",\"79df590c-5fa6-480d-911a-0de4d5630da4\",\"2186c862-a15a-4cc3-8257-8a8758e62d9d\"],\"refuting_event_ids\":[\"5ef5145f-4211-48d3-a45e-d4a6a6000cad\"],\"refuting_note\":\"TerminateSession(14:38:13)이 해당 세션의 StartSession(14:38:15)보다 앞서는 순서 불일치가 있다. 시계 오차나 로그 순서 문제일 수 있으나 확정할 수 없다. 이 사용자의 평소 IP·클라이언트 기준선과 변경 요청 기록이 케이스에 없어 정상으로 확정할 근거도 없다.\"}],\"unknowns\":[{\"question\":\"203.0.113.53과 Windows 10 + Boto3 1.42.48 조합이 sam.lopez의 평소 접속 환경인지?\",\"would_change_verdict\":true},{\"question\":\"3대 인스턴스(i-d3720c7af6fcff2b2, i-d0b6dcba8984de148, i-ea1d1296c1de3aa1f)에 대한 승인된 작업이나 변경 요청이 있었는지?\",\"would_change_verdict\":true},{\"question\":\"SSM 세션 로그(S3/CloudWatch)에 세션 중 입력한 명령이 있는지?\",\"would_change_verdict\":true},{\"question\":\"이 시각 전후에 같은 액세스 키로 한 다른 API 호출(키 생성, IAM 변경, S3 접근 등)이 있는지?\",\"would_change_verdict\":true},{\"question\":\"TerminateSession이 StartSession보다 먼저 기록된 원인이 시계 오차인지 로그 처리 문제인지?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::707243802751:user/sam.lopez\",\"credential_type\":\"장기 액세스 키 (AKIAD2DA2MQWNZ7F3DQ5)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.53\",\"user_agent\":\"Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48\",\"count\":29,\"first_seen\":\"2025-09-28T14:36:26Z\",\"last_seen\":\"2025-09-28T14:38:21Z\"}],\"call_split\":{\"read_only_event_ids\":[\"c8c70052-384e-41c4-890f-50d637959837\",\"bf49d711-5aec-4027-bf5e-c795551fc268\",\"e1d770c1-81b0-414d-af32-3be3341e85c9\",\"c552b315-b832-4797-b539-14f4fed8cb33\",\"fb5ca230-34ef-4ca0-95c3-01c5a3c89a86\",\"cf102c45-743f-479e-aa71-9fb4b40616f5\",\"1998b2e5-a362-436a-99c1-9f973eebc153\",\"b0a88842-c400-4d2c-b032-69f1712d3aae\",\"5f1fa923-d9ac-4e2a-8e68-8fc98cd9b5a2\",\"9494584a-3493-4c64-a091-a86ece910184\",\"9825bb25-8ccc-46f7-b44b-905fca0904ce\",\"ca9050a3-2513-4b27-a830-6a40e91a4621\",\"f61a4468-e078-44ba-8e95-a15fbec993fa\",\"f067fc83-b830-40e2-a11f-3f507203bdc8\",\"86a885cc-7858-48c1-879f-0dd8712c8add\",\"4d2d56ce-a0bc-48e4-a629-3cab59a1899e\",\"c120e5f7-202f-42a0-86b3-efadad3c903c\",\"8ee26c52-1f16-4a3a-8e13-3eb1524a63ca\",\"e0909d5d-ffae-42af-b47b-adbf60cf5b08\",\"f8fa6a63-d0a3-4b29-97c1-6c3d689823f7\",\"98b9ba69-de48-4c73-9284-c302fc32d2f2\",\"189fdfa1-4a33-4329-bad7-86f13c20c511\",\"3dff482f-a4f7-4890-b801-012d6b94e2b2\"],\"mutating_event_ids\":[\"5ef5145f-4211-48d3-a45e-d4a6a6000cad\",\"93f24322-5824-46e3-b503-7c546c3898d9\",\"4f9144d7-faaf-4159-8562-63b138214f0c\",\"421b1c2f-e981-4dc9-afaa-d7fd256abecc\",\"79df590c-5fa6-480d-911a-0de4d5630da4\",\"2186c862-a15a-4cc3-8257-8a8758e62d9d\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스의 29개 이벤트에는 errorCode가 있는 실패 호출이 없고, invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없다.\",\"scope\":{\"event_sources\":[\"ssm.amazonaws.com\"],\"regions\":[\"ap-south-1\"],\"time_from\":\"2025-09-28T14:36:26Z\",\"time_to\":\"2025-09-28T14:38:21Z\"}},{\"text\":\"이 케이스에는 SSM SendCommand, IAM 변경, 액세스 키 생성, 데이터 접근 이벤트가 없다. 다른 이벤트 소스와 이 시간대 밖은 보지 못했다.\",\"scope\":{\"event_sources\":[\"ssm.amazonaws.com\"],\"regions\":[\"ap-south-1\"],\"time_from\":\"2025-09-28T14:36:26Z\",\"time_to\":\"2025-09-28T14:38:21Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c3\",\"c4\",\"c5\",\"c7\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "db6ca6bbd735e631d6bec54d289cfdc23047497fb4960157823a2253b605c2f8",
+    "started_at": "2026-11-07T14:56:03.918+00:00",
+    "ended_at": "2026-11-07T14:57:05.924+00:00",
+    "duration_ms": 59326,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 8203,
+      "cache_creation_input_tokens": 16834,
+      "cache_read_input_tokens": 13910
+    },
+    "total_cost_usd": 0.150761,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "정상 근거(변경 요청·운영 일정, 사용자의 평소 접속 IP·클라이언트 기준선)도 악성 근거(비인가 신호, 세션 내 명령 실행, 이후 데이터 접근·변경)도 케이스에 없다. SSM 세션 안의 활동은 CloudTrail 관리 이벤트에 기록되지 않아 3대 인스턴스에 접속해 무엇을 했는지 알 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1580",
+        "T1651"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1580",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "T1651",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "c8c70052-384e-41c4-890f-50d637959837",
+        "3dff482f-a4f7-4890-b801-012d6b94e2b2",
+        "93f24322-5824-46e3-b503-7c546c3898d9",
+        "4f9144d7-faaf-4159-8562-63b138214f0c",
+        "421b1c2f-e981-4dc9-afaa-d7fd256abecc",
+        "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+        "79df590c-5fa6-480d-911a-0de4d5630da4",
+        "2186c862-a15a-4cc3-8257-8a8758e62d9d"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 sam.lopez의 장기 액세스 키(AKIA...)로 ap-south-1에서 SSM DescribeInstanceInformation을 14:36:26부터 14:38:11까지 23회 반복 호출했다. 매번 같은 인스턴스 3개(i-d3720c7af6fcff2b2, i-d0b6dcba8984de148, i-ea1d1296c1de3aa1f)를 InstanceIds 필터로 지정했다. 모두 읽기 전용이고 오류는 없다. SSM 에이전트가 온라인 상태가 될 때까지 기다리는 폴링으로 보인다.",
+          "event_ids": [
+            "c8c70052-384e-41c4-890f-50d637959837",
+            "bf49d711-5aec-4027-bf5e-c795551fc268",
+            "3dff482f-a4f7-4890-b801-012d6b94e2b2"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "14:38:13에 세션 sam.lopez-bkqs75...에 대한 TerminateSession이 기록됐다. 이 세션 ID를 반환한 StartSession(i-d3720c7af6fcff2b2)은 14:38:15에 기록돼 순서가 맞지 않는다.",
+          "event_ids": [
+            "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+            "93f24322-5824-46e3-b503-7c546c3898d9"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "14:38:15~14:38:17에 3대 인스턴스 모두에 StartSession을 연달아 호출해 세션을 열었다.",
+          "event_ids": [
+            "93f24322-5824-46e3-b503-7c546c3898d9",
+            "4f9144d7-faaf-4159-8562-63b138214f0c",
+            "421b1c2f-e981-4dc9-afaa-d7fd256abecc"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "14:38:20~14:38:21에 나머지 두 세션(i-d0b6..., i-ea1d...)을 TerminateSession으로 종료했다. 세션 유지 시간은 약 3~5초다. 세션 안에서 실행한 명령은 CloudTrail에 없다.",
+          "event_ids": [
+            "79df590c-5fa6-480d-911a-0de4d5630da4",
+            "2186c862-a15a-4cc3-8257-8a8758e62d9d"
+          ],
+          "claim_ids": [
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c0",
+          "basis": "observed",
+          "text": "주체는 IAMUser sam.lopez이고 장기 액세스 키를 쓴다. 세션 발급 주체(역할)는 없다.",
+          "fields": [
+            {
+              "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::707243802751:user/sam.lopez"
+            },
+            {
+              "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAD2DA2MQWNZ7F3DQ5"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "DescribeInstanceInformation을 같은 3개 인스턴스 필터로 23회 반복 호출했다. 모두 읽기 전용이고 errorCode는 없다.",
+          "fields": [
+            {
+              "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+              "path": "requestParameters.filters[0].values",
+              "value": "i-d3720c7af6fcff2b2,i-d0b6dcba8984de148,i-ea1d1296c1de3aa1f"
+            },
+            {
+              "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "3dff482f-a4f7-4890-b801-012d6b94e2b2",
+              "path": "eventTime",
+              "value": "2025-09-28T14:38:11Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "inferred",
+          "text": "반복 호출은 인스턴스를 새로 찾는 탐색이 아니라, 이미 알고 있는 3대의 SSM 연결 상태를 기다리는 자동화 폴링일 가능성이 높다. 같은 필터와 짧고 불규칙한 간격이 근거다. 이것만으로 악성 여부는 판단되지 않는다.",
+          "fields": [],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "14:38:15~14:38:17에 3대 인스턴스 각각에 StartSession을 호출했고 세션 ID를 받았다.",
+          "fields": [
+            {
+              "event_id": "93f24322-5824-46e3-b503-7c546c3898d9",
+              "path": "requestParameters.target",
+              "value": "i-d3720c7af6fcff2b2"
+            },
+            {
+              "event_id": "4f9144d7-faaf-4159-8562-63b138214f0c",
+              "path": "requestParameters.target",
+              "value": "i-ea1d1296c1de3aa1f"
+            },
+            {
+              "event_id": "421b1c2f-e981-4dc9-afaa-d7fd256abecc",
+              "path": "requestParameters.target",
+              "value": "i-d0b6dcba8984de148"
+            },
+            {
+              "event_id": "93f24322-5824-46e3-b503-7c546c3898d9",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "세션 sam.lopez-bkqs75...의 TerminateSession(14:38:13)이 같은 세션 ID를 반환한 StartSession(14:38:15)보다 앞선다.",
+          "fields": [
+            {
+              "event_id": "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+              "path": "requestParameters.sessionId",
+              "value": "sam.lopez-bkqs75qpcrtlxk5paaytrydm2e"
+            },
+            {
+              "event_id": "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+              "path": "eventTime",
+              "value": "2025-09-28T14:38:13Z"
+            },
+            {
+              "event_id": "93f24322-5824-46e3-b503-7c546c3898d9",
+              "path": "responseElements.sessionId",
+              "value": "sam.lopez-bkqs75qpcrtlxk5paaytrydm2e"
+            },
+            {
+              "event_id": "93f24322-5824-46e3-b503-7c546c3898d9",
+              "path": "eventTime",
+              "value": "2025-09-28T14:38:15Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "세션 2개는 열고 3~5초 안에 TerminateSession으로 종료했다. 세션 안의 명령, 파일 전송, 포트 포워딩은 이 케이스에 없다.",
+          "fields": [
+            {
+              "event_id": "79df590c-5fa6-480d-911a-0de4d5630da4",
+              "path": "eventTime",
+              "value": "2025-09-28T14:38:20Z"
+            },
+            {
+              "event_id": "2186c862-a15a-4cc3-8257-8a8758e62d9d",
+              "path": "eventTime",
+              "value": "2025-09-28T14:38:21Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "29개 이벤트 모두 한 IP와 한 Boto3 클라이언트(Windows 10)에서 왔다. errorCode와 invokedBy는 하나도 없다.",
+          "fields": [
+            {
+              "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.53"
+            },
+            {
+              "event_id": "c8c70052-384e-41c4-890f-50d637959837",
+              "path": "userAgent",
+              "value": "Boto3/1.42.48 ... os/windows#10 ... lang/python#3.13.11"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "inferred",
+          "text": "소수 인스턴스에 짧은 세션을 연 패턴은 관리자의 접속 점검 스크립트와 침해된 키로 한 내부 이동 시도 모두와 맞는다. 이 케이스만으로는 구분할 수 없다.",
+          "fields": [],
+          "derived_from": [
+            "c2",
+            "c3",
+            "c5"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "유출된 장기 액세스 키로 공격자가 SSM Session Manager를 이용해 EC2 3대에 접속하려 했다. 연결 가능 여부를 확인한 뒤 세션을 열었다.",
+          "supporting_event_ids": [
+            "93f24322-5824-46e3-b503-7c546c3898d9",
+            "4f9144d7-faaf-4159-8562-63b138214f0c",
+            "421b1c2f-e981-4dc9-afaa-d7fd256abecc"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "악성을 직접 보여 주는 사건(권한 상승, 자격 증명 접근, 데이터 반출, 오류 연속 등)을 찾았으나 없음. 이벤트 29건 모두 같은 IP와 같은 UA에서 왔고 errorCode가 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "사용자 본인(또는 본인의 자동화 스크립트)이 Windows PC의 Boto3로 3대 인스턴스의 SSM 상태를 확인하고 세션 접속을 테스트한 뒤 곧바로 종료했다.",
+          "supporting_event_ids": [
+            "c8c70052-384e-41c4-890f-50d637959837",
+            "79df590c-5fa6-480d-911a-0de4d5630da4",
+            "2186c862-a15a-4cc3-8257-8a8758e62d9d"
+          ],
+          "refuting_event_ids": [
+            "5ef5145f-4211-48d3-a45e-d4a6a6000cad"
+          ],
+          "refuting_note": "TerminateSession(14:38:13)이 해당 세션의 StartSession(14:38:15)보다 앞서는 순서 불일치가 있다. 시계 오차나 로그 순서 문제일 수 있으나 확정할 수 없다. 이 사용자의 평소 IP·클라이언트 기준선과 변경 요청 기록이 케이스에 없어 정상으로 확정할 근거도 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "203.0.113.53과 Windows 10 + Boto3 1.42.48 조합이 sam.lopez의 평소 접속 환경인지?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "3대 인스턴스(i-d3720c7af6fcff2b2, i-d0b6dcba8984de148, i-ea1d1296c1de3aa1f)에 대한 승인된 작업이나 변경 요청이 있었는지?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "SSM 세션 로그(S3/CloudWatch)에 세션 중 입력한 명령이 있는지?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 시각 전후에 같은 액세스 키로 한 다른 API 호출(키 생성, IAM 변경, S3 접근 등)이 있는지?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "TerminateSession이 StartSession보다 먼저 기록된 원인이 시계 오차인지 로그 처리 문제인지?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::707243802751:user/sam.lopez",
+        "credential_type": "장기 액세스 키 (AKIAD2DA2MQWNZ7F3DQ5)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.53",
+          "user_agent": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48",
+          "count": 29,
+          "first_seen": "2025-09-28T14:36:26Z",
+          "last_seen": "2025-09-28T14:38:21Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "c8c70052-384e-41c4-890f-50d637959837",
+          "bf49d711-5aec-4027-bf5e-c795551fc268",
+          "e1d770c1-81b0-414d-af32-3be3341e85c9",
+          "c552b315-b832-4797-b539-14f4fed8cb33",
+          "fb5ca230-34ef-4ca0-95c3-01c5a3c89a86",
+          "cf102c45-743f-479e-aa71-9fb4b40616f5",
+          "1998b2e5-a362-436a-99c1-9f973eebc153",
+          "b0a88842-c400-4d2c-b032-69f1712d3aae",
+          "5f1fa923-d9ac-4e2a-8e68-8fc98cd9b5a2",
+          "9494584a-3493-4c64-a091-a86ece910184",
+          "9825bb25-8ccc-46f7-b44b-905fca0904ce",
+          "ca9050a3-2513-4b27-a830-6a40e91a4621",
+          "f61a4468-e078-44ba-8e95-a15fbec993fa",
+          "f067fc83-b830-40e2-a11f-3f507203bdc8",
+          "86a885cc-7858-48c1-879f-0dd8712c8add",
+          "4d2d56ce-a0bc-48e4-a629-3cab59a1899e",
+          "c120e5f7-202f-42a0-86b3-efadad3c903c",
+          "8ee26c52-1f16-4a3a-8e13-3eb1524a63ca",
+          "e0909d5d-ffae-42af-b47b-adbf60cf5b08",
+          "f8fa6a63-d0a3-4b29-97c1-6c3d689823f7",
+          "98b9ba69-de48-4c73-9284-c302fc32d2f2",
+          "189fdfa1-4a33-4329-bad7-86f13c20c511",
+          "3dff482f-a4f7-4890-b801-012d6b94e2b2"
+        ],
+        "mutating_event_ids": [
+          "5ef5145f-4211-48d3-a45e-d4a6a6000cad",
+          "93f24322-5824-46e3-b503-7c546c3898d9",
+          "4f9144d7-faaf-4159-8562-63b138214f0c",
+          "421b1c2f-e981-4dc9-afaa-d7fd256abecc",
+          "79df590c-5fa6-480d-911a-0de4d5630da4",
+          "2186c862-a15a-4cc3-8257-8a8758e62d9d"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스의 29개 이벤트에는 errorCode가 있는 실패 호출이 없고, invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없다.",
+          "scope": {
+            "event_sources": [
+              "ssm.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-1"
+            ],
+            "time_from": "2025-09-28T14:36:26Z",
+            "time_to": "2025-09-28T14:38:21Z"
+          }
+        },
+        {
+          "text": "이 케이스에는 SSM SendCommand, IAM 변경, 액세스 키 생성, 데이터 접근 이벤트가 없다. 다른 이벤트 소스와 이 시간대 밖은 보지 못했다.",
+          "scope": {
+            "event_sources": [
+              "ssm.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-1"
+            ],
+            "time_from": "2025-09-28T14:36:26Z",
+            "time_to": "2025-09-28T14:38:21Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c3",
+        "c4",
+        "c5",
+        "c7"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.52,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.49,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

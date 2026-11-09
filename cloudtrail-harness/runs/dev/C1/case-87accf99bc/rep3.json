@@ -1,0 +1,280 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "C1",
+    "case_id": "case-87accf99bc",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "high",
+    "techniques": [
+      "T1078.004",
+      "T1562.008",
+      "T1098",
+      "T1136.003",
+      "T1578.002",
+      "T1530",
+      "T1580",
+      "T1526",
+      "T1651",
+      "T1537",
+      "T1548",
+      "T1531",
+      "T1496.001",
+      "T1555"
+    ],
+    "evidence_event_ids": [
+      "568bc49c-d218-453a-831d-446b9ca3fe5a",
+      "3bc28230-95d6-49c0-b7e1-773a8838888c",
+      "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+      "54fe2ff0-f491-4bf6-9e34-829476341a49",
+      "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+      "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+      "4365ed64-28da-4371-80a5-e1a3399aadb4",
+      "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+      "241ab556-7a14-40e8-b971-ad8884d2bda9",
+      "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+      "0b696b77-83c4-4efa-92b2-0481f0a24979",
+      "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+      "b67cb743-bb85-4190-9e13-e5f28952a27a",
+      "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+      "f19b031b-00fe-4b77-90e3-141565233c54"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 noel.chen이 192.0.2.76에서 aws-cli와 콘솔을 번갈아 사용하며 짧은 시간(약 3분) 안에 다양한 서비스에 걸쳐 활동했다. S3 GetObject를 반복해 버킷 객체를 읽었고, 이후 VPC 엔드포인트 경유 GetObject도 이어졌다.",
+        "event_ids": [
+          "0b696b77-83c4-4efa-92b2-0481f0a24979",
+          "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+          "b67cb743-bb85-4190-9e13-e5f28952a27a"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "EC2 RunInstances로 인스턴스를 연달아 생성했다. 하나는 AWS Internal 출처이고, 하나는 콘솔 브라우저에서 만든 것이다. 리소스 남용 가능성이 있다. 0.0.0.0/0 인터넷 게이트웨이 경로를 만드는 CreateRoute는 Blocked로 막혔다.",
+        "event_ids": [
+          "241ab556-7a14-40e8-b971-ad8884d2bda9",
+          "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+          "c9f8e914-5bbc-4bc7-b234-befd147fe481"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "권한 및 지속성 변경이 있었다. 역할 신뢰 정책을 수정했고(UpdateAssumeRolePolicy), 새 IAM 사용자 noel.ellis를 만들었으며(CreateUser), 다른 사용자(pdu)의 로그인 프로필을 변경했다(UpdateLoginProfile). 사용자명이 기존 계정과 비슷해 백도어 계정으로 의심된다.",
+        "event_ids": [
+          "568bc49c-d218-453a-831d-446b9ca3fe5a",
+          "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+          "8fb0262c-97e6-40bd-ab1b-24ba794889fd"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "방어 회피 시도로 CloudTrail StopLogging을 호출했다. 트레일 이름 오류로 실패했지만 의도는 분명하다. 이어서 DescribeTrail로 같은 트레일을 조회했다.",
+        "event_ids": [
+          "3bc28230-95d6-49c0-b7e1-773a8838888c",
+          "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "Lambda 함수 코드와 설정을 변경했다. EC2 AMI의 launchPermission을 수정해 이미지를 공유했다. RDS 인스턴스 수정과 스냅샷 조회도 있었다. 코드 실행·유출·데이터 접근 목적일 수 있다.",
+        "event_ids": [
+          "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+          "4365ed64-28da-4371-80a5-e1a3399aadb4",
+          "54fe2ff0-f491-4bf6-9e34-829476341a49",
+          "f2ab5b63-afb0-43c2-81f3-b272a15af0cf",
+          "08a9309b-8f16-4505-b0c6-3d03b499d05f",
+          "8334f9d0-8fe4-4a8d-89d7-6622c1abd782"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "정찰과 접근 시도가 있었다. Bedrock 가드레일, Macie 멤버, 트래픽 미러 대상, EC2 인스턴스를 조회했다. 콘솔 로그인은 성공과 실패가 섞여 있었고, iam:GetRole은 AccessDenied였다. 다른 IP(192.0.2.83, 198.51.100.152, 203.0.113.197)가 같은 자격 증명이나 세션으로 나타났다. 임의 역할 AssumeRole 시도도 여러 번 있었다.",
+        "event_ids": [
+          "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+          "a28c5b12-e9be-4eba-a487-32944199525a",
+          "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+          "6cf5724c-052e-4377-a5c2-9c0af560a172",
+          "f19b031b-00fe-4b77-90e3-141565233c54",
+          "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+          "1948e697-7a53-4790-8312-2bc5607f26af"
+        ]
+      },
+      {
+        "order": 7,
+        "text": "종합하면 침해된 것으로 보이는 noel.chen 자격 증명으로 로그 중지 시도, 계정 생성, 신뢰 정책 변경, 리소스 생성, 데이터 접근을 짧은 시간에 연속으로 수행했다. 정상 업무로 보기 어려워 의심스러운 활동으로 판정한다. 일부 이벤트는 필드가 비정상적이거나 합성된 것처럼 보여 세부 해석에는 한계가 있다.",
+        "event_ids": [
+          "568bc49c-d218-453a-831d-446b9ca3fe5a",
+          "3bc28230-95d6-49c0-b7e1-773a8838888c",
+          "287cb79e-a5f1-4c99-af9b-7625b20fdaf6"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"high\",\"techniques\":[\"T1078.004\",\"T1562.008\",\"T1098\",\"T1136.003\",\"T1578.002\",\"T1530\",\"T1580\",\"T1526\",\"T1651\",\"T1537\",\"T1548\",\"T1531\",\"T1496.001\",\"T1555\"],\"evidence_event_ids\":[\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"54fe2ff0-f491-4bf6-9e34-829476341a49\",\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\",\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"4365ed64-28da-4371-80a5-e1a3399aadb4\",\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\",\"241ab556-7a14-40e8-b971-ad8884d2bda9\",\"c9f8e914-5bbc-4bc7-b234-befd147fe481\",\"0b696b77-83c4-4efa-92b2-0481f0a24979\",\"2b625ace-ea7e-44ce-ae2c-0bf593dec76a\",\"b67cb743-bb85-4190-9e13-e5f28952a27a\",\"8a386f86-f64b-4c21-875e-9cc9c40154c1\",\"f19b031b-00fe-4b77-90e3-141565233c54\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 noel.chen이 192.0.2.76에서 aws-cli와 콘솔을 번갈아 사용하며 짧은 시간(약 3분) 안에 다양한 서비스에 걸쳐 활동했다. S3 GetObject를 반복해 버킷 객체를 읽었고, 이후 VPC 엔드포인트 경유 GetObject도 이어졌다.\",\"event_ids\":[\"0b696b77-83c4-4efa-92b2-0481f0a24979\",\"2b625ace-ea7e-44ce-ae2c-0bf593dec76a\",\"b67cb743-bb85-4190-9e13-e5f28952a27a\"]},{\"order\":2,\"text\":\"EC2 RunInstances로 인스턴스를 연달아 생성했다. 하나는 AWS Internal 출처이고, 하나는 콘솔 브라우저에서 만든 것이다. 리소스 남용 가능성이 있다. 0.0.0.0/0 인터넷 게이트웨이 경로를 만드는 CreateRoute는 Blocked로 막혔다.\",\"event_ids\":[\"241ab556-7a14-40e8-b971-ad8884d2bda9\",\"b2f6f656-dc96-4f8b-a6a0-70411abf38c1\",\"c9f8e914-5bbc-4bc7-b234-befd147fe481\"]},{\"order\":3,\"text\":\"권한 및 지속성 변경이 있었다. 역할 신뢰 정책을 수정했고(UpdateAssumeRolePolicy), 새 IAM 사용자 noel.ellis를 만들었으며(CreateUser), 다른 사용자(pdu)의 로그인 프로필을 변경했다(UpdateLoginProfile). 사용자명이 기존 계정과 비슷해 백도어 계정으로 의심된다.\",\"event_ids\":[\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\",\"8fb0262c-97e6-40bd-ab1b-24ba794889fd\"]},{\"order\":4,\"text\":\"방어 회피 시도로 CloudTrail StopLogging을 호출했다. 트레일 이름 오류로 실패했지만 의도는 분명하다. 이어서 DescribeTrail로 같은 트레일을 조회했다.\",\"event_ids\":[\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca\"]},{\"order\":5,\"text\":\"Lambda 함수 코드와 설정을 변경했다. EC2 AMI의 launchPermission을 수정해 이미지를 공유했다. RDS 인스턴스 수정과 스냅샷 조회도 있었다. 코드 실행·유출·데이터 접근 목적일 수 있다.\",\"event_ids\":[\"d78705d1-f1c2-43e2-8ccb-47a78b53491c\",\"4365ed64-28da-4371-80a5-e1a3399aadb4\",\"54fe2ff0-f491-4bf6-9e34-829476341a49\",\"f2ab5b63-afb0-43c2-81f3-b272a15af0cf\",\"08a9309b-8f16-4505-b0c6-3d03b499d05f\",\"8334f9d0-8fe4-4a8d-89d7-6622c1abd782\"]},{\"order\":6,\"text\":\"정찰과 접근 시도가 있었다. Bedrock 가드레일, Macie 멤버, 트래픽 미러 대상, EC2 인스턴스를 조회했다. 콘솔 로그인은 성공과 실패가 섞여 있었고, iam:GetRole은 AccessDenied였다. 다른 IP(192.0.2.83, 198.51.100.152, 203.0.113.197)가 같은 자격 증명이나 세션으로 나타났다. 임의 역할 AssumeRole 시도도 여러 번 있었다.\",\"event_ids\":[\"5b41cfb1-a91f-409f-b228-6412c6e804fd\",\"a28c5b12-e9be-4eba-a487-32944199525a\",\"d608f76d-fe90-42c6-9f58-0d3d9e58d284\",\"6cf5724c-052e-4377-a5c2-9c0af560a172\",\"f19b031b-00fe-4b77-90e3-141565233c54\",\"8a386f86-f64b-4c21-875e-9cc9c40154c1\",\"1948e697-7a53-4790-8312-2bc5607f26af\"]},{\"order\":7,\"text\":\"종합하면 침해된 것으로 보이는 noel.chen 자격 증명으로 로그 중지 시도, 계정 생성, 신뢰 정책 변경, 리소스 생성, 데이터 접근을 짧은 시간에 연속으로 수행했다. 정상 업무로 보기 어려워 의심스러운 활동으로 판정한다. 일부 이벤트는 필드가 비정상적이거나 합성된 것처럼 보여 세부 해석에는 한계가 있다.\",\"event_ids\":[\"568bc49c-d218-453a-831d-446b9ca3fe5a\",\"3bc28230-95d6-49c0-b7e1-773a8838888c\",\"287cb79e-a5f1-4c99-af9b-7625b20fdaf6\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "596773ca830f6a9cb24bab43ba36ae32705d7e1e239e85dfc6de99cae3833b22",
+    "fingerprint": {
+      "system_append": "7100e24f049ae34e6182680f22da9dd4039441403d1b6c905bf998537dbf7cb0",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "836c18e957416f581ca3bde22c4b6a0bc0e26d4bb225ba5b08afcfbc26ce8d6d",
+    "started_at": "2026-11-07T08:33:53.658+00:00",
+    "ended_at": "2026-11-07T08:34:16.903+00:00",
+    "duration_ms": 19896,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2496,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 27999
+    },
+    "total_cost_usd": 0.0277639,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "high",
+      "techniques": [
+        "T1078.004",
+        "T1562.008",
+        "T1098",
+        "T1136.003",
+        "T1578.002",
+        "T1530",
+        "T1580",
+        "T1526",
+        "T1651",
+        "T1537",
+        "T1548",
+        "T1531",
+        "T1496.001",
+        "T1555"
+      ],
+      "evidence_event_ids": [
+        "568bc49c-d218-453a-831d-446b9ca3fe5a",
+        "3bc28230-95d6-49c0-b7e1-773a8838888c",
+        "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+        "54fe2ff0-f491-4bf6-9e34-829476341a49",
+        "8fb0262c-97e6-40bd-ab1b-24ba794889fd",
+        "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+        "4365ed64-28da-4371-80a5-e1a3399aadb4",
+        "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+        "241ab556-7a14-40e8-b971-ad8884d2bda9",
+        "c9f8e914-5bbc-4bc7-b234-befd147fe481",
+        "0b696b77-83c4-4efa-92b2-0481f0a24979",
+        "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+        "b67cb743-bb85-4190-9e13-e5f28952a27a",
+        "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+        "f19b031b-00fe-4b77-90e3-141565233c54"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 noel.chen이 192.0.2.76에서 aws-cli와 콘솔을 번갈아 사용하며 짧은 시간(약 3분) 안에 다양한 서비스에 걸쳐 활동했다. S3 GetObject를 반복해 버킷 객체를 읽었고, 이후 VPC 엔드포인트 경유 GetObject도 이어졌다.",
+          "event_ids": [
+            "0b696b77-83c4-4efa-92b2-0481f0a24979",
+            "2b625ace-ea7e-44ce-ae2c-0bf593dec76a",
+            "b67cb743-bb85-4190-9e13-e5f28952a27a"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "EC2 RunInstances로 인스턴스를 연달아 생성했다. 하나는 AWS Internal 출처이고, 하나는 콘솔 브라우저에서 만든 것이다. 리소스 남용 가능성이 있다. 0.0.0.0/0 인터넷 게이트웨이 경로를 만드는 CreateRoute는 Blocked로 막혔다.",
+          "event_ids": [
+            "241ab556-7a14-40e8-b971-ad8884d2bda9",
+            "b2f6f656-dc96-4f8b-a6a0-70411abf38c1",
+            "c9f8e914-5bbc-4bc7-b234-befd147fe481"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "권한 및 지속성 변경이 있었다. 역할 신뢰 정책을 수정했고(UpdateAssumeRolePolicy), 새 IAM 사용자 noel.ellis를 만들었으며(CreateUser), 다른 사용자(pdu)의 로그인 프로필을 변경했다(UpdateLoginProfile). 사용자명이 기존 계정과 비슷해 백도어 계정으로 의심된다.",
+          "event_ids": [
+            "568bc49c-d218-453a-831d-446b9ca3fe5a",
+            "287cb79e-a5f1-4c99-af9b-7625b20fdaf6",
+            "8fb0262c-97e6-40bd-ab1b-24ba794889fd"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "방어 회피 시도로 CloudTrail StopLogging을 호출했다. 트레일 이름 오류로 실패했지만 의도는 분명하다. 이어서 DescribeTrail로 같은 트레일을 조회했다.",
+          "event_ids": [
+            "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "1a97c3be-7fb8-4464-9ca1-d1e0b758c5ca"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "Lambda 함수 코드와 설정을 변경했다. EC2 AMI의 launchPermission을 수정해 이미지를 공유했다. RDS 인스턴스 수정과 스냅샷 조회도 있었다. 코드 실행·유출·데이터 접근 목적일 수 있다.",
+          "event_ids": [
+            "d78705d1-f1c2-43e2-8ccb-47a78b53491c",
+            "4365ed64-28da-4371-80a5-e1a3399aadb4",
+            "54fe2ff0-f491-4bf6-9e34-829476341a49",
+            "f2ab5b63-afb0-43c2-81f3-b272a15af0cf",
+            "08a9309b-8f16-4505-b0c6-3d03b499d05f",
+            "8334f9d0-8fe4-4a8d-89d7-6622c1abd782"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "정찰과 접근 시도가 있었다. Bedrock 가드레일, Macie 멤버, 트래픽 미러 대상, EC2 인스턴스를 조회했다. 콘솔 로그인은 성공과 실패가 섞여 있었고, iam:GetRole은 AccessDenied였다. 다른 IP(192.0.2.83, 198.51.100.152, 203.0.113.197)가 같은 자격 증명이나 세션으로 나타났다. 임의 역할 AssumeRole 시도도 여러 번 있었다.",
+          "event_ids": [
+            "5b41cfb1-a91f-409f-b228-6412c6e804fd",
+            "a28c5b12-e9be-4eba-a487-32944199525a",
+            "d608f76d-fe90-42c6-9f58-0d3d9e58d284",
+            "6cf5724c-052e-4377-a5c2-9c0af560a172",
+            "f19b031b-00fe-4b77-90e3-141565233c54",
+            "8a386f86-f64b-4c21-875e-9cc9c40154c1",
+            "1948e697-7a53-4790-8312-2bc5607f26af"
+          ]
+        },
+        {
+          "order": 7,
+          "text": "종합하면 침해된 것으로 보이는 noel.chen 자격 증명으로 로그 중지 시도, 계정 생성, 신뢰 정책 변경, 리소스 생성, 데이터 접근을 짧은 시간에 연속으로 수행했다. 정상 업무로 보기 어려워 의심스러운 활동으로 판정한다. 일부 이벤트는 필드가 비정상적이거나 합성된 것처럼 보여 세부 해석에는 한계가 있다.",
+          "event_ids": [
+            "568bc49c-d218-453a-831d-446b9ca3fe5a",
+            "3bc28230-95d6-49c0-b7e1-773a8838888c",
+            "287cb79e-a5f1-4c99-af9b-7625b20fdaf6"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.38,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.42,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

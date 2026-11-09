@@ -5,3 +5,9 @@ CloudTrail 공개 로그로 만든 같은 케이스를 8개 실험군(Sigma, 정
 - 설계: `../docs/superpowers/specs/2026-11-02-cloudtrail-agent-harness-experiment-design.md`
 - 구현 계획: `../docs/superpowers/plans/2026-11-02-cloudtrail-harness-phase1.md`
 - 라이선스: Apache-2.0 (`LICENSE`). Elastic에서 만든 데이터에는 Elastic License 2.0이 따로 적용된다.
+
+## 출처 표시
+
+This product uses the NVD API but is not endorsed or certified by the NVD.
+
+ATT&CK는 MITRE의 등록 상표이고 데이터는 MITRE ATT&CK(attack-stix-data, v18.1)를 쓴다. 정상 이벤트는 Panther(Apache-2.0)와 Elastic(Elastic License 2.0)이 공개한 테스트 픽스처에서, 공격 이벤트는 Stratus Red Team(Apache-2.0)의 공개 detonation 로그에서 만들었다.

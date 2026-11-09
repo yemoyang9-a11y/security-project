@@ -1,0 +1,442 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C1",
+    "case_id": "case-df4aef96eb",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "단일 KMS Decrypt 읽기 호출 하나뿐이라 앞뒤 행위가 없고, 이 역할의 평소 사용 패턴(출처 IP, 클라이언트, Lambda 연계)을 알 수 없어 정상/악성을 가를 근거가 부족하다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-15T06:53:51Z, analytics-batch-role 역할 세션이 ap-southeast-3에서 KMS Decrypt를 호출했다. 암호화 컨텍스트에 Lambda 함수 jdhxirrk ARN이 있고 응답 오류는 없다. 호출 IP는 198.51.100.53, 클라이언트는 Windows 10의 Boto3다.",
+        "event_ids": [
+          "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole이며 analytics-batch-role 역할의 임시 자격 증명(ASIA 키)이다. MFA는 사용하지 않았다.",
+        "fields": [
+          {
+            "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          },
+          {
+            "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::685954466095:role/analytics-batch-role"
+          },
+          {
+            "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "KMS Decrypt는 읽기 전용 호출이며 오류 없이 기록되었다. 대상 키는 key/1이고 암호화 컨텍스트는 Lambda 함수 ARN이다.",
+        "fields": [
+          {
+            "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+            "path": "requestParameters.encryptionContext.aws:lambda:FunctionArn",
+            "value": "arn:aws:lambda:ap-southeast-3:685954466095:function:jdhxirrk"
+          },
+          {
+            "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+            "path": "resources[0].ARN",
+            "value": "arn:aws:kms:ap-southeast-3:685954466095:key/1"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출은 사용자 에이전트가 Windows 10의 Boto3이고, 소스 IP는 198.51.100.53이다. invokedBy 필드는 없다.",
+        "fields": [
+          {
+            "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.53"
+          },
+          {
+            "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+            "path": "userAgent",
+            "value": "Boto3/1.42.48 ... os/windows#10 ..."
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "Lambda 환경 변수·코드 복호화는 Lambda 서비스가 하는 것이 보통인데, 이 호출은 Windows 클라이언트의 Boto3로 직접 수행되었다. 이는 이례적일 수 있으나 단독으로 악성 근거가 되지 않는다.",
+        "fields": [
+          {
+            "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+            "path": "userAgent",
+            "value": "Boto3/1.42.48 ... os/windows#10 ..."
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 역할 자격 증명으로 외부 Windows 호스트에서 Lambda 관련 암호문을 직접 복호화했다.",
+        "supporting_ids": [
+          "c3",
+          "c4"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "이 묶음에는 다른 이벤트가 없고, 호출이 실패하지 않았다는 사실 외에 악성을 확정할 후속 행위(열거, 권한 변경, 유출)를 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "분석 배치 작업이나 개발자가 정상 권한으로 Lambda 관련 데이터를 복호화했다.",
+        "supporting_ids": [
+          "c1",
+          "c2"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "정상임을 보여 주는 반복 패턴이나 승인된 출처 IP를 보여 주는 이벤트를 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "198.51.100.53이 조직이 승인한 IP인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "analytics-batch-role이 평소 Windows 클라이언트에서 KMS Decrypt를 호출하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 세션의 앞뒤 CloudTrail 활동(AssumeRole 출처, 후속 호출)은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 creationDate가 2019-01-01로 기록된 것이 이상한 값인가, 아니면 데이터 특성인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::685954466095:assumed-role/analytics-batch-role",
+      "credential_type": "임시 자격 증명(STS, ASIA 액세스 키)",
+      "session_issuer_arn": "arn:aws:iam::685954466095:role/analytics-batch-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.53",
+        "user_agent": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48",
+        "count": 1,
+        "first_seen": "2025-10-15T06:53:51Z",
+        "last_seen": "2025-10-15T06:53:51Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709"
+      ],
+      "mutating_event_ids": []
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 변경(쓰기) 호출, 실패 호출, invokedBy가 있는 서비스 이벤트가 없다.",
+        "scope": {
+          "event_sources": [
+            "kms.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-3"
+          ],
+          "time_from": "2025-10-15T06:53:51Z",
+          "time_to": "2025-10-15T06:53:51Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"단일 KMS Decrypt 읽기 호출 하나뿐이라 앞뒤 행위가 없고, 이 역할의 평소 사용 패턴(출처 IP, 클라이언트, Lambda 연계)을 알 수 없어 정상/악성을 가를 근거가 부족하다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-15T06:53:51Z, analytics-batch-role 역할 세션이 ap-southeast-3에서 KMS Decrypt를 호출했다. 암호화 컨텍스트에 Lambda 함수 jdhxirrk ARN이 있고 응답 오류는 없다. 호출 IP는 198.51.100.53, 클라이언트는 Windows 10의 Boto3다.\",\"event_ids\":[\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole이며 analytics-batch-role 역할의 임시 자격 증명(ASIA 키)이다. MFA는 사용하지 않았다.\",\"fields\":[{\"event_id\":\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"},{\"event_id\":\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::685954466095:role/analytics-batch-role\"},{\"event_id\":\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"KMS Decrypt는 읽기 전용 호출이며 오류 없이 기록되었다. 대상 키는 key/1이고 암호화 컨텍스트는 Lambda 함수 ARN이다.\",\"fields\":[{\"event_id\":\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\",\"path\":\"requestParameters.encryptionContext.aws:lambda:FunctionArn\",\"value\":\"arn:aws:lambda:ap-southeast-3:685954466095:function:jdhxirrk\"},{\"event_id\":\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\",\"path\":\"resources[0].ARN\",\"value\":\"arn:aws:kms:ap-southeast-3:685954466095:key/1\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출은 사용자 에이전트가 Windows 10의 Boto3이고, 소스 IP는 198.51.100.53이다. invokedBy 필드는 없다.\",\"fields\":[{\"event_id\":\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.53\"},{\"event_id\":\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\",\"path\":\"userAgent\",\"value\":\"Boto3/1.42.48 ... os/windows#10 ...\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"Lambda 환경 변수·코드 복호화는 Lambda 서비스가 하는 것이 보통인데, 이 호출은 Windows 클라이언트의 Boto3로 직접 수행되었다. 이는 이례적일 수 있으나 단독으로 악성 근거가 되지 않는다.\",\"fields\":[{\"event_id\":\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\",\"path\":\"userAgent\",\"value\":\"Boto3/1.42.48 ... os/windows#10 ...\"}],\"derived_from\":[\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 역할 자격 증명으로 외부 Windows 호스트에서 Lambda 관련 암호문을 직접 복호화했다.\",\"supporting_ids\":[\"c3\",\"c4\"],\"refuting_ids\":[],\"refuting_note\":\"이 묶음에는 다른 이벤트가 없고, 호출이 실패하지 않았다는 사실 외에 악성을 확정할 후속 행위(열거, 권한 변경, 유출)를 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"분석 배치 작업이나 개발자가 정상 권한으로 Lambda 관련 데이터를 복호화했다.\",\"supporting_ids\":[\"c1\",\"c2\"],\"refuting_ids\":[],\"refuting_note\":\"정상임을 보여 주는 반복 패턴이나 승인된 출처 IP를 보여 주는 이벤트를 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"198.51.100.53이 조직이 승인한 IP인가?\",\"would_change_verdict\":true},{\"question\":\"analytics-batch-role이 평소 Windows 클라이언트에서 KMS Decrypt를 호출하는가?\",\"would_change_verdict\":true},{\"question\":\"같은 세션의 앞뒤 CloudTrail 활동(AssumeRole 출처, 후속 호출)은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"세션 creationDate가 2019-01-01로 기록된 것이 이상한 값인가, 아니면 데이터 특성인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::685954466095:assumed-role/analytics-batch-role\",\"credential_type\":\"임시 자격 증명(STS, ASIA 액세스 키)\",\"session_issuer_arn\":\"arn:aws:iam::685954466095:role/analytics-batch-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.53\",\"user_agent\":\"Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48\",\"count\":1,\"first_seen\":\"2025-10-15T06:53:51Z\",\"last_seen\":\"2025-10-15T06:53:51Z\"}],\"call_split\":{\"read_only_event_ids\":[\"58f3bab5-6691-42bd-8fd5-bc6b9ce8f709\"],\"mutating_event_ids\":[]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음에는 변경(쓰기) 호출, 실패 호출, invokedBy가 있는 서비스 이벤트가 없다.\",\"scope\":{\"event_sources\":[\"kms.amazonaws.com\"],\"regions\":[\"ap-southeast-3\"],\"time_from\":\"2025-10-15T06:53:51Z\",\"time_to\":\"2025-10-15T06:53:51Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "7d76bb0e1ac2cbfc945de1707adcb3e72895c59581f9b10277dfb111d07ce3e4",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "a948c6fe44fbd26bf56a3c667af9ab1cc76d0523582d63109cb6dff7246d5b84",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "26446e19465e20f1830acfaa1b0ffc0556b98bf8ce3ad12b6fb3654ddb41523e",
+    "started_at": "2026-11-07T14:09:44.992+00:00",
+    "ended_at": "2026-11-07T14:10:10.621+00:00",
+    "duration_ms": 21738,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2957,
+      "cache_creation_input_tokens": 1359,
+      "cache_read_input_tokens": 9414
+    },
+    "total_cost_usd": 0.035951399999999994,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "단일 KMS Decrypt 읽기 호출 하나뿐이라 앞뒤 행위가 없고, 이 역할의 평소 사용 패턴(출처 IP, 클라이언트, Lambda 연계)을 알 수 없어 정상/악성을 가를 근거가 부족하다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-15T06:53:51Z, analytics-batch-role 역할 세션이 ap-southeast-3에서 KMS Decrypt를 호출했다. 암호화 컨텍스트에 Lambda 함수 jdhxirrk ARN이 있고 응답 오류는 없다. 호출 IP는 198.51.100.53, 클라이언트는 Windows 10의 Boto3다.",
+          "event_ids": [
+            "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole이며 analytics-batch-role 역할의 임시 자격 증명(ASIA 키)이다. MFA는 사용하지 않았다.",
+          "fields": [
+            {
+              "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            },
+            {
+              "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::685954466095:role/analytics-batch-role"
+            },
+            {
+              "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "KMS Decrypt는 읽기 전용 호출이며 오류 없이 기록되었다. 대상 키는 key/1이고 암호화 컨텍스트는 Lambda 함수 ARN이다.",
+          "fields": [
+            {
+              "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+              "path": "requestParameters.encryptionContext.aws:lambda:FunctionArn",
+              "value": "arn:aws:lambda:ap-southeast-3:685954466095:function:jdhxirrk"
+            },
+            {
+              "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+              "path": "resources[0].ARN",
+              "value": "arn:aws:kms:ap-southeast-3:685954466095:key/1"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출은 사용자 에이전트가 Windows 10의 Boto3이고, 소스 IP는 198.51.100.53이다. invokedBy 필드는 없다.",
+          "fields": [
+            {
+              "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.53"
+            },
+            {
+              "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+              "path": "userAgent",
+              "value": "Boto3/1.42.48 ... os/windows#10 ..."
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "Lambda 환경 변수·코드 복호화는 Lambda 서비스가 하는 것이 보통인데, 이 호출은 Windows 클라이언트의 Boto3로 직접 수행되었다. 이는 이례적일 수 있으나 단독으로 악성 근거가 되지 않는다.",
+          "fields": [
+            {
+              "event_id": "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709",
+              "path": "userAgent",
+              "value": "Boto3/1.42.48 ... os/windows#10 ..."
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 역할 자격 증명으로 외부 Windows 호스트에서 Lambda 관련 암호문을 직접 복호화했다.",
+          "supporting_ids": [
+            "c3",
+            "c4"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "이 묶음에는 다른 이벤트가 없고, 호출이 실패하지 않았다는 사실 외에 악성을 확정할 후속 행위(열거, 권한 변경, 유출)를 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "분석 배치 작업이나 개발자가 정상 권한으로 Lambda 관련 데이터를 복호화했다.",
+          "supporting_ids": [
+            "c1",
+            "c2"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "정상임을 보여 주는 반복 패턴이나 승인된 출처 IP를 보여 주는 이벤트를 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "198.51.100.53이 조직이 승인한 IP인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "analytics-batch-role이 평소 Windows 클라이언트에서 KMS Decrypt를 호출하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 세션의 앞뒤 CloudTrail 활동(AssumeRole 출처, 후속 호출)은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 creationDate가 2019-01-01로 기록된 것이 이상한 값인가, 아니면 데이터 특성인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::685954466095:assumed-role/analytics-batch-role",
+        "credential_type": "임시 자격 증명(STS, ASIA 액세스 키)",
+        "session_issuer_arn": "arn:aws:iam::685954466095:role/analytics-batch-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.53",
+          "user_agent": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48",
+          "count": 1,
+          "first_seen": "2025-10-15T06:53:51Z",
+          "last_seen": "2025-10-15T06:53:51Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "58f3bab5-6691-42bd-8fd5-bc6b9ce8f709"
+        ],
+        "mutating_event_ids": []
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 변경(쓰기) 호출, 실패 호출, invokedBy가 있는 서비스 이벤트가 없다.",
+          "scope": {
+            "event_sources": [
+              "kms.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-3"
+            ],
+            "time_from": "2025-10-15T06:53:51Z",
+            "time_to": "2025-10-15T06:53:51Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.36,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.47,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

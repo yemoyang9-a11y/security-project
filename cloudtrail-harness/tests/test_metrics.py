@@ -121,7 +121,7 @@ def make_record(arm="B", case_id=CASE_ID, rep=1, status="ok", output=None, tool_
 
 def with_techniques(out, ids):
     out = copy.deepcopy(out)
-    out["techniques"] = [{"id": tid} for tid in ids]
+    out["techniques"] = list(ids)
     return out
 
 
@@ -140,6 +140,7 @@ def make_row(case_id, arm="B", rep=1, verdict="benign", **overrides):
         "status": "ok",
         "has_output": True,
         "format_invalid": False,
+        "final_format_invalid": False,
         "verdict_effective": verdict,
         "confidence": "medium",
         "n_events": 10,
@@ -275,7 +276,7 @@ def test_sigma_arm_rules_all_na_and_null_confidence_valid(case):
         "verdict": "suspicious",
         "undetermined_reason": None,
         "confidence": None,
-        "techniques": [{"id": "T1562.008"}],
+        "techniques": ["T1562.008"],
         "evidence_event_ids": [E3],
         "narrative_steps": [],
         "sigma": {"rules": []},
@@ -298,12 +299,47 @@ def test_non_ok_status_counts_as_format_invalid_and_undetermined(case, status):
     assert row["attack_match"]["tactic"] == {"any_hit": 0, "jaccard": 0.0}
 
 
-def test_score_run_uses_first_answer_only_not_output_raw(case):
-    record = make_record(status="schema_invalid", output=None)
-    record["output_raw"] = {"verdict": "suspicious"}
+def test_score_run_uses_final_output_after_schema_retry(case, common_out):
+    record = make_record(status="schema_invalid", output=None, calls=2)
+    record["output_raw"] = {"verdict": "benign"}
+    record["meta"]["final_structured_output"] = copy.deepcopy(common_out)
+    row = score(record, case)
+    assert row["verdict"] == common_out["verdict"]
+    assert row["verdict_effective"] == common_out["verdict"]
+    assert row["has_output"] is True
+    assert row["format_invalid"] is True
+    assert row["final_format_invalid"] is False
+    assert row["common"]["format_valid"]["status"] == "pass"
+
+
+def test_score_run_ignores_final_output_that_fails_the_format_check(case):
+    record = make_record(status="schema_invalid", output=None, calls=2)
     record["meta"]["final_structured_output"] = {"verdict": "suspicious"}
     row = score(record, case)
+    assert row["verdict"] is None
     assert row["verdict_effective"] == "undetermined"
+    assert row["has_output"] is False
+    assert row["format_invalid"] is True
+    assert row["final_format_invalid"] is True
+
+
+def test_schema_invalid_without_final_output_is_final_format_invalid(case):
+    row = score(make_record(status="schema_invalid", output=None), case)
+    assert row["final_format_invalid"] is True
+
+
+@pytest.mark.parametrize("status", ["cli_error", "timeout", "rate_limited"])
+def test_other_non_ok_statuses_are_not_final_format_invalid_and_ignore_final_output(case, common_out, status):
+    record = make_record(status=status, output=None)
+    record["meta"]["final_structured_output"] = copy.deepcopy(common_out)
+    row = score(record, case)
+    assert row["final_format_invalid"] is False
+    assert row["has_output"] is False
+    assert row["verdict_effective"] == "undetermined"
+
+
+def test_ok_row_is_not_final_format_invalid(case, common_out):
+    assert score(make_record(output=common_out), case)["final_format_invalid"] is False
 
 
 def test_structured_output_calls_recorded(case, common_out):
@@ -649,6 +685,21 @@ def test_isolation_violation_rows_are_excluded_and_counted():
     assert metric(agg, "B", "detection_strict") == 1.0
     assert agg["arms"]["B"]["counts"]["isolation_violations"] == 1
     assert agg["arms"]["B"]["counts"]["rows"] == 1
+
+
+def test_final_format_invalid_rate_counts_only_rows_without_usable_output_after_retry():
+    answers = answers_of(a1=("attack", "stratus"), a2=("attack", "stratus"), a3=("attack", "stratus"), a4=("attack", "stratus"))
+    rows = [
+        make_row("a1", verdict="suspicious", structured_output_calls=1),
+        make_row("a2", verdict="suspicious", status="schema_invalid", format_invalid=True, structured_output_calls=2),
+        make_row("a3", verdict="undetermined", status="schema_invalid", has_output=False, format_invalid=True,
+                 final_format_invalid=True, structured_output_calls=2),
+        make_row("a4", verdict="undetermined", status="cli_error", has_output=False, structured_output_calls=None),
+    ]
+    agg = aggregate(rows, answers)
+    assert metric(agg, "B", "format_invalid_rate") == 0.5
+    assert metric(agg, "B", "final_format_invalid_rate") == 0.25
+    assert metric(agg, "B", "undetermined_rate.all") == 0.5
 
 
 def test_format_invalid_and_schema_retry_rates():

@@ -1,0 +1,676 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C2",
+    "case_id": "case-bccc566c71",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1562.008",
+      "T1580"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "id": "T1580",
+        "provenance": "memory",
+        "claim_ids": [
+          "c5"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+      "0a7c9a12-139f-4415-86f2-951dc89a9668"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "09:46:15Z에 SSO 서비스 연결 역할(invokedBy=sso.amazonaws.com)이 eu-west-3에서 IAM SAML 공급자 AWSSSO_..._DO_NOT_DELETE를 생성했다. 서비스 행위로 분류하며 행위자 활동으로 귀속하지 않는다.",
+        "event_ids": [
+          "1a053c66-099f-4a86-a287-42bf5be5d1b5"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "09:46:19Z에 billing-sync-role 세션이 AWS Config DeleteDeliveryChannel을 호출했으나 NoSuchDeliveryChannelException으로 실패했다. 로깅·감사 구성을 끄려는 시도로 보이며, 세션 creationDate가 2019-01-01로 이벤트 시각(2025)과 크게 어긋나고 IP는 192.0.2.181인데 userAgent는 console.amazonaws.com이다.",
+        "event_ids": [
+          "6c71fc11-b085-41b6-9e70-adaf4d375c6d"
+        ],
+        "claim_ids": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "09:46:24Z에 userIdentity가 없는 이벤트로, 다른 IP(192.0.2.132)에서 Windows aws-cli로 ec2 DescribeInstanceStatus(읽기 전용)가 호출되었다. 인스턴스 상태를 열거한 정찰성 호출이며 주체는 확인되지 않는다.",
+        "event_ids": [
+          "0a7c9a12-139f-4415-86f2-951dc89a9668"
+        ],
+        "claim_ids": [
+          "c5",
+          "c6"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "CreateSAMLProvider는 AWSServiceRoleForSSO 세션이 invokedBy=sso.amazonaws.com으로 호출했다. 호출 계정(877295375434)과 수신 계정(483901615709)이 다르다.",
+        "fields": [
+          {
+            "event_id": "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+            "path": "userIdentity.invokedBy",
+            "value": "sso.amazonaws.com"
+          },
+          {
+            "event_id": "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+            "path": "recipientAccountId",
+            "value": "483901615709"
+          },
+          {
+            "event_id": "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+            "path": "userIdentity.accountId",
+            "value": "877295375434"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "billing-sync-role이 Config DeleteDeliveryChannel을 호출했고 NoSuchDeliveryChannelException으로 실패했다. 변경성 호출(readOnly=false)이다.",
+        "fields": [
+          {
+            "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+            "path": "eventName",
+            "value": "DeleteDeliveryChannel"
+          },
+          {
+            "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+            "path": "errorCode",
+            "value": "NoSuchDeliveryChannelException"
+          },
+          {
+            "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "Config 전달 채널 삭제 시도는 감사·기록 기능을 무력화하려는 고위험 행위(방어 회피)이다. 실패했더라도 의도는 유효하며, 'billing' 성격의 역할 이름은 정당성 근거로 쓰지 않는다.",
+        "fields": [
+          {
+            "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+            "path": "eventSource",
+            "value": "config.amazonaws.com"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "세션 creationDate가 2019-01-01로 이벤트 시각(2025-10-12)과 맞지 않고, sourceIPAddress는 192.0.2.181인데 userAgent는 console.amazonaws.com이다. 요청 파라미터도 DeleteDeliveryChannel에 맞지 않는 configurationRecorderName=default이다.",
+        "fields": [
+          {
+            "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2019-01-01T00:00:00Z"
+          },
+          {
+            "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+            "path": "userAgent",
+            "value": "console.amazonaws.com"
+          },
+          {
+            "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+            "path": "requestParameters.configurationRecorderName",
+            "value": "default"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "DescribeInstanceStatus는 읽기 전용 호출이며 aws-cli(Windows)에서 192.0.2.132로 호출되었고 userIdentity 필드가 없다.",
+        "fields": [
+          {
+            "event_id": "0a7c9a12-139f-4415-86f2-951dc89a9668",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "0a7c9a12-139f-4415-86f2-951dc89a9668",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.132"
+          },
+          {
+            "event_id": "0a7c9a12-139f-4415-86f2-951dc89a9668",
+            "path": "userAgent",
+            "value": "aws-cli/2.37.2 ... os/windows#10"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "inferred",
+        "text": "두 번째·세 번째 이벤트는 IP와 userAgent가 서로 다르고 주체 연결 근거가 없어 동일 행위자라고 단정할 수 없다. 다만 몇 초 간격으로 구성 무력화 시도와 인프라 열거가 이어졌다.",
+        "fields": [
+          {
+            "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.181"
+          },
+          {
+            "event_id": "0a7c9a12-139f-4415-86f2-951dc89a9668",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.132"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c5"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취했거나 위조된 billing-sync-role 자격 증명으로 Config 전달 채널 삭제를 시도해 감사를 무력화하고, 다른 호스트에서 aws-cli로 인스턴스를 열거했다.",
+        "supporting_event_ids": [
+          "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+          "0a7c9a12-139f-4415-86f2-951dc89a9668"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "삭제 시도가 실패했고 두 이벤트의 연결을 직접 증명하는 필드는 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "운영자가 Config 구성을 정리하다가 존재하지 않는 채널을 삭제하려 했고, SSO 연동과 상태 점검은 정상 관리 작업이었다.",
+        "supporting_event_ids": [
+          "1a053c66-099f-4a86-a287-42bf5be5d1b5"
+        ],
+        "refuting_event_ids": [
+          "6c71fc11-b085-41b6-9e70-adaf4d375c6d"
+        ],
+        "refuting_note": "세션 creationDate 2019, 콘솔 UA와 비콘솔 IP 불일치, 청구 동기화 역할이 Config 삭제를 호출한 점이 정상 가설과 맞지 않는다. 정상 작업임을 보여 주는 이벤트는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "billing-sync-role이 Config를 관리할 권한과 업무상 이유가 있는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "DescribeInstanceStatus를 호출한 주체(userIdentity 없음)가 누구인지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "192.0.2.181과 192.0.2.132가 조직 소유 주소인지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "SSO SAML 공급자 생성이 계획된 Identity Center 구성 작업인지",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::483901615709:assumed-role/billing-sync-role",
+      "credential_type": "임시 자격 증명(STS, ASIA 키)",
+      "session_issuer_arn": "arn:aws:iam::483901615709:role/billing-sync-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "sso.amazonaws.com",
+        "user_agent": "sso.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-12T09:46:15Z",
+        "last_seen": "2025-10-12T09:46:15Z"
+      },
+      {
+        "source_ip": "192.0.2.181",
+        "user_agent": "console.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-12T09:46:19Z",
+        "last_seen": "2025-10-12T09:46:19Z"
+      },
+      {
+        "source_ip": "192.0.2.132",
+        "user_agent": "aws-cli/2.37.2 md/awscrt#0.37.0 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-10-12T09:46:24Z",
+        "last_seen": "2025-10-12T09:46:24Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "0a7c9a12-139f-4415-86f2-951dc89a9668"
+      ],
+      "mutating_event_ids": [
+        "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+        "6c71fc11-b085-41b6-9e70-adaf4d375c6d"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=sso.amazonaws.com이며 AWS SSO 서비스 연결 역할이 수행한 서비스 행위다. 다른 근거가 없어 행위자에게 귀속하지 않는다."
+      }
+    ],
+    "high_risk_rationale": "Config 전달 채널 삭제는 구성 기록과 감사를 끄는 방어 회피 행위로 단일 행위만으로도 고위험이다. 여기에 비정상 세션 메타데이터(creationDate 2019)와 UA/IP 불일치가 겹친다. 호출은 실패했다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스 범위에서는 CloudTrail 중지·삭제, IAM 사용자·키 생성, 데이터 반출 같은 다른 변경 호출을 찾지 못했다. 본 범위는 3개 이벤트뿐이다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com",
+            "config.amazonaws.com",
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "eu-west-3"
+          ],
+          "time_from": "2025-10-12T09:46:15Z",
+          "time_to": "2025-10-12T09:46:24Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4",
+      "c5",
+      "c6"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1562.008\",\"T1580\"],\"technique_basis\":[{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c3\"]},{\"id\":\"T1580\",\"provenance\":\"memory\",\"claim_ids\":[\"c5\"]}],\"evidence_event_ids\":[\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"0a7c9a12-139f-4415-86f2-951dc89a9668\"],\"narrative_steps\":[{\"order\":1,\"text\":\"09:46:15Z에 SSO 서비스 연결 역할(invokedBy=sso.amazonaws.com)이 eu-west-3에서 IAM SAML 공급자 AWSSSO_..._DO_NOT_DELETE를 생성했다. 서비스 행위로 분류하며 행위자 활동으로 귀속하지 않는다.\",\"event_ids\":[\"1a053c66-099f-4a86-a287-42bf5be5d1b5\"],\"claim_ids\":[\"c1\"]},{\"order\":2,\"text\":\"09:46:19Z에 billing-sync-role 세션이 AWS Config DeleteDeliveryChannel을 호출했으나 NoSuchDeliveryChannelException으로 실패했다. 로깅·감사 구성을 끄려는 시도로 보이며, 세션 creationDate가 2019-01-01로 이벤트 시각(2025)과 크게 어긋나고 IP는 192.0.2.181인데 userAgent는 console.amazonaws.com이다.\",\"event_ids\":[\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\"],\"claim_ids\":[\"c2\",\"c3\",\"c4\"]},{\"order\":3,\"text\":\"09:46:24Z에 userIdentity가 없는 이벤트로, 다른 IP(192.0.2.132)에서 Windows aws-cli로 ec2 DescribeInstanceStatus(읽기 전용)가 호출되었다. 인스턴스 상태를 열거한 정찰성 호출이며 주체는 확인되지 않는다.\",\"event_ids\":[\"0a7c9a12-139f-4415-86f2-951dc89a9668\"],\"claim_ids\":[\"c5\",\"c6\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"CreateSAMLProvider는 AWSServiceRoleForSSO 세션이 invokedBy=sso.amazonaws.com으로 호출했다. 호출 계정(877295375434)과 수신 계정(483901615709)이 다르다.\",\"fields\":[{\"event_id\":\"1a053c66-099f-4a86-a287-42bf5be5d1b5\",\"path\":\"userIdentity.invokedBy\",\"value\":\"sso.amazonaws.com\"},{\"event_id\":\"1a053c66-099f-4a86-a287-42bf5be5d1b5\",\"path\":\"recipientAccountId\",\"value\":\"483901615709\"},{\"event_id\":\"1a053c66-099f-4a86-a287-42bf5be5d1b5\",\"path\":\"userIdentity.accountId\",\"value\":\"877295375434\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"billing-sync-role이 Config DeleteDeliveryChannel을 호출했고 NoSuchDeliveryChannelException으로 실패했다. 변경성 호출(readOnly=false)이다.\",\"fields\":[{\"event_id\":\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"path\":\"eventName\",\"value\":\"DeleteDeliveryChannel\"},{\"event_id\":\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"path\":\"errorCode\",\"value\":\"NoSuchDeliveryChannelException\"},{\"event_id\":\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"Config 전달 채널 삭제 시도는 감사·기록 기능을 무력화하려는 고위험 행위(방어 회피)이다. 실패했더라도 의도는 유효하며, 'billing' 성격의 역할 이름은 정당성 근거로 쓰지 않는다.\",\"fields\":[{\"event_id\":\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"path\":\"eventSource\",\"value\":\"config.amazonaws.com\"}],\"derived_from\":[\"c2\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"세션 creationDate가 2019-01-01로 이벤트 시각(2025-10-12)과 맞지 않고, sourceIPAddress는 192.0.2.181인데 userAgent는 console.amazonaws.com이다. 요청 파라미터도 DeleteDeliveryChannel에 맞지 않는 configurationRecorderName=default이다.\",\"fields\":[{\"event_id\":\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2019-01-01T00:00:00Z\"},{\"event_id\":\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"path\":\"userAgent\",\"value\":\"console.amazonaws.com\"},{\"event_id\":\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"path\":\"requestParameters.configurationRecorderName\",\"value\":\"default\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"DescribeInstanceStatus는 읽기 전용 호출이며 aws-cli(Windows)에서 192.0.2.132로 호출되었고 userIdentity 필드가 없다.\",\"fields\":[{\"event_id\":\"0a7c9a12-139f-4415-86f2-951dc89a9668\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"0a7c9a12-139f-4415-86f2-951dc89a9668\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.132\"},{\"event_id\":\"0a7c9a12-139f-4415-86f2-951dc89a9668\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.37.2 ... os/windows#10\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"inferred\",\"text\":\"두 번째·세 번째 이벤트는 IP와 userAgent가 서로 다르고 주체 연결 근거가 없어 동일 행위자라고 단정할 수 없다. 다만 몇 초 간격으로 구성 무력화 시도와 인프라 열거가 이어졌다.\",\"fields\":[{\"event_id\":\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.181\"},{\"event_id\":\"0a7c9a12-139f-4415-86f2-951dc89a9668\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.132\"}],\"derived_from\":[\"c2\",\"c5\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취했거나 위조된 billing-sync-role 자격 증명으로 Config 전달 채널 삭제를 시도해 감사를 무력화하고, 다른 호스트에서 aws-cli로 인스턴스를 열거했다.\",\"supporting_event_ids\":[\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\",\"0a7c9a12-139f-4415-86f2-951dc89a9668\"],\"refuting_event_ids\":[],\"refuting_note\":\"삭제 시도가 실패했고 두 이벤트의 연결을 직접 증명하는 필드는 없다.\"},{\"kind\":\"benign\",\"text\":\"운영자가 Config 구성을 정리하다가 존재하지 않는 채널을 삭제하려 했고, SSO 연동과 상태 점검은 정상 관리 작업이었다.\",\"supporting_event_ids\":[\"1a053c66-099f-4a86-a287-42bf5be5d1b5\"],\"refuting_event_ids\":[\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\"],\"refuting_note\":\"세션 creationDate 2019, 콘솔 UA와 비콘솔 IP 불일치, 청구 동기화 역할이 Config 삭제를 호출한 점이 정상 가설과 맞지 않는다. 정상 작업임을 보여 주는 이벤트는 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"billing-sync-role이 Config를 관리할 권한과 업무상 이유가 있는지\",\"would_change_verdict\":true},{\"question\":\"DescribeInstanceStatus를 호출한 주체(userIdentity 없음)가 누구인지\",\"would_change_verdict\":true},{\"question\":\"192.0.2.181과 192.0.2.132가 조직 소유 주소인지\",\"would_change_verdict\":true},{\"question\":\"SSO SAML 공급자 생성이 계획된 Identity Center 구성 작업인지\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::483901615709:assumed-role/billing-sync-role\",\"credential_type\":\"임시 자격 증명(STS, ASIA 키)\",\"session_issuer_arn\":\"arn:aws:iam::483901615709:role/billing-sync-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"sso.amazonaws.com\",\"user_agent\":\"sso.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-12T09:46:15Z\",\"last_seen\":\"2025-10-12T09:46:15Z\"},{\"source_ip\":\"192.0.2.181\",\"user_agent\":\"console.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-12T09:46:19Z\",\"last_seen\":\"2025-10-12T09:46:19Z\"},{\"source_ip\":\"192.0.2.132\",\"user_agent\":\"aws-cli/2.37.2 md/awscrt#0.37.0 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":1,\"first_seen\":\"2025-10-12T09:46:24Z\",\"last_seen\":\"2025-10-12T09:46:24Z\"}],\"call_split\":{\"read_only_event_ids\":[\"0a7c9a12-139f-4415-86f2-951dc89a9668\"],\"mutating_event_ids\":[\"1a053c66-099f-4a86-a287-42bf5be5d1b5\",\"6c71fc11-b085-41b6-9e70-adaf4d375c6d\"]},\"service_events\":[{\"event_id\":\"1a053c66-099f-4a86-a287-42bf5be5d1b5\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=sso.amazonaws.com이며 AWS SSO 서비스 연결 역할이 수행한 서비스 행위다. 다른 근거가 없어 행위자에게 귀속하지 않는다.\"}],\"high_risk_rationale\":\"Config 전달 채널 삭제는 구성 기록과 감사를 끄는 방어 회피 행위로 단일 행위만으로도 고위험이다. 여기에 비정상 세션 메타데이터(creationDate 2019)와 UA/IP 불일치가 겹친다. 호출은 실패했다.\",\"negative_statements\":[{\"text\":\"이 케이스 범위에서는 CloudTrail 중지·삭제, IAM 사용자·키 생성, 데이터 반출 같은 다른 변경 호출을 찾지 못했다. 본 범위는 3개 이벤트뿐이다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\",\"config.amazonaws.com\",\"ec2.amazonaws.com\"],\"regions\":[\"eu-west-3\"],\"time_from\":\"2025-10-12T09:46:15Z\",\"time_to\":\"2025-10-12T09:46:24Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\",\"c5\",\"c6\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "b2bbfce4665242271e841062ec1672c7dd0928a8ee8ca3197f2f6f0cef34f3fc",
+    "started_at": "2026-11-07T15:46:20.291+00:00",
+    "ended_at": "2026-11-07T15:47:01.903+00:00",
+    "duration_ms": 39306,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5694,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 16420
+    },
+    "total_cost_usd": 0.058586,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1562.008",
+        "T1580"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "id": "T1580",
+          "provenance": "memory",
+          "claim_ids": [
+            "c5"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+        "0a7c9a12-139f-4415-86f2-951dc89a9668"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "09:46:15Z에 SSO 서비스 연결 역할(invokedBy=sso.amazonaws.com)이 eu-west-3에서 IAM SAML 공급자 AWSSSO_..._DO_NOT_DELETE를 생성했다. 서비스 행위로 분류하며 행위자 활동으로 귀속하지 않는다.",
+          "event_ids": [
+            "1a053c66-099f-4a86-a287-42bf5be5d1b5"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "09:46:19Z에 billing-sync-role 세션이 AWS Config DeleteDeliveryChannel을 호출했으나 NoSuchDeliveryChannelException으로 실패했다. 로깅·감사 구성을 끄려는 시도로 보이며, 세션 creationDate가 2019-01-01로 이벤트 시각(2025)과 크게 어긋나고 IP는 192.0.2.181인데 userAgent는 console.amazonaws.com이다.",
+          "event_ids": [
+            "6c71fc11-b085-41b6-9e70-adaf4d375c6d"
+          ],
+          "claim_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "09:46:24Z에 userIdentity가 없는 이벤트로, 다른 IP(192.0.2.132)에서 Windows aws-cli로 ec2 DescribeInstanceStatus(읽기 전용)가 호출되었다. 인스턴스 상태를 열거한 정찰성 호출이며 주체는 확인되지 않는다.",
+          "event_ids": [
+            "0a7c9a12-139f-4415-86f2-951dc89a9668"
+          ],
+          "claim_ids": [
+            "c5",
+            "c6"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "CreateSAMLProvider는 AWSServiceRoleForSSO 세션이 invokedBy=sso.amazonaws.com으로 호출했다. 호출 계정(877295375434)과 수신 계정(483901615709)이 다르다.",
+          "fields": [
+            {
+              "event_id": "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+              "path": "userIdentity.invokedBy",
+              "value": "sso.amazonaws.com"
+            },
+            {
+              "event_id": "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+              "path": "recipientAccountId",
+              "value": "483901615709"
+            },
+            {
+              "event_id": "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+              "path": "userIdentity.accountId",
+              "value": "877295375434"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "billing-sync-role이 Config DeleteDeliveryChannel을 호출했고 NoSuchDeliveryChannelException으로 실패했다. 변경성 호출(readOnly=false)이다.",
+          "fields": [
+            {
+              "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+              "path": "eventName",
+              "value": "DeleteDeliveryChannel"
+            },
+            {
+              "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+              "path": "errorCode",
+              "value": "NoSuchDeliveryChannelException"
+            },
+            {
+              "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "Config 전달 채널 삭제 시도는 감사·기록 기능을 무력화하려는 고위험 행위(방어 회피)이다. 실패했더라도 의도는 유효하며, 'billing' 성격의 역할 이름은 정당성 근거로 쓰지 않는다.",
+          "fields": [
+            {
+              "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+              "path": "eventSource",
+              "value": "config.amazonaws.com"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "세션 creationDate가 2019-01-01로 이벤트 시각(2025-10-12)과 맞지 않고, sourceIPAddress는 192.0.2.181인데 userAgent는 console.amazonaws.com이다. 요청 파라미터도 DeleteDeliveryChannel에 맞지 않는 configurationRecorderName=default이다.",
+          "fields": [
+            {
+              "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2019-01-01T00:00:00Z"
+            },
+            {
+              "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+              "path": "userAgent",
+              "value": "console.amazonaws.com"
+            },
+            {
+              "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+              "path": "requestParameters.configurationRecorderName",
+              "value": "default"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "DescribeInstanceStatus는 읽기 전용 호출이며 aws-cli(Windows)에서 192.0.2.132로 호출되었고 userIdentity 필드가 없다.",
+          "fields": [
+            {
+              "event_id": "0a7c9a12-139f-4415-86f2-951dc89a9668",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "0a7c9a12-139f-4415-86f2-951dc89a9668",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.132"
+            },
+            {
+              "event_id": "0a7c9a12-139f-4415-86f2-951dc89a9668",
+              "path": "userAgent",
+              "value": "aws-cli/2.37.2 ... os/windows#10"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "inferred",
+          "text": "두 번째·세 번째 이벤트는 IP와 userAgent가 서로 다르고 주체 연결 근거가 없어 동일 행위자라고 단정할 수 없다. 다만 몇 초 간격으로 구성 무력화 시도와 인프라 열거가 이어졌다.",
+          "fields": [
+            {
+              "event_id": "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.181"
+            },
+            {
+              "event_id": "0a7c9a12-139f-4415-86f2-951dc89a9668",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.132"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c5"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취했거나 위조된 billing-sync-role 자격 증명으로 Config 전달 채널 삭제를 시도해 감사를 무력화하고, 다른 호스트에서 aws-cli로 인스턴스를 열거했다.",
+          "supporting_event_ids": [
+            "6c71fc11-b085-41b6-9e70-adaf4d375c6d",
+            "0a7c9a12-139f-4415-86f2-951dc89a9668"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "삭제 시도가 실패했고 두 이벤트의 연결을 직접 증명하는 필드는 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "운영자가 Config 구성을 정리하다가 존재하지 않는 채널을 삭제하려 했고, SSO 연동과 상태 점검은 정상 관리 작업이었다.",
+          "supporting_event_ids": [
+            "1a053c66-099f-4a86-a287-42bf5be5d1b5"
+          ],
+          "refuting_event_ids": [
+            "6c71fc11-b085-41b6-9e70-adaf4d375c6d"
+          ],
+          "refuting_note": "세션 creationDate 2019, 콘솔 UA와 비콘솔 IP 불일치, 청구 동기화 역할이 Config 삭제를 호출한 점이 정상 가설과 맞지 않는다. 정상 작업임을 보여 주는 이벤트는 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "billing-sync-role이 Config를 관리할 권한과 업무상 이유가 있는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "DescribeInstanceStatus를 호출한 주체(userIdentity 없음)가 누구인지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "192.0.2.181과 192.0.2.132가 조직 소유 주소인지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "SSO SAML 공급자 생성이 계획된 Identity Center 구성 작업인지",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::483901615709:assumed-role/billing-sync-role",
+        "credential_type": "임시 자격 증명(STS, ASIA 키)",
+        "session_issuer_arn": "arn:aws:iam::483901615709:role/billing-sync-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "sso.amazonaws.com",
+          "user_agent": "sso.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-12T09:46:15Z",
+          "last_seen": "2025-10-12T09:46:15Z"
+        },
+        {
+          "source_ip": "192.0.2.181",
+          "user_agent": "console.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-12T09:46:19Z",
+          "last_seen": "2025-10-12T09:46:19Z"
+        },
+        {
+          "source_ip": "192.0.2.132",
+          "user_agent": "aws-cli/2.37.2 md/awscrt#0.37.0 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-10-12T09:46:24Z",
+          "last_seen": "2025-10-12T09:46:24Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "0a7c9a12-139f-4415-86f2-951dc89a9668"
+        ],
+        "mutating_event_ids": [
+          "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+          "6c71fc11-b085-41b6-9e70-adaf4d375c6d"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "1a053c66-099f-4a86-a287-42bf5be5d1b5",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=sso.amazonaws.com이며 AWS SSO 서비스 연결 역할이 수행한 서비스 행위다. 다른 근거가 없어 행위자에게 귀속하지 않는다."
+        }
+      ],
+      "high_risk_rationale": "Config 전달 채널 삭제는 구성 기록과 감사를 끄는 방어 회피 행위로 단일 행위만으로도 고위험이다. 여기에 비정상 세션 메타데이터(creationDate 2019)와 UA/IP 불일치가 겹친다. 호출은 실패했다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스 범위에서는 CloudTrail 중지·삭제, IAM 사용자·키 생성, 데이터 반출 같은 다른 변경 호출을 찾지 못했다. 본 범위는 3개 이벤트뿐이다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com",
+              "config.amazonaws.com",
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "eu-west-3"
+            ],
+            "time_from": "2025-10-12T09:46:15Z",
+            "time_to": "2025-10-12T09:46:24Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c6"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.82,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.51,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

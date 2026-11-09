@@ -1,0 +1,597 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R",
+    "case_id": "case-34bc8deb45",
+    "rep": 3
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1098",
+      "T1078.004"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+      "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 finley.adler가 장기 액세스 키(AKIA)로 aws-cli(Windows)를 통해 eu-central-2에서 IAM Roles Anywhere CreateTrustAnchor를 호출했다. 요청에 외부 X.509 인증서 번들(발급자·주체가 C=ES뿐인 자체 서명형 CA, 유효기간 2022~2032)을 신뢰 앵커로 등록했다. 호출은 성공했다.",
+        "event_ids": [
+          "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c5"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "1초 뒤 같은 주체·IP·UA로 CreateProfile을 호출해 역할 nnflk-abehyg-ynxf를 지정하는 프로파일(세션 3600초, 인증서 필드 매핑)을 만들었다. 앞서 만든 신뢰 앵커와 이 프로파일이 짝을 이루면, 해당 CA로 서명한 인증서를 가진 외부 주체가 AWS 키 없이 역할 자격 증명을 받을 수 있다. 역할 이름이 신뢰 앵커 이름과 일부(nnflk-abehyg)를 공유하고 이름이 무작위 문자열처럼 보인다.",
+        "event_ids": [
+          "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+        ],
+        "claim_ids": [
+          "c3",
+          "c4",
+          "c6"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 장기 액세스 키를 쓰는 IAM 사용자 finley.adler이며 두 이벤트 모두 같은 키·IP·UA를 사용했다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAXXKBUL5RQ7G4PB72"
+          },
+          {
+            "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.71"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "외부 인증서 번들을 소스로 하는 신뢰 앵커가 활성 상태로 생성되었다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "requestParameters.source.sourceType",
+            "value": "CERTIFICATE_BUNDLE"
+          },
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "requestParameters.enabled",
+            "value": "true"
+          },
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "역할 nnflk-abehyg-ynxf를 연결한 Roles Anywhere 프로파일이 활성 상태로 생성되었다.",
+        "fields": [
+          {
+            "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+            "path": "requestParameters.roleArns[0]",
+            "value": "arn:aws:iam::119729119457:role/nnflk-abehyg-ynxf"
+          },
+          {
+            "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+            "path": "responseElements.profile.durationSeconds",
+            "value": "3600"
+          },
+          {
+            "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "신뢰 앵커와 프로파일을 1초 간격으로 연달아 만든 것은 외부 CA 인증서로 역할 자격 증명을 받는 접근 경로(지속성)를 구성하는 행위로 해석된다. 신뢰 정책에 Roles Anywhere 서비스 주체가 있는지는 이 케이스에서 확인되지 않는다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "eventTime",
+            "value": "2025-10-02T20:05:32Z"
+          },
+          {
+            "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+            "path": "eventTime",
+            "value": "2025-10-02T20:05:33Z"
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "등록된 인증서는 주체가 C=ES뿐인 범용 형태이며, 앵커 이름은 무작위 문자열이고 태그는 숨김 처리되어 있다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "requestParameters.name",
+            "value": "ylwauhocy-svkbaduuasbna-nnflk-abehyg-abehyg"
+          },
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "requestParameters.tags[0].key",
+            "value": "HIDDEN_DUE_TO_SECURITY_REASONS"
+          }
+        ]
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "응답의 createdAt(2024-08-01)이 eventTime(2025-10-02)과 1년 이상 어긋나는 비정상 값이다. 원인은 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "path": "responseElements.trustAnchor.createdAt",
+            "value": "2024-08-01T13:56:39.482702201Z"
+          },
+          {
+            "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+            "path": "responseElements.profile.createdAt",
+            "value": "2024-08-01T13:56:39.832628281Z"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 finley.adler 키(또는 내부자)가 자체 CA를 신뢰 앵커로 등록하고 역할에 연결해, 키가 회수된 뒤에도 쓸 수 있는 외부 접근 경로를 만들었다.",
+        "supporting_event_ids": [
+          "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+          "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "악성 가설을 직접 반박하는 이벤트는 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 온프레미스 워크로드용으로 Roles Anywhere를 정상 구성했거나 보안 테스트(공격 시뮬레이션)를 수행했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+          "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+        ],
+        "refuting_note": "정상 구성임을 보여 주는 이벤트(변경 티켓, 이전 사용 이력, 이후 정상 워크로드 사용 등)는 찾았으나 없음. 무작위 이름, 범용 자체 서명 인증서, 숨김 태그, 연속 호출은 정상 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "finley.adler가 Roles Anywhere 구성 권한을 가진 정당한 담당자이며 이 작업이 승인되었는가(또는 승인된 레드팀/시뮬레이션인가)?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "역할 nnflk-abehyg-ynxf의 신뢰 정책과 권한 범위는 무엇이며, 이후 CreateSession으로 자격 증명이 발급되었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.71이 finley.adler의 평소 접속 위치인가, 이 키의 과거 활동 기준선은 어떠한가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "응답의 createdAt이 2024-08-01로 기록된 이유(로그 변조·재생·테스트 데이터 여부)는 무엇인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::119729119457:user/finley.adler",
+      "credential_type": "장기 액세스 키 (AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.71",
+        "user_agent": "aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 2,
+        "first_seen": "2025-10-02T20:05:32Z",
+        "last_seen": "2025-10-02T20:05:33Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+        "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "근거 이벤트가 2개(CreateTrustAnchor, CreateProfile)이며, 둘이 합쳐 외부 CA 인증서로 IAM 역할 자격 증명을 받는 키 없는 접근 경로(지속성)를 만든다. 신뢰 앵커 등록 자체도 계정 외부의 신뢰 경계를 넓히는 고위험 행위다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스의 두 이벤트에는 errorCode가 없고, invokedBy 또는 AWS 서비스 주체 이벤트도 없으며 읽기 전용 호출도 없다. 이후 CreateSession 등 실제 자격 증명 발급 이벤트는 이 케이스에 없어 확인하지 못했다.",
+        "scope": {
+          "event_sources": [
+            "rolesanywhere.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-2"
+          ],
+          "time_from": "2025-10-02T20:05:32Z",
+          "time_to": "2025-10-02T20:05:33Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1098\",\"T1078.004\"],\"technique_basis\":[{\"id\":\"T1098\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c3\",\"c4\"]},{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\"]}],\"evidence_event_ids\":[\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 finley.adler가 장기 액세스 키(AKIA)로 aws-cli(Windows)를 통해 eu-central-2에서 IAM Roles Anywhere CreateTrustAnchor를 호출했다. 요청에 외부 X.509 인증서 번들(발급자·주체가 C=ES뿐인 자체 서명형 CA, 유효기간 2022~2032)을 신뢰 앵커로 등록했고, 호출은 성공했다.\",\"event_ids\":[\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\"],\"claim_ids\":[\"c1\",\"c2\",\"c5\"]},{\"order\":2,\"text\":\"1초 뒤 같은 주체·IP·UA로 CreateProfile을 호출해 역할 nnflk-abehyg-ynxf를 지정하는 프로파일(세션 3600초, 인증서 필드 매핑)을 만들었다. 앞서 만든 신뢰 앵커와 이 프로파일이 짝을 이루면, 해당 CA로 서명한 인증서를 가진 외부 주체가 AWS 키 없이 역할 자격 증명을 받을 수 있다. 역할 이름이 신뢰 앵커 이름과 일부(nnflk-abehyg)를 공유하고 무작위 문자열처럼 보인다.\",\"event_ids\":[\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\"],\"claim_ids\":[\"c3\",\"c4\",\"c6\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 장기 액세스 키를 쓰는 IAM 사용자 finley.adler이며 두 이벤트 모두 같은 키·IP·UA를 사용했다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAXXKBUL5RQ7G4PB72\"},{\"event_id\":\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.71\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"외부 인증서 번들을 소스로 하는 신뢰 앵커가 활성 상태로 생성되었다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"requestParameters.source.sourceType\",\"value\":\"CERTIFICATE_BUNDLE\"},{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"requestParameters.enabled\",\"value\":\"true\"},{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"역할 nnflk-abehyg-ynxf를 연결한 Roles Anywhere 프로파일이 활성 상태로 생성되었다.\",\"fields\":[{\"event_id\":\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\",\"path\":\"requestParameters.roleArns[0]\",\"value\":\"arn:aws:iam::119729119457:role/nnflk-abehyg-ynxf\"},{\"event_id\":\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\",\"path\":\"responseElements.profile.durationSeconds\",\"value\":\"3600\"},{\"event_id\":\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"신뢰 앵커와 프로파일을 1초 간격으로 연달아 만든 것은 외부 CA 인증서로 역할 자격 증명을 받는 접근 경로(지속성)를 구성하는 행위로 해석된다. 역할 신뢰 정책에 Roles Anywhere 서비스 주체가 있는지는 이 케이스에서 확인되지 않는다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"eventTime\",\"value\":\"2025-10-02T20:05:32Z\"},{\"event_id\":\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\",\"path\":\"eventTime\",\"value\":\"2025-10-02T20:05:33Z\"}],\"derived_from\":[\"c2\",\"c3\"]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"앵커 이름은 무작위 문자열이고 태그는 숨김 처리되어 있다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"requestParameters.name\",\"value\":\"ylwauhocy-svkbaduuasbna-nnflk-abehyg\"},{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"requestParameters.tags[0].key\",\"value\":\"HIDDEN_DUE_TO_SECURITY_REASONS\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"응답의 createdAt(2024-08-01)이 eventTime(2025-10-02)과 1년 이상 어긋나는 비정상 값이다. 원인은 알 수 없다.\",\"fields\":[{\"event_id\":\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"path\":\"responseElements.trustAnchor.createdAt\",\"value\":\"2024-08-01T13:56:39.482702201Z\"},{\"event_id\":\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\",\"path\":\"responseElements.profile.createdAt\",\"value\":\"2024-08-01T13:56:39.832628281Z\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 finley.adler 키(또는 내부자)가 자체 CA를 신뢰 앵커로 등록하고 역할에 연결해, 키가 회수된 뒤에도 쓸 수 있는 외부 접근 경로를 만들었다.\",\"supporting_event_ids\":[\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\"],\"refuting_event_ids\":[],\"refuting_note\":\"악성 가설을 직접 반박하는 이벤트는 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"관리자가 온프레미스 워크로드용으로 Roles Anywhere를 정상 구성했거나 보안 테스트(공격 시뮬레이션)를 수행했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\"],\"refuting_note\":\"정상 구성임을 보여 주는 이벤트(변경 티켓, 이전 사용 이력, 이후 정상 워크로드 사용 등)는 찾았으나 없음. 무작위 이름, 범용 자체 서명 인증서, 숨김 태그, 연속 호출은 정상 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"finley.adler가 Roles Anywhere 구성 권한을 가진 정당한 담당자이며 이 작업이 승인되었는가(또는 승인된 레드팀/시뮬레이션인가)?\",\"would_change_verdict\":true},{\"question\":\"역할 nnflk-abehyg-ynxf의 신뢰 정책과 권한 범위는 무엇이며, 이후 CreateSession으로 자격 증명이 발급되었는가?\",\"would_change_verdict\":true},{\"question\":\"198.51.100.71이 finley.adler의 평소 접속 위치인가, 이 키의 과거 활동 기준선은 어떠한가?\",\"would_change_verdict\":true},{\"question\":\"응답의 createdAt이 2024-08-01로 기록된 이유(로그 변조·재생·테스트 데이터 여부)는 무엇인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::119729119457:user/finley.adler\",\"credential_type\":\"장기 액세스 키 (AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.71\",\"user_agent\":\"aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":2,\"first_seen\":\"2025-10-02T20:05:32Z\",\"last_seen\":\"2025-10-02T20:05:33Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e\",\"2831bd9c-6da2-4cd4-833f-bfff08411c5c\"]},\"service_events\":[],\"high_risk_rationale\":\"근거 이벤트가 2개(CreateTrustAnchor, CreateProfile)이며, 둘이 합쳐 외부 CA 인증서로 IAM 역할 자격 증명을 받는 키 없는 접근 경로(지속성)를 만든다. 신뢰 앵커 등록 자체도 계정 외부의 신뢰 경계를 넓히는 고위험 행위다.\",\"negative_statements\":[{\"text\":\"이 케이스의 두 이벤트에는 errorCode가 없고, invokedBy 또는 AWS 서비스 주체 이벤트도 없으며 읽기 전용 호출도 없다. 이후 CreateSession 등 실제 자격 증명 발급 이벤트는 이 케이스에 없어 확인하지 못했다.\",\"scope\":{\"event_sources\":[\"rolesanywhere.amazonaws.com\"],\"regions\":[\"eu-central-2\"],\"time_from\":\"2025-10-02T20:05:32Z\",\"time_to\":\"2025-10-02T20:05:33Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "b1b321da2e98682d4243de2be4b72e0bb22e4acd5cd00167304f4c648d237d01",
+    "started_at": "2026-11-07T14:58:02.561+00:00",
+    "ended_at": "2026-11-07T14:59:02.439+00:00",
+    "duration_ms": 58653,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 9463,
+      "cache_creation_input_tokens": 8204,
+      "cache_read_input_tokens": 22856
+    },
+    "total_cost_usd": 0.12973959999999998,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1098",
+        "T1078.004"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+        "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 finley.adler가 장기 액세스 키(AKIA)로 aws-cli(Windows)를 통해 eu-central-2에서 IAM Roles Anywhere CreateTrustAnchor를 호출했다. 요청에 외부 X.509 인증서 번들(발급자·주체가 C=ES뿐인 자체 서명형 CA, 유효기간 2022~2032)을 신뢰 앵커로 등록했고, 호출은 성공했다.",
+          "event_ids": [
+            "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c5"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "1초 뒤 같은 주체·IP·UA로 CreateProfile을 호출해 역할 nnflk-abehyg-ynxf를 지정하는 프로파일(세션 3600초, 인증서 필드 매핑)을 만들었다. 앞서 만든 신뢰 앵커와 이 프로파일이 짝을 이루면, 해당 CA로 서명한 인증서를 가진 외부 주체가 AWS 키 없이 역할 자격 증명을 받을 수 있다. 역할 이름이 신뢰 앵커 이름과 일부(nnflk-abehyg)를 공유하고 무작위 문자열처럼 보인다.",
+          "event_ids": [
+            "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+          ],
+          "claim_ids": [
+            "c3",
+            "c4",
+            "c6"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 장기 액세스 키를 쓰는 IAM 사용자 finley.adler이며 두 이벤트 모두 같은 키·IP·UA를 사용했다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAXXKBUL5RQ7G4PB72"
+            },
+            {
+              "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.71"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "외부 인증서 번들을 소스로 하는 신뢰 앵커가 활성 상태로 생성되었다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "requestParameters.source.sourceType",
+              "value": "CERTIFICATE_BUNDLE"
+            },
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "requestParameters.enabled",
+              "value": "true"
+            },
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "역할 nnflk-abehyg-ynxf를 연결한 Roles Anywhere 프로파일이 활성 상태로 생성되었다.",
+          "fields": [
+            {
+              "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+              "path": "requestParameters.roleArns[0]",
+              "value": "arn:aws:iam::119729119457:role/nnflk-abehyg-ynxf"
+            },
+            {
+              "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+              "path": "responseElements.profile.durationSeconds",
+              "value": "3600"
+            },
+            {
+              "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "신뢰 앵커와 프로파일을 1초 간격으로 연달아 만든 것은 외부 CA 인증서로 역할 자격 증명을 받는 접근 경로(지속성)를 구성하는 행위로 해석된다. 역할 신뢰 정책에 Roles Anywhere 서비스 주체가 있는지는 이 케이스에서 확인되지 않는다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "eventTime",
+              "value": "2025-10-02T20:05:32Z"
+            },
+            {
+              "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+              "path": "eventTime",
+              "value": "2025-10-02T20:05:33Z"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "앵커 이름은 무작위 문자열이고 태그는 숨김 처리되어 있다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "requestParameters.name",
+              "value": "ylwauhocy-svkbaduuasbna-nnflk-abehyg"
+            },
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "requestParameters.tags[0].key",
+              "value": "HIDDEN_DUE_TO_SECURITY_REASONS"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "응답의 createdAt(2024-08-01)이 eventTime(2025-10-02)과 1년 이상 어긋나는 비정상 값이다. 원인은 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+              "path": "responseElements.trustAnchor.createdAt",
+              "value": "2024-08-01T13:56:39.482702201Z"
+            },
+            {
+              "event_id": "2831bd9c-6da2-4cd4-833f-bfff08411c5c",
+              "path": "responseElements.profile.createdAt",
+              "value": "2024-08-01T13:56:39.832628281Z"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 finley.adler 키(또는 내부자)가 자체 CA를 신뢰 앵커로 등록하고 역할에 연결해, 키가 회수된 뒤에도 쓸 수 있는 외부 접근 경로를 만들었다.",
+          "supporting_event_ids": [
+            "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "악성 가설을 직접 반박하는 이벤트는 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 온프레미스 워크로드용으로 Roles Anywhere를 정상 구성했거나 보안 테스트(공격 시뮬레이션)를 수행했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+            "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+          ],
+          "refuting_note": "정상 구성임을 보여 주는 이벤트(변경 티켓, 이전 사용 이력, 이후 정상 워크로드 사용 등)는 찾았으나 없음. 무작위 이름, 범용 자체 서명 인증서, 숨김 태그, 연속 호출은 정상 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "finley.adler가 Roles Anywhere 구성 권한을 가진 정당한 담당자이며 이 작업이 승인되었는가(또는 승인된 레드팀/시뮬레이션인가)?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "역할 nnflk-abehyg-ynxf의 신뢰 정책과 권한 범위는 무엇이며, 이후 CreateSession으로 자격 증명이 발급되었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.71이 finley.adler의 평소 접속 위치인가, 이 키의 과거 활동 기준선은 어떠한가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "응답의 createdAt이 2024-08-01로 기록된 이유(로그 변조·재생·테스트 데이터 여부)는 무엇인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::119729119457:user/finley.adler",
+        "credential_type": "장기 액세스 키 (AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.71",
+          "user_agent": "aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 2,
+          "first_seen": "2025-10-02T20:05:32Z",
+          "last_seen": "2025-10-02T20:05:33Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "e85ccf0e-a42b-4cbf-8c98-7f3ca176b14e",
+          "2831bd9c-6da2-4cd4-833f-bfff08411c5c"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "근거 이벤트가 2개(CreateTrustAnchor, CreateProfile)이며, 둘이 합쳐 외부 CA 인증서로 IAM 역할 자격 증명을 받는 키 없는 접근 경로(지속성)를 만든다. 신뢰 앵커 등록 자체도 계정 외부의 신뢰 경계를 넓히는 고위험 행위다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스의 두 이벤트에는 errorCode가 없고, invokedBy 또는 AWS 서비스 주체 이벤트도 없으며 읽기 전용 호출도 없다. 이후 CreateSession 등 실제 자격 증명 발급 이벤트는 이 케이스에 없어 확인하지 못했다.",
+          "scope": {
+            "event_sources": [
+              "rolesanywhere.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-2"
+            ],
+            "time_from": "2025-10-02T20:05:32Z",
+            "time_to": "2025-10-02T20:05:33Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794070200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.53,
+          "resetsAt": 1794070200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.49,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

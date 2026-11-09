@@ -1,0 +1,226 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "B",
+    "case_id": "case-6d8fdd5a83",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1078.004",
+      "T1562.008",
+      "T1485",
+      "T1537",
+      "T1555.006",
+      "T1580",
+      "T1548"
+    ],
+    "evidence_event_ids": [
+      "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+      "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+      "dedb2879-fd84-499d-a5d8-2619634e1411",
+      "0b5e27c3-1993-4273-865b-94fd8c330710",
+      "39585aa1-0648-4098-ad0a-54a3e2628871",
+      "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+      "10f0a586-694b-4c40-809d-75c01402ea28",
+      "41ab2a50-deb0-4622-9664-259cf39bfdd0"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 casey.rossi가 서로 다른 두 IP(203.0.113.183, 198.51.100.216)에서 콘솔과 AWS CLI를 번갈아 사용했다. 짧은 시간에 ConsoleLogin이 반복되고, 조회성 API(DescribeTrafficMirrorTargets, DescribeTable, DescribeInstances)가 호출되었다. 계정 정찰로 보인다.",
+        "event_ids": [
+          "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+          "60602b9c-e327-4d76-989e-a487f11f244e",
+          "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+          "0345ef6a-b931-4018-9cff-0ef4683a2036",
+          "0f2981e2-184e-4f48-9db6-2810935f117d"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "S3 버킷 정책을 잘못된 JSON으로 설정하려다 실패했다. 이어서 비어 있지 않은 버킷의 삭제를 시도했지만 BucketNotEmpty로 실패했다. 이후 다른 버킷 정책을 다시 설정했고 PutObject도 호출했다. 파괴적인 시도와 정책 조작이 함께 나타난다.",
+        "event_ids": [
+          "10f0a586-694b-4c40-809d-75c01402ea28",
+          "0b5e27c3-1993-4273-865b-94fd8c330710",
+          "85889136-4f3b-4774-b871-6073787e44fe",
+          "742b51b0-0e92-489b-829e-5a9b8f25ae8e"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "CLI로 Secrets Manager GetSecretValue와 DynamoDB GetRecords를 호출했다. 두 이벤트 모두 userIdentity가 없다. 자격 증명과 데이터 수집 시도로 보인다.",
+        "event_ids": [
+          "39585aa1-0648-4098-ad0a-54a3e2628871",
+          "7e56f569-132d-4949-a39d-6de719abfa57"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "AMI ami-1111의 launchPermission을 group:all(공개)로 바꾸려 했지만 UnauthorizedOperation으로 거부되었다. 외부 유출 시도다. 이어서 GetSessionToken이 AccessDenied로 거부되었다. 권한 상승이나 세션 확보 시도로 볼 수 있다.",
+        "event_ids": [
+          "dedb2879-fd84-499d-a5d8-2619634e1411",
+          "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "로깅 무력화를 시도했다. CloudTrail DeleteTrail은 ConflictException으로 실패했고, AWS Config PutDeliveryChannel도 오류로 실패했다. 또 payments-build-role이라는 IAM 사용자 이름으로 CreateServiceLinkedRole이 호출되었고, IAM DeleteGroupPolicy 시도는 NoSuchEntity로 실패했다. 이 호출들은 방어 회피와 권한 조작 시도로 보인다.",
+        "event_ids": [
+          "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+          "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+          "41ab2a50-deb0-4622-9664-259cf39bfdd0",
+          "5ce51494-81f2-4b17-989c-f69a68be4ba4"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "eks, autoscaling, cloudformation이 호출한 타 계정 역할 이벤트(DescribeInstances, TerminateInstances, DetachUserGroup)는 서비스 간 정상 운영 노이즈로 보인다. 공격 판단의 근거로 쓰지 않았다.",
+        "event_ids": [
+          "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+          "78e6960b-8a1d-4780-9007-a48354b90079",
+          "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1078.004\",\"T1562.008\",\"T1485\",\"T1537\",\"T1555.006\",\"T1580\",\"T1548\"],\"evidence_event_ids\":[\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\",\"bf85dde0-0d6a-4175-9b59-0e0eb96e93f4\",\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"0b5e27c3-1993-4273-865b-94fd8c330710\",\"39585aa1-0648-4098-ad0a-54a3e2628871\",\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\",\"10f0a586-694b-4c40-809d-75c01402ea28\",\"41ab2a50-deb0-4622-9664-259cf39bfdd0\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 casey.rossi가 서로 다른 두 IP(203.0.113.183, 198.51.100.216)에서 콘솔과 AWS CLI를 번갈아 사용했다. 짧은 시간에 ConsoleLogin이 반복되고, 조회성 API(DescribeTrafficMirrorTargets, DescribeTable, DescribeInstances)가 호출되었다. 계정 정찰로 보인다.\",\"event_ids\":[\"315fcfc8-6102-4373-a7f4-1e4268c6b762\",\"60602b9c-e327-4d76-989e-a487f11f244e\",\"cf915007-40cf-4b9c-b25f-58f2893ad6df\",\"0345ef6a-b931-4018-9cff-0ef4683a2036\",\"0f2981e2-184e-4f48-9db6-2810935f117d\"]},{\"order\":2,\"text\":\"S3 버킷 정책을 잘못된 JSON으로 설정하려다 실패했다. 이어서 비어 있지 않은 버킷의 삭제를 시도했지만 BucketNotEmpty로 실패했다. 이후 다른 버킷 정책을 다시 설정했고 PutObject도 호출했다. 파괴적인 시도와 정책 조작이 함께 나타난다.\",\"event_ids\":[\"10f0a586-694b-4c40-809d-75c01402ea28\",\"0b5e27c3-1993-4273-865b-94fd8c330710\",\"85889136-4f3b-4774-b871-6073787e44fe\",\"742b51b0-0e92-489b-829e-5a9b8f25ae8e\"]},{\"order\":3,\"text\":\"CLI로 Secrets Manager GetSecretValue와 DynamoDB GetRecords를 호출했다. 두 이벤트 모두 userIdentity가 없다. 자격 증명과 데이터 수집 시도로 보인다.\",\"event_ids\":[\"39585aa1-0648-4098-ad0a-54a3e2628871\",\"7e56f569-132d-4949-a39d-6de719abfa57\"]},{\"order\":4,\"text\":\"AMI ami-1111의 launchPermission을 group:all(공개)로 바꾸려 했지만 UnauthorizedOperation으로 거부되었다. 외부 유출 시도다. 이어서 GetSessionToken이 AccessDenied로 거부되었다. 권한 상승이나 세션 확보 시도로 볼 수 있다.\",\"event_ids\":[\"dedb2879-fd84-499d-a5d8-2619634e1411\",\"dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578\"]},{\"order\":5,\"text\":\"로깅 무력화를 시도했다. CloudTrail DeleteTrail은 ConflictException으로 실패했고, AWS Config PutDeliveryChannel도 오류로 실패했다. 또 payments-build-role이라는 IAM 사용자 이름으로 CreateServiceLinkedRole이 호출되었고, IAM DeleteGroupPolicy 시도는 NoSuchEntity로 실패했다. 이 호출들은 방어 회피와 권한 조작 시도로 보인다.\",\"event_ids\":[\"8e55394b-cf57-47bf-b352-f3cbfd42d3e0\",\"bf85dde0-0d6a-4175-9b59-0e0eb96e93f4\",\"41ab2a50-deb0-4622-9664-259cf39bfdd0\",\"5ce51494-81f2-4b17-989c-f69a68be4ba4\"]},{\"order\":6,\"text\":\"eks, autoscaling, cloudformation이 호출한 타 계정 역할 이벤트(DescribeInstances, TerminateInstances, DetachUserGroup)는 서비스 간 정상 운영 노이즈로 보인다. 공격 판단의 근거로 쓰지 않았다.\",\"event_ids\":[\"a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f\",\"78e6960b-8a1d-4780-9007-a48354b90079\",\"c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "6278967d6a8401318df8a9c5299fe67015f3b663429ad87e39326829f0c90177",
+    "fingerprint": {
+      "system_append": "94928274889c58da1cf1357bf0168b5f68125e57d605c6aad88f27b83ddc8008",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "24cc70e76595af02e5130f1073612be940b08eeaecf050deb66aff594c26ecef",
+    "started_at": "2026-11-07T07:51:53.938+00:00",
+    "ended_at": "2026-11-07T07:52:16.670+00:00",
+    "duration_ms": 20585,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2431,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 12779
+    },
+    "total_cost_usd": 0.0255919,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1078.004",
+        "T1562.008",
+        "T1485",
+        "T1537",
+        "T1555.006",
+        "T1580",
+        "T1548"
+      ],
+      "evidence_event_ids": [
+        "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+        "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+        "dedb2879-fd84-499d-a5d8-2619634e1411",
+        "0b5e27c3-1993-4273-865b-94fd8c330710",
+        "39585aa1-0648-4098-ad0a-54a3e2628871",
+        "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578",
+        "10f0a586-694b-4c40-809d-75c01402ea28",
+        "41ab2a50-deb0-4622-9664-259cf39bfdd0"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 casey.rossi가 서로 다른 두 IP(203.0.113.183, 198.51.100.216)에서 콘솔과 AWS CLI를 번갈아 사용했다. 짧은 시간에 ConsoleLogin이 반복되고, 조회성 API(DescribeTrafficMirrorTargets, DescribeTable, DescribeInstances)가 호출되었다. 계정 정찰로 보인다.",
+          "event_ids": [
+            "315fcfc8-6102-4373-a7f4-1e4268c6b762",
+            "60602b9c-e327-4d76-989e-a487f11f244e",
+            "cf915007-40cf-4b9c-b25f-58f2893ad6df",
+            "0345ef6a-b931-4018-9cff-0ef4683a2036",
+            "0f2981e2-184e-4f48-9db6-2810935f117d"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "S3 버킷 정책을 잘못된 JSON으로 설정하려다 실패했다. 이어서 비어 있지 않은 버킷의 삭제를 시도했지만 BucketNotEmpty로 실패했다. 이후 다른 버킷 정책을 다시 설정했고 PutObject도 호출했다. 파괴적인 시도와 정책 조작이 함께 나타난다.",
+          "event_ids": [
+            "10f0a586-694b-4c40-809d-75c01402ea28",
+            "0b5e27c3-1993-4273-865b-94fd8c330710",
+            "85889136-4f3b-4774-b871-6073787e44fe",
+            "742b51b0-0e92-489b-829e-5a9b8f25ae8e"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "CLI로 Secrets Manager GetSecretValue와 DynamoDB GetRecords를 호출했다. 두 이벤트 모두 userIdentity가 없다. 자격 증명과 데이터 수집 시도로 보인다.",
+          "event_ids": [
+            "39585aa1-0648-4098-ad0a-54a3e2628871",
+            "7e56f569-132d-4949-a39d-6de719abfa57"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "AMI ami-1111의 launchPermission을 group:all(공개)로 바꾸려 했지만 UnauthorizedOperation으로 거부되었다. 외부 유출 시도다. 이어서 GetSessionToken이 AccessDenied로 거부되었다. 권한 상승이나 세션 확보 시도로 볼 수 있다.",
+          "event_ids": [
+            "dedb2879-fd84-499d-a5d8-2619634e1411",
+            "dc13fa2d-fb9d-49ba-89d1-9a04ea5f3578"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "로깅 무력화를 시도했다. CloudTrail DeleteTrail은 ConflictException으로 실패했고, AWS Config PutDeliveryChannel도 오류로 실패했다. 또 payments-build-role이라는 IAM 사용자 이름으로 CreateServiceLinkedRole이 호출되었고, IAM DeleteGroupPolicy 시도는 NoSuchEntity로 실패했다. 이 호출들은 방어 회피와 권한 조작 시도로 보인다.",
+          "event_ids": [
+            "8e55394b-cf57-47bf-b352-f3cbfd42d3e0",
+            "bf85dde0-0d6a-4175-9b59-0e0eb96e93f4",
+            "41ab2a50-deb0-4622-9664-259cf39bfdd0",
+            "5ce51494-81f2-4b17-989c-f69a68be4ba4"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "eks, autoscaling, cloudformation이 호출한 타 계정 역할 이벤트(DescribeInstances, TerminateInstances, DetachUserGroup)는 서비스 간 정상 운영 노이즈로 보인다. 공격 판단의 근거로 쓰지 않았다.",
+          "event_ids": [
+            "a19c6d7d-6f35-492e-bdc1-1f7cf775cb6f",
+            "78e6960b-8a1d-4780-9007-a48354b90079",
+            "c9f6d1c2-5f13-4865-b2ed-d0ade9a46fa8"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.18,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.4,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

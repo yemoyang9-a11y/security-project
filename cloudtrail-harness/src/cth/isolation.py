@@ -142,4 +142,8 @@ def clean_env(base_env: Mapping[str, str], recipe: dict) -> dict[str, str]:
         if name.upper() in keep or not name.upper().startswith(prefixes)
     }
     env.update(recipe["env_set"])
+    for name, location in recipe.get("env_from_files", {}).items():
+        secret = Path(location)
+        if secret.is_file():
+            env[name] = secret.read_text(encoding="utf-8").strip()
     return env

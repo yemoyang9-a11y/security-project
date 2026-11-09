@@ -1,0 +1,250 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "S",
+    "case_id": "case-c8eaceee4c",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1078.004",
+      "T1580",
+      "T1562.008",
+      "T1562.007",
+      "T1098.001",
+      "T1537",
+      "T1548.005",
+      "T1535",
+      "T1526"
+    ],
+    "evidence_event_ids": [
+      "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+      "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+      "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+      "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+      "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+      "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+      "1beb9c52-a221-475c-be74-5fe52d709cbc",
+      "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+      "2bb3c524-0c5d-466a-897f-208f1c37985d",
+      "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+      "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+      "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+      "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+      "b83b1f47-912d-4d0c-ad39-917294977c8c"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2023년에 발급된 장기 액세스 키(AKIA...)를 쓰는 IAM 사용자 jordan.iyer가 MFA 없이 단일 IP(203.0.113.74)에서 Boto3 스크립트로 2025-09-18 05:05~05:08 사이 약 2분 동안 RDS, S3, EC2, IAM, KMS, STS, SecurityHub API를 연달아 호출했다. 사람의 콘솔 작업이 아니라 자동화된 도구 패턴이며, 리전은 ap-southeast-5이다.",
+        "event_ids": [
+          "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+          "1f04a183-0298-4a8f-8ead-4cdbda031444"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "RDS 쪽에서는 DB 재부팅, 에러 로그 다운로드, 스냅샷 복사·조회, 클러스터 failover, DB 인스턴스에 역할 추가, 스냅샷 S3 내보내기, 퍼블릭 접근 설정을 시도했다. 대부분 AccessDenied로 거부되었지만 ModifyDBInstance(스토리지 200으로 변경)와 ModifyDBSnapshotAttribute는 성공했다.",
+        "event_ids": [
+          "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+          "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+          "edb031fd-8e9d-4105-a903-99290451fdcc",
+          "21581471-3fb5-425b-842b-ab07bc15a166",
+          "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+          "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+          "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+          "a742a03c-5cc1-4935-a0e9-76eb40007b69"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "S3 보호 설정을 약화하려는 시도가 이어졌다. 퍼블릭 액세스 차단 삭제, 버킷 암호화 삭제·변경, 버킷 로깅 변경, 복제 설정 변경, 버전 관리 변경이 있었다. 일부는 거부되었고 일부는 성공했다. eventSource가 ec2인데 이벤트명이 S3 API인 로그도 있어 비정상적이다.",
+        "event_ids": [
+          "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+          "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+          "30ed3bbd-0392-4a28-be16-373c4534509f",
+          "0582d1df-2203-4cae-b5ff-43d6b0c36f05",
+          "1beb9c52-a221-475c-be74-5fe52d709cbc",
+          "b83b1f47-912d-4d0c-ad39-917294977c8c",
+          "c04bebec-5bab-47eb-ba19-ba270a0c6667"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "EC2 보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 대상 전 프로토콜 egress를 허용하는 규칙을 추가했다. 유출 경로를 열려는 방화벽 약화로 볼 수 있다.",
+        "event_ids": [
+          "4f533a5c-060b-45fe-aae2-668dd7f3f094"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "권한 상승과 지속성 확보로 보이는 시도도 있었다. 역할 AssumeRole은 ExpiredToken으로 실패했고, 추가 액세스 키 생성은 키 한도 초과로 실패했다. VPC·라우팅 테이블 조회, KMS Decrypt, EC2 인스턴스 2대 시작, S3 객체 쓰기·복사, SecurityHub 인사이트 생성 같은 탐색과 리소스 변경도 섞여 있다.",
+        "event_ids": [
+          "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+          "2bb3c524-0c5d-466a-897f-208f1c37985d",
+          "1f04a183-0298-4a8f-8ead-4cdbda031444",
+          "a7c808c8-8150-439f-bdf4-fa3c092b8fc3",
+          "7be003cb-67c0-4f83-a15a-0a1743f4582e",
+          "df983ea6-0567-45b4-b065-a17cd071fa4f",
+          "e3301709-3bcb-4173-bbf0-5bb3dc78c993"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "종합하면 탈취되었을 가능성이 있는 장기 자격 증명으로, 정상 업무와 무관한 광범위하고 무차별적인 방어 약화·데이터 접근·권한 상승 시도가 짧은 시간에 이루어졌다. 다수의 AccessDenied와 비정상 이벤트 필드가 있어 전형적인 악성 또는 공격 시뮬레이션 활동으로 판단한다. 다만 일부 필드가 난독화되어 있어 확신도는 중간이다.",
+        "event_ids": []
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1078.004\",\"T1580\",\"T1562.008\",\"T1562.007\",\"T1098.001\",\"T1537\",\"T1548.005\",\"T1535\",\"T1526\"],\"evidence_event_ids\":[\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"fdc5958f-a126-496c-83b6-ceb3cb59bb42\",\"92ae56d4-4fcc-4659-b57b-e709caad16b8\",\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"1beb9c52-a221-475c-be74-5fe52d709cbc\",\"4f533a5c-060b-45fe-aae2-668dd7f3f094\",\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\",\"c04bebec-5bab-47eb-ba19-ba270a0c6667\",\"a742a03c-5cc1-4935-a0e9-76eb40007b69\",\"b83b1f47-912d-4d0c-ad39-917294977c8c\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2023년에 발급된 장기 액세스 키(AKIA...)를 쓰는 IAM 사용자 jordan.iyer가 MFA 없이 단일 IP(203.0.113.74)에서 Boto3 스크립트로 2025-09-18 05:05~05:08 사이 약 2분 동안 RDS, S3, EC2, IAM, KMS, STS, SecurityHub API를 연달아 호출했다. 사람의 콘솔 작업이 아니라 자동화된 도구 패턴이며, 리전은 ap-southeast-5이다.\",\"event_ids\":[\"75b0774f-6e4f-46f6-b7ea-ff1ec2c19485\",\"1f04a183-0298-4a8f-8ead-4cdbda031444\"]},{\"order\":2,\"text\":\"RDS 쪽에서는 DB 재부팅, 에러 로그 다운로드, 스냅샷 복사·조회, 클러스터 failover, DB 인스턴스에 역할 추가, 스냅샷 S3 내보내기, 퍼블릭 접근 설정을 시도했다. 대부분 AccessDenied로 거부되었지만 ModifyDBInstance(스토리지 200으로 변경)와 ModifyDBSnapshotAttribute는 성공했다.\",\"event_ids\":[\"edf1ba94-a487-429d-8fd9-9d286a9793c8\",\"fdc5958f-a126-496c-83b6-ceb3cb59bb42\",\"edb031fd-8e9d-4105-a903-99290451fdcc\",\"21581471-3fb5-425b-842b-ab07bc15a166\",\"cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07\",\"dd1a020f-2537-42e6-b34d-f35aec9c7eb9\",\"5033ca8e-c851-4957-986f-e6c3e484b1b8\",\"a742a03c-5cc1-4935-a0e9-76eb40007b69\"]},{\"order\":3,\"text\":\"S3 보호 설정을 약화하려는 시도가 이어졌다. 퍼블릭 액세스 차단 삭제, 버킷 암호화 삭제·변경, 버킷 로깅 변경, 복제 설정 변경, 버전 관리 변경이 있었다. 일부는 거부되었고 일부는 성공했다. eventSource가 ec2인데 이벤트명이 S3 API인 로그도 있어 비정상적이다.\",\"event_ids\":[\"17537c64-450d-4b39-8fa7-1ff029cd7d54\",\"92ae56d4-4fcc-4659-b57b-e709caad16b8\",\"30ed3bbd-0392-4a28-be16-373c4534509f\",\"0582d1df-2203-4cae-b5ff-43d6b0c36f05\",\"1beb9c52-a221-475c-be74-5fe52d709cbc\",\"b83b1f47-912d-4d0c-ad39-917294977c8c\",\"c04bebec-5bab-47eb-ba19-ba270a0c6667\"]},{\"order\":4,\"text\":\"EC2 보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 대상 전 프로토콜 egress를 허용하는 규칙을 추가했다. 유출 경로를 열려는 방화벽 약화로 볼 수 있다.\",\"event_ids\":[\"4f533a5c-060b-45fe-aae2-668dd7f3f094\"]},{\"order\":5,\"text\":\"권한 상승과 지속성 확보로 보이는 시도도 있었다. 역할 AssumeRole은 ExpiredToken으로 실패했고, 추가 액세스 키 생성은 키 한도 초과로 실패했다. VPC·라우팅 테이블 조회, KMS Decrypt, EC2 인스턴스 2대 시작, S3 객체 쓰기·복사, SecurityHub 인사이트 생성 같은 탐색과 리소스 변경도 섞여 있다.\",\"event_ids\":[\"4776d3e1-84a2-4021-8e5a-a2e44567afc8\",\"2bb3c524-0c5d-466a-897f-208f1c37985d\",\"1f04a183-0298-4a8f-8ead-4cdbda031444\",\"a7c808c8-8150-439f-bdf4-fa3c092b8fc3\",\"7be003cb-67c0-4f83-a15a-0a1743f4582e\",\"df983ea6-0567-45b4-b065-a17cd071fa4f\",\"e3301709-3bcb-4173-bbf0-5bb3dc78c993\"]},{\"order\":6,\"text\":\"종합하면 탈취되었을 가능성이 있는 장기 자격 증명으로, 정상 업무와 무관한 광범위하고 무차별적인 방어 약화·데이터 접근·권한 상승 시도가 짧은 시간에 이루어졌다. 다수의 AccessDenied와 비정상 이벤트 필드가 있어 전형적인 악성 또는 공격 시뮬레이션 활동으로 판단한다. 다만 일부 필드가 난독화되어 있어 확신도는 중간이다.\",\"event_ids\":[]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "9de2faa42d5ad31f03ff1e8ee979979ebb90eeef6d63081bce3720b8473a51d3",
+    "fingerprint": {
+      "system_append": "ada50c6fbe1fa34e6058f68a1e533300efcf5c7dc6b47922cad4954ca235cabd",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "6eacdfaf81de5b7aca80106fd495389aa6c020107949ef6fcc9bd61bda57450e",
+    "started_at": "2026-11-07T08:43:44.173+00:00",
+    "ended_at": "2026-11-07T08:44:09.647+00:00",
+    "duration_ms": 24193,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2941,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 40504
+    },
+    "total_cost_usd": 0.0334644,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1078.004",
+        "T1580",
+        "T1562.008",
+        "T1562.007",
+        "T1098.001",
+        "T1537",
+        "T1548.005",
+        "T1535",
+        "T1526"
+      ],
+      "evidence_event_ids": [
+        "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+        "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+        "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+        "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+        "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+        "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+        "1beb9c52-a221-475c-be74-5fe52d709cbc",
+        "4f533a5c-060b-45fe-aae2-668dd7f3f094",
+        "2bb3c524-0c5d-466a-897f-208f1c37985d",
+        "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+        "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+        "c04bebec-5bab-47eb-ba19-ba270a0c6667",
+        "a742a03c-5cc1-4935-a0e9-76eb40007b69",
+        "b83b1f47-912d-4d0c-ad39-917294977c8c"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2023년에 발급된 장기 액세스 키(AKIA...)를 쓰는 IAM 사용자 jordan.iyer가 MFA 없이 단일 IP(203.0.113.74)에서 Boto3 스크립트로 2025-09-18 05:05~05:08 사이 약 2분 동안 RDS, S3, EC2, IAM, KMS, STS, SecurityHub API를 연달아 호출했다. 사람의 콘솔 작업이 아니라 자동화된 도구 패턴이며, 리전은 ap-southeast-5이다.",
+          "event_ids": [
+            "75b0774f-6e4f-46f6-b7ea-ff1ec2c19485",
+            "1f04a183-0298-4a8f-8ead-4cdbda031444"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "RDS 쪽에서는 DB 재부팅, 에러 로그 다운로드, 스냅샷 복사·조회, 클러스터 failover, DB 인스턴스에 역할 추가, 스냅샷 S3 내보내기, 퍼블릭 접근 설정을 시도했다. 대부분 AccessDenied로 거부되었지만 ModifyDBInstance(스토리지 200으로 변경)와 ModifyDBSnapshotAttribute는 성공했다.",
+          "event_ids": [
+            "edf1ba94-a487-429d-8fd9-9d286a9793c8",
+            "fdc5958f-a126-496c-83b6-ceb3cb59bb42",
+            "edb031fd-8e9d-4105-a903-99290451fdcc",
+            "21581471-3fb5-425b-842b-ab07bc15a166",
+            "cd59cd0f-2c8e-44b7-8aa4-0b19eff66a07",
+            "dd1a020f-2537-42e6-b34d-f35aec9c7eb9",
+            "5033ca8e-c851-4957-986f-e6c3e484b1b8",
+            "a742a03c-5cc1-4935-a0e9-76eb40007b69"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "S3 보호 설정을 약화하려는 시도가 이어졌다. 퍼블릭 액세스 차단 삭제, 버킷 암호화 삭제·변경, 버킷 로깅 변경, 복제 설정 변경, 버전 관리 변경이 있었다. 일부는 거부되었고 일부는 성공했다. eventSource가 ec2인데 이벤트명이 S3 API인 로그도 있어 비정상적이다.",
+          "event_ids": [
+            "17537c64-450d-4b39-8fa7-1ff029cd7d54",
+            "92ae56d4-4fcc-4659-b57b-e709caad16b8",
+            "30ed3bbd-0392-4a28-be16-373c4534509f",
+            "0582d1df-2203-4cae-b5ff-43d6b0c36f05",
+            "1beb9c52-a221-475c-be74-5fe52d709cbc",
+            "b83b1f47-912d-4d0c-ad39-917294977c8c",
+            "c04bebec-5bab-47eb-ba19-ba270a0c6667"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "EC2 보안 그룹 sg-03eee825d6bb78f54에 0.0.0.0/0 대상 전 프로토콜 egress를 허용하는 규칙을 추가했다. 유출 경로를 열려는 방화벽 약화로 볼 수 있다.",
+          "event_ids": [
+            "4f533a5c-060b-45fe-aae2-668dd7f3f094"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "권한 상승과 지속성 확보로 보이는 시도도 있었다. 역할 AssumeRole은 ExpiredToken으로 실패했고, 추가 액세스 키 생성은 키 한도 초과로 실패했다. VPC·라우팅 테이블 조회, KMS Decrypt, EC2 인스턴스 2대 시작, S3 객체 쓰기·복사, SecurityHub 인사이트 생성 같은 탐색과 리소스 변경도 섞여 있다.",
+          "event_ids": [
+            "4776d3e1-84a2-4021-8e5a-a2e44567afc8",
+            "2bb3c524-0c5d-466a-897f-208f1c37985d",
+            "1f04a183-0298-4a8f-8ead-4cdbda031444",
+            "a7c808c8-8150-439f-bdf4-fa3c092b8fc3",
+            "7be003cb-67c0-4f83-a15a-0a1743f4582e",
+            "df983ea6-0567-45b4-b065-a17cd071fa4f",
+            "e3301709-3bcb-4173-bbf0-5bb3dc78c993"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "종합하면 탈취되었을 가능성이 있는 장기 자격 증명으로, 정상 업무와 무관한 광범위하고 무차별적인 방어 약화·데이터 접근·권한 상승 시도가 짧은 시간에 이루어졌다. 다수의 AccessDenied와 비정상 이벤트 필드가 있어 전형적인 악성 또는 공격 시뮬레이션 활동으로 판단한다. 다만 일부 필드가 난독화되어 있어 확신도는 중간이다.",
+          "event_ids": []
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794050400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.42,
+          "resetsAt": 1794050400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.42,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

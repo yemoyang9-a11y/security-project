@@ -1,0 +1,256 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "C1",
+    "case_id": "case-fe528bc28a",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      {
+        "id": "T1078.004"
+      },
+      {
+        "id": "T1098"
+      },
+      {
+        "id": "T1531"
+      },
+      {
+        "id": "T1562.007"
+      },
+      {
+        "id": "T1530"
+      },
+      {
+        "id": "T1578.001"
+      },
+      {
+        "id": "T1580"
+      }
+    ],
+    "evidence_event_ids": [
+      "a0d70b75-fa81-4397-9b8a-88cb54c215a3",
+      "9288d88d-6308-463e-a82a-17729d511777",
+      "5e08aee9-af33-4460-b8ad-de3dab9b1171",
+      "0d0a97a1-225f-40d3-a2e1-1b5e5819d75f",
+      "5af26498-3643-4475-937a-4f634645de16",
+      "1c3e5acc-9a1f-4c5d-a73d-a1561619c46f",
+      "127025b7-89f0-4396-8cfa-8cd38d2ac079",
+      "e5865d37-511d-4605-adf2-ddff72bdc5be",
+      "a63bbfb8-d690-4fd9-b204-25c60deccb5a",
+      "8b6315a4-fb1d-4c99-b08e-10d07a3020c9"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "security-deploy-role 역할의 devon.iyer 세션이 S3 객체를 읽고(GetObject) RDS 스냅샷을 생성(CreateDBSnapshot)했다. 데이터 수집 및 복제 가능성이 있다. 요청은 macOS용 Boto3 클라이언트에서 왔다.",
+        "event_ids": [
+          "a0d70b75-fa81-4397-9b8a-88cb54c215a3",
+          "9288d88d-6308-463e-a82a-17729d511777",
+          "3a6a4799-ca5a-4311-a5cd-24006b2f9709"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "같은 세션이 Principal이 '*'인 S3 버킷 정책 설정(AccessDenied로 실패)을 시도했다. 이어서 S3 로깅 변경, CloudTrail 트레일 생성 시도(실패), NACL 허용 규칙 생성, 보안 그룹 인바운드 추가 시도(실패), VPC 생성 시도 등 네트워크와 로깅 설정을 변경했다.",
+        "event_ids": [
+          "5e08aee9-af33-4460-b8ad-de3dab9b1171",
+          "cdb16276-9c3d-436e-a259-2652ee5392c1",
+          "a63bbfb8-d690-4fd9-b204-25c60deccb5a",
+          "5af26498-3643-4475-937a-4f634645de16",
+          "e5865d37-511d-4605-adf2-ddff72bdc5be"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "UpdateAssumeRolePolicy로 역할 신뢰 정책을 변경했고, 요청 IP는 203.0.113.38이었다. 이는 persistence/권한 조작에 해당한다. 같은 세션이 192.0.2.136, 203.0.113.38, 203.0.113.243 등 여러 IP와 Boto3/Chrome/콘솔 UA를 오가며 사용됐다. 한 세션으로 보기에는 이례적이다.",
+        "event_ids": [
+          "0d0a97a1-225f-40d3-a2e1-1b5e5819d75f",
+          "e5865d37-511d-4605-adf2-ddff72bdc5be"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "콘솔 로그인이 반복됐고, GetSigninToken(페더레이션 토큰 발급)과 PasswordUpdated 실패가 이어졌다. 자격 증명 조작과 콘솔 접근을 시도한 정황이다.",
+        "event_ids": [
+          "74ce799a-142c-4ae3-b814-bf1a04cac77d",
+          "13df7269-35a8-4a19-846f-74e87c5523f0",
+          "8b6315a4-fb1d-4c99-b08e-10d07a3020c9",
+          "1c3e5acc-9a1f-4c5d-a73d-a1561619c46f"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "마지막으로 PutUserPolicy로 사용자 sbbf-wstz에 모든 작업을 거부하는 Deny * 정책을 붙였다. 계정 접근 차단(Impact)에 해당한다. DescribeInstances 등 환경 탐색도 확인됐다.",
+        "event_ids": [
+          "127025b7-89f0-4396-8cfa-8cd38d2ac079",
+          "f5f92675-6fd6-4d89-8b80-d8cebd0695a1"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "parker.silva, security-sync-role, EKS 노드그룹 관련 이벤트는 같은 케이스에 섞여 있다. 이들은 실패했거나 DryRun이거나 서비스 호출이어서 근거로 삼지 않았다. 이벤트 값이 합성처럼 보여 확신은 중간으로 두었다.",
+        "event_ids": [
+          "72eb7063-0a66-4bcf-96a5-3039d37192d8",
+          "48196515-9932-434b-b05c-587c2ca3ac22",
+          "7696582c-cfdd-44ad-bd29-a06e529f75db"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[{\"id\":\"T1078.004\"},{\"id\":\"T1098\"},{\"id\":\"T1531\"},{\"id\":\"T1562.007\"},{\"id\":\"T1530\"},{\"id\":\"T1578.001\"},{\"id\":\"T1580\"}],\"evidence_event_ids\":[\"a0d70b75-fa81-4397-9b8a-88cb54c215a3\",\"9288d88d-6308-463e-a82a-17729d511777\",\"5e08aee9-af33-4460-b8ad-de3dab9b1171\",\"0d0a97a1-225f-40d3-a2e1-1b5e5819d75f\",\"5af26498-3643-4475-937a-4f634645de16\",\"1c3e5acc-9a1f-4c5d-a73d-a1561619c46f\",\"127025b7-89f0-4396-8cfa-8cd38d2ac079\",\"e5865d37-511d-4605-adf2-ddff72bdc5be\",\"a63bbfb8-d690-4fd9-b204-25c60deccb5a\",\"8b6315a4-fb1d-4c99-b08e-10d07a3020c9\"],\"narrative_steps\":[{\"order\":1,\"text\":\"security-deploy-role 역할의 devon.iyer 세션이 S3 객체를 읽고(GetObject) RDS 스냅샷을 생성(CreateDBSnapshot)했다. 데이터 수집 및 복제 가능성이 있다. 요청은 macOS용 Boto3 클라이언트에서 왔다.\",\"event_ids\":[\"a0d70b75-fa81-4397-9b8a-88cb54c215a3\",\"9288d88d-6308-463e-a82a-17729d511777\",\"3a6a4799-ca5a-4311-a5cd-24006b2f9709\"]},{\"order\":2,\"text\":\"같은 세션이 Principal이 '*'인 S3 버킷 정책 설정(AccessDenied로 실패)을 시도했다. 이어서 S3 로깅 변경, CloudTrail 트레일 생성 시도(실패), NACL 허용 규칙 생성, 보안 그룹 인바운드 추가 시도(실패), VPC 생성 시도 등 네트워크와 로깅 설정을 변경했다.\",\"event_ids\":[\"5e08aee9-af33-4460-b8ad-de3dab9b1171\",\"cdb16276-9c3d-436e-a259-2652ee5392c1\",\"a63bbfb8-d690-4fd9-b204-25c60deccb5a\",\"5af26498-3643-4475-937a-4f634645de16\",\"e5865d37-511d-4605-adf2-ddff72bdc5be\"]},{\"order\":3,\"text\":\"UpdateAssumeRolePolicy로 역할 신뢰 정책을 변경했고, 요청 IP는 203.0.113.38이었다. 이는 persistence/권한 조작에 해당한다. 같은 세션이 192.0.2.136, 203.0.113.38, 203.0.113.243 등 여러 IP와 Boto3/Chrome/콘솔 UA를 오가며 사용됐다. 한 세션으로 보기에는 이례적이다.\",\"event_ids\":[\"0d0a97a1-225f-40d3-a2e1-1b5e5819d75f\",\"e5865d37-511d-4605-adf2-ddff72bdc5be\"]},{\"order\":4,\"text\":\"콘솔 로그인이 반복됐고, GetSigninToken(페더레이션 토큰 발급)과 PasswordUpdated 실패가 이어졌다. 자격 증명 조작과 콘솔 접근을 시도한 정황이다.\",\"event_ids\":[\"74ce799a-142c-4ae3-b814-bf1a04cac77d\",\"13df7269-35a8-4a19-846f-74e87c5523f0\",\"8b6315a4-fb1d-4c99-b08e-10d07a3020c9\",\"1c3e5acc-9a1f-4c5d-a73d-a1561619c46f\"]},{\"order\":5,\"text\":\"마지막으로 PutUserPolicy로 사용자 sbbf-wstz에 모든 작업을 거부하는 Deny * 정책을 붙였다. 계정 접근 차단(Impact)에 해당한다. DescribeInstances 등 환경 탐색도 확인됐다.\",\"event_ids\":[\"127025b7-89f0-4396-8cfa-8cd38d2ac079\",\"f5f92675-6fd6-4d89-8b80-d8cebd0695a1\"]},{\"order\":6,\"text\":\"parker.silva, security-sync-role, EKS 노드그룹 관련 이벤트는 같은 케이스에 섞여 있다. 이들은 실패했거나 DryRun이거나 서비스 호출이어서 근거로 삼지 않았다. 이벤트 값이 합성처럼 보여 확신은 중간으로 두었다.\",\"event_ids\":[\"72eb7063-0a66-4bcf-96a5-3039d37192d8\",\"48196515-9932-434b-b05c-587c2ca3ac22\",\"7696582c-cfdd-44ad-bd29-a06e529f75db\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "6200a8d823519357108ba8fd1ed03952137d9317f1ea38b8f4b37933e59867a1",
+    "fingerprint": {
+      "system_append": "6cb915e57844cb54c059bb4f97b99580231b8ac5d3c1c287b46c7ff08887cc23",
+      "schema": "20062d11248a803014e5d0c129e56834d9e81bcfa4bb08537b1365a293a3c52c",
+      "rules": null,
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "9368b82ea00b38092a38ca54487096a0fae65dcd1573d42188530187d85a742a",
+    "started_at": "2026-11-06T08:29:08.365+00:00",
+    "ended_at": "2026-11-06T08:29:30.926+00:00",
+    "duration_ms": 20205,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2425,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 21718
+    },
+    "total_cost_usd": 0.026425800000000003,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        {
+          "id": "T1078.004"
+        },
+        {
+          "id": "T1098"
+        },
+        {
+          "id": "T1531"
+        },
+        {
+          "id": "T1562.007"
+        },
+        {
+          "id": "T1530"
+        },
+        {
+          "id": "T1578.001"
+        },
+        {
+          "id": "T1580"
+        }
+      ],
+      "evidence_event_ids": [
+        "a0d70b75-fa81-4397-9b8a-88cb54c215a3",
+        "9288d88d-6308-463e-a82a-17729d511777",
+        "5e08aee9-af33-4460-b8ad-de3dab9b1171",
+        "0d0a97a1-225f-40d3-a2e1-1b5e5819d75f",
+        "5af26498-3643-4475-937a-4f634645de16",
+        "1c3e5acc-9a1f-4c5d-a73d-a1561619c46f",
+        "127025b7-89f0-4396-8cfa-8cd38d2ac079",
+        "e5865d37-511d-4605-adf2-ddff72bdc5be",
+        "a63bbfb8-d690-4fd9-b204-25c60deccb5a",
+        "8b6315a4-fb1d-4c99-b08e-10d07a3020c9"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "security-deploy-role 역할의 devon.iyer 세션이 S3 객체를 읽고(GetObject) RDS 스냅샷을 생성(CreateDBSnapshot)했다. 데이터 수집 및 복제 가능성이 있다. 요청은 macOS용 Boto3 클라이언트에서 왔다.",
+          "event_ids": [
+            "a0d70b75-fa81-4397-9b8a-88cb54c215a3",
+            "9288d88d-6308-463e-a82a-17729d511777",
+            "3a6a4799-ca5a-4311-a5cd-24006b2f9709"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "같은 세션이 Principal이 '*'인 S3 버킷 정책 설정(AccessDenied로 실패)을 시도했다. 이어서 S3 로깅 변경, CloudTrail 트레일 생성 시도(실패), NACL 허용 규칙 생성, 보안 그룹 인바운드 추가 시도(실패), VPC 생성 시도 등 네트워크와 로깅 설정을 변경했다.",
+          "event_ids": [
+            "5e08aee9-af33-4460-b8ad-de3dab9b1171",
+            "cdb16276-9c3d-436e-a259-2652ee5392c1",
+            "a63bbfb8-d690-4fd9-b204-25c60deccb5a",
+            "5af26498-3643-4475-937a-4f634645de16",
+            "e5865d37-511d-4605-adf2-ddff72bdc5be"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "UpdateAssumeRolePolicy로 역할 신뢰 정책을 변경했고, 요청 IP는 203.0.113.38이었다. 이는 persistence/권한 조작에 해당한다. 같은 세션이 192.0.2.136, 203.0.113.38, 203.0.113.243 등 여러 IP와 Boto3/Chrome/콘솔 UA를 오가며 사용됐다. 한 세션으로 보기에는 이례적이다.",
+          "event_ids": [
+            "0d0a97a1-225f-40d3-a2e1-1b5e5819d75f",
+            "e5865d37-511d-4605-adf2-ddff72bdc5be"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "콘솔 로그인이 반복됐고, GetSigninToken(페더레이션 토큰 발급)과 PasswordUpdated 실패가 이어졌다. 자격 증명 조작과 콘솔 접근을 시도한 정황이다.",
+          "event_ids": [
+            "74ce799a-142c-4ae3-b814-bf1a04cac77d",
+            "13df7269-35a8-4a19-846f-74e87c5523f0",
+            "8b6315a4-fb1d-4c99-b08e-10d07a3020c9",
+            "1c3e5acc-9a1f-4c5d-a73d-a1561619c46f"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "마지막으로 PutUserPolicy로 사용자 sbbf-wstz에 모든 작업을 거부하는 Deny * 정책을 붙였다. 계정 접근 차단(Impact)에 해당한다. DescribeInstances 등 환경 탐색도 확인됐다.",
+          "event_ids": [
+            "127025b7-89f0-4396-8cfa-8cd38d2ac079",
+            "f5f92675-6fd6-4d89-8b80-d8cebd0695a1"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "parker.silva, security-sync-role, EKS 노드그룹 관련 이벤트는 같은 케이스에 섞여 있다. 이들은 실패했거나 DryRun이거나 서비스 호출이어서 근거로 삼지 않았다. 이벤트 값이 합성처럼 보여 확신은 중간으로 두었다.",
+          "event_ids": [
+            "72eb7063-0a66-4bcf-96a5-3039d37192d8",
+            "48196515-9932-434b-b05c-587c2ca3ac22",
+            "7696582c-cfdd-44ad-bd29-a06e529f75db"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.77,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.37,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

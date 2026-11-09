@@ -96,6 +96,22 @@ def test_system_append_starts_with_task_in_every_arm(harness_root):
         assert system_append_text(arm).startswith(task)
 
 
+def task_line(harness_root, prefix):
+    lines = (harness_root / "arms" / "common" / "task.md").read_text(encoding="utf-8").splitlines()
+    return next(line for line in lines if line.strip().startswith(prefix))
+
+
+def test_task_techniques_line_describes_id_string_list(harness_root):
+    line = task_line(harness_root, "- techniques:")
+    assert "id 하나" not in line
+    assert "스키마" in line
+
+
+def test_task_verdict_lines_keep_original_wording_after_rejected_trial(harness_root):
+    assert task_line(harness_root, "- benign:") == "  - benign: 이 묶음이 정상적인 활동이라고 판단한다."
+    assert task_line(harness_root, "- undetermined:") == "  - undetermined: 주어진 이벤트만으로는 어느 쪽인지 판단할 수 없다."
+
+
 def test_write_system_append_writes_text_under_arm_directory(harness_root):
     arm = arms.get_arm("R+C1")
     path = write_system_append(arm)
@@ -277,9 +293,11 @@ def test_rules_schema_is_common_schema_plus_rule_fields():
         "high_risk_rationale",
         "negative_statements",
         "verdict_basis_claim_ids",
+        "technique_basis",
     }
-    technique = rules["techniques"]["items"]["properties"]
-    assert set(technique) == {"id", "provenance", "claim_ids"}
+    assert rules["techniques"]["items"] == {"type": "string"}
+    basis = rules["technique_basis"]["items"]["properties"]
+    assert set(basis) == {"id", "provenance", "claim_ids"}
     assert set(rules["narrative_steps"]["items"]["properties"]) == {"order", "text", "event_ids", "claim_ids"}
 
 
@@ -287,7 +305,7 @@ COMMON_OUTPUT = {
     "verdict": "undetermined",
     "undetermined_reason": "권한 정책이 케이스에 없다",
     "confidence": "low",
-    "techniques": [{"id": "X"}],
+    "techniques": ["X"],
     "evidence_event_ids": ["e1"],
     "narrative_steps": [{"order": 1, "text": "단계", "event_ids": ["e1"]}],
 }
@@ -296,7 +314,8 @@ RULES_OUTPUT = {
     **COMMON_OUTPUT,
     "verdict": "benign",
     "undetermined_reason": None,
-    "techniques": [{"id": "X", "provenance": "memory", "claim_ids": ["c1"]}],
+    "techniques": ["X"],
+    "technique_basis": [{"id": "X", "provenance": "memory", "claim_ids": ["c1"]}],
     "narrative_steps": [{"order": 1, "text": "단계", "event_ids": ["e1"], "claim_ids": ["c1"]}],
     "claims": [
         {
@@ -308,8 +327,8 @@ RULES_OUTPUT = {
         }
     ],
     "hypotheses": [
-        {"kind": "malicious", "text": "h", "supporting_ids": [], "refuting_ids": ["e1"], "refuting_note": None},
-        {"kind": "benign", "text": "h", "supporting_ids": ["e1"], "refuting_ids": [], "refuting_note": "찾았으나 없음"},
+        {"kind": "malicious", "text": "h", "supporting_event_ids": [], "refuting_event_ids": ["e1"], "refuting_note": None},
+        {"kind": "benign", "text": "h", "supporting_event_ids": ["e1"], "refuting_event_ids": [], "refuting_note": "찾았으나 없음"},
     ],
     "unknowns": [{"question": "q", "would_change_verdict": True}],
     "possible_injection": [],
@@ -336,8 +355,13 @@ def test_schemas_accept_well_formed_output_and_reject_malformed():
     assert not common.is_valid(RULES_OUTPUT)
     assert not rules.is_valid(COMMON_OUTPUT)
     assert not common.is_valid({**COMMON_OUTPUT, "verdict": "maybe"})
+    assert not common.is_valid({**COMMON_OUTPUT, "techniques": [{"id": "X"}]})
     assert not common.is_valid({k: v for k, v in COMMON_OUTPUT.items() if k != "confidence"})
-    assert not rules.is_valid({**RULES_OUTPUT, "techniques": [{"id": "X", "provenance": "guess", "claim_ids": []}]})
+    assert not rules.is_valid({**RULES_OUTPUT, "technique_basis": [{"id": "X", "provenance": "guess", "claim_ids": []}]})
+    assert not rules.is_valid({**RULES_OUTPUT, "techniques": [{"id": "X"}]})
+    assert not rules.is_valid({k: v for k, v in RULES_OUTPUT.items() if k != "technique_basis"})
+    legacy = [{**item, "refuting_ids": item["refuting_event_ids"]} for item in RULES_OUTPUT["hypotheses"]]
+    assert not rules.is_valid({**RULES_OUTPUT, "hypotheses": legacy})
 
 
 def test_rules_file_matches_metaprompt_table():

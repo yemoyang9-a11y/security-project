@@ -348,7 +348,7 @@ def test_R10_fail_without_refutation(out, case, tool_calls):
 
 
 def test_R10_fail_when_refuting_id_not_in_case(out, case, tool_calls):
-    out["hypotheses"][0]["refuting_ids"] = ["ghost"]
+    out["hypotheses"][0]["refuting_event_ids"] = ["ghost"]
     assert status(run(out, case, tool_calls), "R10") == "fail"
 
 
@@ -393,6 +393,20 @@ def test_R12_fail_on_missing_path(out, case, tool_calls):
     assert status(run(out, case, tool_calls), "R12") == "fail"
 
 
+def test_R12_accepts_bracket_array_indexes(out, case, tool_calls):
+    out["claims"][1]["fields"] = [
+        {"event_id": E6, "path": "requestParameters.instancesSet.items[0].instanceId", "value": "i-0abc123def4567890"},
+    ]
+    assert status(run(out, case, tool_calls), "R12") == "pass"
+
+
+def test_R12_fail_on_bracket_index_out_of_range(out, case, tool_calls):
+    out["claims"][1]["fields"] = [
+        {"event_id": E6, "path": "requestParameters.instancesSet.items[1].instanceId", "value": "i-0abc123def4567890"},
+    ]
+    assert status(run(out, case, tool_calls), "R12") == "fail"
+
+
 def test_R12_follows_array_indexes_and_stringifies_values(out, case, tool_calls):
     out["claims"][1]["fields"] = [
         {"event_id": E6, "path": "requestParameters.instancesSet.items.0.instanceId", "value": "i-0abc123def4567890"},
@@ -425,9 +439,27 @@ def test_R13_pass(out, case, tool_calls):
     assert status(run(out, case, tool_calls), "R13") == "pass"
 
 
+def test_R13_common_pass_with_string_techniques(out, case):
+    out["techniques"] = ["T1562.008"]
+    assert check_rules_common(out, case, V18)["R13"]["status"] == "pass"
+
+
+def test_R13_common_fail_on_invalid_string_technique(out, case):
+    out["techniques"] = ["T1562.008", "T0000"]
+    assert check_rules_common(out, case, V18)["R13"]["status"] == "fail"
+
+
 def test_R13_fail_on_invalid_id(out, case, tool_calls):
-    out["techniques"][1]["id"] = "T0000"
+    out["techniques"][1] = "T0000"
+    out["technique_basis"][1]["id"] = "T0000"
     assert status(run(out, case, tool_calls), "R13") == "fail"
+
+
+def test_R13_fail_when_technique_has_no_basis_entry(out, case, tool_calls):
+    out["technique_basis"] = out["technique_basis"][:1]
+    result = run(out, case, tool_calls)
+    assert status(result, "R13") == "fail"
+    assert "T1087.004" in result["R13"]["detail"]
 
 
 def test_R13_fail_when_lookup_id_not_in_tool_results(out, case, tool_calls):
@@ -438,7 +470,8 @@ def test_R13_fail_when_lookup_id_not_in_tool_results(out, case, tool_calls):
 
 
 def test_R13_lookup_id_matches_whole_id_only(out, case, tool_calls):
-    out["techniques"] = [{"id": "T1562", "provenance": "lookup", "claim_ids": []}]
+    out["techniques"] = ["T1562"]
+    out["technique_basis"] = [{"id": "T1562", "provenance": "lookup", "claim_ids": []}]
     tool_calls[0]["result"] = '{"id": "T1562.008"}'
     assert status(run(out, case, tool_calls), "R13") == "fail"
 
@@ -453,12 +486,14 @@ def test_lookup_in_tool_less_arm_fails(out, case):
 
 
 def test_R13_memory_provenance_needs_no_tool(out, case):
-    out["techniques"] = [{"id": "t1087.004 - Cloud Account", "provenance": "memory", "claim_ids": []}]
+    out["techniques"] = ["t1087.004 - Cloud Account"]
+    out["technique_basis"] = [{"id": "t1087.004 - Cloud Account", "provenance": "memory", "claim_ids": []}]
     assert status(run(out, case, []), "R13") == "pass"
 
 
 def test_R13_na_without_techniques(out, case, tool_calls):
     out["techniques"] = []
+    out["technique_basis"] = []
     assert status(run(out, case, tool_calls), "R13") == "na"
 
 
@@ -467,7 +502,7 @@ def test_R13_common_pass(out, case):
 
 
 def test_R13_common_fail(out, case):
-    out["techniques"].append({"id": "T0000", "provenance": "memory", "claim_ids": []})
+    out["techniques"].append("T0000")
     assert check_rules_common(out, case, V18)["R13"]["status"] == "fail"
 
 

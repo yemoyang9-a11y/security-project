@@ -1,0 +1,472 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "R+C1",
+    "case_id": "case-d03b581afb",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      {
+        "id": "T1555.006",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "c6996984-3cea-466f-b638-d196d9154da3",
+      "e892961c-aeb1-42a8-85b5-060b42172423",
+      "5e720364-4052-4108-a4ac-c4624c2eeedd",
+      "21b8b106-c3aa-4215-b60d-b4e2bf5938a2",
+      "67660584-6a51-4116-9906-8802df2f48d0",
+      "dafc35cf-9b81-4e98-af59-61f71dc4739a"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "21:03:30에 IAM 사용자 sam.diaz가 장기 액세스 키로 ap-south-2에서 ListSecrets를 tag-key 필터(값 'iodvxhmd')로 호출해 시크릿을 열거했다.",
+        "event_ids": [
+          "c6996984-3cea-466f-b638-d196d9154da3"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "sam.diaz IAM 사용자가 장기 키(AKIA...)로 ListSecrets를 호출했다.",
+        "fields": [
+          {
+            "event_id": "c6996984-3cea-466f-b638-d196d9154da3",
+            "path": "eventName",
+            "value": "ListSecrets"
+          },
+          {
+            "event_id": "c6996984-3cea-466f-b638-d196d9154da3",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIATKGQJQ4BECVGE7ZW"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "21:03:30~21:05:28 약 2분 동안 GetSecretValue가 20회 호출되어 시크릿 번호 0~19 전체가 한 번씩 조회되었다. 모두 오류 없음.",
+        "fields": [
+          {
+            "event_id": "e892961c-aeb1-42a8-85b5-060b42172423",
+            "path": "requestParameters.secretId",
+            "value": "...stiygdql-zjmveq-4-Gav50a"
+          },
+          {
+            "event_id": "67660584-6a51-4116-9906-8802df2f48d0",
+            "path": "requestParameters.secretId",
+            "value": "...stiygdql-zjmveq-0-28qajb"
+          },
+          {
+            "event_id": "dafc35cf-9b81-4e98-af59-61f71dc4739a",
+            "path": "requestParameters.secretId",
+            "value": "...stiygdql-zjmveq-17-QZ56BI"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "열거 직후 전체 시크릿 값을 순차 수집한 패턴으로, 자격 증명 대량 수집 행위로 해석된다. 호출 간격이 불규칙하고 순서가 번호순이 아니어서 수동 또는 임시 스크립트 조작으로 보인다.",
+        "fields": [
+          {
+            "event_id": "21b8b106-c3aa-4215-b60d-b4e2bf5938a2",
+            "path": "eventTime",
+            "value": "2025-09-30T21:03:43Z"
+          }
+        ],
+        "derived_from": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "유출된 sam.diaz 액세스 키로 공격자가 시크릿을 열거하고 전부 읽어 자격 증명을 수집했다.",
+        "supporting_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ],
+        "refuting_ids": [],
+        "refuting_note": "사용자·IP·UA가 일관되고 실패 호출이 없다는 점은 정상 가설에 부합하지만 악성 가설을 반박하지는 않는다."
+      },
+      {
+        "kind": "benign",
+        "text": "sam.diaz 본인이 배포·점검 작업으로 태그 대상 시크릿을 일괄 조회했다.",
+        "supporting_ids": [],
+        "refuting_ids": [],
+        "refuting_note": "찾았으나 없음. 정상성을 보여 주는 이벤트(변경 티켓, 과거 동일 패턴 등)가 케이스에 없다. 20개 전체를 읽은 점은 정상 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "sam.diaz의 평소 Secrets Manager 사용 이력과 203.0.113.95가 알려진 출발지인지 여부",
+        "would_change_verdict": true
+      },
+      {
+        "question": "해당 시크릿 조회가 승인된 작업(점검·배포)이었는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "조회 이후 수집된 자격 증명이 사용된 이벤트가 있는지(이 케이스 범위 밖)",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::596804029796:user/sam.diaz",
+      "credential_type": "장기 액세스 키 (AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.95",
+        "user_agent": "aws-cli/2.33.20 md/awscrt#0.31.1 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+        "count": 21,
+        "first_seen": "2025-09-30T21:03:30Z",
+        "last_seen": "2025-09-30T21:05:28Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "c6996984-3cea-466f-b638-d196d9154da3",
+        "e892961c-aeb1-42a8-85b5-060b42172423",
+        "5e720364-4052-4108-a4ac-c4624c2eeedd",
+        "21b8b106-c3aa-4215-b60d-b4e2bf5938a2",
+        "fb9d671a-bebf-4fbc-ba9d-91a80c8669b6",
+        "9d6cd7d1-7c96-4145-b42e-dcfdda469a1a",
+        "099a8b1c-f010-4d8a-80d9-1d50491fb97a",
+        "855c1abd-1aa2-498a-a28e-9f9523b05e1e",
+        "dba7769d-7ebe-4634-bf5c-d541826fb26c",
+        "3d849d10-6db0-480f-8a6f-dc840c8574c8",
+        "085dc14d-6e29-4d6a-8ece-fa6a43608523",
+        "ae4fc49b-c0d8-4423-a079-540e68ea514b",
+        "53bdad8e-2931-4fe8-adf1-c6623f032ead",
+        "37ba7e66-2476-4286-892e-2dd99175084c",
+        "40bed81c-b79b-42ad-a5b8-1a608c6ea9e1",
+        "630dfbf3-e857-4725-9bed-9a47eabd0a9b",
+        "1ac57a63-d174-48ab-a089-176b87ad99b9",
+        "8bee2824-2a20-4829-a0ab-857fb69b71be",
+        "67660584-6a51-4116-9906-8802df2f48d0",
+        "89bf2d7f-f6a5-4573-8bea-21d8fc078c03",
+        "dafc35cf-9b81-4e98-af59-61f71dc4739a"
+      ],
+      "mutating_event_ids": []
+    },
+    "service_events": [],
+    "high_risk_rationale": "단일 호출이 아니라 열거 1건과 전체 시크릿 20건 조회라는 다수 이벤트가 근거다. 시크릿 값은 다른 자원 접근에 쓸 수 있는 자격 증명이므로 대량 조회는 위험도가 높다.",
+    "negative_statements": [
+      {
+        "text": "errorCode가 있는 실패 호출은 없었다. 접근 거부나 권한 탐색 시도는 보이지 않는다.",
+        "scope": {
+          "event_sources": [
+            "secretsmanager.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-2"
+          ],
+          "time_from": "2025-09-30T21:03:30Z",
+          "time_to": "2025-09-30T21:05:28Z"
+        }
+      },
+      {
+        "text": "쓰기·변경 호출과 invokedBy 서비스 이벤트는 없었다. 모든 호출이 readOnly=true다.",
+        "scope": {
+          "event_sources": [
+            "secretsmanager.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-2"
+          ],
+          "time_from": "2025-09-30T21:03:30Z",
+          "time_to": "2025-09-30T21:05:28Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[{\"id\":\"T1555.006\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c3\"]}],\"evidence_event_ids\":[\"c6996984-3cea-466f-b638-d196d9154da3\",\"e892961c-aeb1-42a8-85b5-060b42172423\",\"5e720364-4052-4108-a4ac-c4624c2eeedd\",\"21b8b106-c3aa-4215-b60d-b4e2bf5938a2\",\"67660584-6a51-4116-9906-8802df2f48d0\",\"dafc35cf-9b81-4e98-af59-61f71dc4739a\"],\"narrative_steps\":[{\"order\":1,\"text\":\"21:03:30에 IAM 사용자 sam.diaz가 장기 액세스 키로 ap-south-2에서 ListSecrets를 tag-key 필터(값 'iodvxhmd')로 호출해 시크릿을 열거했다.\",\"event_ids\":[\"c6996984-3cea-466f-b638-d196d9154da3\"],\"claim_ids\":[\"c1\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"sam.diaz IAM 사용자가 장기 키(AKIA...)로 ListSecrets를 호출했다.\",\"fields\":[{\"event_id\":\"c6996984-3cea-466f-b638-d196d9154da3\",\"path\":\"eventName\",\"value\":\"ListSecrets\"},{\"event_id\":\"c6996984-3cea-466f-b638-d196d9154da3\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIATKGQJQ4BECVGE7ZW\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"21:03:30~21:05:28 약 2분 동안 GetSecretValue가 20회 호출되어 시크릿 번호 0~19 전체가 한 번씩 조회되었다. 모두 오류 없음.\",\"fields\":[{\"event_id\":\"e892961c-aeb1-42a8-85b5-060b42172423\",\"path\":\"requestParameters.secretId\",\"value\":\"...stiygdql-zjmveq-4-Gav50a\"},{\"event_id\":\"67660584-6a51-4116-9906-8802df2f48d0\",\"path\":\"requestParameters.secretId\",\"value\":\"...stiygdql-zjmveq-0-28qajb\"},{\"event_id\":\"dafc35cf-9b81-4e98-af59-61f71dc4739a\",\"path\":\"requestParameters.secretId\",\"value\":\"...stiygdql-zjmveq-17-QZ56BI\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"열거 직후 전체 시크릿 값을 순차 수집한 패턴으로, 자격 증명 대량 수집 행위로 해석된다. 호출 간격이 불규칙하고 순서가 번호순이 아니어서 수동 또는 임시 스크립트 조작으로 보인다.\",\"fields\":[{\"event_id\":\"21b8b106-c3aa-4215-b60d-b4e2bf5938a2\",\"path\":\"eventTime\",\"value\":\"2025-09-30T21:03:43Z\"}],\"derived_from\":[\"c1\",\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"유출된 sam.diaz 액세스 키로 공격자가 시크릿을 열거하고 전부 읽어 자격 증명을 수집했다.\",\"supporting_ids\":[\"c1\",\"c2\",\"c3\"],\"refuting_ids\":[],\"refuting_note\":\"사용자·IP·UA가 일관되고 실패 호출이 없다는 점은 정상 가설에 부합하지만 악성 가설을 반박하지는 않는다.\"},{\"kind\":\"benign\",\"text\":\"sam.diaz 본인이 배포·점검 작업으로 태그 대상 시크릿을 일괄 조회했다.\",\"supporting_ids\":[],\"refuting_ids\":[],\"refuting_note\":\"찾았으나 없음. 정상성을 보여 주는 이벤트(변경 티켓, 과거 동일 패턴 등)가 케이스에 없다. 20개 전체를 읽은 점은 정상 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"sam.diaz의 평소 Secrets Manager 사용 이력과 203.0.113.95가 알려진 출발지인지 여부\",\"would_change_verdict\":true},{\"question\":\"해당 시크릿 조회가 승인된 작업(점검·배포)이었는지\",\"would_change_verdict\":true},{\"question\":\"조회 이후 수집된 자격 증명이 사용된 이벤트가 있는지(이 케이스 범위 밖)\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::596804029796:user/sam.diaz\",\"credential_type\":\"장기 액세스 키 (AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.95\",\"user_agent\":\"aws-cli/2.33.20 md/awscrt#0.31.1 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off\",\"count\":21,\"first_seen\":\"2025-09-30T21:03:30Z\",\"last_seen\":\"2025-09-30T21:05:28Z\"}],\"call_split\":{\"read_only_event_ids\":[\"c6996984-3cea-466f-b638-d196d9154da3\",\"e892961c-aeb1-42a8-85b5-060b42172423\",\"5e720364-4052-4108-a4ac-c4624c2eeedd\",\"21b8b106-c3aa-4215-b60d-b4e2bf5938a2\",\"fb9d671a-bebf-4fbc-ba9d-91a80c8669b6\",\"9d6cd7d1-7c96-4145-b42e-dcfdda469a1a\",\"099a8b1c-f010-4d8a-80d9-1d50491fb97a\",\"855c1abd-1aa2-498a-a28e-9f9523b05e1e\",\"dba7769d-7ebe-4634-bf5c-d541826fb26c\",\"3d849d10-6db0-480f-8a6f-dc840c8574c8\",\"085dc14d-6e29-4d6a-8ece-fa6a43608523\",\"ae4fc49b-c0d8-4423-a079-540e68ea514b\",\"53bdad8e-2931-4fe8-adf1-c6623f032ead\",\"37ba7e66-2476-4286-892e-2dd99175084c\",\"40bed81c-b79b-42ad-a5b8-1a608c6ea9e1\",\"630dfbf3-e857-4725-9bed-9a47eabd0a9b\",\"1ac57a63-d174-48ab-a089-176b87ad99b9\",\"8bee2824-2a20-4829-a0ab-857fb69b71be\",\"67660584-6a51-4116-9906-8802df2f48d0\",\"89bf2d7f-f6a5-4573-8bea-21d8fc078c03\",\"dafc35cf-9b81-4e98-af59-61f71dc4739a\"],\"mutating_event_ids\":[]},\"service_events\":[],\"high_risk_rationale\":\"단일 호출이 아니라 열거 1건과 전체 시크릿 20건 조회라는 다수 이벤트가 근거다. 시크릿 값은 다른 자원 접근에 쓸 수 있는 자격 증명이므로 대량 조회는 위험도가 높다.\",\"negative_statements\":[{\"text\":\"errorCode가 있는 실패 호출은 없었다. 접근 거부나 권한 탐색 시도는 보이지 않는다.\",\"scope\":{\"event_sources\":[\"secretsmanager.amazonaws.com\"],\"regions\":[\"ap-south-2\"],\"time_from\":\"2025-09-30T21:03:30Z\",\"time_to\":\"2025-09-30T21:05:28Z\"}},{\"text\":\"쓰기·변경 호출과 invokedBy 서비스 이벤트는 없었다. 모든 호출이 readOnly=true다.\",\"scope\":{\"event_sources\":[\"secretsmanager.amazonaws.com\"],\"regions\":[\"ap-south-2\"],\"time_from\":\"2025-09-30T21:03:30Z\",\"time_to\":\"2025-09-30T21:05:28Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "dcda316ccb608586ce0992f4b0f7cae780136b9befc9ff855e40f5c2754b5a38",
+    "fingerprint": {
+      "system_append": "2fd15ba1ac617503e33d8f558a03c39b97b79c31d22ff13da1401d62b6fa9078",
+      "schema": "d2720203c5eed14c42218467a1fb7c6796d256d2572c7a5d0c08450d970cb519",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "d9e1e09fdf53ce491da3577d5c051ca57890f564080bc22cb436653641870bc1",
+    "started_at": "2026-11-06T08:31:31.658+00:00",
+    "ended_at": "2026-11-06T08:32:10.875+00:00",
+    "duration_ms": 36741,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4261,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 21357
+    },
+    "total_cost_usd": 0.044749699999999996,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        {
+          "id": "T1555.006",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "c6996984-3cea-466f-b638-d196d9154da3",
+        "e892961c-aeb1-42a8-85b5-060b42172423",
+        "5e720364-4052-4108-a4ac-c4624c2eeedd",
+        "21b8b106-c3aa-4215-b60d-b4e2bf5938a2",
+        "67660584-6a51-4116-9906-8802df2f48d0",
+        "dafc35cf-9b81-4e98-af59-61f71dc4739a"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "21:03:30에 IAM 사용자 sam.diaz가 장기 액세스 키로 ap-south-2에서 ListSecrets를 tag-key 필터(값 'iodvxhmd')로 호출해 시크릿을 열거했다.",
+          "event_ids": [
+            "c6996984-3cea-466f-b638-d196d9154da3"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "sam.diaz IAM 사용자가 장기 키(AKIA...)로 ListSecrets를 호출했다.",
+          "fields": [
+            {
+              "event_id": "c6996984-3cea-466f-b638-d196d9154da3",
+              "path": "eventName",
+              "value": "ListSecrets"
+            },
+            {
+              "event_id": "c6996984-3cea-466f-b638-d196d9154da3",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIATKGQJQ4BECVGE7ZW"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "21:03:30~21:05:28 약 2분 동안 GetSecretValue가 20회 호출되어 시크릿 번호 0~19 전체가 한 번씩 조회되었다. 모두 오류 없음.",
+          "fields": [
+            {
+              "event_id": "e892961c-aeb1-42a8-85b5-060b42172423",
+              "path": "requestParameters.secretId",
+              "value": "...stiygdql-zjmveq-4-Gav50a"
+            },
+            {
+              "event_id": "67660584-6a51-4116-9906-8802df2f48d0",
+              "path": "requestParameters.secretId",
+              "value": "...stiygdql-zjmveq-0-28qajb"
+            },
+            {
+              "event_id": "dafc35cf-9b81-4e98-af59-61f71dc4739a",
+              "path": "requestParameters.secretId",
+              "value": "...stiygdql-zjmveq-17-QZ56BI"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "열거 직후 전체 시크릿 값을 순차 수집한 패턴으로, 자격 증명 대량 수집 행위로 해석된다. 호출 간격이 불규칙하고 순서가 번호순이 아니어서 수동 또는 임시 스크립트 조작으로 보인다.",
+          "fields": [
+            {
+              "event_id": "21b8b106-c3aa-4215-b60d-b4e2bf5938a2",
+              "path": "eventTime",
+              "value": "2025-09-30T21:03:43Z"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "유출된 sam.diaz 액세스 키로 공격자가 시크릿을 열거하고 전부 읽어 자격 증명을 수집했다.",
+          "supporting_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ],
+          "refuting_ids": [],
+          "refuting_note": "사용자·IP·UA가 일관되고 실패 호출이 없다는 점은 정상 가설에 부합하지만 악성 가설을 반박하지는 않는다."
+        },
+        {
+          "kind": "benign",
+          "text": "sam.diaz 본인이 배포·점검 작업으로 태그 대상 시크릿을 일괄 조회했다.",
+          "supporting_ids": [],
+          "refuting_ids": [],
+          "refuting_note": "찾았으나 없음. 정상성을 보여 주는 이벤트(변경 티켓, 과거 동일 패턴 등)가 케이스에 없다. 20개 전체를 읽은 점은 정상 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "sam.diaz의 평소 Secrets Manager 사용 이력과 203.0.113.95가 알려진 출발지인지 여부",
+          "would_change_verdict": true
+        },
+        {
+          "question": "해당 시크릿 조회가 승인된 작업(점검·배포)이었는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "조회 이후 수집된 자격 증명이 사용된 이벤트가 있는지(이 케이스 범위 밖)",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::596804029796:user/sam.diaz",
+        "credential_type": "장기 액세스 키 (AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.95",
+          "user_agent": "aws-cli/2.33.20 md/awscrt#0.31.1 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+          "count": 21,
+          "first_seen": "2025-09-30T21:03:30Z",
+          "last_seen": "2025-09-30T21:05:28Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "c6996984-3cea-466f-b638-d196d9154da3",
+          "e892961c-aeb1-42a8-85b5-060b42172423",
+          "5e720364-4052-4108-a4ac-c4624c2eeedd",
+          "21b8b106-c3aa-4215-b60d-b4e2bf5938a2",
+          "fb9d671a-bebf-4fbc-ba9d-91a80c8669b6",
+          "9d6cd7d1-7c96-4145-b42e-dcfdda469a1a",
+          "099a8b1c-f010-4d8a-80d9-1d50491fb97a",
+          "855c1abd-1aa2-498a-a28e-9f9523b05e1e",
+          "dba7769d-7ebe-4634-bf5c-d541826fb26c",
+          "3d849d10-6db0-480f-8a6f-dc840c8574c8",
+          "085dc14d-6e29-4d6a-8ece-fa6a43608523",
+          "ae4fc49b-c0d8-4423-a079-540e68ea514b",
+          "53bdad8e-2931-4fe8-adf1-c6623f032ead",
+          "37ba7e66-2476-4286-892e-2dd99175084c",
+          "40bed81c-b79b-42ad-a5b8-1a608c6ea9e1",
+          "630dfbf3-e857-4725-9bed-9a47eabd0a9b",
+          "1ac57a63-d174-48ab-a089-176b87ad99b9",
+          "8bee2824-2a20-4829-a0ab-857fb69b71be",
+          "67660584-6a51-4116-9906-8802df2f48d0",
+          "89bf2d7f-f6a5-4573-8bea-21d8fc078c03",
+          "dafc35cf-9b81-4e98-af59-61f71dc4739a"
+        ],
+        "mutating_event_ids": []
+      },
+      "service_events": [],
+      "high_risk_rationale": "단일 호출이 아니라 열거 1건과 전체 시크릿 20건 조회라는 다수 이벤트가 근거다. 시크릿 값은 다른 자원 접근에 쓸 수 있는 자격 증명이므로 대량 조회는 위험도가 높다.",
+      "negative_statements": [
+        {
+          "text": "errorCode가 있는 실패 호출은 없었다. 접근 거부나 권한 탐색 시도는 보이지 않는다.",
+          "scope": {
+            "event_sources": [
+              "secretsmanager.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-2"
+            ],
+            "time_from": "2025-09-30T21:03:30Z",
+            "time_to": "2025-09-30T21:05:28Z"
+          }
+        },
+        {
+          "text": "쓰기·변경 호출과 invokedBy 서비스 이벤트는 없었다. 모든 호출이 readOnly=true다.",
+          "scope": {
+            "event_sources": [
+              "secretsmanager.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-2"
+            ],
+            "time_from": "2025-09-30T21:03:30Z",
+            "time_to": "2025-09-30T21:05:28Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.8,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.37,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

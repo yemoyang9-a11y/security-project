@@ -1,0 +1,252 @@
+{
+  "key": {
+    "split": "dev",
+    "arm": "B",
+    "case_id": "case-fe528bc28a",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      {
+        "id": "T1078.004"
+      },
+      {
+        "id": "T1562.008"
+      },
+      {
+        "id": "T1098"
+      },
+      {
+        "id": "T1530"
+      },
+      {
+        "id": "T1537"
+      },
+      {
+        "id": "T1562.007"
+      },
+      {
+        "id": "T1087.004"
+      },
+      {
+        "id": "T1580"
+      },
+      {
+        "id": "T1136.003"
+      }
+    ],
+    "evidence_event_ids": [
+      "0d0a97a1-225f-40d3-a2e1-1b5e5819d75f",
+      "127025b7-89f0-4396-8cfa-8cd38d2ac079",
+      "a63bbfb8-d690-4fd9-b204-25c60deccb5a",
+      "cdb16276-9c3d-436e-a259-2652ee5392c1",
+      "5e08aee9-af33-4460-b8ad-de3dab9b1171",
+      "9288d88d-6308-463e-a82a-17729d511777",
+      "5af26498-3643-4475-937a-4f634645de16",
+      "1c3e5acc-9a1f-4c5d-a73d-a1561619c46f",
+      "74ce799a-142c-4ae3-b814-bf1a04cac77d",
+      "8b6315a4-fb1d-4c99-b08e-10d07a3020c9",
+      "a0d70b75-fa81-4397-9b8a-88cb54c215a3"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "security-deploy-role/devon.iyer 세션이 192.0.2.136에서 boto3(macOS)로 S3 GetObject를 수행하고 RDS 스냅샷(CreateDBSnapshot)을 생성했다. 데이터 수집 및 유출 준비로 의심된다.",
+        "event_ids": [
+          "a0d70b75-fa81-4397-9b8a-88cb54c215a3",
+          "9288d88d-6308-463e-a82a-17729d511777"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "같은 세션이 사용자 에이전트를 Linux Chrome으로 바꿔 모든 주체(*)를 허용하는 S3 버킷 정책 설정을 시도했으나 AccessDenied로 실패했다. 이후 다른 버킷의 로깅 대상을 변경했고(PutBucketLogging), 네트워크 ACL 허용 규칙도 추가했다.",
+        "event_ids": [
+          "5e08aee9-af33-4460-b8ad-de3dab9b1171",
+          "cdb16276-9c3d-436e-a259-2652ee5392c1",
+          "5af26498-3643-4475-937a-4f634645de16"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "동일 세션이 낯선 IP 203.0.113.38과 203.0.113.243에서 콘솔 사용자 에이전트로 활동했다. IAM 역할 신뢰 정책을 변경했고(UpdateAssumeRolePolicy), CloudTrail 추적 생성(CreateTrail)을 시도했으며, 사용자 sbbf-wstz에 전체 Deny 인라인 정책을 부여했다(PutUserPolicy). 권한 변경, 방어 회피, 서비스 거부 성격의 행위다.",
+        "event_ids": [
+          "0d0a97a1-225f-40d3-a2e1-1b5e5819d75f",
+          "a63bbfb8-d690-4fd9-b204-25c60deccb5a",
+          "127025b7-89f0-4396-8cfa-8cd38d2ac079"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "역할 세션인데도 ConsoleLogin, GetSigninToken, PasswordUpdated(실패)가 반복됐다. 자격 증명을 악용해 콘솔 접근을 시도한 정황이다. 그 밖에 DescribeInstances 등 정찰 이벤트와 RDS 보안그룹 규칙 회수가 있었다.",
+        "event_ids": [
+          "74ce799a-142c-4ae3-b814-bf1a04cac77d",
+          "8b6315a4-fb1d-4c99-b08e-10d07a3020c9",
+          "1c3e5acc-9a1f-4c5d-a73d-a1561619c46f",
+          "f5f92675-6fd6-4d89-8b80-d8cebd0695a1",
+          "0335f527-2261-452c-9b74-abf679d30edd"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "묶음에는 다른 주체의 이벤트도 섞여 있다. security-sync-role의 AccessDenied, parker.silva의 CreateVirtualMFADevice, EKS 서비스의 DryRun이 그 예다. 이들은 근거가 약해 판정에서 비중을 낮췄다. 다만 사용자 에이전트와 IP가 짧은 시간 안에 여러 번 바뀌고 권한 변경과 로깅 변경이 이어진 점 때문에, 전체적으로 탈취된 자격 증명의 활동으로 판단한다. 이벤트에 모순되는 필드가 많아 확신은 중간이다.",
+        "event_ids": [
+          "72eb7063-0a66-4bcf-96a5-3039d37192d8",
+          "48196515-9932-434b-b05c-587c2ca3ac22",
+          "7696582c-cfdd-44ad-bd29-a06e529f75db"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[{\"id\":\"T1078.004\"},{\"id\":\"T1562.008\"},{\"id\":\"T1098\"},{\"id\":\"T1530\"},{\"id\":\"T1537\"},{\"id\":\"T1562.007\"},{\"id\":\"T1087.004\"},{\"id\":\"T1580\"},{\"id\":\"T1136.003\"}],\"evidence_event_ids\":[\"0d0a97a1-225f-40d3-a2e1-1b5e5819d75f\",\"127025b7-89f0-4396-8cfa-8cd38d2ac079\",\"a63bbfb8-d690-4fd9-b204-25c60deccb5a\",\"cdb16276-9c3d-436e-a259-2652ee5392c1\",\"5e08aee9-af33-4460-b8ad-de3dab9b1171\",\"9288d88d-6308-463e-a82a-17729d511777\",\"5af26498-3643-4475-937a-4f634645de16\",\"1c3e5acc-9a1f-4c5d-a73d-a1561619c46f\",\"74ce799a-142c-4ae3-b814-bf1a04cac77d\",\"8b6315a4-fb1d-4c99-b08e-10d07a3020c9\",\"a0d70b75-fa81-4397-9b8a-88cb54c215a3\"],\"narrative_steps\":[{\"order\":1,\"text\":\"security-deploy-role/devon.iyer 세션이 192.0.2.136에서 boto3(macOS)로 S3 GetObject를 수행하고 RDS 스냅샷(CreateDBSnapshot)을 생성했다. 데이터 수집 및 유출 준비로 의심된다.\",\"event_ids\":[\"a0d70b75-fa81-4397-9b8a-88cb54c215a3\",\"9288d88d-6308-463e-a82a-17729d511777\"]},{\"order\":2,\"text\":\"같은 세션이 사용자 에이전트를 Linux Chrome으로 바꿔 모든 주체(*)를 허용하는 S3 버킷 정책 설정을 시도했으나 AccessDenied로 실패했다. 이후 다른 버킷의 로깅 대상을 변경했고(PutBucketLogging), 네트워크 ACL 허용 규칙도 추가했다.\",\"event_ids\":[\"5e08aee9-af33-4460-b8ad-de3dab9b1171\",\"cdb16276-9c3d-436e-a259-2652ee5392c1\",\"5af26498-3643-4475-937a-4f634645de16\"]},{\"order\":3,\"text\":\"동일 세션이 낯선 IP 203.0.113.38과 203.0.113.243에서 콘솔 사용자 에이전트로 활동했다. IAM 역할 신뢰 정책을 변경했고(UpdateAssumeRolePolicy), CloudTrail 추적 생성(CreateTrail)을 시도했으며, 사용자 sbbf-wstz에 전체 Deny 인라인 정책을 부여했다(PutUserPolicy). 권한 변경, 방어 회피, 서비스 거부 성격의 행위다.\",\"event_ids\":[\"0d0a97a1-225f-40d3-a2e1-1b5e5819d75f\",\"a63bbfb8-d690-4fd9-b204-25c60deccb5a\",\"127025b7-89f0-4396-8cfa-8cd38d2ac079\"]},{\"order\":4,\"text\":\"역할 세션인데도 ConsoleLogin, GetSigninToken, PasswordUpdated(실패)가 반복됐다. 자격 증명을 악용해 콘솔 접근을 시도한 정황이다. 그 밖에 DescribeInstances 등 정찰 이벤트와 RDS 보안그룹 규칙 회수가 있었다.\",\"event_ids\":[\"74ce799a-142c-4ae3-b814-bf1a04cac77d\",\"8b6315a4-fb1d-4c99-b08e-10d07a3020c9\",\"1c3e5acc-9a1f-4c5d-a73d-a1561619c46f\",\"f5f92675-6fd6-4d89-8b80-d8cebd0695a1\",\"0335f527-2261-452c-9b74-abf679d30edd\"]},{\"order\":5,\"text\":\"묶음에는 다른 주체의 이벤트도 섞여 있다. security-sync-role의 AccessDenied, parker.silva의 CreateVirtualMFADevice, EKS 서비스의 DryRun이 그 예다. 이들은 근거가 약해 판정에서 비중을 낮췄다. 다만 사용자 에이전트와 IP가 짧은 시간 안에 여러 번 바뀌고 권한 변경과 로깅 변경이 이어진 점 때문에, 전체적으로 탈취된 자격 증명의 활동으로 판단한다. 이벤트에 모순되는 필드가 많아 확신은 중간이다.\",\"event_ids\":[\"72eb7063-0a66-4bcf-96a5-3039d37192d8\",\"48196515-9932-434b-b05c-587c2ca3ac22\",\"7696582c-cfdd-44ad-bd29-a06e529f75db\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "9d237323057ba55ddcba8a4f2717f82db427d0c5ba6826a0a5b1482b022d1787",
+    "fingerprint": {
+      "system_append": "6cb915e57844cb54c059bb4f97b99580231b8ac5d3c1c287b46c7ff08887cc23",
+      "schema": "20062d11248a803014e5d0c129e56834d9e81bcfa4bb08537b1365a293a3c52c",
+      "rules": null,
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "9368b82ea00b38092a38ca54487096a0fae65dcd1573d42188530187d85a742a",
+    "started_at": "2026-11-06T08:22:39.989+00:00",
+    "ended_at": "2026-11-06T08:22:59.181+00:00",
+    "duration_ms": 17593,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1886,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 17721
+    },
+    "total_cost_usd": 0.0206361,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        {
+          "id": "T1078.004"
+        },
+        {
+          "id": "T1562.008"
+        },
+        {
+          "id": "T1098"
+        },
+        {
+          "id": "T1530"
+        },
+        {
+          "id": "T1537"
+        },
+        {
+          "id": "T1562.007"
+        },
+        {
+          "id": "T1087.004"
+        },
+        {
+          "id": "T1580"
+        },
+        {
+          "id": "T1136.003"
+        }
+      ],
+      "evidence_event_ids": [
+        "0d0a97a1-225f-40d3-a2e1-1b5e5819d75f",
+        "127025b7-89f0-4396-8cfa-8cd38d2ac079",
+        "a63bbfb8-d690-4fd9-b204-25c60deccb5a",
+        "cdb16276-9c3d-436e-a259-2652ee5392c1",
+        "5e08aee9-af33-4460-b8ad-de3dab9b1171",
+        "9288d88d-6308-463e-a82a-17729d511777",
+        "5af26498-3643-4475-937a-4f634645de16",
+        "1c3e5acc-9a1f-4c5d-a73d-a1561619c46f",
+        "74ce799a-142c-4ae3-b814-bf1a04cac77d",
+        "8b6315a4-fb1d-4c99-b08e-10d07a3020c9",
+        "a0d70b75-fa81-4397-9b8a-88cb54c215a3"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "security-deploy-role/devon.iyer 세션이 192.0.2.136에서 boto3(macOS)로 S3 GetObject를 수행하고 RDS 스냅샷(CreateDBSnapshot)을 생성했다. 데이터 수집 및 유출 준비로 의심된다.",
+          "event_ids": [
+            "a0d70b75-fa81-4397-9b8a-88cb54c215a3",
+            "9288d88d-6308-463e-a82a-17729d511777"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "같은 세션이 사용자 에이전트를 Linux Chrome으로 바꿔 모든 주체(*)를 허용하는 S3 버킷 정책 설정을 시도했으나 AccessDenied로 실패했다. 이후 다른 버킷의 로깅 대상을 변경했고(PutBucketLogging), 네트워크 ACL 허용 규칙도 추가했다.",
+          "event_ids": [
+            "5e08aee9-af33-4460-b8ad-de3dab9b1171",
+            "cdb16276-9c3d-436e-a259-2652ee5392c1",
+            "5af26498-3643-4475-937a-4f634645de16"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "동일 세션이 낯선 IP 203.0.113.38과 203.0.113.243에서 콘솔 사용자 에이전트로 활동했다. IAM 역할 신뢰 정책을 변경했고(UpdateAssumeRolePolicy), CloudTrail 추적 생성(CreateTrail)을 시도했으며, 사용자 sbbf-wstz에 전체 Deny 인라인 정책을 부여했다(PutUserPolicy). 권한 변경, 방어 회피, 서비스 거부 성격의 행위다.",
+          "event_ids": [
+            "0d0a97a1-225f-40d3-a2e1-1b5e5819d75f",
+            "a63bbfb8-d690-4fd9-b204-25c60deccb5a",
+            "127025b7-89f0-4396-8cfa-8cd38d2ac079"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "역할 세션인데도 ConsoleLogin, GetSigninToken, PasswordUpdated(실패)가 반복됐다. 자격 증명을 악용해 콘솔 접근을 시도한 정황이다. 그 밖에 DescribeInstances 등 정찰 이벤트와 RDS 보안그룹 규칙 회수가 있었다.",
+          "event_ids": [
+            "74ce799a-142c-4ae3-b814-bf1a04cac77d",
+            "8b6315a4-fb1d-4c99-b08e-10d07a3020c9",
+            "1c3e5acc-9a1f-4c5d-a73d-a1561619c46f",
+            "f5f92675-6fd6-4d89-8b80-d8cebd0695a1",
+            "0335f527-2261-452c-9b74-abf679d30edd"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "묶음에는 다른 주체의 이벤트도 섞여 있다. security-sync-role의 AccessDenied, parker.silva의 CreateVirtualMFADevice, EKS 서비스의 DryRun이 그 예다. 이들은 근거가 약해 판정에서 비중을 낮췄다. 다만 사용자 에이전트와 IP가 짧은 시간 안에 여러 번 바뀌고 권한 변경과 로깅 변경이 이어진 점 때문에, 전체적으로 탈취된 자격 증명의 활동으로 판단한다. 이벤트에 모순되는 필드가 많아 확신은 중간이다.",
+          "event_ids": [
+            "72eb7063-0a66-4bcf-96a5-3039d37192d8",
+            "48196515-9932-434b-b05c-587c2ca3ac22",
+            "7696582c-cfdd-44ad-bd29-a06e529f75db"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1793965800,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.72,
+          "resetsAt": 1793965800,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.36,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

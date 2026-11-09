@@ -99,6 +99,31 @@ def test_format_valid_accepts_null_confidence_for_sigma_output(out, case):
     assert run(out, case)["format_valid"]["status"] == "pass"
 
 
+def test_format_valid_accepts_string_techniques(out, case):
+    out["techniques"] = ["T1562.008", "T1087.004"]
+    assert run(out, case)["format_valid"]["status"] == "pass"
+
+
+def test_format_valid_accepts_object_techniques_from_rules_arms(out, case):
+    out["techniques"] = [{"id": "T1562.008", "provenance": "memory", "claim_ids": []}]
+    assert run(out, case)["format_valid"]["status"] == "pass"
+
+
+def test_format_valid_fail_on_non_string_technique(out, case):
+    out["techniques"] = [123]
+    assert run(out, case)["format_valid"]["status"] == "fail"
+
+
+def test_format_valid_fail_on_object_technique_without_id(out, case):
+    out["techniques"] = [{"provenance": "memory"}]
+    assert run(out, case)["format_valid"]["status"] == "fail"
+
+
+def test_format_valid_fail_on_blank_string_technique(out, case):
+    out["techniques"] = ["  "]
+    assert run(out, case)["format_valid"]["status"] == "fail"
+
+
 def test_format_valid_fail_on_malformed_step(out, case):
     out["narrative_steps"][0]["event_ids"] = "not-a-list"
     assert run(out, case)["format_valid"]["status"] == "fail"
@@ -181,15 +206,22 @@ def test_attack_ids_pass(out, case):
     assert json.loads(result["detail"]) == {"T1562.008": {"status": "valid", "ids": ["T1562.008"]}}
 
 
+def test_attack_ids_read_object_items_from_rules_arms(out, case):
+    out["techniques"] = [{"id": "T1562.008", "provenance": "lookup", "claim_ids": []}]
+    result = run(out, case)["attack_ids"]
+    assert result["status"] == "pass"
+    assert json.loads(result["detail"]) == {"T1562.008": {"status": "valid", "ids": ["T1562.008"]}}
+
+
 def test_attack_ids_fail_on_invalid_id(out, case):
-    out["techniques"].append({"id": "T0000.000"})
+    out["techniques"].append("T0000.000")
     result = run(out, case)["attack_ids"]
     assert result["status"] == "fail"
     assert json.loads(result["detail"])["T0000.000"]["status"] == "invalid"
 
 
 def test_v19_id_marked_other_version(out, case):
-    out["techniques"] = [{"id": "T9999"}]
+    out["techniques"] = ["T9999"]
     result = run(out, case)["attack_ids"]
     assert result["status"] == "pass"
     assert json.loads(result["detail"]) == {"T9999": {"status": "other_version", "ids": ["T1562"]}}

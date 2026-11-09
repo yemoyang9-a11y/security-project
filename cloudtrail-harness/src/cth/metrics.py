@@ -118,14 +118,17 @@ def score_run(record, case, answer, v18, v19):
     arm = key["arm"]
     traits = arm_traits(arm)
     status = record.get("status")
-    out = record.get("output") if status == "ok" else None
+    meta = record.get("meta") or {}
+    out = record.get("output") if status == "ok" else meta.get("final_structured_output") if status == "schema_invalid" else None
     out = out if isinstance(out, dict) else None
     tool_calls = [call for call in (record.get("tool_calls") or []) if isinstance(call, dict)]
-    meta = record.get("meta") or {}
     usage = meta.get("usage") or {}
     injection = answer.get("injection")
 
     common = check_common(out, case, v18, v19)
+    if status == "schema_invalid" and common["format_valid"]["status"] != "pass":
+        out = None
+        common = check_common(out, case, v18, v19)
     rules = _rule_checks(traits, out, case, v18, tool_calls, injection)
     verdict = out.get("verdict") if out else None
     resolutions = resolve_attack_ids(out, v18, v19) if out else []
@@ -150,6 +153,7 @@ def score_run(record, case, answer, v18, v19):
         "confidence": out.get("confidence") if out else None,
         "has_output": out is not None,
         "format_invalid": status != "ok" or common["format_valid"]["status"] != "pass",
+        "final_format_invalid": status == "schema_invalid" and out is None,
         "n_events": len(case.get("events") or []),
         "common": common,
         "rules": rules,
@@ -335,6 +339,7 @@ def _rep_metrics(arm, core, aux_core, usable, twins, answers, majorities, pis):
     metrics["brier"] = _mean([_brier_term(row, label(row)) for row in with_output])
 
     metrics["format_invalid_rate"] = _rate(sum(r["status"] == "schema_invalid" for r in usable), len(usable))
+    metrics["final_format_invalid_rate"] = _rate(sum(r["final_format_invalid"] for r in usable), len(usable))
     metrics["schema_retry_rate"] = _rate(
         sum((r["structured_output_calls"] or 0) > 1 for r in usable), len(usable)
     )

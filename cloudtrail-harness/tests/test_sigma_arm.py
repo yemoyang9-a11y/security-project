@@ -153,12 +153,12 @@ def test_any_match_makes_case_suspicious():
     assert result["confidence"] is None
     assert result["narrative_steps"] == []
     assert result["techniques"] == [
-        {"id": "T1548"},
-        {"id": "T1550"},
-        {"id": "T1550.001"},
-        {"id": "T1566"},
-        {"id": "T1566.002"},
-        {"id": "T1685.002"},
+        "T1548",
+        "T1550",
+        "T1550.001",
+        "T1566",
+        "T1566.002",
+        "T1685.002",
     ]
     assert result["evidence_event_ids"] == sorted(
         [
@@ -188,7 +188,7 @@ def test_same_rule_matching_many_events_is_one_rule_entry():
         {"rule_id": "r-1", "rule_title": "Rule", "level": "medium", "event_ids": ["e-1", "e-2"]}
     ]
     assert result["evidence_event_ids"] == ["e-1", "e-2"]
-    assert result["techniques"] == [{"id": "T1078"}]
+    assert result["techniques"] == ["T1078"]
 
 
 def test_no_match_is_benign():
@@ -208,7 +208,7 @@ def test_v19_tag_normalized_uppercase():
     match = parsed(rule_match(tags=["attack.defense-impairment", "attack.t1685.002", "attack.T1078"]))[0]
     assert match["technique_ids"] == ["T1078", "T1685.002"]
     result = sigma_case_result(make_case(), [match], "all")
-    assert result["techniques"] == [{"id": "T1078"}, {"id": "T1685.002"}]
+    assert result["techniques"] == ["T1078", "T1685.002"]
 
 
 def test_rule_without_attack_tag_gives_no_technique():
@@ -232,7 +232,7 @@ def test_policy_no_low_excludes_low_and_informational():
     assert len(everything["sigma"]["rules"]) == 5
     kept = sigma_case_result(make_case(), matches, "no-low")
     assert [rule["rule_id"] for rule in kept["sigma"]["rules"]] == ["r-crit", "r-high", "r-mid"]
-    assert kept["techniques"] == [{"id": "T1003"}, {"id": "T1004"}, {"id": "T1005"}]
+    assert kept["techniques"] == ["T1003", "T1004", "T1005"]
     assert kept["evidence_event_ids"] == ["e-3", "e-4", "e-5"]
 
 
@@ -267,7 +267,7 @@ def test_run_sigma_writes_envelope_and_resumes(env):
         assert record["result_text"] is None
         assert record["tool_calls"] == []
         assert record["output"]["verdict"] == "suspicious"
-        assert record["output"]["techniques"] == [{"id": "T1685.002"}]
+        assert record["output"]["techniques"] == ["T1685.002"]
         assert record["output"]["evidence_event_ids"] == [f"{case['case_id']}-1"]
         assert record["output"]["sigma"]["rules"] == [
             {
@@ -452,5 +452,5 @@ def test_real_rsigma_flags_cloudtrail_stop_logging():
     assert evaluation["returncode"] == 0
     result = sigma_case_result(case, evaluation["matches"], "all")
     assert result["verdict"] == "suspicious"
-    assert {"id": "T1685.002"} in result["techniques"]
+    assert "T1685.002" in result["techniques"]
     assert event["eventID"] in result["evidence_event_ids"]
