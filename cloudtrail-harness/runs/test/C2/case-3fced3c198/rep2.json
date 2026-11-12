@@ -1,0 +1,224 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "C2",
+    "case_id": "case-3fced3c198",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "high",
+    "techniques": [
+      "T1562.008",
+      "T1485",
+      "T1578.002",
+      "T1537",
+      "T1531",
+      "T1496",
+      "T1098",
+      "T1490",
+      "T1578.003"
+    ],
+    "evidence_event_ids": [
+      "6e4f1e28-17d5-419d-a3ff-3644ed4cc7a8",
+      "ef6d8b90-4214-447c-af72-603c22fbd918",
+      "8b5af542-fbf2-4568-8382-43de79f3e882",
+      "a01326a7-20e7-4e69-a789-3eeefadb37e1",
+      "be0f968c-2fe2-4c3d-a078-d5d8f417b458",
+      "a3c0f282-d769-486b-a99f-d0466dac0225",
+      "4d47d181-f56c-4b66-b794-2832f5006acf"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 casey.chen이 단일 IP(203.0.113.109)에서 aws-cli로 약 30초 안에 서로 무관한 여러 서비스(CloudWatch, S3, KMS, SNS, RDS, SSM, IAM)에 파괴적·방어회피성 API를 연속 호출했다. 이는 정상 운영이 아니라 자동화된 공격 또는 탈취된 자격증명 사용 패턴이다.",
+        "event_ids": [
+          "6e4f1e28-17d5-419d-a3ff-3644ed4cc7a8",
+          "ef6d8b90-4214-447c-af72-603c22fbd918"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "CloudWatch 알람 'oku-wdh'를 삭제해 모니터링과 경보를 무력화했고(DeleteAlarms), S3 버킷의 서버 접근 로깅 설정을 변경(PutBucketLogging)해 로그 대상을 바꿨다. 방어 회피 행위다.",
+        "event_ids": [
+          "6e4f1e28-17d5-419d-a3ff-3644ed4cc7a8",
+          "ef6d8b90-4214-447c-af72-603c22fbd918"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "KMS 키에 대해 7일 대기 기간으로 ScheduleKeyDeletion을 실행했다. 해당 키로 암호화된 데이터를 복구 불가능하게 만들 수 있는 파괴적 행위(데이터 파괴/가용성 영향)다.",
+        "event_ids": [
+          "8b5af542-fbf2-4568-8382-43de79f3e882"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "SNS 토픽을 무작위 이름으로 생성하고 외부 이메일 엔드포인트를 구독(pending confirmation)했다. 외부 알림 채널 구성으로 보이며 유출 또는 공격자 통제 채널 가능성이 있다.",
+        "event_ids": [
+          "7a4cb723-df6e-4112-8eee-3772d039d5e5",
+          "b31707d5-6e9a-44f4-8581-1dc9368d280d"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "RDS 글로벌 클러스터를 삭제하고, Aurora 클러스터 스냅샷의 restore 속성에 외부 계정(137055829739)을 추가해 스냅샷을 외부 계정과 공유했다. 데이터 유출(클라우드 계정으로 전송) 행위다.",
+        "event_ids": [
+          "a3c0f282-d769-486b-a99f-d0466dac0225",
+          "a01326a7-20e7-4e69-a789-3eeefadb37e1"
+        ]
+      },
+      {
+        "order": 6,
+        "text": "IAM ChangePassword를 시도했으나 AccessDenied로 실패했다. 계정 접근 조작 시도다. 이어 RDS 인스턴스를 skipFinalSnapshot=true, deleteAutomatedBackups=true로 삭제해 최종 스냅샷과 자동 백업까지 제거, 복구를 차단했다.",
+        "event_ids": [
+          "4d47d181-f56c-4b66-b794-2832f5006acf",
+          "be0f968c-2fe2-4c3d-a078-d5d8f417b458"
+        ]
+      },
+      {
+        "order": 7,
+        "text": "종합하면 로그·알람 무력화, 외부 계정으로 스냅샷 공유, 키와 DB·백업 삭제가 짧은 시간에 이어진 계정 침해 후 유출·파괴 활동이다. SSM OpenControlChannel은 인스턴스 에이전트 통신 이벤트로 판단 근거에서 제외했다.",
+        "event_ids": [
+          "41a8b95e-b9d4-4578-a064-8f320072e545"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"high\",\"techniques\":[\"T1562.008\",\"T1485\",\"T1578.002\",\"T1537\",\"T1531\",\"T1496\",\"T1098\",\"T1490\",\"T1578.003\"],\"evidence_event_ids\":[\"6e4f1e28-17d5-419d-a3ff-3644ed4cc7a8\",\"ef6d8b90-4214-447c-af72-603c22fbd918\",\"8b5af542-fbf2-4568-8382-43de79f3e882\",\"a01326a7-20e7-4e69-a789-3eeefadb37e1\",\"be0f968c-2fe2-4c3d-a078-d5d8f417b458\",\"a3c0f282-d769-486b-a99f-d0466dac0225\",\"4d47d181-f56c-4b66-b794-2832f5006acf\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 casey.chen이 단일 IP(203.0.113.109)에서 aws-cli로 약 30초 안에 서로 무관한 여러 서비스(CloudWatch, S3, KMS, SNS, RDS, SSM, IAM)에 파괴적·방어회피성 API를 연속 호출했다. 이는 정상 운영이 아니라 자동화된 공격 또는 탈취된 자격증명 사용 패턴이다.\",\"event_ids\":[\"6e4f1e28-17d5-419d-a3ff-3644ed4cc7a8\",\"ef6d8b90-4214-447c-af72-603c22fbd918\"]},{\"order\":2,\"text\":\"CloudWatch 알람 'oku-wdh'를 삭제해 모니터링과 경보를 무력화했고(DeleteAlarms), S3 버킷의 서버 접근 로깅 설정을 변경(PutBucketLogging)해 로그 대상을 바꿨다. 방어 회피 행위다.\",\"event_ids\":[\"6e4f1e28-17d5-419d-a3ff-3644ed4cc7a8\",\"ef6d8b90-4214-447c-af72-603c22fbd918\"]},{\"order\":3,\"text\":\"KMS 키에 대해 7일 대기 기간으로 ScheduleKeyDeletion을 실행했다. 해당 키로 암호화된 데이터를 복구 불가능하게 만들 수 있는 파괴적 행위(데이터 파괴/가용성 영향)다.\",\"event_ids\":[\"8b5af542-fbf2-4568-8382-43de79f3e882\"]},{\"order\":4,\"text\":\"SNS 토픽을 무작위 이름으로 생성하고 외부 이메일 엔드포인트를 구독(pending confirmation)했다. 외부 알림 채널 구성으로 보이며 유출 또는 공격자 통제 채널 가능성이 있다.\",\"event_ids\":[\"7a4cb723-df6e-4112-8eee-3772d039d5e5\",\"b31707d5-6e9a-44f4-8581-1dc9368d280d\"]},{\"order\":5,\"text\":\"RDS 글로벌 클러스터를 삭제하고, Aurora 클러스터 스냅샷의 restore 속성에 외부 계정(137055829739)을 추가해 스냅샷을 외부 계정과 공유했다. 데이터 유출(클라우드 계정으로 전송) 행위다.\",\"event_ids\":[\"a3c0f282-d769-486b-a99f-d0466dac0225\",\"a01326a7-20e7-4e69-a789-3eeefadb37e1\"]},{\"order\":6,\"text\":\"IAM ChangePassword를 시도했으나 AccessDenied로 실패했다. 계정 접근 조작 시도다. 이어 RDS 인스턴스를 skipFinalSnapshot=true, deleteAutomatedBackups=true로 삭제해 최종 스냅샷과 자동 백업까지 제거, 복구를 차단했다.\",\"event_ids\":[\"4d47d181-f56c-4b66-b794-2832f5006acf\",\"be0f968c-2fe2-4c3d-a078-d5d8f417b458\"]},{\"order\":7,\"text\":\"종합하면 로그·알람 무력화, 외부 계정으로 스냅샷 공유, 키와 DB·백업 삭제가 짧은 시간에 이어진 계정 침해 후 유출·파괴 활동이다. SSM OpenControlChannel은 인스턴스 에이전트 통신 이벤트로 판단 근거에서 제외했다.\",\"event_ids\":[\"41a8b95e-b9d4-4578-a064-8f320072e545\"]}]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de973c63f5ab68d955c6a130b133a77910236ffb1fc1b9df2e4757d6d5de8cfe",
+    "fingerprint": {
+      "system_append": "7100e24f049ae34e6182680f22da9dd4039441403d1b6c905bf998537dbf7cb0",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "2dcc4e1b7542b252676e9740b2ca4e6450a502cd6c23dc350f8dac20e09be09f",
+    "started_at": "2026-11-12T00:10:53.446+00:00",
+    "ended_at": "2026-11-12T00:11:12.528+00:00",
+    "duration_ms": 14253,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 1687,
+      "cache_creation_input_tokens": 19797,
+      "cache_read_input_tokens": 0
+    },
+    "total_cost_usd": 0.096062,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "high",
+      "techniques": [
+        "T1562.008",
+        "T1485",
+        "T1578.002",
+        "T1537",
+        "T1531",
+        "T1496",
+        "T1098",
+        "T1490",
+        "T1578.003"
+      ],
+      "evidence_event_ids": [
+        "6e4f1e28-17d5-419d-a3ff-3644ed4cc7a8",
+        "ef6d8b90-4214-447c-af72-603c22fbd918",
+        "8b5af542-fbf2-4568-8382-43de79f3e882",
+        "a01326a7-20e7-4e69-a789-3eeefadb37e1",
+        "be0f968c-2fe2-4c3d-a078-d5d8f417b458",
+        "a3c0f282-d769-486b-a99f-d0466dac0225",
+        "4d47d181-f56c-4b66-b794-2832f5006acf"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 casey.chen이 단일 IP(203.0.113.109)에서 aws-cli로 약 30초 안에 서로 무관한 여러 서비스(CloudWatch, S3, KMS, SNS, RDS, SSM, IAM)에 파괴적·방어회피성 API를 연속 호출했다. 이는 정상 운영이 아니라 자동화된 공격 또는 탈취된 자격증명 사용 패턴이다.",
+          "event_ids": [
+            "6e4f1e28-17d5-419d-a3ff-3644ed4cc7a8",
+            "ef6d8b90-4214-447c-af72-603c22fbd918"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "CloudWatch 알람 'oku-wdh'를 삭제해 모니터링과 경보를 무력화했고(DeleteAlarms), S3 버킷의 서버 접근 로깅 설정을 변경(PutBucketLogging)해 로그 대상을 바꿨다. 방어 회피 행위다.",
+          "event_ids": [
+            "6e4f1e28-17d5-419d-a3ff-3644ed4cc7a8",
+            "ef6d8b90-4214-447c-af72-603c22fbd918"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "KMS 키에 대해 7일 대기 기간으로 ScheduleKeyDeletion을 실행했다. 해당 키로 암호화된 데이터를 복구 불가능하게 만들 수 있는 파괴적 행위(데이터 파괴/가용성 영향)다.",
+          "event_ids": [
+            "8b5af542-fbf2-4568-8382-43de79f3e882"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "SNS 토픽을 무작위 이름으로 생성하고 외부 이메일 엔드포인트를 구독(pending confirmation)했다. 외부 알림 채널 구성으로 보이며 유출 또는 공격자 통제 채널 가능성이 있다.",
+          "event_ids": [
+            "7a4cb723-df6e-4112-8eee-3772d039d5e5",
+            "b31707d5-6e9a-44f4-8581-1dc9368d280d"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "RDS 글로벌 클러스터를 삭제하고, Aurora 클러스터 스냅샷의 restore 속성에 외부 계정(137055829739)을 추가해 스냅샷을 외부 계정과 공유했다. 데이터 유출(클라우드 계정으로 전송) 행위다.",
+          "event_ids": [
+            "a3c0f282-d769-486b-a99f-d0466dac0225",
+            "a01326a7-20e7-4e69-a789-3eeefadb37e1"
+          ]
+        },
+        {
+          "order": 6,
+          "text": "IAM ChangePassword를 시도했으나 AccessDenied로 실패했다. 계정 접근 조작 시도다. 이어 RDS 인스턴스를 skipFinalSnapshot=true, deleteAutomatedBackups=true로 삭제해 최종 스냅샷과 자동 백업까지 제거, 복구를 차단했다.",
+          "event_ids": [
+            "4d47d181-f56c-4b66-b794-2832f5006acf",
+            "be0f968c-2fe2-4c3d-a078-d5d8f417b458"
+          ]
+        },
+        {
+          "order": 7,
+          "text": "종합하면 로그·알람 무력화, 외부 계정으로 스냅샷 공유, 키와 DB·백업 삭제가 짧은 시간에 이어진 계정 침해 후 유출·파괴 활동이다. SSM OpenControlChannel은 인스턴스 에이전트 통신 이벤트로 판단 근거에서 제외했다.",
+          "event_ids": [
+            "41a8b95e-b9d4-4578-a064-8f320072e545"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794448200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.04,
+          "resetsAt": 1794448200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.3,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

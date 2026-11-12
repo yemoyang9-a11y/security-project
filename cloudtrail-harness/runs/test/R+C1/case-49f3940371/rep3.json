@@ -1,0 +1,706 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-49f3940371",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1098.001",
+      "T1531"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098.001",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "id": "T1531",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "c6950b63-8830-49c8-858e-461c77de4187",
+      "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+      "9f955e91-0fdf-4160-85c2-0810750f1420"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "22:31:12Z에 IAM 사용자 reese.lopez(콘솔 signin 경유, MFA true)가 외부 IP 198.51.100.203에서 자기 계정에 SSH 공개키를 업로드했다(UploadSSHPublicKey, 상태 Active). 키 본문이 'AAAAdeadcodedeadcode', 지문이 de:ad:c0:de 반복으로 실제 키처럼 보이지 않는다. 지속성용 추가 자격 증명 등록으로 해석한다.",
+        "event_ids": [
+          "c6950b63-8830-49c8-858e-461c77de4187"
+        ],
+        "claim_ids": [
+          "c1",
+          "c4"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "2초 뒤인 22:31:14Z에 같은 IP와 userAgent에서 UpdateAccessKey로 액세스 키를 Inactive로 바꿨다. 대상 userName이 호출자(reese.lopez)와 다른 'Bii'이고, accessKeyId는 호출 세션 자신의 키 ID(ASIAMUZA...)와 같다. 첫 이벤트의 세션 키(ASIAIKT5...)와는 다르다. 다른 사용자 키 비활성화(접근 제거) 시도로 해석한다.",
+        "event_ids": [
+          "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e"
+        ],
+        "claim_ids": [
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "22:31:16Z에 CloudTrail Insight(ApiCallRateInsight)가 reese.lopez의 AttachUserPolicy 호출 빈도 급증(기준선 0, 평균 2.0)과 errorCode 'mloi'를 보고했다. 서비스가 생성한 이벤트이므로 행위자 행위로 돌리지 않는다. 다만 정책 연결 시도가 있었고 일부 실패했을 가능성을 시사한다. 실제 AttachUserPolicy 이벤트는 이 케이스에 없다.",
+        "event_ids": [
+          "9f955e91-0fdf-4160-85c2-0810750f1420"
+        ],
+        "claim_ids": [
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "reese.lopez 계정에 SSH 공개키가 Active 상태로 업로드되었다. 호출은 변경 호출(readOnly=false)이다.",
+        "fields": [
+          {
+            "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+            "path": "eventName",
+            "value": "UploadSSHPublicKey"
+          },
+          {
+            "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+            "path": "responseElements.sSHPublicKey.status",
+            "value": "Active"
+          },
+          {
+            "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "UpdateAccessKey가 requestParameters.userName='Bii'(호출자와 다른 이름)의 키를 Inactive로 설정했다. 응답은 null이고 errorCode는 없다.",
+        "fields": [
+          {
+            "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+            "path": "requestParameters.userName",
+            "value": "Bii"
+          },
+          {
+            "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+            "path": "requestParameters.status",
+            "value": "Inactive"
+          },
+          {
+            "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+            "path": "userIdentity.userName",
+            "value": "reese.lopez"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "두 변경 호출은 같은 IP와 userAgent, 같은 세션 creationDate에서 2초 간격으로 일어났다. 두 호출의 accessKeyId는 서로 다르다(ASIAIKT5... / ASIAMUZA...). IAMUser 유형인데 ASIA(임시) 키 접두사를 쓰고, 세션 creationDate(2020)와 eventTime(2025)이 크게 어긋난다. 조작되었거나 일관되지 않은 자격 증명 메타데이터일 가능성이 있다.",
+        "fields": [
+          {
+            "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIAIKT5LRQTDFUZ5LD6"
+          },
+          {
+            "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIAMUZA2TPXMQZ6HCSK"
+          },
+          {
+            "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.203"
+          },
+          {
+            "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2020-01-10T14:38:30Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "키 본문 'AAAAdeadcodedeadcode'와 지문 'de:ad:c0:de' 반복은 정상 키로 보기 어려운 자리표시자 형태다. 이 값은 정당성이나 악성 여부의 단독 근거가 아니다. 공격자의 지속성 확보 시도와 일관된다.",
+        "fields": [
+          {
+            "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+            "path": "requestParameters.sSHPublicKeyBody",
+            "value": "ssh-rsa AAAAdeadcodedeadcode reese.lopez@wzivihsah.fzhttq"
+          },
+          {
+            "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+            "path": "responseElements.sSHPublicKey.fingerprint",
+            "value": "de:ad:c0:de:de:ad:c0:de:de:ad:c0:de:de:ad:c0:de"
+          }
+        ],
+        "derived_from": [
+          "c1"
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "CloudTrail Insight 이벤트(서비스 생성)가 AttachUserPolicy 호출률 급증(baseline 0 → 2.0)과 errorCode 'mloi'를 reese.lopez에 귀속했다. 이 Insight의 ARN 계정(630660859953)은 앞선 두 이벤트의 userIdentity 계정(551198564230)과 다르다.",
+        "fields": [
+          {
+            "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+            "path": "eventType",
+            "value": "AwsCloudTrailInsight"
+          },
+          {
+            "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+            "path": "insightDetails.eventName",
+            "value": "AttachUserPolicy"
+          },
+          {
+            "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+            "path": "insightDetails.insightType",
+            "value": "ApiCallRateInsight"
+          },
+          {
+            "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+            "path": "insightDetails.state",
+            "value": "End"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "inferred",
+        "text": "추가 자격 증명 등록(c1), 다른 사용자 키 비활성화(c2), 정책 연결 호출 급증(c5)이 1초 단위 간격으로 이어졌다. 권한 없는 행위자가 지속성을 확보하고 접근을 조작하려는 패턴과 일관된다. 각 호출을 따로 보면 관리자의 콘솔 작업일 수도 있다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c3",
+          "c5"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 reese.lopez 자격 증명으로 공격자가 가짜 SSH 키를 등록하고(지속성), 다른 사용자('Bii')의 키를 비활성화하며, AttachUserPolicy로 권한 상승을 시도했다.",
+        "supporting_event_ids": [
+          "c6950b63-8830-49c8-858e-461c77de4187",
+          "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+          "9f955e91-0fdf-4160-85c2-0810750f1420"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "악성 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 MFA 인증 true와 콘솔(signin) 경유 값은 정상 사용자 작업과도 맞는다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자 또는 본인이 콘솔에서 자격 증명을 정리하고 키를 등록했으며, Insight는 이를 서비스가 집계한 것이다.",
+        "supporting_event_ids": [
+          "c6950b63-8830-49c8-858e-461c77de4187",
+          "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e"
+        ],
+        "refuting_event_ids": [
+          "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+          "c6950b63-8830-49c8-858e-461c77de4187",
+          "9f955e91-0fdf-4160-85c2-0810750f1420"
+        ],
+        "refuting_note": "UpdateAccessKey의 대상 userName(Bii)이 호출자와 다르다. 키 본문과 지문이 자리표시자 형태다. Insight가 기준선 0에서 오류를 동반한 정책 연결 급증을 보인다. 업무상 정당성을 보여 주는 이벤트는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "reese.lopez 본인 또는 정당한 관리자가 이 시각에 SSH 키 등록과 'Bii' 키 비활성화를 요청했는가(변경 티켓, 사용자 확인)?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "Insight가 가리키는 실제 AttachUserPolicy 이벤트(대상 정책, 대상 사용자, 오류 내용, 성공 여부)는 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.203이 조직의 알려진 관리자 접속 IP인가? 이전 접속 이력은 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "Insight의 계정(630660859953)과 userIdentity 계정(551198564230)이 다른 이유는 무엇인가? 교차 계정 접근인가, 기록 불일치인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::551198564230:user/reese.lopez",
+      "credential_type": "임시 형태 액세스 키(ASIA 접두사) + 콘솔 로그인 경유, MFA 인증 true",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.203",
+        "user_agent": "signin.amazonaws.com",
+        "count": 2,
+        "first_seen": "2025-10-11T22:31:12Z",
+        "last_seen": "2025-10-11T22:31:14Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "c6950b63-8830-49c8-858e-461c77de4187",
+        "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+        "attributed_to_actor": false,
+        "reason": "AwsCloudTrailInsight 이벤트로 CloudTrail 서비스가 집계해 생성했다. 행위자의 직접 호출이 아니므로 행위자에게 돌리지 않고, 정책 연결 시도의 존재를 시사하는 보조 정보로만 쓴다."
+      },
+      {
+        "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+        "attributed_to_actor": true,
+        "reason": "invokedBy=signin.amazonaws.com이 있어 서비스 경유 호출로 분류했다. 다만 userIdentity가 IAMUser이고 외부 IP(198.51.100.203)와 MFA 값이 함께 있어 해당 사용자 세션의 행위로 귀속했다."
+      },
+      {
+        "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+        "attributed_to_actor": true,
+        "reason": "invokedBy=signin.amazonaws.com이 있어 서비스 경유 호출로 분류했다. 같은 IP와 사용자 세션에서 2초 간격으로 일어나 같은 사용자 세션의 행위로 귀속했다."
+      }
+    ],
+    "high_risk_rationale": "단일 호출이 아니라 근거 이벤트가 3개다. 지속성용 자격 증명 추가(UploadSSHPublicKey), 호출자와 다른 사용자('Bii')의 키 비활성화(UpdateAccessKey), 기준선 0에서 시작한 AttachUserPolicy 호출 급증(Insight)이 같은 1분 안에 이어졌다. IAM 자격 증명과 권한을 바꾸는 고위험 행위다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 AttachUserPolicy 원본 이벤트가 없다. Insight 요약만 있어 정책 연결의 성공 여부와 대상은 확인하지 못했다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com",
+            "CloudTrail Insight"
+          ],
+          "regions": [
+            "ap-southeast-5"
+          ],
+          "time_from": "2025-10-11T22:31:12Z",
+          "time_to": "2025-10-11T22:31:16Z"
+        }
+      },
+      {
+        "text": "읽기 전용(readOnly=true) 호출과 errorCode가 있는 실패 호출은 두 API 이벤트에서 찾았으나 없었다. Insight 속성에만 errorCode 'mloi'가 나온다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-5"
+          ],
+          "time_from": "2025-10-11T22:31:12Z",
+          "time_to": "2025-10-11T22:31:14Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c5",
+      "c6"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1098.001\",\"T1531\"],\"technique_basis\":[{\"id\":\"T1098.001\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\"]},{\"id\":\"T1531\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\"]}],\"evidence_event_ids\":[\"c6950b63-8830-49c8-858e-461c77de4187\",\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"9f955e91-0fdf-4160-85c2-0810750f1420\"],\"narrative_steps\":[{\"order\":1,\"text\":\"22:31:12Z에 IAM 사용자 reese.lopez(콘솔 signin 경유, MFA true)가 외부 IP 198.51.100.203에서 자기 계정에 SSH 공개키를 업로드했다(UploadSSHPublicKey, 상태 Active). 키 본문이 'AAAAdeadcodedeadcode', 지문이 de:ad:c0:de 반복으로 실제 키처럼 보이지 않는다. 지속성용 추가 자격 증명 등록으로 해석한다.\",\"event_ids\":[\"c6950b63-8830-49c8-858e-461c77de4187\"],\"claim_ids\":[\"c1\",\"c4\"]},{\"order\":2,\"text\":\"2초 뒤인 22:31:14Z에 같은 IP와 userAgent에서 UpdateAccessKey로 액세스 키를 Inactive로 바꿨다. 대상 userName이 호출자(reese.lopez)와 다른 'Bii'이고, accessKeyId는 호출 세션 자신의 키 ID(ASIAMUZA...)와 같다. 첫 이벤트의 세션 키(ASIAIKT5...)와는 다르다. 다른 사용자 키 비활성화(접근 제거) 시도로 해석한다.\",\"event_ids\":[\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\"],\"claim_ids\":[\"c2\",\"c3\"]},{\"order\":3,\"text\":\"22:31:16Z에 CloudTrail Insight(ApiCallRateInsight)가 reese.lopez의 AttachUserPolicy 호출 빈도 급증(기준선 0, 평균 2.0)과 errorCode 'mloi'를 보고했다. 서비스가 생성한 이벤트이므로 행위자 행위로 돌리지 않는다. 다만 정책 연결 시도가 있었고 일부 실패했을 가능성을 시사한다. 실제 AttachUserPolicy 이벤트는 이 케이스에 없다.\",\"event_ids\":[\"9f955e91-0fdf-4160-85c2-0810750f1420\"],\"claim_ids\":[\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"reese.lopez 계정에 SSH 공개키가 Active 상태로 업로드되었다. 호출은 변경 호출(readOnly=false)이다.\",\"fields\":[{\"event_id\":\"c6950b63-8830-49c8-858e-461c77de4187\",\"path\":\"eventName\",\"value\":\"UploadSSHPublicKey\"},{\"event_id\":\"c6950b63-8830-49c8-858e-461c77de4187\",\"path\":\"responseElements.sSHPublicKey.status\",\"value\":\"Active\"},{\"event_id\":\"c6950b63-8830-49c8-858e-461c77de4187\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"UpdateAccessKey가 requestParameters.userName='Bii'(호출자와 다른 이름)의 키를 Inactive로 설정했다. 응답은 null이고 errorCode는 없다.\",\"fields\":[{\"event_id\":\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"path\":\"requestParameters.userName\",\"value\":\"Bii\"},{\"event_id\":\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"path\":\"requestParameters.status\",\"value\":\"Inactive\"},{\"event_id\":\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"path\":\"userIdentity.userName\",\"value\":\"reese.lopez\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"두 변경 호출은 같은 IP와 userAgent, 같은 세션 creationDate에서 2초 간격으로 일어났다. 두 호출의 accessKeyId는 서로 다르다(ASIAIKT5... / ASIAMUZA...). IAMUser 유형인데 ASIA(임시) 키 접두사를 쓰고, 세션 creationDate(2020)와 eventTime(2025)이 크게 어긋난다. 조작되었거나 일관되지 않은 자격 증명 메타데이터일 가능성이 있다.\",\"fields\":[{\"event_id\":\"c6950b63-8830-49c8-858e-461c77de4187\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIAIKT5LRQTDFUZ5LD6\"},{\"event_id\":\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIAMUZA2TPXMQZ6HCSK\"},{\"event_id\":\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.203\"},{\"event_id\":\"c6950b63-8830-49c8-858e-461c77de4187\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2020-01-10T14:38:30Z\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"키 본문 'AAAAdeadcodedeadcode'와 지문 'de:ad:c0:de' 반복은 정상 키로 보기 어려운 자리표시자 형태다. 이 값은 정당성이나 악성 여부의 단독 근거가 아니다. 공격자의 지속성 확보 시도와 일관된다.\",\"fields\":[{\"event_id\":\"c6950b63-8830-49c8-858e-461c77de4187\",\"path\":\"requestParameters.sSHPublicKeyBody\",\"value\":\"ssh-rsa AAAAdeadcodedeadcode reese.lopez@wzivihsah.fzhttq\"},{\"event_id\":\"c6950b63-8830-49c8-858e-461c77de4187\",\"path\":\"responseElements.sSHPublicKey.fingerprint\",\"value\":\"de:ad:c0:de:de:ad:c0:de:de:ad:c0:de:de:ad:c0:de\"}],\"derived_from\":[\"c1\"]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"CloudTrail Insight 이벤트(서비스 생성)가 AttachUserPolicy 호출률 급증(baseline 0 → 2.0)과 errorCode 'mloi'를 reese.lopez에 귀속했다. 이 Insight의 ARN 계정(630660859953)은 앞선 두 이벤트의 userIdentity 계정(551198564230)과 다르다.\",\"fields\":[{\"event_id\":\"9f955e91-0fdf-4160-85c2-0810750f1420\",\"path\":\"eventType\",\"value\":\"AwsCloudTrailInsight\"},{\"event_id\":\"9f955e91-0fdf-4160-85c2-0810750f1420\",\"path\":\"insightDetails.eventName\",\"value\":\"AttachUserPolicy\"},{\"event_id\":\"9f955e91-0fdf-4160-85c2-0810750f1420\",\"path\":\"insightDetails.insightType\",\"value\":\"ApiCallRateInsight\"},{\"event_id\":\"9f955e91-0fdf-4160-85c2-0810750f1420\",\"path\":\"insightDetails.state\",\"value\":\"End\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"inferred\",\"text\":\"추가 자격 증명 등록(c1), 다른 사용자 키 비활성화(c2), 정책 연결 호출 급증(c5)이 1초 단위 간격으로 이어졌다. 권한 없는 행위자가 지속성을 확보하고 접근을 조작하려는 패턴과 일관된다. 각 호출을 따로 보면 관리자의 콘솔 작업일 수도 있다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\",\"c3\",\"c5\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 reese.lopez 자격 증명으로 공격자가 가짜 SSH 키를 등록하고(지속성), 다른 사용자('Bii')의 키를 비활성화하며, AttachUserPolicy로 권한 상승을 시도했다.\",\"supporting_event_ids\":[\"c6950b63-8830-49c8-858e-461c77de4187\",\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"9f955e91-0fdf-4160-85c2-0810750f1420\"],\"refuting_event_ids\":[],\"refuting_note\":\"악성 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 MFA 인증 true와 콘솔(signin) 경유 값은 정상 사용자 작업과도 맞는다.\"},{\"kind\":\"benign\",\"text\":\"관리자 또는 본인이 콘솔에서 자격 증명을 정리하고 키를 등록했으며, Insight는 이를 서비스가 집계한 것이다.\",\"supporting_event_ids\":[\"c6950b63-8830-49c8-858e-461c77de4187\",\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\"],\"refuting_event_ids\":[\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"c6950b63-8830-49c8-858e-461c77de4187\",\"9f955e91-0fdf-4160-85c2-0810750f1420\"],\"refuting_note\":\"UpdateAccessKey의 대상 userName(Bii)이 호출자와 다르다. 키 본문과 지문이 자리표시자 형태다. Insight가 기준선 0에서 오류를 동반한 정책 연결 급증을 보인다. 업무상 정당성을 보여 주는 이벤트는 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"reese.lopez 본인 또는 정당한 관리자가 이 시각에 SSH 키 등록과 'Bii' 키 비활성화를 요청했는가(변경 티켓, 사용자 확인)?\",\"would_change_verdict\":true},{\"question\":\"Insight가 가리키는 실제 AttachUserPolicy 이벤트(대상 정책, 대상 사용자, 오류 내용, 성공 여부)는 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"198.51.100.203이 조직의 알려진 관리자 접속 IP인가? 이전 접속 이력은 있는가?\",\"would_change_verdict\":true},{\"question\":\"Insight의 계정(630660859953)과 userIdentity 계정(551198564230)이 다른 이유는 무엇인가? 교차 계정 접근인가, 기록 불일치인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::551198564230:user/reese.lopez\",\"credential_type\":\"임시 형태 액세스 키(ASIA 접두사) + 콘솔 로그인 경유, MFA 인증 true\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.203\",\"user_agent\":\"signin.amazonaws.com\",\"count\":2,\"first_seen\":\"2025-10-11T22:31:12Z\",\"last_seen\":\"2025-10-11T22:31:14Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"c6950b63-8830-49c8-858e-461c77de4187\",\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\"]},\"service_events\":[{\"event_id\":\"9f955e91-0fdf-4160-85c2-0810750f1420\",\"attributed_to_actor\":false,\"reason\":\"AwsCloudTrailInsight 이벤트로 CloudTrail 서비스가 집계해 생성했다. 행위자의 직접 호출이 아니므로 행위자에게 돌리지 않고, 정책 연결 시도의 존재를 시사하는 보조 정보로만 쓴다.\"},{\"event_id\":\"c6950b63-8830-49c8-858e-461c77de4187\",\"attributed_to_actor\":true,\"reason\":\"invokedBy=signin.amazonaws.com이 있어 서비스 경유 호출로 분류했다. 다만 userIdentity가 IAMUser이고 외부 IP(198.51.100.203)와 MFA 값이 함께 있어 해당 사용자 세션의 행위로 귀속했다.\"},{\"event_id\":\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"attributed_to_actor\":true,\"reason\":\"invokedBy=signin.amazonaws.com이 있어 서비스 경유 호출로 분류했다. 같은 IP와 사용자 세션에서 2초 간격으로 일어나 같은 사용자 세션의 행위로 귀속했다.\"}],\"high_risk_rationale\":\"단일 호출이 아니라 근거 이벤트가 3개다. 지속성용 자격 증명 추가(UploadSSHPublicKey), 호출자와 다른 사용자('Bii')의 키 비활성화(UpdateAccessKey), 기준선 0에서 시작한 AttachUserPolicy 호출 급증(Insight)이 같은 1분 안에 이어졌다. IAM 자격 증명과 권한을 바꾸는 고위험 행위다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 AttachUserPolicy 원본 이벤트가 없다. Insight 요약만 있어 정책 연결의 성공 여부와 대상은 확인하지 못했다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\",\"CloudTrail Insight\"],\"regions\":[\"ap-southeast-5\"],\"time_from\":\"2025-10-11T22:31:12Z\",\"time_to\":\"2025-10-11T22:31:16Z\"}},{\"text\":\"읽기 전용(readOnly=true) 호출과 errorCode가 있는 실패 호출은 두 API 이벤트에서 찾았으나 없었다. Insight 속성에만 errorCode 'mloi'가 나온다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"ap-southeast-5\"],\"time_from\":\"2025-10-11T22:31:12Z\",\"time_to\":\"2025-10-11T22:31:14Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c5\",\"c6\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "5db2ae502a7d02bdddf971b2bceb6e2d1a61a6d1839fa5ce27e724fbedb79130",
+    "started_at": "2026-11-09T02:46:46.518+00:00",
+    "ended_at": "2026-11-09T02:47:39.813+00:00",
+    "duration_ms": 51004,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 7914,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 11693
+    },
+    "total_cost_usd": 0.08031329999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1098.001",
+        "T1531"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098.001",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "T1531",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "c6950b63-8830-49c8-858e-461c77de4187",
+        "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+        "9f955e91-0fdf-4160-85c2-0810750f1420"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "22:31:12Z에 IAM 사용자 reese.lopez(콘솔 signin 경유, MFA true)가 외부 IP 198.51.100.203에서 자기 계정에 SSH 공개키를 업로드했다(UploadSSHPublicKey, 상태 Active). 키 본문이 'AAAAdeadcodedeadcode', 지문이 de:ad:c0:de 반복으로 실제 키처럼 보이지 않는다. 지속성용 추가 자격 증명 등록으로 해석한다.",
+          "event_ids": [
+            "c6950b63-8830-49c8-858e-461c77de4187"
+          ],
+          "claim_ids": [
+            "c1",
+            "c4"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "2초 뒤인 22:31:14Z에 같은 IP와 userAgent에서 UpdateAccessKey로 액세스 키를 Inactive로 바꿨다. 대상 userName이 호출자(reese.lopez)와 다른 'Bii'이고, accessKeyId는 호출 세션 자신의 키 ID(ASIAMUZA...)와 같다. 첫 이벤트의 세션 키(ASIAIKT5...)와는 다르다. 다른 사용자 키 비활성화(접근 제거) 시도로 해석한다.",
+          "event_ids": [
+            "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e"
+          ],
+          "claim_ids": [
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "22:31:16Z에 CloudTrail Insight(ApiCallRateInsight)가 reese.lopez의 AttachUserPolicy 호출 빈도 급증(기준선 0, 평균 2.0)과 errorCode 'mloi'를 보고했다. 서비스가 생성한 이벤트이므로 행위자 행위로 돌리지 않는다. 다만 정책 연결 시도가 있었고 일부 실패했을 가능성을 시사한다. 실제 AttachUserPolicy 이벤트는 이 케이스에 없다.",
+          "event_ids": [
+            "9f955e91-0fdf-4160-85c2-0810750f1420"
+          ],
+          "claim_ids": [
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "reese.lopez 계정에 SSH 공개키가 Active 상태로 업로드되었다. 호출은 변경 호출(readOnly=false)이다.",
+          "fields": [
+            {
+              "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+              "path": "eventName",
+              "value": "UploadSSHPublicKey"
+            },
+            {
+              "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+              "path": "responseElements.sSHPublicKey.status",
+              "value": "Active"
+            },
+            {
+              "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "UpdateAccessKey가 requestParameters.userName='Bii'(호출자와 다른 이름)의 키를 Inactive로 설정했다. 응답은 null이고 errorCode는 없다.",
+          "fields": [
+            {
+              "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+              "path": "requestParameters.userName",
+              "value": "Bii"
+            },
+            {
+              "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+              "path": "requestParameters.status",
+              "value": "Inactive"
+            },
+            {
+              "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+              "path": "userIdentity.userName",
+              "value": "reese.lopez"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "두 변경 호출은 같은 IP와 userAgent, 같은 세션 creationDate에서 2초 간격으로 일어났다. 두 호출의 accessKeyId는 서로 다르다(ASIAIKT5... / ASIAMUZA...). IAMUser 유형인데 ASIA(임시) 키 접두사를 쓰고, 세션 creationDate(2020)와 eventTime(2025)이 크게 어긋난다. 조작되었거나 일관되지 않은 자격 증명 메타데이터일 가능성이 있다.",
+          "fields": [
+            {
+              "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIAIKT5LRQTDFUZ5LD6"
+            },
+            {
+              "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIAMUZA2TPXMQZ6HCSK"
+            },
+            {
+              "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.203"
+            },
+            {
+              "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2020-01-10T14:38:30Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "키 본문 'AAAAdeadcodedeadcode'와 지문 'de:ad:c0:de' 반복은 정상 키로 보기 어려운 자리표시자 형태다. 이 값은 정당성이나 악성 여부의 단독 근거가 아니다. 공격자의 지속성 확보 시도와 일관된다.",
+          "fields": [
+            {
+              "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+              "path": "requestParameters.sSHPublicKeyBody",
+              "value": "ssh-rsa AAAAdeadcodedeadcode reese.lopez@wzivihsah.fzhttq"
+            },
+            {
+              "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+              "path": "responseElements.sSHPublicKey.fingerprint",
+              "value": "de:ad:c0:de:de:ad:c0:de:de:ad:c0:de:de:ad:c0:de"
+            }
+          ],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "CloudTrail Insight 이벤트(서비스 생성)가 AttachUserPolicy 호출률 급증(baseline 0 → 2.0)과 errorCode 'mloi'를 reese.lopez에 귀속했다. 이 Insight의 ARN 계정(630660859953)은 앞선 두 이벤트의 userIdentity 계정(551198564230)과 다르다.",
+          "fields": [
+            {
+              "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+              "path": "eventType",
+              "value": "AwsCloudTrailInsight"
+            },
+            {
+              "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+              "path": "insightDetails.eventName",
+              "value": "AttachUserPolicy"
+            },
+            {
+              "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+              "path": "insightDetails.insightType",
+              "value": "ApiCallRateInsight"
+            },
+            {
+              "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+              "path": "insightDetails.state",
+              "value": "End"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "inferred",
+          "text": "추가 자격 증명 등록(c1), 다른 사용자 키 비활성화(c2), 정책 연결 호출 급증(c5)이 1초 단위 간격으로 이어졌다. 권한 없는 행위자가 지속성을 확보하고 접근을 조작하려는 패턴과 일관된다. 각 호출을 따로 보면 관리자의 콘솔 작업일 수도 있다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3",
+            "c5"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 reese.lopez 자격 증명으로 공격자가 가짜 SSH 키를 등록하고(지속성), 다른 사용자('Bii')의 키를 비활성화하며, AttachUserPolicy로 권한 상승을 시도했다.",
+          "supporting_event_ids": [
+            "c6950b63-8830-49c8-858e-461c77de4187",
+            "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+            "9f955e91-0fdf-4160-85c2-0810750f1420"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "악성 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 MFA 인증 true와 콘솔(signin) 경유 값은 정상 사용자 작업과도 맞는다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자 또는 본인이 콘솔에서 자격 증명을 정리하고 키를 등록했으며, Insight는 이를 서비스가 집계한 것이다.",
+          "supporting_event_ids": [
+            "c6950b63-8830-49c8-858e-461c77de4187",
+            "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e"
+          ],
+          "refuting_event_ids": [
+            "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+            "c6950b63-8830-49c8-858e-461c77de4187",
+            "9f955e91-0fdf-4160-85c2-0810750f1420"
+          ],
+          "refuting_note": "UpdateAccessKey의 대상 userName(Bii)이 호출자와 다르다. 키 본문과 지문이 자리표시자 형태다. Insight가 기준선 0에서 오류를 동반한 정책 연결 급증을 보인다. 업무상 정당성을 보여 주는 이벤트는 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "reese.lopez 본인 또는 정당한 관리자가 이 시각에 SSH 키 등록과 'Bii' 키 비활성화를 요청했는가(변경 티켓, 사용자 확인)?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "Insight가 가리키는 실제 AttachUserPolicy 이벤트(대상 정책, 대상 사용자, 오류 내용, 성공 여부)는 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.203이 조직의 알려진 관리자 접속 IP인가? 이전 접속 이력은 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "Insight의 계정(630660859953)과 userIdentity 계정(551198564230)이 다른 이유는 무엇인가? 교차 계정 접근인가, 기록 불일치인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::551198564230:user/reese.lopez",
+        "credential_type": "임시 형태 액세스 키(ASIA 접두사) + 콘솔 로그인 경유, MFA 인증 true",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.203",
+          "user_agent": "signin.amazonaws.com",
+          "count": 2,
+          "first_seen": "2025-10-11T22:31:12Z",
+          "last_seen": "2025-10-11T22:31:14Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "c6950b63-8830-49c8-858e-461c77de4187",
+          "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "9f955e91-0fdf-4160-85c2-0810750f1420",
+          "attributed_to_actor": false,
+          "reason": "AwsCloudTrailInsight 이벤트로 CloudTrail 서비스가 집계해 생성했다. 행위자의 직접 호출이 아니므로 행위자에게 돌리지 않고, 정책 연결 시도의 존재를 시사하는 보조 정보로만 쓴다."
+        },
+        {
+          "event_id": "c6950b63-8830-49c8-858e-461c77de4187",
+          "attributed_to_actor": true,
+          "reason": "invokedBy=signin.amazonaws.com이 있어 서비스 경유 호출로 분류했다. 다만 userIdentity가 IAMUser이고 외부 IP(198.51.100.203)와 MFA 값이 함께 있어 해당 사용자 세션의 행위로 귀속했다."
+        },
+        {
+          "event_id": "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+          "attributed_to_actor": true,
+          "reason": "invokedBy=signin.amazonaws.com이 있어 서비스 경유 호출로 분류했다. 같은 IP와 사용자 세션에서 2초 간격으로 일어나 같은 사용자 세션의 행위로 귀속했다."
+        }
+      ],
+      "high_risk_rationale": "단일 호출이 아니라 근거 이벤트가 3개다. 지속성용 자격 증명 추가(UploadSSHPublicKey), 호출자와 다른 사용자('Bii')의 키 비활성화(UpdateAccessKey), 기준선 0에서 시작한 AttachUserPolicy 호출 급증(Insight)이 같은 1분 안에 이어졌다. IAM 자격 증명과 권한을 바꾸는 고위험 행위다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 AttachUserPolicy 원본 이벤트가 없다. Insight 요약만 있어 정책 연결의 성공 여부와 대상은 확인하지 못했다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com",
+              "CloudTrail Insight"
+            ],
+            "regions": [
+              "ap-southeast-5"
+            ],
+            "time_from": "2025-10-11T22:31:12Z",
+            "time_to": "2025-10-11T22:31:16Z"
+          }
+        },
+        {
+          "text": "읽기 전용(readOnly=true) 호출과 errorCode가 있는 실패 호출은 두 API 이벤트에서 찾았으나 없었다. Insight 속성에만 errorCode 'mloi'가 나온다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-5"
+            ],
+            "time_from": "2025-10-11T22:31:12Z",
+            "time_to": "2025-10-11T22:31:14Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c5",
+        "c6"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.15,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.57,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

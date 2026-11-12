@@ -1,0 +1,422 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-e010d23b55",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "단일 DeleteMountTarget 호출 하나뿐이며, 정상 변경 작업(승인된 정리 작업 등)임을 보여 주는 근거도, 공격 활동임을 보여 주는 두 번째 근거도 없다. 앞뒤 행위(다른 EFS/EC2 삭제·조회, 로그인 내역), 해당 IP의 평소 사용 여부, 변경 요청 기록이 케이스에 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "77854dbe-e2ae-48ad-9516-66291a746c32"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 blake.patel이 장기 액세스 키로 macOS의 aws-cli에서 ap-southeast-2 리전의 EFS 마운트 타겟 fsmt-012695c3935f60c2c에 DeleteMountTarget을 호출했다. 오류 코드는 없고 responseElements는 null이다. 이 묶음에는 이 이벤트 하나뿐이다.",
+        "event_ids": [
+          "77854dbe-e2ae-48ad-9516-66291a746c32"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser blake.patel이고 액세스 키(AKIA...)를 쓰는 장기 자격 증명이다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::191838507282:user/blake.patel"
+          },
+          {
+            "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIATLZT6URXJWHCZVG2"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "호출은 상태를 바꾸는 쓰기 호출(DeleteMountTarget)이며 오류 없이 기록되었다.",
+        "fields": [
+          {
+            "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+            "path": "eventName",
+            "value": "DeleteMountTarget"
+          },
+          {
+            "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+            "path": "requestParameters.mountTargetId",
+            "value": "fsmt-012695c3935f60c2c"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "출처는 IP 198.51.100.233, 사용자 에이전트는 macOS의 aws-cli 2.36.8이다. 서비스 호출(invokedBy)이 아니다.",
+        "fields": [
+          {
+            "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.233"
+          },
+          {
+            "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+            "path": "userAgent",
+            "value": "aws-cli/2.36.8 ... os/macos#24.6.0"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "단일 삭제 호출만으로는 악의와 정상 운영 중 어느 쪽도 입증되지 않는다. 마운트 타겟 삭제는 가용성에 영향을 줄 수 있지만 단독으로 고위험이라고 보기는 어렵다.",
+        "fields": [],
+        "derived_from": [
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 blake.patel 액세스 키로 공격자가 EFS 마운트 타겟을 삭제해 서비스 가용성을 해치려 했다.",
+        "supporting_event_ids": [
+          "77854dbe-e2ae-48ad-9516-66291a746c32"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 이상 징후(비정상 IP 이력, 연쇄 삭제, 실패 시도)를 보여 주는 다른 이벤트가 케이스에 없다. 에이전트는 일반적인 aws-cli다."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자가 EFS 정리나 재구성 작업의 일부로 마운트 타겟을 정상 삭제했다.",
+        "supporting_event_ids": [
+          "77854dbe-e2ae-48ad-9516-66291a746c32"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 정상 작업임을 보여 주는 변경 티켓이나 앞뒤 정상 작업 이벤트가 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "같은 키나 IP에서 전후에 다른 EFS·EC2·IAM 변경이나 조회 활동이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.233이 blake.patel의 평소 접속 IP인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "해당 마운트 타겟 삭제가 승인된 변경 작업이었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "삭제된 마운트 타겟이 운영 중인 파일 시스템에 속했는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::191838507282:user/blake.patel",
+      "credential_type": "장기 액세스 키 (AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.233",
+        "user_agent": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-10-30T10:03:07Z",
+        "last_seen": "2025-10-30T10:03:07Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "77854dbe-e2ae-48ad-9516-66291a746c32"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 다른 이벤트, 오류 코드, invokedBy 서비스 호출이 없다. 이 범위 밖의 활동은 확인하지 못했다.",
+        "scope": {
+          "event_sources": [
+            "elasticfilesystem.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-2"
+          ],
+          "time_from": "2025-10-30T10:03:07Z",
+          "time_to": "2025-10-30T10:03:07Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"단일 DeleteMountTarget 호출 하나뿐이며, 정상 변경 작업(승인된 정리 작업 등)임을 보여 주는 근거도, 공격 활동임을 보여 주는 두 번째 근거도 없다. 앞뒤 행위(다른 EFS/EC2 삭제·조회, 로그인 내역), 해당 IP의 평소 사용 여부, 변경 요청 기록이 케이스에 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"77854dbe-e2ae-48ad-9516-66291a746c32\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 blake.patel이 장기 액세스 키로 macOS의 aws-cli에서 ap-southeast-2 리전의 EFS 마운트 타겟 fsmt-012695c3935f60c2c에 DeleteMountTarget을 호출했다. 오류 코드는 없고 responseElements는 null이다. 이 묶음에는 이 이벤트 하나뿐이다.\",\"event_ids\":[\"77854dbe-e2ae-48ad-9516-66291a746c32\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser blake.patel이고 액세스 키(AKIA...)를 쓰는 장기 자격 증명이다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"77854dbe-e2ae-48ad-9516-66291a746c32\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"77854dbe-e2ae-48ad-9516-66291a746c32\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::191838507282:user/blake.patel\"},{\"event_id\":\"77854dbe-e2ae-48ad-9516-66291a746c32\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIATLZT6URXJWHCZVG2\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"호출은 상태를 바꾸는 쓰기 호출(DeleteMountTarget)이며 오류 없이 기록되었다.\",\"fields\":[{\"event_id\":\"77854dbe-e2ae-48ad-9516-66291a746c32\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"77854dbe-e2ae-48ad-9516-66291a746c32\",\"path\":\"eventName\",\"value\":\"DeleteMountTarget\"},{\"event_id\":\"77854dbe-e2ae-48ad-9516-66291a746c32\",\"path\":\"requestParameters.mountTargetId\",\"value\":\"fsmt-012695c3935f60c2c\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"출처는 IP 198.51.100.233, 사용자 에이전트는 macOS의 aws-cli 2.36.8이다. 서비스 호출(invokedBy)이 아니다.\",\"fields\":[{\"event_id\":\"77854dbe-e2ae-48ad-9516-66291a746c32\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.233\"},{\"event_id\":\"77854dbe-e2ae-48ad-9516-66291a746c32\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.36.8 ... os/macos#24.6.0\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"단일 삭제 호출만으로는 악의와 정상 운영 중 어느 쪽도 입증되지 않는다. 마운트 타겟 삭제는 가용성에 영향을 줄 수 있지만 단독으로 고위험이라고 보기는 어렵다.\",\"fields\":[],\"derived_from\":[\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 blake.patel 액세스 키로 공격자가 EFS 마운트 타겟을 삭제해 서비스 가용성을 해치려 했다.\",\"supporting_event_ids\":[\"77854dbe-e2ae-48ad-9516-66291a746c32\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 이상 징후(비정상 IP 이력, 연쇄 삭제, 실패 시도)를 보여 주는 다른 이벤트가 케이스에 없다. 에이전트는 일반적인 aws-cli다.\"},{\"kind\":\"benign\",\"text\":\"담당자가 EFS 정리나 재구성 작업의 일부로 마운트 타겟을 정상 삭제했다.\",\"supporting_event_ids\":[\"77854dbe-e2ae-48ad-9516-66291a746c32\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 정상 작업임을 보여 주는 변경 티켓이나 앞뒤 정상 작업 이벤트가 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"같은 키나 IP에서 전후에 다른 EFS·EC2·IAM 변경이나 조회 활동이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"198.51.100.233이 blake.patel의 평소 접속 IP인가?\",\"would_change_verdict\":true},{\"question\":\"해당 마운트 타겟 삭제가 승인된 변경 작업이었는가?\",\"would_change_verdict\":true},{\"question\":\"삭제된 마운트 타겟이 운영 중인 파일 시스템에 속했는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::191838507282:user/blake.patel\",\"credential_type\":\"장기 액세스 키 (AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.233\",\"user_agent\":\"aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off\",\"count\":1,\"first_seen\":\"2025-10-30T10:03:07Z\",\"last_seen\":\"2025-10-30T10:03:07Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"77854dbe-e2ae-48ad-9516-66291a746c32\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 다른 이벤트, 오류 코드, invokedBy 서비스 호출이 없다. 이 범위 밖의 활동은 확인하지 못했다.\",\"scope\":{\"event_sources\":[\"elasticfilesystem.amazonaws.com\"],\"regions\":[\"ap-southeast-2\"],\"time_from\":\"2025-10-30T10:03:07Z\",\"time_to\":\"2025-10-30T10:03:07Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "a5274cef65f95e2de8da76e28c9055bfbfe73d1cfdc0fb7e34bb833b0eda8954",
+    "started_at": "2026-11-09T08:53:23.817+00:00",
+    "ended_at": "2026-11-09T08:53:43.639+00:00",
+    "duration_ms": 18042,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2814,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 6557
+    },
+    "total_cost_usd": 0.0287997,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "단일 DeleteMountTarget 호출 하나뿐이며, 정상 변경 작업(승인된 정리 작업 등)임을 보여 주는 근거도, 공격 활동임을 보여 주는 두 번째 근거도 없다. 앞뒤 행위(다른 EFS/EC2 삭제·조회, 로그인 내역), 해당 IP의 평소 사용 여부, 변경 요청 기록이 케이스에 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "77854dbe-e2ae-48ad-9516-66291a746c32"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 blake.patel이 장기 액세스 키로 macOS의 aws-cli에서 ap-southeast-2 리전의 EFS 마운트 타겟 fsmt-012695c3935f60c2c에 DeleteMountTarget을 호출했다. 오류 코드는 없고 responseElements는 null이다. 이 묶음에는 이 이벤트 하나뿐이다.",
+          "event_ids": [
+            "77854dbe-e2ae-48ad-9516-66291a746c32"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser blake.patel이고 액세스 키(AKIA...)를 쓰는 장기 자격 증명이다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::191838507282:user/blake.patel"
+            },
+            {
+              "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIATLZT6URXJWHCZVG2"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "호출은 상태를 바꾸는 쓰기 호출(DeleteMountTarget)이며 오류 없이 기록되었다.",
+          "fields": [
+            {
+              "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+              "path": "eventName",
+              "value": "DeleteMountTarget"
+            },
+            {
+              "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+              "path": "requestParameters.mountTargetId",
+              "value": "fsmt-012695c3935f60c2c"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "출처는 IP 198.51.100.233, 사용자 에이전트는 macOS의 aws-cli 2.36.8이다. 서비스 호출(invokedBy)이 아니다.",
+          "fields": [
+            {
+              "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.233"
+            },
+            {
+              "event_id": "77854dbe-e2ae-48ad-9516-66291a746c32",
+              "path": "userAgent",
+              "value": "aws-cli/2.36.8 ... os/macos#24.6.0"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "단일 삭제 호출만으로는 악의와 정상 운영 중 어느 쪽도 입증되지 않는다. 마운트 타겟 삭제는 가용성에 영향을 줄 수 있지만 단독으로 고위험이라고 보기는 어렵다.",
+          "fields": [],
+          "derived_from": [
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 blake.patel 액세스 키로 공격자가 EFS 마운트 타겟을 삭제해 서비스 가용성을 해치려 했다.",
+          "supporting_event_ids": [
+            "77854dbe-e2ae-48ad-9516-66291a746c32"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 이상 징후(비정상 IP 이력, 연쇄 삭제, 실패 시도)를 보여 주는 다른 이벤트가 케이스에 없다. 에이전트는 일반적인 aws-cli다."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자가 EFS 정리나 재구성 작업의 일부로 마운트 타겟을 정상 삭제했다.",
+          "supporting_event_ids": [
+            "77854dbe-e2ae-48ad-9516-66291a746c32"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 정상 작업임을 보여 주는 변경 티켓이나 앞뒤 정상 작업 이벤트가 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "같은 키나 IP에서 전후에 다른 EFS·EC2·IAM 변경이나 조회 활동이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.233이 blake.patel의 평소 접속 IP인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "해당 마운트 타겟 삭제가 승인된 변경 작업이었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "삭제된 마운트 타겟이 운영 중인 파일 시스템에 속했는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::191838507282:user/blake.patel",
+        "credential_type": "장기 액세스 키 (AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.233",
+          "user_agent": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-10-30T10:03:07Z",
+          "last_seen": "2025-10-30T10:03:07Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "77854dbe-e2ae-48ad-9516-66291a746c32"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 다른 이벤트, 오류 코드, invokedBy 서비스 호출이 없다. 이 범위 밖의 활동은 확인하지 못했다.",
+          "scope": {
+            "event_sources": [
+              "elasticfilesystem.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-2"
+            ],
+            "time_from": "2025-10-30T10:03:07Z",
+            "time_to": "2025-10-30T10:03:07Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.57,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.06,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

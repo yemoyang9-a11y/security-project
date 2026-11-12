@@ -1,0 +1,424 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-4cc7c978ed",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 하나뿐이고 실패한 UpdateTrail 호출이다. 요청 파라미터에 이름만 있어 로깅을 끄거나 바꾸려는 의도가 보이지 않는다. 같은 주체의 앞뒤 행위, 이 계정의 정상 트레일 이름, riley.hayes의 평소 접속 IP와 사용 패턴이 케이스에 없어 정상 운영 실수와 방어 회피 시도를 가를 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 riley.hayes가 장기 액세스 키로 ap-southeast-3 리전에서 CloudTrail UpdateTrail을 호출했다. 대상 트레일 'ryZkjum2'가 없어 TrailNotFoundException으로 실패했다. 변경 내용을 담은 파라미터는 없고 응답도 null이다.",
+        "event_ids": [
+          "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser riley.hayes이고 AKIA 접두사의 장기 액세스 키를 썼다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::312746359592:user/riley.hayes"
+          },
+          {
+            "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAGMKI5TDZOYJZ3YBV"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "UpdateTrail 호출이 존재하지 않는 트레일을 지정해 실패했다. 이 호출은 readOnly=false(변경 계열)이지만 실패해서 실제 변경은 없었다.",
+        "fields": [
+          {
+            "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+            "path": "eventName",
+            "value": "UpdateTrail"
+          },
+          {
+            "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+            "path": "errorCode",
+            "value": "TrailNotFoundException"
+          },
+          {
+            "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+            "path": "requestParameters.name",
+            "value": "ryZkjum2"
+          },
+          {
+            "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출은 Boto3 클라이언트(리눅스)에서 문서용 대역 IP 192.0.2.26으로 들어왔다.",
+        "fields": [
+          {
+            "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.26"
+          },
+          {
+            "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+            "path": "userAgent",
+            "value": "Boto3/1.43.15 ... Botocore/1.43.15"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "로깅 설정 변경을 시도한 것일 수 있지만, 변경 내용이 없고 호출이 하나뿐이라 의도를 단정할 수 없다. 무작위로 보이는 트레일 이름은 추측이나 오타일 수 있다.",
+        "fields": [],
+        "derived_from": [
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 키로 CloudTrail 설정을 바꿔 로깅을 약화하려고 트레일 이름을 추측해 시도했다.",
+        "supporting_event_ids": [
+          "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "변경 파라미터가 없고 실패했으며 같은 주체의 다른 활동이 없어 의도를 확인할 수 없다. 이 가설을 직접 반박하는 이벤트도 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자나 자동화 스크립트가 잘못된 트레일 이름이나 이미 삭제된 트레일을 지정한 운영 실수다.",
+        "supporting_event_ids": [
+          "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 근거 이벤트는 없다. 이 가설을 직접 반박하는 이벤트도 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정에 실제로 존재하는 트레일 이름과 'ryZkjum2'가 과거에 있었는지 여부",
+        "would_change_verdict": true
+      },
+      {
+        "question": "riley.hayes와 해당 액세스 키의 평소 접속 IP, 사용자 에이전트, 리전",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 키로 이 시각 전후에 한 다른 호출(StopLogging, DeleteTrail, 정찰 호출 등)",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::312746359592:user/riley.hayes",
+      "credential_type": "장기 액세스 키 (AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.26",
+        "user_agent": "Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15",
+        "count": 1,
+        "first_seen": "2025-09-20T01:24:45Z",
+        "last_seen": "2025-09-20T01:24:45Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 UpdateTrail 외에 StopLogging, DeleteTrail 등 다른 로깅 변경 호출이 없다. 확인한 범위는 이 케이스의 이벤트 1건뿐이다.",
+        "scope": {
+          "event_sources": [
+            "cloudtrail.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-3"
+          ],
+          "time_from": "2025-09-20T01:24:45Z",
+          "time_to": "2025-09-20T01:24:45Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 하나뿐이고 실패한 UpdateTrail 호출이다. 요청 파라미터에 이름만 있어 로깅을 끄거나 바꾸려는 의도가 보이지 않는다. 같은 주체의 앞뒤 행위, 이 계정의 정상 트레일 이름, riley.hayes의 평소 접속 IP와 사용 패턴이 케이스에 없어 정상 운영 실수와 방어 회피 시도를 가를 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"006f2551-6b18-4086-a00a-0dd78ada0ba4\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 riley.hayes가 장기 액세스 키로 ap-southeast-3 리전에서 CloudTrail UpdateTrail을 호출했다. 대상 트레일 'ryZkjum2'가 없어 TrailNotFoundException으로 실패했다. 변경 내용을 담은 파라미터는 없고 응답도 null이다.\",\"event_ids\":[\"006f2551-6b18-4086-a00a-0dd78ada0ba4\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser riley.hayes이고 AKIA 접두사의 장기 액세스 키를 썼다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"006f2551-6b18-4086-a00a-0dd78ada0ba4\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"006f2551-6b18-4086-a00a-0dd78ada0ba4\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::312746359592:user/riley.hayes\"},{\"event_id\":\"006f2551-6b18-4086-a00a-0dd78ada0ba4\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAGMKI5TDZOYJZ3YBV\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"UpdateTrail 호출이 존재하지 않는 트레일을 지정해 실패했다. 이 호출은 readOnly=false(변경 계열)이지만 실패해서 실제 변경은 없었다.\",\"fields\":[{\"event_id\":\"006f2551-6b18-4086-a00a-0dd78ada0ba4\",\"path\":\"eventName\",\"value\":\"UpdateTrail\"},{\"event_id\":\"006f2551-6b18-4086-a00a-0dd78ada0ba4\",\"path\":\"errorCode\",\"value\":\"TrailNotFoundException\"},{\"event_id\":\"006f2551-6b18-4086-a00a-0dd78ada0ba4\",\"path\":\"requestParameters.name\",\"value\":\"ryZkjum2\"},{\"event_id\":\"006f2551-6b18-4086-a00a-0dd78ada0ba4\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출은 Boto3 클라이언트(리눅스)에서 문서용 대역 IP 192.0.2.26으로 들어왔다.\",\"fields\":[{\"event_id\":\"006f2551-6b18-4086-a00a-0dd78ada0ba4\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.26\"},{\"event_id\":\"006f2551-6b18-4086-a00a-0dd78ada0ba4\",\"path\":\"userAgent\",\"value\":\"Boto3/1.43.15 ... Botocore/1.43.15\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"로깅 설정 변경을 시도한 것일 수 있지만, 변경 내용이 없고 호출이 하나뿐이라 의도를 단정할 수 없다. 무작위로 보이는 트레일 이름은 추측이나 오타일 수 있다.\",\"fields\":[],\"derived_from\":[\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 키로 CloudTrail 설정을 바꿔 로깅을 약화하려고 트레일 이름을 추측해 시도했다.\",\"supporting_event_ids\":[\"006f2551-6b18-4086-a00a-0dd78ada0ba4\"],\"refuting_event_ids\":[],\"refuting_note\":\"변경 파라미터가 없고 실패했으며 같은 주체의 다른 활동이 없어 의도를 확인할 수 없다. 이 가설을 직접 반박하는 이벤트도 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"관리자나 자동화 스크립트가 잘못된 트레일 이름이나 이미 삭제된 트레일을 지정한 운영 실수다.\",\"supporting_event_ids\":[\"006f2551-6b18-4086-a00a-0dd78ada0ba4\"],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 근거 이벤트는 없다. 이 가설을 직접 반박하는 이벤트도 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"계정에 실제로 존재하는 트레일 이름과 'ryZkjum2'가 과거에 있었는지 여부\",\"would_change_verdict\":true},{\"question\":\"riley.hayes와 해당 액세스 키의 평소 접속 IP, 사용자 에이전트, 리전\",\"would_change_verdict\":true},{\"question\":\"같은 키로 이 시각 전후에 한 다른 호출(StopLogging, DeleteTrail, 정찰 호출 등)\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::312746359592:user/riley.hayes\",\"credential_type\":\"장기 액세스 키 (AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.26\",\"user_agent\":\"Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15\",\"count\":1,\"first_seen\":\"2025-09-20T01:24:45Z\",\"last_seen\":\"2025-09-20T01:24:45Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"006f2551-6b18-4086-a00a-0dd78ada0ba4\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 UpdateTrail 외에 StopLogging, DeleteTrail 등 다른 로깅 변경 호출이 없다. 확인한 범위는 이 케이스의 이벤트 1건뿐이다.\",\"scope\":{\"event_sources\":[\"cloudtrail.amazonaws.com\"],\"regions\":[\"ap-southeast-3\"],\"time_from\":\"2025-09-20T01:24:45Z\",\"time_to\":\"2025-09-20T01:24:45Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "fe4635a497f4388de2c7355831501763535c235024e6343dda1728ba38beaec5",
+    "started_at": "2026-11-09T02:49:21.465+00:00",
+    "ended_at": "2026-11-09T02:49:44.030+00:00",
+    "duration_ms": 20852,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3137,
+      "cache_creation_input_tokens": 1158,
+      "cache_read_input_tokens": 5425
+    },
+    "total_cost_usd": 0.0365485,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 하나뿐이고 실패한 UpdateTrail 호출이다. 요청 파라미터에 이름만 있어 로깅을 끄거나 바꾸려는 의도가 보이지 않는다. 같은 주체의 앞뒤 행위, 이 계정의 정상 트레일 이름, riley.hayes의 평소 접속 IP와 사용 패턴이 케이스에 없어 정상 운영 실수와 방어 회피 시도를 가를 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 riley.hayes가 장기 액세스 키로 ap-southeast-3 리전에서 CloudTrail UpdateTrail을 호출했다. 대상 트레일 'ryZkjum2'가 없어 TrailNotFoundException으로 실패했다. 변경 내용을 담은 파라미터는 없고 응답도 null이다.",
+          "event_ids": [
+            "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser riley.hayes이고 AKIA 접두사의 장기 액세스 키를 썼다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::312746359592:user/riley.hayes"
+            },
+            {
+              "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAGMKI5TDZOYJZ3YBV"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "UpdateTrail 호출이 존재하지 않는 트레일을 지정해 실패했다. 이 호출은 readOnly=false(변경 계열)이지만 실패해서 실제 변경은 없었다.",
+          "fields": [
+            {
+              "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+              "path": "eventName",
+              "value": "UpdateTrail"
+            },
+            {
+              "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+              "path": "errorCode",
+              "value": "TrailNotFoundException"
+            },
+            {
+              "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+              "path": "requestParameters.name",
+              "value": "ryZkjum2"
+            },
+            {
+              "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출은 Boto3 클라이언트(리눅스)에서 문서용 대역 IP 192.0.2.26으로 들어왔다.",
+          "fields": [
+            {
+              "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.26"
+            },
+            {
+              "event_id": "006f2551-6b18-4086-a00a-0dd78ada0ba4",
+              "path": "userAgent",
+              "value": "Boto3/1.43.15 ... Botocore/1.43.15"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "로깅 설정 변경을 시도한 것일 수 있지만, 변경 내용이 없고 호출이 하나뿐이라 의도를 단정할 수 없다. 무작위로 보이는 트레일 이름은 추측이나 오타일 수 있다.",
+          "fields": [],
+          "derived_from": [
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 키로 CloudTrail 설정을 바꿔 로깅을 약화하려고 트레일 이름을 추측해 시도했다.",
+          "supporting_event_ids": [
+            "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "변경 파라미터가 없고 실패했으며 같은 주체의 다른 활동이 없어 의도를 확인할 수 없다. 이 가설을 직접 반박하는 이벤트도 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자나 자동화 스크립트가 잘못된 트레일 이름이나 이미 삭제된 트레일을 지정한 운영 실수다.",
+          "supporting_event_ids": [
+            "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 근거 이벤트는 없다. 이 가설을 직접 반박하는 이벤트도 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정에 실제로 존재하는 트레일 이름과 'ryZkjum2'가 과거에 있었는지 여부",
+          "would_change_verdict": true
+        },
+        {
+          "question": "riley.hayes와 해당 액세스 키의 평소 접속 IP, 사용자 에이전트, 리전",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 키로 이 시각 전후에 한 다른 호출(StopLogging, DeleteTrail, 정찰 호출 등)",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::312746359592:user/riley.hayes",
+        "credential_type": "장기 액세스 키 (AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.26",
+          "user_agent": "Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15",
+          "count": 1,
+          "first_seen": "2025-09-20T01:24:45Z",
+          "last_seen": "2025-09-20T01:24:45Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "006f2551-6b18-4086-a00a-0dd78ada0ba4"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 UpdateTrail 외에 StopLogging, DeleteTrail 등 다른 로깅 변경 호출이 없다. 확인한 범위는 이 케이스의 이벤트 1건뿐이다.",
+          "scope": {
+            "event_sources": [
+              "cloudtrail.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-3"
+            ],
+            "time_from": "2025-09-20T01:24:45Z",
+            "time_to": "2025-09-20T01:24:45Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.17,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.57,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

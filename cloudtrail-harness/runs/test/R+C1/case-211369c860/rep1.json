@@ -1,0 +1,568 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-211369c860",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "묶음에 이벤트가 UploadSSHPublicKey 1건뿐이다. 앞뒤 행위(콘솔 로그인, 다른 IAM 변경, 업로드한 키의 이후 사용)가 없다. parker.brooks 본인이 키 업로드를 의도했는지 확인할 정보도 없다. 그래서 정상과 악성을 가를 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1098"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-12T04:26:28Z, IAM 사용자 parker.brooks가 signin.amazonaws.com(콘솔)을 통해 소스 IP 192.0.2.69에서 자신의 계정에 SSH 공개키를 업로드했다(UploadSSHPublicKey). 키는 Active 상태로 등록되었고 오류는 없었다. 세션은 MFA 인증이 true로 기록되었다. 이 묶음에는 이 이벤트 외에 앞뒤 행위가 없다.",
+        "event_ids": [
+          "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "UploadSSHPublicKey가 성공했고 키가 Active 상태로 등록되었다. 변경 호출이다.",
+        "fields": [
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "eventName",
+            "value": "UploadSSHPublicKey"
+          },
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "responseElements.sSHPublicKey.status",
+            "value": "Active"
+          },
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "주체는 IAMUser parker.brooks이고 invokedBy가 signin.amazonaws.com이다. 세션은 MFA 인증 상태다. 자격 증명 ID가 ASIA로 시작해 임시 자격 증명 형태다.",
+        "fields": [
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "userIdentity.invokedBy",
+            "value": "signin.amazonaws.com"
+          },
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          },
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIALZ2T3TRHJEUG3LUZ"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "시각 필드가 서로 맞지 않는다. eventTime은 2025-09-12인데 세션 creationDate와 키 uploadDate는 2020-01-10이다.",
+        "fields": [
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "eventTime",
+            "value": "2025-09-12T04:26:28Z"
+          },
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2020-01-10T14:38:30Z"
+          },
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "responseElements.sSHPublicKey.uploadDate",
+            "value": "Jan 10, 2020 4:06:40 PM"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "자기 IAM 사용자에 새 SSH 키를 등록하는 일은 접근 수단을 늘리는 계정 조작이어서 지속성 목적으로 쓰일 수 있다. 단독으로는 정상 키 등록과 구분되지 않는다. 키 본문이 'AAAAdeadcodedeadcode' 형태의 비정상 값이다.",
+        "fields": [
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "requestParameters.sSHPublicKeyBody",
+            "value": "ssh-rsa AAAAdeadcodedeadcode parker.brooks@ecotxspsi.lkighu"
+          }
+        ],
+        "derived_from": [
+          "c1"
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "invokedBy가 signin.amazonaws.com이라 R05에 따라 서비스 경유 행위로 분류한다. 이 값만으로 행위자 본인의 의도라고 보지 않는다. 시각 불일치(c3)는 로그 품질 문제일 수도 있고 조작 가능성일 수도 있어 어느 쪽도 단정하지 못한다.",
+        "fields": [
+          {
+            "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+            "path": "userAgent",
+            "value": "signin.amazonaws.com"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 parker.brooks 자격 증명이나 세션으로 공격자가 SSH 공개키를 등록해 지속적 접근 수단을 확보했다.",
+        "supporting_event_ids": [
+          "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. MFA 인증 세션이고 오류 없는 단일 호출이어서 악성을 직접 반박하는 이벤트는 없다. 반대로 악성을 뒷받침하는 추가 이벤트도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "사용자 본인이 콘솔에서 CodeCommit 등에 쓸 SSH 키를 정상적으로 등록했다.",
+        "supporting_event_ids": [
+          "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+        ],
+        "refuting_event_ids": [
+          "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+        ],
+        "refuting_note": "같은 이벤트의 키 본문(AAAAdeadcode...)과 시각 필드 불일치(2020 vs 2025)가 정상 사용과 맞지 않는다. 정상임을 보여 주는 다른 이벤트는 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "이 호출 전후에 parker.brooks의 ConsoleLogin 이벤트와 접속 IP·위치 이력이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "parker.brooks 본인이 이 SSH 키 업로드를 요청하거나 승인했는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "업로드된 키 ID W325MO36I36QHV가 이후 CodeCommit 등에서 사용되었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "192.0.2.69가 이 사용자의 평소 접속 대역인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 생성일과 업로드일이 2020년인 것이 로그 수집·변환 오류인가, 실제 값인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::502315321874:user/parker.brooks",
+      "credential_type": "임시 자격 증명 형태의 액세스 키(ASIA 접두사), MFA 인증 세션, 콘솔(signin.amazonaws.com) 경유",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.69",
+        "user_agent": "signin.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-12T04:26:28Z",
+        "last_seen": "2025-09-12T04:26:28Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+        "attributed_to_actor": false,
+        "reason": "userIdentity.invokedBy가 signin.amazonaws.com이다. R05에 따라 서비스 경유 행위로 분류하고, 다른 근거 없이 행위자 본인의 행위로 돌리지 않는다."
+      }
+    ],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 UploadSSHPublicKey 외에 ConsoleLogin, 다른 IAM 변경, 업로드된 키의 사용 이벤트가 없다. 따라서 이 키로 이후 접근이 있었는지는 볼 수 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-northeast-3"
+          ],
+          "time_from": "2025-09-12T04:26:28Z",
+          "time_to": "2025-09-12T04:26:28Z"
+        }
+      },
+      {
+        "text": "이 묶음의 이벤트에 errorCode가 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-northeast-3"
+          ],
+          "time_from": "2025-09-12T04:26:28Z",
+          "time_to": "2025-09-12T04:26:28Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"묶음에 이벤트가 UploadSSHPublicKey 1건뿐이다. 앞뒤 행위(콘솔 로그인, 다른 IAM 변경, 업로드한 키의 이후 사용)가 없다. parker.brooks 본인이 키 업로드를 의도했는지 확인할 정보도 없다. 그래서 정상과 악성을 가를 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1098\"],\"technique_basis\":[{\"id\":\"T1098\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c4\"]}],\"evidence_event_ids\":[\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-12T04:26:28Z, IAM 사용자 parker.brooks가 signin.amazonaws.com(콘솔)을 통해 소스 IP 192.0.2.69에서 자신의 계정에 SSH 공개키를 업로드했다(UploadSSHPublicKey). 키는 Active 상태로 등록되었고 오류는 없었다. 세션은 MFA 인증이 true로 기록되었다. 이 묶음에는 이 이벤트 외에 앞뒤 행위가 없다.\",\"event_ids\":[\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"UploadSSHPublicKey가 성공했고 키가 Active 상태로 등록되었다. 변경 호출이다.\",\"fields\":[{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"eventName\",\"value\":\"UploadSSHPublicKey\"},{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"responseElements.sSHPublicKey.status\",\"value\":\"Active\"},{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser parker.brooks이고 invokedBy가 signin.amazonaws.com이다. 세션은 MFA 인증 상태다. 자격 증명 ID가 ASIA로 시작해 임시 자격 증명 형태다.\",\"fields\":[{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"userIdentity.invokedBy\",\"value\":\"signin.amazonaws.com\"},{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"},{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIALZ2T3TRHJEUG3LUZ\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"시각 필드가 서로 맞지 않는다. eventTime은 2025-09-12인데 세션 creationDate와 키 uploadDate는 2020-01-10이다.\",\"fields\":[{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"eventTime\",\"value\":\"2025-09-12T04:26:28Z\"},{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2020-01-10T14:38:30Z\"},{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"responseElements.sSHPublicKey.uploadDate\",\"value\":\"Jan 10, 2020 4:06:40 PM\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"자기 IAM 사용자에 새 SSH 키를 등록하는 일은 접근 수단을 늘리는 계정 조작이어서 지속성 목적으로 쓰일 수 있다. 단독으로는 정상 키 등록과 구분되지 않는다. 키 본문이 'AAAAdeadcodedeadcode' 형태의 비정상 값이다.\",\"fields\":[{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"requestParameters.sSHPublicKeyBody\",\"value\":\"ssh-rsa AAAAdeadcodedeadcode parker.brooks@ecotxspsi.lkighu\"}],\"derived_from\":[\"c1\"]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"invokedBy가 signin.amazonaws.com이라 R05에 따라 서비스 경유 행위로 분류한다. 이 값만으로 행위자 본인의 의도라고 보지 않는다. 시각 불일치(c3)는 로그 품질 문제일 수도 있고 조작 가능성일 수도 있어 어느 쪽도 단정하지 못한다.\",\"fields\":[{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"path\":\"userAgent\",\"value\":\"signin.amazonaws.com\"}],\"derived_from\":[\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 parker.brooks 자격 증명이나 세션으로 공격자가 SSH 공개키를 등록해 지속적 접근 수단을 확보했다.\",\"supporting_event_ids\":[\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. MFA 인증 세션이고 오류 없는 단일 호출이어서 악성을 직접 반박하는 이벤트는 없다. 반대로 악성을 뒷받침하는 추가 이벤트도 없다.\"},{\"kind\":\"benign\",\"text\":\"사용자 본인이 콘솔에서 CodeCommit 등에 쓸 SSH 키를 정상적으로 등록했다.\",\"supporting_event_ids\":[\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\"],\"refuting_event_ids\":[\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\"],\"refuting_note\":\"같은 이벤트의 키 본문(AAAAdeadcode...)과 시각 필드 불일치(2020 vs 2025)가 정상 사용과 맞지 않는다. 정상임을 보여 주는 다른 이벤트는 없다.\"}],\"unknowns\":[{\"question\":\"이 호출 전후에 parker.brooks의 ConsoleLogin 이벤트와 접속 IP·위치 이력이 있는가?\",\"would_change_verdict\":true},{\"question\":\"parker.brooks 본인이 이 SSH 키 업로드를 요청하거나 승인했는가?\",\"would_change_verdict\":true},{\"question\":\"업로드된 키 ID W325MO36I36QHV가 이후 CodeCommit 등에서 사용되었는가?\",\"would_change_verdict\":true},{\"question\":\"192.0.2.69가 이 사용자의 평소 접속 대역인가?\",\"would_change_verdict\":true},{\"question\":\"세션 생성일과 업로드일이 2020년인 것이 로그 수집·변환 오류인가, 실제 값인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::502315321874:user/parker.brooks\",\"credential_type\":\"임시 자격 증명 형태의 액세스 키(ASIA 접두사), MFA 인증 세션, 콘솔(signin.amazonaws.com) 경유\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.69\",\"user_agent\":\"signin.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-12T04:26:28Z\",\"last_seen\":\"2025-09-12T04:26:28Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\"]},\"service_events\":[{\"event_id\":\"817c2dd8-e1a9-468b-ba92-ccb952b1e645\",\"attributed_to_actor\":false,\"reason\":\"userIdentity.invokedBy가 signin.amazonaws.com이다. R05에 따라 서비스 경유 행위로 분류하고, 다른 근거 없이 행위자 본인의 행위로 돌리지 않는다.\"}],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음에는 UploadSSHPublicKey 외에 ConsoleLogin, 다른 IAM 변경, 업로드된 키의 사용 이벤트가 없다. 따라서 이 키로 이후 접근이 있었는지는 볼 수 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"ap-northeast-3\"],\"time_from\":\"2025-09-12T04:26:28Z\",\"time_to\":\"2025-09-12T04:26:28Z\"}},{\"text\":\"이 묶음의 이벤트에 errorCode가 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"ap-northeast-3\"],\"time_from\":\"2025-09-12T04:26:28Z\",\"time_to\":\"2025-09-12T04:26:28Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "1b03d326c37720ce1f6ad75af184938ad23094cc38c67bd2c713e05ef476adc4",
+    "started_at": "2026-11-09T04:36:30.445+00:00",
+    "ended_at": "2026-11-09T04:36:59.749+00:00",
+    "duration_ms": 26609,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4333,
+      "cache_creation_input_tokens": 1319,
+      "cache_read_input_tokens": 9422
+    },
+    "total_cost_usd": 0.0495522,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "묶음에 이벤트가 UploadSSHPublicKey 1건뿐이다. 앞뒤 행위(콘솔 로그인, 다른 IAM 변경, 업로드한 키의 이후 사용)가 없다. parker.brooks 본인이 키 업로드를 의도했는지 확인할 정보도 없다. 그래서 정상과 악성을 가를 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1098"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-12T04:26:28Z, IAM 사용자 parker.brooks가 signin.amazonaws.com(콘솔)을 통해 소스 IP 192.0.2.69에서 자신의 계정에 SSH 공개키를 업로드했다(UploadSSHPublicKey). 키는 Active 상태로 등록되었고 오류는 없었다. 세션은 MFA 인증이 true로 기록되었다. 이 묶음에는 이 이벤트 외에 앞뒤 행위가 없다.",
+          "event_ids": [
+            "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "UploadSSHPublicKey가 성공했고 키가 Active 상태로 등록되었다. 변경 호출이다.",
+          "fields": [
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "eventName",
+              "value": "UploadSSHPublicKey"
+            },
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "responseElements.sSHPublicKey.status",
+              "value": "Active"
+            },
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "주체는 IAMUser parker.brooks이고 invokedBy가 signin.amazonaws.com이다. 세션은 MFA 인증 상태다. 자격 증명 ID가 ASIA로 시작해 임시 자격 증명 형태다.",
+          "fields": [
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "userIdentity.invokedBy",
+              "value": "signin.amazonaws.com"
+            },
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            },
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIALZ2T3TRHJEUG3LUZ"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "시각 필드가 서로 맞지 않는다. eventTime은 2025-09-12인데 세션 creationDate와 키 uploadDate는 2020-01-10이다.",
+          "fields": [
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "eventTime",
+              "value": "2025-09-12T04:26:28Z"
+            },
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2020-01-10T14:38:30Z"
+            },
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "responseElements.sSHPublicKey.uploadDate",
+              "value": "Jan 10, 2020 4:06:40 PM"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "자기 IAM 사용자에 새 SSH 키를 등록하는 일은 접근 수단을 늘리는 계정 조작이어서 지속성 목적으로 쓰일 수 있다. 단독으로는 정상 키 등록과 구분되지 않는다. 키 본문이 'AAAAdeadcodedeadcode' 형태의 비정상 값이다.",
+          "fields": [
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "requestParameters.sSHPublicKeyBody",
+              "value": "ssh-rsa AAAAdeadcodedeadcode parker.brooks@ecotxspsi.lkighu"
+            }
+          ],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "invokedBy가 signin.amazonaws.com이라 R05에 따라 서비스 경유 행위로 분류한다. 이 값만으로 행위자 본인의 의도라고 보지 않는다. 시각 불일치(c3)는 로그 품질 문제일 수도 있고 조작 가능성일 수도 있어 어느 쪽도 단정하지 못한다.",
+          "fields": [
+            {
+              "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+              "path": "userAgent",
+              "value": "signin.amazonaws.com"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 parker.brooks 자격 증명이나 세션으로 공격자가 SSH 공개키를 등록해 지속적 접근 수단을 확보했다.",
+          "supporting_event_ids": [
+            "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. MFA 인증 세션이고 오류 없는 단일 호출이어서 악성을 직접 반박하는 이벤트는 없다. 반대로 악성을 뒷받침하는 추가 이벤트도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "사용자 본인이 콘솔에서 CodeCommit 등에 쓸 SSH 키를 정상적으로 등록했다.",
+          "supporting_event_ids": [
+            "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+          ],
+          "refuting_event_ids": [
+            "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+          ],
+          "refuting_note": "같은 이벤트의 키 본문(AAAAdeadcode...)과 시각 필드 불일치(2020 vs 2025)가 정상 사용과 맞지 않는다. 정상임을 보여 주는 다른 이벤트는 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "이 호출 전후에 parker.brooks의 ConsoleLogin 이벤트와 접속 IP·위치 이력이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "parker.brooks 본인이 이 SSH 키 업로드를 요청하거나 승인했는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "업로드된 키 ID W325MO36I36QHV가 이후 CodeCommit 등에서 사용되었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "192.0.2.69가 이 사용자의 평소 접속 대역인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 생성일과 업로드일이 2020년인 것이 로그 수집·변환 오류인가, 실제 값인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::502315321874:user/parker.brooks",
+        "credential_type": "임시 자격 증명 형태의 액세스 키(ASIA 접두사), MFA 인증 세션, 콘솔(signin.amazonaws.com) 경유",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.69",
+          "user_agent": "signin.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-12T04:26:28Z",
+          "last_seen": "2025-09-12T04:26:28Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "817c2dd8-e1a9-468b-ba92-ccb952b1e645"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "817c2dd8-e1a9-468b-ba92-ccb952b1e645",
+          "attributed_to_actor": false,
+          "reason": "userIdentity.invokedBy가 signin.amazonaws.com이다. R05에 따라 서비스 경유 행위로 분류하고, 다른 근거 없이 행위자 본인의 행위로 돌리지 않는다."
+        }
+      ],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 UploadSSHPublicKey 외에 ConsoleLogin, 다른 IAM 변경, 업로드된 키의 사용 이벤트가 없다. 따라서 이 키로 이후 접근이 있었는지는 볼 수 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-northeast-3"
+            ],
+            "time_from": "2025-09-12T04:26:28Z",
+            "time_to": "2025-09-12T04:26:28Z"
+          }
+        },
+        {
+          "text": "이 묶음의 이벤트에 errorCode가 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-northeast-3"
+            ],
+            "time_from": "2025-09-12T04:26:28Z",
+            "time_to": "2025-09-12T04:26:28Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.76,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.62,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

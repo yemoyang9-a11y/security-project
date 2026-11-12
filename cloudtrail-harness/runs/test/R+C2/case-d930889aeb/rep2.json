@@ -1,0 +1,446 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-d930889aeb",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 1건뿐이라 앞뒤 행위(그룹 생성, 사용자 추가, 이전 로그인·키 사용 이력)와 이 사용자의 평소 패턴·접속 IP 기준선이 없다. 부여된 정책도 권한 상승 위험이 낮은 ReadOnlyAccess여서 악성 또는 정상 어느 쪽도 뒷받침할 근거가 부족하다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "9a288f49-7919-4810-8f76-6d26572149a5"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-14T09:37:04Z, IAM 사용자 devon.brooks가 장기 액세스 키(AKIA...)로 ap-south-2에서 IAM AttachGroupPolicy를 호출해 그룹 McfkJculfAcmovu에 AWS 관리형 정책 ReadOnlyAccess를 연결했다. 오류 코드는 없고 변경성 호출(readOnly=false)이다. 이 묶음에는 이 이벤트 하나뿐이다.",
+        "event_ids": [
+          "9a288f49-7919-4810-8f76-6d26572149a5"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAM 사용자 devon.brooks이며 액세스 키 AKIADU7HEWGKIFBAD6OD를 사용했다. 역할 세션이 아니라 사용자 장기 자격 증명이다.",
+        "fields": [
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::409689029567:user/devon.brooks"
+          },
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIADU7HEWGKIFBAD6OD"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "그룹 McfkJculfAcmovu에 ReadOnlyAccess 정책을 연결하는 변경성 호출이다. 실패 없이 기록됐다.",
+        "fields": [
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "eventName",
+            "value": "AttachGroupPolicy"
+          },
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "requestParameters.policyArn",
+            "value": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+          },
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "requestParameters.groupName",
+            "value": "McfkJculfAcmovu"
+          },
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출은 203.0.113.57에서 Windows 10의 Boto3(Python) 클라이언트로 이루어졌다.",
+        "fields": [
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.57"
+          },
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "userAgent",
+            "value": "Boto3/1.43.80 ... os/windows#10 ... lang/python#3.13.14"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "그룹 이름이 무작위 문자열처럼 보이고 연결 정책이 읽기 전용이라 자동화·테스트 활동일 수도 있다. 반대로 권한 변경 호출이므로 탈취된 키의 지속성 확보 시도일 가능성도 있다. 이 이벤트만으로는 가리기 어렵다.",
+        "fields": [
+          {
+            "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+            "path": "requestParameters.groupName",
+            "value": "McfkJculfAcmovu"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 devon.brooks 액세스 키로 공격자가 그룹 권한을 조정해 계정 정찰 또는 접근 권한 확대를 준비했다.",
+        "supporting_event_ids": [
+          "9a288f49-7919-4810-8f76-6d26572149a5"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "연결 정책이 ReadOnlyAccess라 권한 상승 위험이 낮고, 비정상 IP·사용자 에이전트를 판단할 기준선도 없다. 이 가설을 직접 반박하는 이벤트는 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자 또는 자동화 스크립트가 테스트·프로비저닝 중 그룹에 읽기 전용 권한을 부여한 정상 작업이다.",
+        "supporting_event_ids": [
+          "9a288f49-7919-4810-8f76-6d26572149a5"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "정상 작업임을 보여 주는 이벤트(변경 티켓, 그룹 생성·멤버 추가 등)는 이 케이스에서 찾았으나 없음. 이 가설도 직접 반박하는 이벤트는 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "그룹 McfkJculfAcmovu가 이전에 생성됐는지, 어떤 사용자가 속해 있는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "devon.brooks와 액세스 키 AKIADU7HEWGKIFBAD6OD의 평소 접속 IP·사용자 에이전트·리전 기준선, 그리고 203.0.113.57이 조직 소유인지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후 같은 키의 다른 활동(키 생성, 로그인, 데이터 조회 등)",
+        "would_change_verdict": true
+      },
+      {
+        "question": "해당 변경이 승인된 작업(티켓·IaC 파이프라인)인지",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::409689029567:user/devon.brooks",
+      "credential_type": "장기 액세스 키 (AKIADU7HEWGKIFBAD6OD)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.57",
+        "user_agent": "Boto3/1.43.80 md/Botocore#1.43.80 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.80",
+        "count": 1,
+        "first_seen": "2025-09-14T09:37:04Z",
+        "last_seen": "2025-09-14T09:37:04Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "9a288f49-7919-4810-8f76-6d26572149a5"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 errorCode가 있는 실패 호출, invokedBy가 있는 서비스 행위, 읽기 전용 호출이 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-2"
+          ],
+          "time_from": "2025-09-14T09:37:04Z",
+          "time_to": "2025-09-14T09:37:04Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 1건뿐이라 앞뒤 행위(그룹 생성, 사용자 추가, 이전 로그인·키 사용 이력)와 이 사용자의 평소 패턴·접속 IP 기준선이 없다. 부여된 정책도 권한 상승 위험이 낮은 ReadOnlyAccess여서 악성 또는 정상 어느 쪽도 뒷받침할 근거가 부족하다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"9a288f49-7919-4810-8f76-6d26572149a5\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-14T09:37:04Z, IAM 사용자 devon.brooks가 장기 액세스 키(AKIA...)로 ap-south-2에서 IAM AttachGroupPolicy를 호출해 그룹 McfkJculfAcmovu에 AWS 관리형 정책 ReadOnlyAccess를 연결했다. 오류 코드는 없고 변경성 호출(readOnly=false)이다. 이 묶음에는 이 이벤트 하나뿐이다.\",\"event_ids\":[\"9a288f49-7919-4810-8f76-6d26572149a5\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAM 사용자 devon.brooks이며 액세스 키 AKIADU7HEWGKIFBAD6OD를 사용했다. 역할 세션이 아니라 사용자 장기 자격 증명이다.\",\"fields\":[{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::409689029567:user/devon.brooks\"},{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIADU7HEWGKIFBAD6OD\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"그룹 McfkJculfAcmovu에 ReadOnlyAccess 정책을 연결하는 변경성 호출이다. 실패 없이 기록됐다.\",\"fields\":[{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"eventName\",\"value\":\"AttachGroupPolicy\"},{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"requestParameters.policyArn\",\"value\":\"arn:aws:iam::aws:policy/ReadOnlyAccess\"},{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"requestParameters.groupName\",\"value\":\"McfkJculfAcmovu\"},{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출은 203.0.113.57에서 Windows 10의 Boto3(Python) 클라이언트로 이루어졌다.\",\"fields\":[{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.57\"},{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"userAgent\",\"value\":\"Boto3/1.43.80 ... os/windows#10 ... lang/python#3.13.14\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"그룹 이름이 무작위 문자열처럼 보이고 연결 정책이 읽기 전용이라 자동화·테스트 활동일 수도 있다. 반대로 권한 변경 호출이므로 탈취된 키의 지속성 확보 시도일 가능성도 있다. 이 이벤트만으로는 가리기 어렵다.\",\"fields\":[{\"event_id\":\"9a288f49-7919-4810-8f76-6d26572149a5\",\"path\":\"requestParameters.groupName\",\"value\":\"McfkJculfAcmovu\"}],\"derived_from\":[\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 devon.brooks 액세스 키로 공격자가 그룹 권한을 조정해 계정 정찰 또는 접근 권한 확대를 준비했다.\",\"supporting_event_ids\":[\"9a288f49-7919-4810-8f76-6d26572149a5\"],\"refuting_event_ids\":[],\"refuting_note\":\"연결 정책이 ReadOnlyAccess라 권한 상승 위험이 낮고, 비정상 IP·사용자 에이전트를 판단할 기준선도 없다. 이 가설을 직접 반박하는 이벤트는 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"관리자 또는 자동화 스크립트가 테스트·프로비저닝 중 그룹에 읽기 전용 권한을 부여한 정상 작업이다.\",\"supporting_event_ids\":[\"9a288f49-7919-4810-8f76-6d26572149a5\"],\"refuting_event_ids\":[],\"refuting_note\":\"정상 작업임을 보여 주는 이벤트(변경 티켓, 그룹 생성·멤버 추가 등)는 이 케이스에서 찾았으나 없음. 이 가설도 직접 반박하는 이벤트는 없다.\"}],\"unknowns\":[{\"question\":\"그룹 McfkJculfAcmovu가 이전에 생성됐는지, 어떤 사용자가 속해 있는지\",\"would_change_verdict\":true},{\"question\":\"devon.brooks와 액세스 키 AKIADU7HEWGKIFBAD6OD의 평소 접속 IP·사용자 에이전트·리전 기준선, 그리고 203.0.113.57이 조직 소유인지\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후 같은 키의 다른 활동(키 생성, 로그인, 데이터 조회 등)\",\"would_change_verdict\":true},{\"question\":\"해당 변경이 승인된 작업(티켓·IaC 파이프라인)인지\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::409689029567:user/devon.brooks\",\"credential_type\":\"장기 액세스 키 (AKIADU7HEWGKIFBAD6OD)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.57\",\"user_agent\":\"Boto3/1.43.80 md/Botocore#1.43.80 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.80\",\"count\":1,\"first_seen\":\"2025-09-14T09:37:04Z\",\"last_seen\":\"2025-09-14T09:37:04Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"9a288f49-7919-4810-8f76-6d26572149a5\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 errorCode가 있는 실패 호출, invokedBy가 있는 서비스 행위, 읽기 전용 호출이 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"ap-south-2\"],\"time_from\":\"2025-09-14T09:37:04Z\",\"time_to\":\"2025-09-14T09:37:04Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "5dc4e4662f2e39d9c81b5cededdd09f0de53b1bfa8bf52a84c1fecc6011c67c0",
+    "started_at": "2026-11-09T08:39:52.443+00:00",
+    "ended_at": "2026-11-09T08:40:18.847+00:00",
+    "duration_ms": 23202,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3438,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 15275
+    },
+    "total_cost_usd": 0.0359115,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 1건뿐이라 앞뒤 행위(그룹 생성, 사용자 추가, 이전 로그인·키 사용 이력)와 이 사용자의 평소 패턴·접속 IP 기준선이 없다. 부여된 정책도 권한 상승 위험이 낮은 ReadOnlyAccess여서 악성 또는 정상 어느 쪽도 뒷받침할 근거가 부족하다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "9a288f49-7919-4810-8f76-6d26572149a5"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-14T09:37:04Z, IAM 사용자 devon.brooks가 장기 액세스 키(AKIA...)로 ap-south-2에서 IAM AttachGroupPolicy를 호출해 그룹 McfkJculfAcmovu에 AWS 관리형 정책 ReadOnlyAccess를 연결했다. 오류 코드는 없고 변경성 호출(readOnly=false)이다. 이 묶음에는 이 이벤트 하나뿐이다.",
+          "event_ids": [
+            "9a288f49-7919-4810-8f76-6d26572149a5"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAM 사용자 devon.brooks이며 액세스 키 AKIADU7HEWGKIFBAD6OD를 사용했다. 역할 세션이 아니라 사용자 장기 자격 증명이다.",
+          "fields": [
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::409689029567:user/devon.brooks"
+            },
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIADU7HEWGKIFBAD6OD"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "그룹 McfkJculfAcmovu에 ReadOnlyAccess 정책을 연결하는 변경성 호출이다. 실패 없이 기록됐다.",
+          "fields": [
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "eventName",
+              "value": "AttachGroupPolicy"
+            },
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "requestParameters.policyArn",
+              "value": "arn:aws:iam::aws:policy/ReadOnlyAccess"
+            },
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "requestParameters.groupName",
+              "value": "McfkJculfAcmovu"
+            },
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출은 203.0.113.57에서 Windows 10의 Boto3(Python) 클라이언트로 이루어졌다.",
+          "fields": [
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.57"
+            },
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "userAgent",
+              "value": "Boto3/1.43.80 ... os/windows#10 ... lang/python#3.13.14"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "그룹 이름이 무작위 문자열처럼 보이고 연결 정책이 읽기 전용이라 자동화·테스트 활동일 수도 있다. 반대로 권한 변경 호출이므로 탈취된 키의 지속성 확보 시도일 가능성도 있다. 이 이벤트만으로는 가리기 어렵다.",
+          "fields": [
+            {
+              "event_id": "9a288f49-7919-4810-8f76-6d26572149a5",
+              "path": "requestParameters.groupName",
+              "value": "McfkJculfAcmovu"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 devon.brooks 액세스 키로 공격자가 그룹 권한을 조정해 계정 정찰 또는 접근 권한 확대를 준비했다.",
+          "supporting_event_ids": [
+            "9a288f49-7919-4810-8f76-6d26572149a5"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "연결 정책이 ReadOnlyAccess라 권한 상승 위험이 낮고, 비정상 IP·사용자 에이전트를 판단할 기준선도 없다. 이 가설을 직접 반박하는 이벤트는 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자 또는 자동화 스크립트가 테스트·프로비저닝 중 그룹에 읽기 전용 권한을 부여한 정상 작업이다.",
+          "supporting_event_ids": [
+            "9a288f49-7919-4810-8f76-6d26572149a5"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "정상 작업임을 보여 주는 이벤트(변경 티켓, 그룹 생성·멤버 추가 등)는 이 케이스에서 찾았으나 없음. 이 가설도 직접 반박하는 이벤트는 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "그룹 McfkJculfAcmovu가 이전에 생성됐는지, 어떤 사용자가 속해 있는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "devon.brooks와 액세스 키 AKIADU7HEWGKIFBAD6OD의 평소 접속 IP·사용자 에이전트·리전 기준선, 그리고 203.0.113.57이 조직 소유인지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후 같은 키의 다른 활동(키 생성, 로그인, 데이터 조회 등)",
+          "would_change_verdict": true
+        },
+        {
+          "question": "해당 변경이 승인된 작업(티켓·IaC 파이프라인)인지",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::409689029567:user/devon.brooks",
+        "credential_type": "장기 액세스 키 (AKIADU7HEWGKIFBAD6OD)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.57",
+          "user_agent": "Boto3/1.43.80 md/Botocore#1.43.80 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.80",
+          "count": 1,
+          "first_seen": "2025-09-14T09:37:04Z",
+          "last_seen": "2025-09-14T09:37:04Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "9a288f49-7919-4810-8f76-6d26572149a5"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 errorCode가 있는 실패 호출, invokedBy가 있는 서비스 행위, 읽기 전용 호출이 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-2"
+            ],
+            "time_from": "2025-09-14T09:37:04Z",
+            "time_to": "2025-09-14T09:37:04Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.49,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.05,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

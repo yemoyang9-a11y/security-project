@@ -1,0 +1,459 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-572592d1c6",
+    "rep": 3
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 이벤트가 CreateVirtualMFADevice 1건뿐이다. 이후 EnableMFADevice 호출 여부, 직전 ConsoleLogin 및 인증 맥락, 소스 IP(198.51.100.131)의 평소 사용 이력이 없어 본인의 MFA 등록인지 탈취된 자격 증명으로 한 공격자의 지속성 확보인지 구분할 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "170d5c6e-9774-48a2-a824-c80bb8156025"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-06T17:05:46Z, IAM 사용자 reese.adler가 콘솔(userAgent=console.amazonaws.com)에서 198.51.100.131로 eu-west-1 리전의 iam:CreateVirtualMFADevice를 호출했다. 장치 이름은 사용자 이름과 같은 reese.adler이고 호출은 성공해 serialNumber arn:aws:iam::720143781274:mfa/reese.adler가 반환됐다. 세션은 mfaAuthenticated=false였다. 장치를 사용자에 연결하는 EnableMFADevice는 이 케이스에 없다.",
+        "event_ids": [
+          "170d5c6e-9774-48a2-a824-c80bb8156025"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser reese.adler이며, 호출은 성공했고 가상 MFA 장치가 생성됐다.",
+        "fields": [
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::720143781274:user/reese.adler"
+          },
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "responseElements.virtualMFADevice.serialNumber",
+            "value": "arn:aws:iam::720143781274:mfa/reese.adler"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "자격 증명 키가 임시 자격 증명 접두사(ASIA)인데 sessionContext에 발급 주체(sessionIssuer)가 없고, 세션 creationDate가 이벤트보다 약 6년 앞선 2019-11-27이다. 세션이 MFA로 인증되지 않았다.",
+        "fields": [
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIAABK6JD46NTIIMWG2"
+          },
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2019-11-27T15:07:22Z"
+          },
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출은 콘솔 userAgent에서 왔고, 변경을 일으키는 호출(readOnly=false)이다. errorCode는 없다.",
+        "fields": [
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "userAgent",
+            "value": "console.amazonaws.com"
+          },
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.131"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "사용자 본인 이름으로 장치를 만든 것은 본인의 MFA 등록 절차와 부합하지만, 이름은 정당성 근거가 아니다(R06). 반면 MFA 없는 비정상 임시 세션은 탈취 신호일 수 있다. 이벤트 1건뿐이라 어느 쪽도 확정할 수 없다.",
+        "fields": [
+          {
+            "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+            "path": "requestParameters.virtualMFADeviceName",
+            "value": "reese.adler"
+          }
+        ],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취한 reese.adler 자격 증명으로 공격자가 가상 MFA 장치를 만들어 지속적 접근이나 MFA 통제 우회를 준비한다.",
+        "supporting_event_ids": [
+          "170d5c6e-9774-48a2-a824-c80bb8156025"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "이 가설을 반박하는 이벤트는 찾았으나 없음. 다만 장치를 연결하는 EnableMFADevice도 케이스에 없어 확정할 근거도 부족하다."
+      },
+      {
+        "kind": "benign",
+        "text": "사용자 본인이 콘솔에서 보안 지침에 따라 자신의 가상 MFA 장치를 등록하는 정상 절차다.",
+        "supporting_event_ids": [
+          "170d5c6e-9774-48a2-a824-c80bb8156025"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "직접 반박하는 이벤트는 찾았으나 없음. 그러나 이를 뒷받침하는 정상성 증거(ConsoleLogin, EnableMFADevice, 평소 IP 이력)도 케이스에 없다. 비정상 세션 creationDate와 mfaAuthenticated=false는 정상 가설과 맞지 않는 의문점이다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "이 호출 이후 EnableMFADevice로 장치가 활성화됐는가, 또는 기존 MFA 장치가 비활성화·삭제됐는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 세션을 만든 로그인(ConsoleLogin 또는 AssumeRole/GetSessionToken) 이벤트와 인증 방식은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.131이 reese.adler의 평소 접속 IP인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "reese.adler가 이 시점에 MFA 등록을 요청받았거나 계정이 새로 만들어졌는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "sessionContext의 creationDate가 2019년으로 기록된 이유는 무엇인가(로그 가공 또는 비정상 세션)?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::720143781274:user/reese.adler",
+      "credential_type": "임시 자격 증명으로 보이는 액세스 키(ASIA 접두사, 세션 발급 주체 정보 없음), 콘솔 세션, MFA 미인증",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.131",
+        "user_agent": "console.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-06T17:05:46Z",
+        "last_seen": "2025-09-06T17:05:46Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "170d5c6e-9774-48a2-a824-c80bb8156025"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 EnableMFADevice, DeactivateMFADevice, ConsoleLogin, 자격 증명 생성·권한 변경 이벤트가 없다. 이는 케이스에 포함된 이벤트가 1건뿐이라는 뜻이며 해당 행위가 일어나지 않았다는 증거는 아니다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "eu-west-1"
+          ],
+          "time_from": "2025-09-06T17:05:46Z",
+          "time_to": "2025-09-06T17:05:46Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 이벤트가 CreateVirtualMFADevice 1건뿐이다. 이후 EnableMFADevice 호출 여부, 직전 ConsoleLogin 및 인증 맥락, 소스 IP(198.51.100.131)의 평소 사용 이력이 없어 본인의 MFA 등록인지 탈취된 자격 증명으로 한 공격자의 지속성 확보인지 구분할 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"170d5c6e-9774-48a2-a824-c80bb8156025\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-06T17:05:46Z, IAM 사용자 reese.adler가 콘솔(userAgent=console.amazonaws.com)에서 198.51.100.131로 eu-west-1 리전의 iam:CreateVirtualMFADevice를 호출했다. 장치 이름은 사용자 이름과 같은 reese.adler이고 호출은 성공해 serialNumber arn:aws:iam::720143781274:mfa/reese.adler가 반환됐다. 세션은 mfaAuthenticated=false였다. 장치를 사용자에 연결하는 EnableMFADevice는 이 케이스에 없다.\",\"event_ids\":[\"170d5c6e-9774-48a2-a824-c80bb8156025\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser reese.adler이며, 호출은 성공했고 가상 MFA 장치가 생성됐다.\",\"fields\":[{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::720143781274:user/reese.adler\"},{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"responseElements.virtualMFADevice.serialNumber\",\"value\":\"arn:aws:iam::720143781274:mfa/reese.adler\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"액세스 키가 임시 자격 증명 접두사(ASIA)인데 sessionContext에 발급 주체(sessionIssuer)가 없고, 세션 creationDate가 이벤트보다 약 6년 앞선 2019-11-27이다. 세션이 MFA로 인증되지 않았다.\",\"fields\":[{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIAABK6JD46NTIIMWG2\"},{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2019-11-27T15:07:22Z\"},{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출은 콘솔 userAgent에서 왔고, 변경을 일으키는 호출(readOnly=false)이다. errorCode는 없다.\",\"fields\":[{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"userAgent\",\"value\":\"console.amazonaws.com\"},{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.131\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"사용자 본인 이름으로 장치를 만든 것은 본인의 MFA 등록 절차와 부합하지만, 이름은 정당성 근거가 아니다(R06). 반면 MFA 없는 비정상 임시 세션은 탈취 신호일 수 있다. 이벤트 1건뿐이라 어느 쪽도 확정할 수 없다.\",\"fields\":[{\"event_id\":\"170d5c6e-9774-48a2-a824-c80bb8156025\",\"path\":\"requestParameters.virtualMFADeviceName\",\"value\":\"reese.adler\"}],\"derived_from\":[\"c1\",\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취한 reese.adler 자격 증명으로 공격자가 가상 MFA 장치를 만들어 지속적 접근이나 MFA 통제 우회를 준비한다.\",\"supporting_event_ids\":[\"170d5c6e-9774-48a2-a824-c80bb8156025\"],\"refuting_event_ids\":[],\"refuting_note\":\"이 가설을 반박하는 이벤트는 찾았으나 없음. 다만 장치를 연결하는 EnableMFADevice도 케이스에 없어 확정할 근거도 부족하다.\"},{\"kind\":\"benign\",\"text\":\"사용자 본인이 콘솔에서 보안 지침에 따라 자신의 가상 MFA 장치를 등록하는 정상 절차다.\",\"supporting_event_ids\":[\"170d5c6e-9774-48a2-a824-c80bb8156025\"],\"refuting_event_ids\":[],\"refuting_note\":\"직접 반박하는 이벤트는 찾았으나 없음. 그러나 이를 뒷받침하는 정상성 증거(ConsoleLogin, EnableMFADevice, 평소 IP 이력)도 케이스에 없다. 비정상 세션 creationDate와 mfaAuthenticated=false는 정상 가설과 맞지 않는 의문점이다.\"}],\"unknowns\":[{\"question\":\"이 호출 이후 EnableMFADevice로 장치가 활성화됐는가, 또는 기존 MFA 장치가 비활성화·삭제됐는가?\",\"would_change_verdict\":true},{\"question\":\"이 세션을 만든 로그인(ConsoleLogin 또는 AssumeRole/GetSessionToken) 이벤트와 인증 방식은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"198.51.100.131이 reese.adler의 평소 접속 IP인가?\",\"would_change_verdict\":true},{\"question\":\"reese.adler가 이 시점에 MFA 등록을 요청받았거나 계정이 새로 만들어졌는가?\",\"would_change_verdict\":true},{\"question\":\"sessionContext의 creationDate가 2019년으로 기록된 이유는 무엇인가(로그 가공 또는 비정상 세션)?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::720143781274:user/reese.adler\",\"credential_type\":\"임시 자격 증명으로 보이는 액세스 키(ASIA 접두사, 세션 발급 주체 정보 없음), 콘솔 세션, MFA 미인증\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.131\",\"user_agent\":\"console.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-06T17:05:46Z\",\"last_seen\":\"2025-09-06T17:05:46Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"170d5c6e-9774-48a2-a824-c80bb8156025\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 EnableMFADevice, DeactivateMFADevice, ConsoleLogin, 자격 증명 생성·권한 변경 이벤트가 없다. 이는 케이스에 포함된 이벤트가 1건뿐이라는 뜻이며 해당 행위가 일어나지 않았다는 증거는 아니다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"eu-west-1\"],\"time_from\":\"2025-09-06T17:05:46Z\",\"time_to\":\"2025-09-06T17:05:46Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "f2eceec5ad3232773c0a022d41bef3d907bdf410b44767809d047937420526ad",
+    "started_at": "2026-11-09T04:02:15.753+00:00",
+    "ended_at": "2026-11-09T04:02:56.968+00:00",
+    "duration_ms": 39994,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 7085,
+      "cache_creation_input_tokens": 6112,
+      "cache_read_input_tokens": 13086
+    },
+    "total_cost_usd": 0.0966146,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 이벤트가 CreateVirtualMFADevice 1건뿐이다. 이후 EnableMFADevice 호출 여부, 직전 ConsoleLogin 및 인증 맥락, 소스 IP(198.51.100.131)의 평소 사용 이력이 없어 본인의 MFA 등록인지 탈취된 자격 증명으로 한 공격자의 지속성 확보인지 구분할 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "170d5c6e-9774-48a2-a824-c80bb8156025"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-06T17:05:46Z, IAM 사용자 reese.adler가 콘솔(userAgent=console.amazonaws.com)에서 198.51.100.131로 eu-west-1 리전의 iam:CreateVirtualMFADevice를 호출했다. 장치 이름은 사용자 이름과 같은 reese.adler이고 호출은 성공해 serialNumber arn:aws:iam::720143781274:mfa/reese.adler가 반환됐다. 세션은 mfaAuthenticated=false였다. 장치를 사용자에 연결하는 EnableMFADevice는 이 케이스에 없다.",
+          "event_ids": [
+            "170d5c6e-9774-48a2-a824-c80bb8156025"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser reese.adler이며, 호출은 성공했고 가상 MFA 장치가 생성됐다.",
+          "fields": [
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::720143781274:user/reese.adler"
+            },
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "responseElements.virtualMFADevice.serialNumber",
+              "value": "arn:aws:iam::720143781274:mfa/reese.adler"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "액세스 키가 임시 자격 증명 접두사(ASIA)인데 sessionContext에 발급 주체(sessionIssuer)가 없고, 세션 creationDate가 이벤트보다 약 6년 앞선 2019-11-27이다. 세션이 MFA로 인증되지 않았다.",
+          "fields": [
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIAABK6JD46NTIIMWG2"
+            },
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2019-11-27T15:07:22Z"
+            },
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출은 콘솔 userAgent에서 왔고, 변경을 일으키는 호출(readOnly=false)이다. errorCode는 없다.",
+          "fields": [
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "userAgent",
+              "value": "console.amazonaws.com"
+            },
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.131"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "사용자 본인 이름으로 장치를 만든 것은 본인의 MFA 등록 절차와 부합하지만, 이름은 정당성 근거가 아니다(R06). 반면 MFA 없는 비정상 임시 세션은 탈취 신호일 수 있다. 이벤트 1건뿐이라 어느 쪽도 확정할 수 없다.",
+          "fields": [
+            {
+              "event_id": "170d5c6e-9774-48a2-a824-c80bb8156025",
+              "path": "requestParameters.virtualMFADeviceName",
+              "value": "reese.adler"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취한 reese.adler 자격 증명으로 공격자가 가상 MFA 장치를 만들어 지속적 접근이나 MFA 통제 우회를 준비한다.",
+          "supporting_event_ids": [
+            "170d5c6e-9774-48a2-a824-c80bb8156025"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "이 가설을 반박하는 이벤트는 찾았으나 없음. 다만 장치를 연결하는 EnableMFADevice도 케이스에 없어 확정할 근거도 부족하다."
+        },
+        {
+          "kind": "benign",
+          "text": "사용자 본인이 콘솔에서 보안 지침에 따라 자신의 가상 MFA 장치를 등록하는 정상 절차다.",
+          "supporting_event_ids": [
+            "170d5c6e-9774-48a2-a824-c80bb8156025"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "직접 반박하는 이벤트는 찾았으나 없음. 그러나 이를 뒷받침하는 정상성 증거(ConsoleLogin, EnableMFADevice, 평소 IP 이력)도 케이스에 없다. 비정상 세션 creationDate와 mfaAuthenticated=false는 정상 가설과 맞지 않는 의문점이다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "이 호출 이후 EnableMFADevice로 장치가 활성화됐는가, 또는 기존 MFA 장치가 비활성화·삭제됐는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 세션을 만든 로그인(ConsoleLogin 또는 AssumeRole/GetSessionToken) 이벤트와 인증 방식은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.131이 reese.adler의 평소 접속 IP인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "reese.adler가 이 시점에 MFA 등록을 요청받았거나 계정이 새로 만들어졌는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "sessionContext의 creationDate가 2019년으로 기록된 이유는 무엇인가(로그 가공 또는 비정상 세션)?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::720143781274:user/reese.adler",
+        "credential_type": "임시 자격 증명으로 보이는 액세스 키(ASIA 접두사, 세션 발급 주체 정보 없음), 콘솔 세션, MFA 미인증",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.131",
+          "user_agent": "console.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-06T17:05:46Z",
+          "last_seen": "2025-09-06T17:05:46Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "170d5c6e-9774-48a2-a824-c80bb8156025"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 EnableMFADevice, DeactivateMFADevice, ConsoleLogin, 자격 증명 생성·권한 변경 이벤트가 없다. 이는 케이스에 포함된 이벤트가 1건뿐이라는 뜻이며 해당 행위가 일어나지 않았다는 증거는 아니다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "eu-west-1"
+            ],
+            "time_from": "2025-09-06T17:05:46Z",
+            "time_to": "2025-09-06T17:05:46Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.54,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.6,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

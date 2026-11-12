@@ -1,0 +1,604 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-5f0bb91cd0",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1136.003",
+      "T1098.003",
+      "T1098.001"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1136.003",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "id": "T1098.003",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "id": "T1098.001",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "e071e248-9523-4f05-a642-29c05367dcf1",
+      "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+      "aa413d4a-d6c7-42e2-b865-13f9bfe972d0"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 logan.meyer의 장기 액세스 키(AKIA...)로 AdministratorAccess 관리형 정책을 신규 사용자 ocrrhyeid-zbh-geco에 연결하는 AttachUserPolicy가 호출됐다. responseElements는 null이고 errorCode는 없다.",
+        "event_ids": [
+          "e071e248-9523-4f05-a642-29c05367dcf1"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "1초 뒤 같은 주체·IP·UA로 해당 사용자의 새 액세스 키를 발급(CreateAccessKey)했다. 응답에 활성 상태의 키 ID가 포함돼 지속적 접근 수단이 생겼다.",
+        "event_ids": [
+          "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d"
+        ],
+        "claim_ids": [
+          "c2"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "1초 뒤 같은 주체·IP·UA로 무작위처럼 보이는 이름과 태그(hhieo=true)를 가진 IAM 사용자 ocrrhyeid-zbh-geco를 생성(CreateUser)했다. 타임스탬프상 정책 연결과 키 발급이 사용자 생성보다 앞서 기록돼 순서가 맞지 않는다(로그 기록 이상 또는 합성/조작 가능성).",
+        "event_ids": [
+          "aa413d4a-d6c7-42e2-b865-13f9bfe972d0"
+        ],
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "logan.meyer가 사용자 ocrrhyeid-zbh-geco에 AdministratorAccess 정책을 연결했다.",
+        "fields": [
+          {
+            "event_id": "e071e248-9523-4f05-a642-29c05367dcf1",
+            "path": "requestParameters.policyArn",
+            "value": "arn:aws:iam::aws:policy/AdministratorAccess"
+          },
+          {
+            "event_id": "e071e248-9523-4f05-a642-29c05367dcf1",
+            "path": "requestParameters.userName",
+            "value": "ocrrhyeid-zbh-geco"
+          },
+          {
+            "event_id": "e071e248-9523-4f05-a642-29c05367dcf1",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "신규 사용자에 대해 활성 액세스 키가 발급됐다.",
+        "fields": [
+          {
+            "event_id": "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+            "path": "eventName",
+            "value": "CreateAccessKey"
+          },
+          {
+            "event_id": "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+            "path": "responseElements.accessKey.status",
+            "value": "Active"
+          },
+          {
+            "event_id": "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+            "path": "responseElements.accessKey.accessKeyId",
+            "value": "AKIAJMH4CVPZAJ5EARE5"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "무작위 형태의 이름과 태그를 가진 IAM 사용자가 생성됐다.",
+        "fields": [
+          {
+            "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+            "path": "eventName",
+            "value": "CreateUser"
+          },
+          {
+            "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+            "path": "requestParameters.userName",
+            "value": "ocrrhyeid-zbh-geco"
+          },
+          {
+            "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+            "path": "requestParameters.tags[0].key",
+            "value": "hhieo"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "세 호출 모두 동일 주체·IP·UA에서 3초 안에 이어졌고 스크립트(Boto3) 자동 실행 형태다. 정책 연결·키 발급의 eventTime이 사용자 생성보다 앞서며 responseElements의 createDate(2024-08-01)도 eventTime과 불일치한다.",
+        "fields": [
+          {
+            "event_id": "e071e248-9523-4f05-a642-29c05367dcf1",
+            "path": "eventTime",
+            "value": "2025-10-09T13:00:21Z"
+          },
+          {
+            "event_id": "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+            "path": "eventTime",
+            "value": "2025-10-09T13:00:22Z"
+          },
+          {
+            "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+            "path": "eventTime",
+            "value": "2025-10-09T13:00:23Z"
+          },
+          {
+            "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+            "path": "responseElements.user.createDate",
+            "value": "Aug 1, 2024 1:33:28 PM"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "신규 IAM 사용자 생성 + 전체 관리자 권한 부여 + 액세스 키 발급이 수 초 내 자동화되어 이어진 것은 백도어 관리자 계정 구축(지속성·권한 상승) 패턴이다. 이 조합을 고위험 행위로 보며 근거 이벤트는 3개다. 다만 logan.meyer의 권한·평소 행태 기준선이 없어 확신도는 medium이다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 logan.meyer 장기 키로 공격자가 백도어 관리자 사용자를 만들고 AdministratorAccess와 액세스 키를 확보해 지속성을 확보했다.",
+        "supporting_event_ids": [
+          "e071e248-9523-4f05-a642-29c05367dcf1",
+          "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+          "aa413d4a-d6c7-42e2-b865-13f9bfe972d0"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 실패 호출이나 정상 맥락을 보여 주는 이벤트는 이 묶음에 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "정당한 관리자나 자동화 파이프라인이 서비스 계정을 프로비저닝했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+          "e071e248-9523-4f05-a642-29c05367dcf1"
+        ],
+        "refuting_note": "정상성을 보여 주는 이벤트(변경 티켓 태그, 알려진 IaC 에이전트, 최소권한 정책)를 찾았으나 없음. 무작위 이름, 최소권한이 아닌 AdministratorAccess, 비정상 이벤트 순서가 오히려 정상 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "logan.meyer가 IAM 관리 권한을 가진 정당한 관리자이며 이번 작업이 승인된 변경인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "192.0.2.238과 이 UA가 logan.meyer의 과거 활동 기준선과 일치하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "신규 키 AKIAJMH4CVPZAJ5EARE5가 이후 사용됐는가(다른 IP, 다른 서비스 호출)?",
+        "would_change_verdict": false
+      },
+      {
+        "question": "AttachUserPolicy가 사용자 생성보다 앞선 타임스탬프이고 errorCode가 없는 이유는 무엇인가(로그 정렬/합성 문제 여부)?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::687307624496:user/logan.meyer",
+      "credential_type": "장기 액세스 키 (AKIAE27NSWQ3E4RFXQI2)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.238",
+        "user_agent": "Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15",
+        "count": 3,
+        "first_seen": "2025-10-09T13:00:21Z",
+        "last_seen": "2025-10-09T13:00:23Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "e071e248-9523-4f05-a642-29c05367dcf1",
+        "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+        "aa413d4a-d6c7-42e2-b865-13f9bfe972d0"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "AdministratorAccess를 부여한 신규 IAM 사용자 생성과 그 사용자의 액세스 키 발급은 전체 계정 장악과 장기 지속 접근을 가능하게 하는 고위험 행위이며, 3개 이벤트가 서로 뒷받침한다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 실패한 호출(errorCode)과 서비스 행위(invokedBy)가 없고, 정상 프로비저닝을 입증하는 이벤트도 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-2"
+          ],
+          "time_from": "2025-10-09T13:00:21Z",
+          "time_to": "2025-10-09T13:00:23Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1136.003\",\"T1098.003\",\"T1098.001\"],\"technique_basis\":[{\"id\":\"T1136.003\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\"]},{\"id\":\"T1098.003\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\"]},{\"id\":\"T1098.001\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\"]}],\"evidence_event_ids\":[\"e071e248-9523-4f05-a642-29c05367dcf1\",\"bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d\",\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 logan.meyer의 장기 액세스 키(AKIA...)로 AdministratorAccess 관리형 정책을 신규 사용자 ocrrhyeid-zbh-geco에 연결하는 AttachUserPolicy가 호출됐다. responseElements는 null이고 errorCode는 없다.\",\"event_ids\":[\"e071e248-9523-4f05-a642-29c05367dcf1\"],\"claim_ids\":[\"c1\"]},{\"order\":2,\"text\":\"1초 뒤 같은 주체·IP·UA로 해당 사용자의 새 액세스 키를 발급(CreateAccessKey)했다. 응답에 활성 상태의 키 ID가 포함돼 지속적 접근 수단이 생겼다.\",\"event_ids\":[\"bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d\"],\"claim_ids\":[\"c2\"]},{\"order\":3,\"text\":\"1초 뒤 같은 주체·IP·UA로 무작위처럼 보이는 이름과 태그(hhieo=true)를 가진 IAM 사용자 ocrrhyeid-zbh-geco를 생성(CreateUser)했다. 타임스탬프상 정책 연결과 키 발급이 사용자 생성보다 앞서 기록돼 순서가 맞지 않는다(로그 기록 이상 또는 합성/조작 가능성).\",\"event_ids\":[\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\"],\"claim_ids\":[\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"logan.meyer가 사용자 ocrrhyeid-zbh-geco에 AdministratorAccess 정책을 연결했다.\",\"fields\":[{\"event_id\":\"e071e248-9523-4f05-a642-29c05367dcf1\",\"path\":\"requestParameters.policyArn\",\"value\":\"arn:aws:iam::aws:policy/AdministratorAccess\"},{\"event_id\":\"e071e248-9523-4f05-a642-29c05367dcf1\",\"path\":\"requestParameters.userName\",\"value\":\"ocrrhyeid-zbh-geco\"},{\"event_id\":\"e071e248-9523-4f05-a642-29c05367dcf1\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"신규 사용자에 대해 활성 액세스 키가 발급됐다.\",\"fields\":[{\"event_id\":\"bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d\",\"path\":\"eventName\",\"value\":\"CreateAccessKey\"},{\"event_id\":\"bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d\",\"path\":\"responseElements.accessKey.status\",\"value\":\"Active\"},{\"event_id\":\"bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d\",\"path\":\"responseElements.accessKey.accessKeyId\",\"value\":\"AKIAJMH4CVPZAJ5EARE5\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"무작위 형태의 이름과 태그를 가진 IAM 사용자가 생성됐다.\",\"fields\":[{\"event_id\":\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\",\"path\":\"eventName\",\"value\":\"CreateUser\"},{\"event_id\":\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\",\"path\":\"requestParameters.userName\",\"value\":\"ocrrhyeid-zbh-geco\"},{\"event_id\":\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\",\"path\":\"requestParameters.tags[0].key\",\"value\":\"hhieo\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"세 호출 모두 동일 주체·IP·UA에서 3초 안에 이어졌고 스크립트(Boto3) 자동 실행 형태다. 정책 연결·키 발급의 eventTime이 사용자 생성보다 앞서며 responseElements의 createDate(2024-08-01)도 eventTime과 불일치한다.\",\"fields\":[{\"event_id\":\"e071e248-9523-4f05-a642-29c05367dcf1\",\"path\":\"eventTime\",\"value\":\"2025-10-09T13:00:21Z\"},{\"event_id\":\"bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d\",\"path\":\"eventTime\",\"value\":\"2025-10-09T13:00:22Z\"},{\"event_id\":\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\",\"path\":\"eventTime\",\"value\":\"2025-10-09T13:00:23Z\"},{\"event_id\":\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\",\"path\":\"responseElements.user.createDate\",\"value\":\"Aug 1, 2024 1:33:28 PM\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"신규 IAM 사용자 생성 + 전체 관리자 권한 부여 + 액세스 키 발급이 수 초 내 자동화되어 이어진 것은 백도어 관리자 계정 구축(지속성·권한 상승) 패턴이다. 이 조합을 고위험 행위로 보며 근거 이벤트는 3개다. 다만 logan.meyer의 권한·평소 행태 기준선이 없어 확신도는 medium이다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 logan.meyer 장기 키로 공격자가 백도어 관리자 사용자를 만들고 AdministratorAccess와 액세스 키를 확보해 지속성을 확보했다.\",\"supporting_event_ids\":[\"e071e248-9523-4f05-a642-29c05367dcf1\",\"bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d\",\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 실패 호출이나 정상 맥락을 보여 주는 이벤트는 이 묶음에 없다.\"},{\"kind\":\"benign\",\"text\":\"정당한 관리자나 자동화 파이프라인이 서비스 계정을 프로비저닝했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\",\"e071e248-9523-4f05-a642-29c05367dcf1\"],\"refuting_note\":\"정상성을 보여 주는 이벤트(변경 티켓 태그, 알려진 IaC 에이전트, 최소권한 정책)를 찾았으나 없음. 무작위 이름, 최소권한이 아닌 AdministratorAccess, 비정상 이벤트 순서가 오히려 정상 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"logan.meyer가 IAM 관리 권한을 가진 정당한 관리자이며 이번 작업이 승인된 변경인가?\",\"would_change_verdict\":true},{\"question\":\"192.0.2.238과 이 UA가 logan.meyer의 과거 활동 기준선과 일치하는가?\",\"would_change_verdict\":true},{\"question\":\"신규 키 AKIAJMH4CVPZAJ5EARE5가 이후 사용됐는가(다른 IP, 다른 서비스 호출)?\",\"would_change_verdict\":false},{\"question\":\"AttachUserPolicy가 사용자 생성보다 앞선 타임스탬프이고 errorCode가 없는 이유는 무엇인가(로그 정렬/합성 문제 여부)?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::687307624496:user/logan.meyer\",\"credential_type\":\"장기 액세스 키 (AKIAE27NSWQ3E4RFXQI2)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.238\",\"user_agent\":\"Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15\",\"count\":3,\"first_seen\":\"2025-10-09T13:00:21Z\",\"last_seen\":\"2025-10-09T13:00:23Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"e071e248-9523-4f05-a642-29c05367dcf1\",\"bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d\",\"aa413d4a-d6c7-42e2-b865-13f9bfe972d0\"]},\"service_events\":[],\"high_risk_rationale\":\"AdministratorAccess를 부여한 신규 IAM 사용자 생성과 그 사용자의 액세스 키 발급은 전체 계정 장악과 장기 지속 접근을 가능하게 하는 고위험 행위이며, 3개 이벤트가 서로 뒷받침한다.\",\"negative_statements\":[{\"text\":\"이 묶음에는 실패한 호출(errorCode)과 서비스 행위(invokedBy)가 없고, 정상 프로비저닝을 입증하는 이벤트도 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"ap-south-2\"],\"time_from\":\"2025-10-09T13:00:21Z\",\"time_to\":\"2025-10-09T13:00:23Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "f78d3df4869880701fcdda5b107628c56ccb5f253d681ea46ab06bc5e0c77b5c",
+    "started_at": "2026-11-09T06:59:16.751+00:00",
+    "ended_at": "2026-11-09T06:59:48.086+00:00",
+    "duration_ms": 29809,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4658,
+      "cache_creation_input_tokens": 2373,
+      "cache_read_input_tokens": 5425
+    },
+    "total_cost_usd": 0.056618499999999995,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1136.003",
+        "T1098.003",
+        "T1098.001"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1136.003",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "id": "T1098.003",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "T1098.001",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "e071e248-9523-4f05-a642-29c05367dcf1",
+        "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+        "aa413d4a-d6c7-42e2-b865-13f9bfe972d0"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 logan.meyer의 장기 액세스 키(AKIA...)로 AdministratorAccess 관리형 정책을 신규 사용자 ocrrhyeid-zbh-geco에 연결하는 AttachUserPolicy가 호출됐다. responseElements는 null이고 errorCode는 없다.",
+          "event_ids": [
+            "e071e248-9523-4f05-a642-29c05367dcf1"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "1초 뒤 같은 주체·IP·UA로 해당 사용자의 새 액세스 키를 발급(CreateAccessKey)했다. 응답에 활성 상태의 키 ID가 포함돼 지속적 접근 수단이 생겼다.",
+          "event_ids": [
+            "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d"
+          ],
+          "claim_ids": [
+            "c2"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "1초 뒤 같은 주체·IP·UA로 무작위처럼 보이는 이름과 태그(hhieo=true)를 가진 IAM 사용자 ocrrhyeid-zbh-geco를 생성(CreateUser)했다. 타임스탬프상 정책 연결과 키 발급이 사용자 생성보다 앞서 기록돼 순서가 맞지 않는다(로그 기록 이상 또는 합성/조작 가능성).",
+          "event_ids": [
+            "aa413d4a-d6c7-42e2-b865-13f9bfe972d0"
+          ],
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "logan.meyer가 사용자 ocrrhyeid-zbh-geco에 AdministratorAccess 정책을 연결했다.",
+          "fields": [
+            {
+              "event_id": "e071e248-9523-4f05-a642-29c05367dcf1",
+              "path": "requestParameters.policyArn",
+              "value": "arn:aws:iam::aws:policy/AdministratorAccess"
+            },
+            {
+              "event_id": "e071e248-9523-4f05-a642-29c05367dcf1",
+              "path": "requestParameters.userName",
+              "value": "ocrrhyeid-zbh-geco"
+            },
+            {
+              "event_id": "e071e248-9523-4f05-a642-29c05367dcf1",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "신규 사용자에 대해 활성 액세스 키가 발급됐다.",
+          "fields": [
+            {
+              "event_id": "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+              "path": "eventName",
+              "value": "CreateAccessKey"
+            },
+            {
+              "event_id": "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+              "path": "responseElements.accessKey.status",
+              "value": "Active"
+            },
+            {
+              "event_id": "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+              "path": "responseElements.accessKey.accessKeyId",
+              "value": "AKIAJMH4CVPZAJ5EARE5"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "무작위 형태의 이름과 태그를 가진 IAM 사용자가 생성됐다.",
+          "fields": [
+            {
+              "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+              "path": "eventName",
+              "value": "CreateUser"
+            },
+            {
+              "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+              "path": "requestParameters.userName",
+              "value": "ocrrhyeid-zbh-geco"
+            },
+            {
+              "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+              "path": "requestParameters.tags[0].key",
+              "value": "hhieo"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "세 호출 모두 동일 주체·IP·UA에서 3초 안에 이어졌고 스크립트(Boto3) 자동 실행 형태다. 정책 연결·키 발급의 eventTime이 사용자 생성보다 앞서며 responseElements의 createDate(2024-08-01)도 eventTime과 불일치한다.",
+          "fields": [
+            {
+              "event_id": "e071e248-9523-4f05-a642-29c05367dcf1",
+              "path": "eventTime",
+              "value": "2025-10-09T13:00:21Z"
+            },
+            {
+              "event_id": "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+              "path": "eventTime",
+              "value": "2025-10-09T13:00:22Z"
+            },
+            {
+              "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+              "path": "eventTime",
+              "value": "2025-10-09T13:00:23Z"
+            },
+            {
+              "event_id": "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+              "path": "responseElements.user.createDate",
+              "value": "Aug 1, 2024 1:33:28 PM"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "신규 IAM 사용자 생성 + 전체 관리자 권한 부여 + 액세스 키 발급이 수 초 내 자동화되어 이어진 것은 백도어 관리자 계정 구축(지속성·권한 상승) 패턴이다. 이 조합을 고위험 행위로 보며 근거 이벤트는 3개다. 다만 logan.meyer의 권한·평소 행태 기준선이 없어 확신도는 medium이다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 logan.meyer 장기 키로 공격자가 백도어 관리자 사용자를 만들고 AdministratorAccess와 액세스 키를 확보해 지속성을 확보했다.",
+          "supporting_event_ids": [
+            "e071e248-9523-4f05-a642-29c05367dcf1",
+            "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+            "aa413d4a-d6c7-42e2-b865-13f9bfe972d0"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 실패 호출이나 정상 맥락을 보여 주는 이벤트는 이 묶음에 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "정당한 관리자나 자동화 파이프라인이 서비스 계정을 프로비저닝했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "aa413d4a-d6c7-42e2-b865-13f9bfe972d0",
+            "e071e248-9523-4f05-a642-29c05367dcf1"
+          ],
+          "refuting_note": "정상성을 보여 주는 이벤트(변경 티켓 태그, 알려진 IaC 에이전트, 최소권한 정책)를 찾았으나 없음. 무작위 이름, 최소권한이 아닌 AdministratorAccess, 비정상 이벤트 순서가 오히려 정상 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "logan.meyer가 IAM 관리 권한을 가진 정당한 관리자이며 이번 작업이 승인된 변경인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "192.0.2.238과 이 UA가 logan.meyer의 과거 활동 기준선과 일치하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "신규 키 AKIAJMH4CVPZAJ5EARE5가 이후 사용됐는가(다른 IP, 다른 서비스 호출)?",
+          "would_change_verdict": false
+        },
+        {
+          "question": "AttachUserPolicy가 사용자 생성보다 앞선 타임스탬프이고 errorCode가 없는 이유는 무엇인가(로그 정렬/합성 문제 여부)?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::687307624496:user/logan.meyer",
+        "credential_type": "장기 액세스 키 (AKIAE27NSWQ3E4RFXQI2)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.238",
+          "user_agent": "Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15",
+          "count": 3,
+          "first_seen": "2025-10-09T13:00:21Z",
+          "last_seen": "2025-10-09T13:00:23Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "e071e248-9523-4f05-a642-29c05367dcf1",
+          "bb2f4185-9cf4-41b7-b7cd-87b42b0c4e6d",
+          "aa413d4a-d6c7-42e2-b865-13f9bfe972d0"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "AdministratorAccess를 부여한 신규 IAM 사용자 생성과 그 사용자의 액세스 키 발급은 전체 계정 장악과 장기 지속 접근을 가능하게 하는 고위험 행위이며, 3개 이벤트가 서로 뒷받침한다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 실패한 호출(errorCode)과 서비스 행위(invokedBy)가 없고, 정상 프로비저닝을 입증하는 이벤트도 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-2"
+            ],
+            "time_from": "2025-10-09T13:00:21Z",
+            "time_to": "2025-10-09T13:00:23Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.07,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.01,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

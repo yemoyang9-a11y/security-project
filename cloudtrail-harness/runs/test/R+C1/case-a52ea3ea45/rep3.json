@@ -1,0 +1,680 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-a52ea3ea45",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1078.004",
+      "T1562.008"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+      "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+      "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+      "255493db-327f-442f-8dae-8d640b005521",
+      "0c60a799-f070-4ff2-a31a-f6408bfe974d"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 reese.patel의 장기 액세스 키로 KMS 키 비활성화(DisableKey)가 수행됨.",
+        "event_ids": [
+          "27d7417f-9861-46b4-8d46-2b4172f6e05c"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "1초 뒤 같은 주체가 STS AssumeRole을 호출함. 요청 roleArn(UyuvTsdg2)과 응답 assumed-role(isbw-role), resources의 계정(987775563265)이 서로 달라 불일치함.",
+        "event_ids": [
+          "255493db-327f-442f-8dae-8d640b005521"
+        ],
+        "claim_ids": [
+          "c5"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "VPC Flow Logs(fl-07a9b55570fe770b6)를 삭제함. 네트워크 가시성 감소.",
+        "event_ids": [
+          "2fa394a3-54a4-4c8d-85fb-9730bb33917a"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "RDS 인스턴스를 publiclyAccessible=true, applyImmediately=true로 변경함. 암호화 꺼진 상태(storageEncrypted=false)의 DB가 외부에 노출될 수 있음.",
+        "event_ids": [
+          "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "IAM CreateGroup 시도가 이미 존재하는 그룹이라 실패함(EntityAlreadyExistsException).",
+        "event_ids": [
+          "0c60a799-f070-4ff2-a31a-f6408bfe974d"
+        ],
+        "claim_ids": [
+          "c6"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser reese.patel이며 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체 없음.",
+        "fields": [
+          {
+            "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAJCBJPTWZ3UM5APLR"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "KMS 키를 비활성화했다(변경 호출, 성공).",
+        "fields": [
+          {
+            "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+            "path": "eventName",
+            "value": "DisableKey"
+          },
+          {
+            "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "Flow Log를 삭제했고 unsuccessful이 비어 있어 성공했다.",
+        "fields": [
+          {
+            "event_id": "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+            "path": "eventName",
+            "value": "DeleteFlowLogs"
+          },
+          {
+            "event_id": "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+            "path": "requestParameters.DeleteFlowLogsRequest.FlowLogId.content",
+            "value": "fl-07a9b55570fe770b6"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "RDS를 퍼블릭 접근 가능으로 즉시 변경했고 저장소 암호화는 꺼져 있다.",
+        "fields": [
+          {
+            "event_id": "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+            "path": "requestParameters.publiclyAccessible",
+            "value": "true"
+          },
+          {
+            "event_id": "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+            "path": "responseElements.storageEncrypted",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "AssumeRole의 요청 role과 응답 assumed-role 및 resources 계정이 불일치한다.",
+        "fields": [
+          {
+            "event_id": "255493db-327f-442f-8dae-8d640b005521",
+            "path": "requestParameters.roleArn",
+            "value": "arn:aws:iam::180220640350:role/UyuvTsdg2"
+          },
+          {
+            "event_id": "255493db-327f-442f-8dae-8d640b005521",
+            "path": "responseElements.assumedRoleUser.arn",
+            "value": "arn:aws:sts::180220640350:assumed-role/isbw-role/Tsdg2ZvmfOxmi"
+          },
+          {
+            "event_id": "255493db-327f-442f-8dae-8d640b005521",
+            "path": "resources[0].ARN",
+            "value": "arn:aws:iam::987775563265:role/UyuvTsdg2"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "CreateGroup이 실패했다(실패 호출도 분석에 포함).",
+        "fields": [
+          {
+            "event_id": "0c60a799-f070-4ff2-a31a-f6408bfe974d",
+            "path": "errorCode",
+            "value": "EntityAlreadyExistsException"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c7",
+        "basis": "inferred",
+        "text": "약 15초 안에 암호화 키 비활성화, 로그 삭제, DB 공개 노출 등 방어 약화·노출 변경이 같은 IP와 CLI에서 연속 수행됐다. 정상 변경 절차를 보여 주는 근거(티켓·변경 창 등)는 케이스에 없어 자격 증명 탈취 후 활동 가능성이 높다고 판단한다.",
+        "fields": [
+          {
+            "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+            "path": "eventTime",
+            "value": "2025-10-21T09:29:42Z"
+          },
+          {
+            "event_id": "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+            "path": "eventTime",
+            "value": "2025-10-21T09:29:57Z"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 reese.patel 액세스 키로 공격자가 KMS 비활성화, Flow Log 삭제, RDS 공개 노출을 연달아 수행했다.",
+        "supporting_event_ids": [
+          "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+          "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+          "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+          "255493db-327f-442f-8dae-8d640b005521"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "반박 이벤트를 찾았으나 없음. 다만 이 묶음의 전체 이벤트만 봤으며 주체의 평소 행동 기준선은 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "담당 엔지니어가 테스트 환경 정리나 자동화 스크립트로 변경을 수행했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+          "2fa394a3-54a4-4c8d-85fb-9730bb33917a"
+        ],
+        "refuting_note": "정상성을 보여 주는 이벤트는 찾았으나 없음. 보안 통제 약화 변경이 연속되고 RDS 노출이 있어 일반 정리 작업과 맞지 않음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "reese.patel과 이 소스 IP(203.0.113.190)의 평소 사용 패턴 및 승인된 변경 작업 여부",
+        "would_change_verdict": true
+      },
+      {
+        "question": "AssumeRole 이후 해당 임시 자격 증명(ASIA...)으로 수행된 후속 활동",
+        "would_change_verdict": true
+      },
+      {
+        "question": "대상 KMS 키·Flow Log·RDS의 용도와 소유 여부",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::180220640350:user/reese.patel",
+      "credential_type": "장기 액세스 키(AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.190",
+        "user_agent": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off",
+        "count": 5,
+        "first_seen": "2025-10-21T09:29:42Z",
+        "last_seen": "2025-10-21T09:30:01Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+        "255493db-327f-442f-8dae-8d640b005521",
+        "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+        "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+        "0c60a799-f070-4ff2-a31a-f6408bfe974d"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "단일 호출이 아니라 DisableKey, DeleteFlowLogs, ModifyDBInstance(publiclyAccessible=true) 등 복수의 방어 약화·노출 변경이 15초 안에 연속됐다. 특히 DeleteFlowLogs는 로그 삭제, RDS 공개 전환은 암호화되지 않은 DB의 외부 노출로 고위험이다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 읽기 전용 호출이 없고 invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없다. 정상 변경을 입증하는 이벤트도 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "kms.amazonaws.com",
+            "sts.amazonaws.com",
+            "ec2.amazonaws.com",
+            "rds.amazonaws.com",
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-east-2"
+          ],
+          "time_from": "2025-10-21T09:29:42Z",
+          "time_to": "2025-10-21T09:30:01Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4",
+      "c5",
+      "c7"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1078.004\",\"T1562.008\"],\"technique_basis\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\"]},{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\"]}],\"evidence_event_ids\":[\"27d7417f-9861-46b4-8d46-2b4172f6e05c\",\"2fa394a3-54a4-4c8d-85fb-9730bb33917a\",\"5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d\",\"255493db-327f-442f-8dae-8d640b005521\",\"0c60a799-f070-4ff2-a31a-f6408bfe974d\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 reese.patel의 장기 액세스 키로 KMS 키 비활성화(DisableKey)가 수행됨.\",\"event_ids\":[\"27d7417f-9861-46b4-8d46-2b4172f6e05c\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"1초 뒤 같은 주체가 STS AssumeRole을 호출함. 요청 roleArn(UyuvTsdg2)과 응답 assumed-role(isbw-role), resources의 계정(987775563265)이 서로 달라 불일치함.\",\"event_ids\":[\"255493db-327f-442f-8dae-8d640b005521\"],\"claim_ids\":[\"c5\"]},{\"order\":3,\"text\":\"VPC Flow Logs(fl-07a9b55570fe770b6)를 삭제함. 네트워크 가시성 감소.\",\"event_ids\":[\"2fa394a3-54a4-4c8d-85fb-9730bb33917a\"],\"claim_ids\":[\"c3\"]},{\"order\":4,\"text\":\"RDS 인스턴스를 publiclyAccessible=true, applyImmediately=true로 변경함. 암호화 꺼진 상태(storageEncrypted=false)의 DB가 외부에 노출될 수 있음.\",\"event_ids\":[\"5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d\"],\"claim_ids\":[\"c4\"]},{\"order\":5,\"text\":\"IAM CreateGroup 시도가 이미 존재하는 그룹이라 실패함(EntityAlreadyExistsException).\",\"event_ids\":[\"0c60a799-f070-4ff2-a31a-f6408bfe974d\"],\"claim_ids\":[\"c6\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser reese.patel이며 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체 없음.\",\"fields\":[{\"event_id\":\"27d7417f-9861-46b4-8d46-2b4172f6e05c\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"27d7417f-9861-46b4-8d46-2b4172f6e05c\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAJCBJPTWZ3UM5APLR\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"KMS 키를 비활성화했다(변경 호출, 성공).\",\"fields\":[{\"event_id\":\"27d7417f-9861-46b4-8d46-2b4172f6e05c\",\"path\":\"eventName\",\"value\":\"DisableKey\"},{\"event_id\":\"27d7417f-9861-46b4-8d46-2b4172f6e05c\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"Flow Log를 삭제했고 unsuccessful이 비어 있어 성공했다.\",\"fields\":[{\"event_id\":\"2fa394a3-54a4-4c8d-85fb-9730bb33917a\",\"path\":\"eventName\",\"value\":\"DeleteFlowLogs\"},{\"event_id\":\"2fa394a3-54a4-4c8d-85fb-9730bb33917a\",\"path\":\"requestParameters.DeleteFlowLogsRequest.FlowLogId.content\",\"value\":\"fl-07a9b55570fe770b6\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"RDS를 퍼블릭 접근 가능으로 즉시 변경했고 저장소 암호화는 꺼져 있다.\",\"fields\":[{\"event_id\":\"5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d\",\"path\":\"requestParameters.publiclyAccessible\",\"value\":\"true\"},{\"event_id\":\"5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d\",\"path\":\"responseElements.storageEncrypted\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"AssumeRole의 요청 role과 응답 assumed-role 및 resources 계정이 불일치한다.\",\"fields\":[{\"event_id\":\"255493db-327f-442f-8dae-8d640b005521\",\"path\":\"requestParameters.roleArn\",\"value\":\"arn:aws:iam::180220640350:role/UyuvTsdg2\"},{\"event_id\":\"255493db-327f-442f-8dae-8d640b005521\",\"path\":\"responseElements.assumedRoleUser.arn\",\"value\":\"arn:aws:sts::180220640350:assumed-role/isbw-role/Tsdg2ZvmfOxmi\"},{\"event_id\":\"255493db-327f-442f-8dae-8d640b005521\",\"path\":\"resources[0].ARN\",\"value\":\"arn:aws:iam::987775563265:role/UyuvTsdg2\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"CreateGroup이 실패했다(실패 호출도 분석에 포함).\",\"fields\":[{\"event_id\":\"0c60a799-f070-4ff2-a31a-f6408bfe974d\",\"path\":\"errorCode\",\"value\":\"EntityAlreadyExistsException\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"inferred\",\"text\":\"약 15초 안에 암호화 키 비활성화, 로그 삭제, DB 공개 노출 등 방어 약화·노출 변경이 같은 IP와 CLI에서 연속 수행됐다. 정상 변경 절차를 보여 주는 근거(티켓·변경 창 등)는 케이스에 없어 자격 증명 탈취 후 활동 가능성이 높다고 판단한다.\",\"fields\":[{\"event_id\":\"27d7417f-9861-46b4-8d46-2b4172f6e05c\",\"path\":\"eventTime\",\"value\":\"2025-10-21T09:29:42Z\"},{\"event_id\":\"5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d\",\"path\":\"eventTime\",\"value\":\"2025-10-21T09:29:57Z\"}],\"derived_from\":[\"c2\",\"c3\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 reese.patel 액세스 키로 공격자가 KMS 비활성화, Flow Log 삭제, RDS 공개 노출을 연달아 수행했다.\",\"supporting_event_ids\":[\"27d7417f-9861-46b4-8d46-2b4172f6e05c\",\"2fa394a3-54a4-4c8d-85fb-9730bb33917a\",\"5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d\",\"255493db-327f-442f-8dae-8d640b005521\"],\"refuting_event_ids\":[],\"refuting_note\":\"반박 이벤트를 찾았으나 없음. 다만 이 묶음의 전체 이벤트만 봤으며 주체의 평소 행동 기준선은 없음.\"},{\"kind\":\"benign\",\"text\":\"담당 엔지니어가 테스트 환경 정리나 자동화 스크립트로 변경을 수행했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d\",\"2fa394a3-54a4-4c8d-85fb-9730bb33917a\"],\"refuting_note\":\"정상성을 보여 주는 이벤트는 찾았으나 없음. 보안 통제 약화 변경이 연속되고 RDS 노출이 있어 일반 정리 작업과 맞지 않음.\"}],\"unknowns\":[{\"question\":\"reese.patel과 이 소스 IP(203.0.113.190)의 평소 사용 패턴 및 승인된 변경 작업 여부\",\"would_change_verdict\":true},{\"question\":\"AssumeRole 이후 해당 임시 자격 증명(ASIA...)으로 수행된 후속 활동\",\"would_change_verdict\":true},{\"question\":\"대상 KMS 키·Flow Log·RDS의 용도와 소유 여부\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::180220640350:user/reese.patel\",\"credential_type\":\"장기 액세스 키(AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.190\",\"user_agent\":\"aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off\",\"count\":5,\"first_seen\":\"2025-10-21T09:29:42Z\",\"last_seen\":\"2025-10-21T09:30:01Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"27d7417f-9861-46b4-8d46-2b4172f6e05c\",\"255493db-327f-442f-8dae-8d640b005521\",\"2fa394a3-54a4-4c8d-85fb-9730bb33917a\",\"5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d\",\"0c60a799-f070-4ff2-a31a-f6408bfe974d\"]},\"service_events\":[],\"high_risk_rationale\":\"단일 호출이 아니라 DisableKey, DeleteFlowLogs, ModifyDBInstance(publiclyAccessible=true) 등 복수의 방어 약화·노출 변경이 15초 안에 연속됐다. 특히 DeleteFlowLogs는 로그 삭제, RDS 공개 전환은 암호화되지 않은 DB의 외부 노출로 고위험이다.\",\"negative_statements\":[{\"text\":\"이 묶음에는 읽기 전용 호출이 없고 invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없다. 정상 변경을 입증하는 이벤트도 찾지 못했다.\",\"scope\":{\"event_sources\":[\"kms.amazonaws.com\",\"sts.amazonaws.com\",\"ec2.amazonaws.com\",\"rds.amazonaws.com\",\"iam.amazonaws.com\"],\"regions\":[\"ap-east-2\"],\"time_from\":\"2025-10-21T09:29:42Z\",\"time_to\":\"2025-10-21T09:30:01Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\",\"c5\",\"c7\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "070d36f774ba0d9c8bbc4d65d8acaea06976e8ad6d1f3a1ce6cfde5a8d27982f",
+    "started_at": "2026-11-09T03:01:42.099+00:00",
+    "ended_at": "2026-11-09T03:02:16.075+00:00",
+    "duration_ms": 31160,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4891,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 15599
+    },
+    "total_cost_usd": 0.0504739,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1078.004",
+        "T1562.008"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+        "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+        "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+        "255493db-327f-442f-8dae-8d640b005521",
+        "0c60a799-f070-4ff2-a31a-f6408bfe974d"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 reese.patel의 장기 액세스 키로 KMS 키 비활성화(DisableKey)가 수행됨.",
+          "event_ids": [
+            "27d7417f-9861-46b4-8d46-2b4172f6e05c"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "1초 뒤 같은 주체가 STS AssumeRole을 호출함. 요청 roleArn(UyuvTsdg2)과 응답 assumed-role(isbw-role), resources의 계정(987775563265)이 서로 달라 불일치함.",
+          "event_ids": [
+            "255493db-327f-442f-8dae-8d640b005521"
+          ],
+          "claim_ids": [
+            "c5"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "VPC Flow Logs(fl-07a9b55570fe770b6)를 삭제함. 네트워크 가시성 감소.",
+          "event_ids": [
+            "2fa394a3-54a4-4c8d-85fb-9730bb33917a"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "RDS 인스턴스를 publiclyAccessible=true, applyImmediately=true로 변경함. 암호화 꺼진 상태(storageEncrypted=false)의 DB가 외부에 노출될 수 있음.",
+          "event_ids": [
+            "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "IAM CreateGroup 시도가 이미 존재하는 그룹이라 실패함(EntityAlreadyExistsException).",
+          "event_ids": [
+            "0c60a799-f070-4ff2-a31a-f6408bfe974d"
+          ],
+          "claim_ids": [
+            "c6"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser reese.patel이며 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체 없음.",
+          "fields": [
+            {
+              "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAJCBJPTWZ3UM5APLR"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "KMS 키를 비활성화했다(변경 호출, 성공).",
+          "fields": [
+            {
+              "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+              "path": "eventName",
+              "value": "DisableKey"
+            },
+            {
+              "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "Flow Log를 삭제했고 unsuccessful이 비어 있어 성공했다.",
+          "fields": [
+            {
+              "event_id": "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+              "path": "eventName",
+              "value": "DeleteFlowLogs"
+            },
+            {
+              "event_id": "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+              "path": "requestParameters.DeleteFlowLogsRequest.FlowLogId.content",
+              "value": "fl-07a9b55570fe770b6"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "RDS를 퍼블릭 접근 가능으로 즉시 변경했고 저장소 암호화는 꺼져 있다.",
+          "fields": [
+            {
+              "event_id": "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+              "path": "requestParameters.publiclyAccessible",
+              "value": "true"
+            },
+            {
+              "event_id": "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+              "path": "responseElements.storageEncrypted",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "AssumeRole의 요청 role과 응답 assumed-role 및 resources 계정이 불일치한다.",
+          "fields": [
+            {
+              "event_id": "255493db-327f-442f-8dae-8d640b005521",
+              "path": "requestParameters.roleArn",
+              "value": "arn:aws:iam::180220640350:role/UyuvTsdg2"
+            },
+            {
+              "event_id": "255493db-327f-442f-8dae-8d640b005521",
+              "path": "responseElements.assumedRoleUser.arn",
+              "value": "arn:aws:sts::180220640350:assumed-role/isbw-role/Tsdg2ZvmfOxmi"
+            },
+            {
+              "event_id": "255493db-327f-442f-8dae-8d640b005521",
+              "path": "resources[0].ARN",
+              "value": "arn:aws:iam::987775563265:role/UyuvTsdg2"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "CreateGroup이 실패했다(실패 호출도 분석에 포함).",
+          "fields": [
+            {
+              "event_id": "0c60a799-f070-4ff2-a31a-f6408bfe974d",
+              "path": "errorCode",
+              "value": "EntityAlreadyExistsException"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "inferred",
+          "text": "약 15초 안에 암호화 키 비활성화, 로그 삭제, DB 공개 노출 등 방어 약화·노출 변경이 같은 IP와 CLI에서 연속 수행됐다. 정상 변경 절차를 보여 주는 근거(티켓·변경 창 등)는 케이스에 없어 자격 증명 탈취 후 활동 가능성이 높다고 판단한다.",
+          "fields": [
+            {
+              "event_id": "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+              "path": "eventTime",
+              "value": "2025-10-21T09:29:42Z"
+            },
+            {
+              "event_id": "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+              "path": "eventTime",
+              "value": "2025-10-21T09:29:57Z"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 reese.patel 액세스 키로 공격자가 KMS 비활성화, Flow Log 삭제, RDS 공개 노출을 연달아 수행했다.",
+          "supporting_event_ids": [
+            "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+            "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+            "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+            "255493db-327f-442f-8dae-8d640b005521"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "반박 이벤트를 찾았으나 없음. 다만 이 묶음의 전체 이벤트만 봤으며 주체의 평소 행동 기준선은 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "담당 엔지니어가 테스트 환경 정리나 자동화 스크립트로 변경을 수행했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+            "2fa394a3-54a4-4c8d-85fb-9730bb33917a"
+          ],
+          "refuting_note": "정상성을 보여 주는 이벤트는 찾았으나 없음. 보안 통제 약화 변경이 연속되고 RDS 노출이 있어 일반 정리 작업과 맞지 않음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "reese.patel과 이 소스 IP(203.0.113.190)의 평소 사용 패턴 및 승인된 변경 작업 여부",
+          "would_change_verdict": true
+        },
+        {
+          "question": "AssumeRole 이후 해당 임시 자격 증명(ASIA...)으로 수행된 후속 활동",
+          "would_change_verdict": true
+        },
+        {
+          "question": "대상 KMS 키·Flow Log·RDS의 용도와 소유 여부",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::180220640350:user/reese.patel",
+        "credential_type": "장기 액세스 키(AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.190",
+          "user_agent": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off",
+          "count": 5,
+          "first_seen": "2025-10-21T09:29:42Z",
+          "last_seen": "2025-10-21T09:30:01Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "27d7417f-9861-46b4-8d46-2b4172f6e05c",
+          "255493db-327f-442f-8dae-8d640b005521",
+          "2fa394a3-54a4-4c8d-85fb-9730bb33917a",
+          "5c9f2f34-c32e-43bc-9807-a11e3bbe7d5d",
+          "0c60a799-f070-4ff2-a31a-f6408bfe974d"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "단일 호출이 아니라 DisableKey, DeleteFlowLogs, ModifyDBInstance(publiclyAccessible=true) 등 복수의 방어 약화·노출 변경이 15초 안에 연속됐다. 특히 DeleteFlowLogs는 로그 삭제, RDS 공개 전환은 암호화되지 않은 DB의 외부 노출로 고위험이다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 읽기 전용 호출이 없고 invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없다. 정상 변경을 입증하는 이벤트도 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "kms.amazonaws.com",
+              "sts.amazonaws.com",
+              "ec2.amazonaws.com",
+              "rds.amazonaws.com",
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-east-2"
+            ],
+            "time_from": "2025-10-21T09:29:42Z",
+            "time_to": "2025-10-21T09:30:01Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4",
+        "c5",
+        "c7"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.25,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.57,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

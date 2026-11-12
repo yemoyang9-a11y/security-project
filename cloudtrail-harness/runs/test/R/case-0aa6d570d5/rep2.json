@@ -1,0 +1,428 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-0aa6d570d5",
+    "rep": 2
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "low",
+    "techniques": [
+      "T1098"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 noel.chen이 장기 액세스 키로 Windows aws-cli에서 역할 dukvolgt-j-usxo의 신뢰 정책을 변경했다. 기존 ec2.amazonaws.com 신뢰에 더해 외부 계정 730426803729의 root를 sts:AssumeRole 주체로 추가했다. 호출은 성공했고(errorCode 없음) 케이스에 다른 이벤트는 없다.",
+        "event_ids": [
+          "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "역할 dukvolgt-j-usxo의 신뢰 정책이 갱신되어 외부 계정 730426803729 root가 AssumeRole 가능한 주체로 추가되었다. 이 계정은 이벤트 계정(980020215998)과 다르다.",
+        "fields": [
+          {
+            "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+            "path": "eventName",
+            "value": "UpdateAssumeRolePolicy"
+          },
+          {
+            "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+            "path": "requestParameters.roleName",
+            "value": "dukvolgt-j-usxo"
+          },
+          {
+            "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+            "path": "requestParameters.policyDocument",
+            "value": "Statement[1].Principal.AWS = arn:aws:iam::730426803729:root, Action sts:AssumeRole, Effect Allow"
+          },
+          {
+            "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+            "path": "recipientAccountId",
+            "value": "980020215998"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "inferred",
+        "text": "외부 계정 root 전체를 신뢰하고 조건(ExternalId, MFA 등)이 없는 신뢰 정책 추가는 외부 계정에서 이 역할로 지속 접근하는 백도어가 될 수 있는 고위험 단일 행위다. 외부 계정이 승인된 대상인지는 케이스에서 확인되지 않는다.",
+        "fields": [
+          {
+            "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+            "path": "requestParameters.policyDocument",
+            "value": "Principal.AWS arn:aws:iam::730426803729:root, Condition 없음"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출은 IAM 사용자의 장기 키로 이루어졌고 변경성 호출이며 실패 기록이 없다.",
+        "fields": [
+          {
+            "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAZZS3XJKSXIN6KO5V"
+          },
+          {
+            "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+            "path": "errorCode",
+            "value": "없음"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 noel.chen 키로 공격자가 자신의 계정 730426803729가 역할을 맡을 수 있도록 신뢰 정책을 바꿔 지속 접근을 확보했다.",
+        "supporting_event_ids": [
+          "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "악성 가설을 반박하는 이벤트는 찾았으나 없음. 다만 케이스에 이벤트가 하나뿐이다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 승인된 파트너나 별도 조직 계정에 대한 교차 계정 접근을 의도적으로 설정했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 이벤트(변경 요청, 계정 소유 확인 등)는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 730426803729가 조직 소유이거나 승인된 파트너 계정인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "noel.chen과 이 액세스 키의 평소 사용 IP, 사용 패턴, 변경 승인 이력은 어떠한가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 변경 이후 외부 계정에서 해당 역할로 AssumeRole 호출이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "역할 dukvolgt-j-usxo에 어떤 권한 정책이 붙어 있는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::980020215998:user/noel.chen",
+      "credential_type": "장기 액세스 키 (AKIA...)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.1",
+        "user_agent": "aws-cli/2.35.11 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-09-25T07:16:26Z",
+        "last_seen": "2025-09-25T07:16:26Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "단일 이벤트만 있으나, 외부 AWS 계정의 root를 조건 없이 역할 신뢰 정책에 추가하는 것은 교차 계정 지속 접근(백도어)을 만드는 행위라 고위험으로 본다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 해당 변경 전후의 다른 이벤트(AssumeRole, 로그인, 정찰성 읽기 호출 등)가 없다. 외부 계정이 역할을 실제로 사용했는지는 확인할 수 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-1"
+          ],
+          "time_from": "2025-09-25T07:16:26Z",
+          "time_to": "2025-09-25T07:16:26Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3"
+    ]
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"low\",\"techniques\":[\"T1098\"],\"technique_basis\":[{\"id\":\"T1098\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]}],\"evidence_event_ids\":[\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 noel.chen이 장기 액세스 키로 Windows aws-cli에서 역할 dukvolgt-j-usxo의 신뢰 정책을 변경했다. 기존 ec2.amazonaws.com 신뢰에 더해 외부 계정 730426803729의 root를 sts:AssumeRole 주체로 추가했다. 호출은 성공했고(errorCode 없음) 케이스에 다른 이벤트는 없다.\",\"event_ids\":[\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"역할 dukvolgt-j-usxo의 신뢰 정책이 갱신되어 외부 계정 730426803729 root가 AssumeRole 가능한 주체로 추가되었다. 이 계정은 이벤트 계정(980020215998)과 다르다.\",\"fields\":[{\"event_id\":\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\",\"path\":\"eventName\",\"value\":\"UpdateAssumeRolePolicy\"},{\"event_id\":\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\",\"path\":\"requestParameters.roleName\",\"value\":\"dukvolgt-j-usxo\"},{\"event_id\":\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\",\"path\":\"requestParameters.policyDocument\",\"value\":\"Principal.AWS = arn:aws:iam::730426803729:root, Action sts:AssumeRole, Effect Allow\"},{\"event_id\":\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\",\"path\":\"recipientAccountId\",\"value\":\"980020215998\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"inferred\",\"text\":\"외부 계정 root 전체를 조건(ExternalId, MFA 등) 없이 신뢰하는 정책 추가는 외부 계정에서 이 역할로 지속 접근하는 백도어가 될 수 있는 고위험 단일 행위다. 외부 계정이 승인된 대상인지는 케이스에서 확인되지 않는다.\",\"fields\":[{\"event_id\":\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\",\"path\":\"requestParameters.policyDocument\",\"value\":\"Principal.AWS arn:aws:iam::730426803729:root, Condition 없음\"}],\"derived_from\":[\"c1\"]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출은 IAM 사용자의 장기 키로 이루어졌고 변경성 호출이며 실패 기록이 없다.\",\"fields\":[{\"event_id\":\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAZZS3XJKSXIN6KO5V\"},{\"event_id\":\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 noel.chen 키로 공격자가 자신의 계정 730426803729가 역할을 맡을 수 있도록 신뢰 정책을 바꿔 지속 접근을 확보했다.\",\"supporting_event_ids\":[\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\"],\"refuting_event_ids\":[],\"refuting_note\":\"악성 가설을 반박하는 이벤트를 찾았으나 없음. 다만 케이스에 이벤트가 하나뿐이다.\"},{\"kind\":\"benign\",\"text\":\"관리자가 승인된 파트너나 별도 조직 계정에 대한 교차 계정 접근을 의도적으로 설정했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 이벤트(변경 요청, 계정 소유 확인 등)를 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"계정 730426803729가 조직 소유이거나 승인된 파트너 계정인가?\",\"would_change_verdict\":true},{\"question\":\"noel.chen과 이 액세스 키의 평소 사용 IP, 사용 패턴, 변경 승인 이력은 어떠한가?\",\"would_change_verdict\":true},{\"question\":\"이 변경 이후 외부 계정에서 해당 역할로 AssumeRole 호출이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"역할 dukvolgt-j-usxo에 어떤 권한 정책이 붙어 있는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::980020215998:user/noel.chen\",\"credential_type\":\"장기 액세스 키 (AKIA...)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.1\",\"user_agent\":\"aws-cli/2.35.11 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":1,\"first_seen\":\"2025-09-25T07:16:26Z\",\"last_seen\":\"2025-09-25T07:16:26Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"ec6a4d1a-7a79-482e-8d96-1498dab5f7f7\"]},\"service_events\":[],\"high_risk_rationale\":\"단일 이벤트만 있으나, 외부 AWS 계정의 root를 조건 없이 역할 신뢰 정책에 추가하는 것은 교차 계정 지속 접근(백도어)을 만드는 행위라 고위험으로 본다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 해당 변경 전후의 다른 이벤트(AssumeRole, 로그인, 정찰성 읽기 호출 등)가 없다. 외부 계정이 역할을 실제로 사용했는지는 확인할 수 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"eu-central-1\"],\"time_from\":\"2025-09-25T07:16:26Z\",\"time_to\":\"2025-09-25T07:16:26Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "09e7dd5379dd9884ba6ceb20cf4fc57a09779d33a5f45ef97cbc961ccab500f1",
+    "started_at": "2026-11-09T03:28:52.130+00:00",
+    "ended_at": "2026-11-09T03:29:28.880+00:00",
+    "duration_ms": 35480,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6234,
+      "cache_creation_input_tokens": 5326,
+      "cache_read_input_tokens": 13526
+    },
+    "total_cost_usd": 0.0850046,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "low",
+      "techniques": [
+        "T1098"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 noel.chen이 장기 액세스 키로 Windows aws-cli에서 역할 dukvolgt-j-usxo의 신뢰 정책을 변경했다. 기존 ec2.amazonaws.com 신뢰에 더해 외부 계정 730426803729의 root를 sts:AssumeRole 주체로 추가했다. 호출은 성공했고(errorCode 없음) 케이스에 다른 이벤트는 없다.",
+          "event_ids": [
+            "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "역할 dukvolgt-j-usxo의 신뢰 정책이 갱신되어 외부 계정 730426803729 root가 AssumeRole 가능한 주체로 추가되었다. 이 계정은 이벤트 계정(980020215998)과 다르다.",
+          "fields": [
+            {
+              "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+              "path": "eventName",
+              "value": "UpdateAssumeRolePolicy"
+            },
+            {
+              "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+              "path": "requestParameters.roleName",
+              "value": "dukvolgt-j-usxo"
+            },
+            {
+              "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+              "path": "requestParameters.policyDocument",
+              "value": "Principal.AWS = arn:aws:iam::730426803729:root, Action sts:AssumeRole, Effect Allow"
+            },
+            {
+              "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+              "path": "recipientAccountId",
+              "value": "980020215998"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "inferred",
+          "text": "외부 계정 root 전체를 조건(ExternalId, MFA 등) 없이 신뢰하는 정책 추가는 외부 계정에서 이 역할로 지속 접근하는 백도어가 될 수 있는 고위험 단일 행위다. 외부 계정이 승인된 대상인지는 케이스에서 확인되지 않는다.",
+          "fields": [
+            {
+              "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+              "path": "requestParameters.policyDocument",
+              "value": "Principal.AWS arn:aws:iam::730426803729:root, Condition 없음"
+            }
+          ],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출은 IAM 사용자의 장기 키로 이루어졌고 변경성 호출이며 실패 기록이 없다.",
+          "fields": [
+            {
+              "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAZZS3XJKSXIN6KO5V"
+            },
+            {
+              "event_id": "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 noel.chen 키로 공격자가 자신의 계정 730426803729가 역할을 맡을 수 있도록 신뢰 정책을 바꿔 지속 접근을 확보했다.",
+          "supporting_event_ids": [
+            "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "악성 가설을 반박하는 이벤트를 찾았으나 없음. 다만 케이스에 이벤트가 하나뿐이다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 승인된 파트너나 별도 조직 계정에 대한 교차 계정 접근을 의도적으로 설정했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 이벤트(변경 요청, 계정 소유 확인 등)를 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 730426803729가 조직 소유이거나 승인된 파트너 계정인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "noel.chen과 이 액세스 키의 평소 사용 IP, 사용 패턴, 변경 승인 이력은 어떠한가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 변경 이후 외부 계정에서 해당 역할로 AssumeRole 호출이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "역할 dukvolgt-j-usxo에 어떤 권한 정책이 붙어 있는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::980020215998:user/noel.chen",
+        "credential_type": "장기 액세스 키 (AKIA...)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.1",
+          "user_agent": "aws-cli/2.35.11 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-09-25T07:16:26Z",
+          "last_seen": "2025-09-25T07:16:26Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "ec6a4d1a-7a79-482e-8d96-1498dab5f7f7"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "단일 이벤트만 있으나, 외부 AWS 계정의 root를 조건 없이 역할 신뢰 정책에 추가하는 것은 교차 계정 지속 접근(백도어)을 만드는 행위라 고위험으로 본다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 해당 변경 전후의 다른 이벤트(AssumeRole, 로그인, 정찰성 읽기 호출 등)가 없다. 외부 계정이 역할을 실제로 사용했는지는 확인할 수 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-1"
+            ],
+            "time_from": "2025-09-25T07:16:26Z",
+            "time_to": "2025-09-25T07:16:26Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.34,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.58,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

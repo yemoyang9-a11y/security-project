@@ -1,0 +1,566 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-597e779b23",
+    "rep": 2
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "low",
+    "techniques": [
+      "T1562.008",
+      "T1098"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c4"
+        ]
+      },
+      {
+        "id": "T1098",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+      "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 sam.iyer의 자격 증명(MFA 없음, 스크립트형 Boto3 클라이언트, IP 198.51.100.196)으로 ap-southeast-4에서 CloudWatch Logs 로그 그룹 'ibfmmtycqp-kgu-dvyhz-mqbw'를 삭제했다(DeleteLogGroup). 로그 삭제는 감사·가시성 제거에 해당할 수 있다.",
+        "event_ids": [
+          "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16"
+        ],
+        "claim_ids": [
+          "c1",
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "4초 뒤 같은 키·IP·UA로 IAM 사용자 'Wax'를 그룹 'nmwwi'에 추가했다(AddUserToGroup). 로그 삭제 직후의 권한 구성 변경이다.",
+        "event_ids": [
+          "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+        ],
+        "claim_ids": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "로그 그룹 삭제 호출이 있었고 오류 없이 수행되었다(errorCode 없음).",
+        "fields": [
+          {
+            "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "path": "eventName",
+            "value": "DeleteLogGroup"
+          },
+          {
+            "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "path": "requestParameters.logGroupName",
+            "value": "ibfmmtycqp-kgu-dvyhz-mqbw"
+          },
+          {
+            "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "사용자 Wax를 그룹 nmwwi에 추가하는 변경 호출이 있었다.",
+        "fields": [
+          {
+            "event_id": "79381f01-52c5-40b5-ab3f-f6ce8814cd59",
+            "path": "eventName",
+            "value": "AddUserToGroup"
+          },
+          {
+            "event_id": "79381f01-52c5-40b5-ab3f-f6ce8814cd59",
+            "path": "requestParameters.userName",
+            "value": "Wax"
+          },
+          {
+            "event_id": "79381f01-52c5-40b5-ab3f-f6ce8814cd59",
+            "path": "requestParameters.groupName",
+            "value": "nmwwi"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "주체는 IAMUser sam.iyer이며 MFA 미인증이다. 액세스 키가 임시 자격 증명 접두사(ASIA)인데 세션 creationDate가 2014-03-25로 비정상적이다.",
+        "fields": [
+          {
+            "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIANW5TAH4FILZLP7NH"
+          },
+          {
+            "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "false"
+          },
+          {
+            "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2014-03-25T18:45:11Z"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "MFA 없는 자동화 클라이언트로 4초 간격에 로그 삭제(방어 회피 가능)와 그룹 멤버십 변경(권한 조작 가능)이 연달아 일어난 것은 침해된 자격 증명의 전형적 패턴과 부합한다. 다만 정상 관리 작업 가능성도 배제하지 못한다.",
+        "fields": [
+          {
+            "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "path": "eventTime",
+            "value": "2025-10-23T16:15:10Z"
+          },
+          {
+            "event_id": "79381f01-52c5-40b5-ab3f-f6ce8814cd59",
+            "path": "eventTime",
+            "value": "2025-10-23T16:15:14Z"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 sam.iyer 자격 증명으로 공격자가 로그 그룹을 삭제해 흔적을 지우고, 사용자 Wax를 그룹에 넣어 권한/지속성을 확보했다.",
+        "supporting_event_ids": [
+          "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+          "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "악성 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 두 이벤트만으로는 정상 여부를 가를 베이스라인이 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자 sam.iyer가 스크립트로 불필요한 로그 그룹을 정리하고 사용자 그룹 멤버십을 정상 관리했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+          "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+        ],
+        "refuting_note": "정상성을 보여 주는 이벤트(변경 티켓, 평소 IP/UA, MFA 인증 등)는 찾았으나 없음. 오히려 MFA 미인증과 ASIA 키/2014 세션 날짜 불일치가 있다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "sam.iyer의 평소 소스 IP·UA·작업 패턴(로그 삭제/그룹 관리 권한 보유 여부 포함)은 어떠한가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "그룹 nmwwi가 어떤 권한(관리자 등)을 부여하며 사용자 Wax는 누구인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "삭제된 로그 그룹의 용도와 승인된 변경 요청이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 키 이전·이후의 다른 활동(조회, 키 생성 등)은 어떠한가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::193066653877:user/sam.iyer",
+      "credential_type": "액세스 키 ASIANW5TAH4FILZLP7NH (ASIA 접두사 임시 키 형태, MFA 미인증)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.196",
+        "user_agent": "Boto3/1.43.80 md/Botocore#1.43.80 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.80",
+        "count": 2,
+        "first_seen": "2025-10-23T16:15:10Z",
+        "last_seen": "2025-10-23T16:15:14Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+        "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "DeleteLogGroup은 감사 로그를 제거해 증거 인멸·방어 회피에 쓰일 수 있는 고위험 행위이고, 곧이어 AddUserToGroup으로 권한 구성이 바뀌었다. MFA 없이 4초 간격으로 두 변경이 이어졌으며 자격 증명 메타데이터(ASIA 키, 2014 세션 날짜)도 비정상이다. 단, 정상 여부를 가를 베이스라인이 없어 확신도는 낮다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 errorCode가 있는 실패 호출이 없었고, 읽기 전용 호출도 없었다. 서비스(invokedBy) 행위도 없었다.",
+        "scope": {
+          "event_sources": [
+            "logs.amazonaws.com",
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-4"
+          ],
+          "time_from": "2025-10-23T16:15:10Z",
+          "time_to": "2025-10-23T16:15:14Z"
+        }
+      },
+      {
+        "text": "정상 활동을 뒷받침하는 이벤트(변경 승인, MFA 인증, 평소 IP/UA 일치)는 이 케이스 범위에서 찾았으나 없음.",
+        "scope": {
+          "event_sources": [
+            "logs.amazonaws.com",
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-4"
+          ],
+          "time_from": "2025-10-23T16:15:10Z",
+          "time_to": "2025-10-23T16:15:14Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"low\",\"techniques\":[\"T1562.008\",\"T1098\"],\"technique_basis\":[{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c4\"]},{\"id\":\"T1098\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c4\"]}],\"evidence_event_ids\":[\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"79381f01-52c5-40b5-ab3f-f6ce8814cd59\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 sam.iyer의 자격 증명(MFA 없음, 스크립트형 Boto3 클라이언트, IP 198.51.100.196)으로 ap-southeast-4에서 CloudWatch Logs 로그 그룹 'ibfmmtycqp-kgu-dvyhz-mqbw'를 삭제했다(DeleteLogGroup). 로그 삭제는 감사·가시성 제거에 해당할 수 있다.\",\"event_ids\":[\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\"],\"claim_ids\":[\"c1\",\"c3\",\"c4\"]},{\"order\":2,\"text\":\"4초 뒤 같은 키·IP·UA로 IAM 사용자 'Wax'를 그룹 'nmwwi'에 추가했다(AddUserToGroup). 로그 삭제 직후의 권한 구성 변경이다.\",\"event_ids\":[\"79381f01-52c5-40b5-ab3f-f6ce8814cd59\"],\"claim_ids\":[\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"로그 그룹 삭제 호출이 있었고 오류 없이 수행되었다(errorCode 없음).\",\"fields\":[{\"event_id\":\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"path\":\"eventName\",\"value\":\"DeleteLogGroup\"},{\"event_id\":\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"path\":\"requestParameters.logGroupName\",\"value\":\"ibfmmtycqp-kgu-dvyhz-mqbw\"},{\"event_id\":\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"사용자 Wax를 그룹 nmwwi에 추가하는 변경 호출이 있었다.\",\"fields\":[{\"event_id\":\"79381f01-52c5-40b5-ab3f-f6ce8814cd59\",\"path\":\"eventName\",\"value\":\"AddUserToGroup\"},{\"event_id\":\"79381f01-52c5-40b5-ab3f-f6ce8814cd59\",\"path\":\"requestParameters.userName\",\"value\":\"Wax\"},{\"event_id\":\"79381f01-52c5-40b5-ab3f-f6ce8814cd59\",\"path\":\"requestParameters.groupName\",\"value\":\"nmwwi\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser sam.iyer이며 MFA 미인증이다. 액세스 키가 임시 자격 증명 접두사(ASIA)인데 세션 creationDate가 2014-03-25로 비정상적이다.\",\"fields\":[{\"event_id\":\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIANW5TAH4FILZLP7NH\"},{\"event_id\":\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"false\"},{\"event_id\":\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2014-03-25T18:45:11Z\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"MFA 없는 자동화 클라이언트로 4초 간격에 로그 삭제(방어 회피 가능)와 그룹 멤버십 변경(권한 조작 가능)이 연달아 일어난 것은 침해된 자격 증명의 전형적 패턴과 부합한다. 다만 정상 관리 작업 가능성도 배제하지 못한다.\",\"fields\":[{\"event_id\":\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"path\":\"eventTime\",\"value\":\"2025-10-23T16:15:10Z\"},{\"event_id\":\"79381f01-52c5-40b5-ab3f-f6ce8814cd59\",\"path\":\"eventTime\",\"value\":\"2025-10-23T16:15:14Z\"}],\"derived_from\":[\"c1\",\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 sam.iyer 자격 증명으로 공격자가 로그 그룹을 삭제해 흔적을 지우고, 사용자 Wax를 그룹에 넣어 권한/지속성을 확보했다.\",\"supporting_event_ids\":[\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"79381f01-52c5-40b5-ab3f-f6ce8814cd59\"],\"refuting_event_ids\":[],\"refuting_note\":\"악성 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 두 이벤트만으로는 정상 여부를 가를 베이스라인이 없다.\"},{\"kind\":\"benign\",\"text\":\"관리자 sam.iyer가 스크립트로 불필요한 로그 그룹을 정리하고 사용자 그룹 멤버십을 정상 관리했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"79381f01-52c5-40b5-ab3f-f6ce8814cd59\"],\"refuting_note\":\"정상성을 보여 주는 이벤트(변경 티켓, 평소 IP/UA, MFA 인증 등)는 찾았으나 없음. 오히려 MFA 미인증과 ASIA 키/2014 세션 날짜 불일치가 있다.\"}],\"unknowns\":[{\"question\":\"sam.iyer의 평소 소스 IP·UA·작업 패턴(로그 삭제/그룹 관리 권한 보유 여부 포함)은 어떠한가?\",\"would_change_verdict\":true},{\"question\":\"그룹 nmwwi가 어떤 권한(관리자 등)을 부여하며 사용자 Wax는 누구인가?\",\"would_change_verdict\":true},{\"question\":\"삭제된 로그 그룹의 용도와 승인된 변경 요청이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"이 키 이전·이후의 다른 활동(조회, 키 생성 등)은 어떠한가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::193066653877:user/sam.iyer\",\"credential_type\":\"액세스 키 ASIANW5TAH4FILZLP7NH (ASIA 접두사 임시 키 형태, MFA 미인증)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.196\",\"user_agent\":\"Boto3/1.43.80 md/Botocore#1.43.80 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.80\",\"count\":2,\"first_seen\":\"2025-10-23T16:15:10Z\",\"last_seen\":\"2025-10-23T16:15:14Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16\",\"79381f01-52c5-40b5-ab3f-f6ce8814cd59\"]},\"service_events\":[],\"high_risk_rationale\":\"DeleteLogGroup은 감사 로그를 제거해 증거 인멸·방어 회피에 쓰일 수 있는 고위험 행위이고, 곧이어 AddUserToGroup으로 권한 구성이 바뀌었다. MFA 없이 4초 간격으로 두 변경이 이어졌으며 자격 증명 메타데이터(ASIA 키, 2014 세션 날짜)도 비정상이다. 단, 정상 여부를 가를 베이스라인이 없어 확신도는 낮다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 errorCode가 있는 실패 호출이 없었고, 읽기 전용 호출도 없었다. 서비스(invokedBy) 행위도 없었다.\",\"scope\":{\"event_sources\":[\"logs.amazonaws.com\",\"iam.amazonaws.com\"],\"regions\":[\"ap-southeast-4\"],\"time_from\":\"2025-10-23T16:15:10Z\",\"time_to\":\"2025-10-23T16:15:14Z\"}},{\"text\":\"정상 활동을 뒷받침하는 이벤트(변경 승인, MFA 인증, 평소 IP/UA 일치)는 이 케이스 범위에서 찾았으나 없음.\",\"scope\":{\"event_sources\":[\"logs.amazonaws.com\",\"iam.amazonaws.com\"],\"regions\":[\"ap-southeast-4\"],\"time_from\":\"2025-10-23T16:15:10Z\",\"time_to\":\"2025-10-23T16:15:14Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "678411dbd7de7054d018de17fb7aaeefa65df308f0db83fef11d481304f86db7",
+    "started_at": "2026-11-09T04:09:14.199+00:00",
+    "ended_at": "2026-11-09T04:10:06.033+00:00",
+    "duration_ms": 49313,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 8540,
+      "cache_creation_input_tokens": 7088,
+      "cache_read_input_tokens": 31748
+    },
+    "total_cost_usd": 0.11693479999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "low",
+      "techniques": [
+        "T1562.008",
+        "T1098"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c4"
+          ]
+        },
+        {
+          "id": "T1098",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+        "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 sam.iyer의 자격 증명(MFA 없음, 스크립트형 Boto3 클라이언트, IP 198.51.100.196)으로 ap-southeast-4에서 CloudWatch Logs 로그 그룹 'ibfmmtycqp-kgu-dvyhz-mqbw'를 삭제했다(DeleteLogGroup). 로그 삭제는 감사·가시성 제거에 해당할 수 있다.",
+          "event_ids": [
+            "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16"
+          ],
+          "claim_ids": [
+            "c1",
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "4초 뒤 같은 키·IP·UA로 IAM 사용자 'Wax'를 그룹 'nmwwi'에 추가했다(AddUserToGroup). 로그 삭제 직후의 권한 구성 변경이다.",
+          "event_ids": [
+            "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+          ],
+          "claim_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "로그 그룹 삭제 호출이 있었고 오류 없이 수행되었다(errorCode 없음).",
+          "fields": [
+            {
+              "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+              "path": "eventName",
+              "value": "DeleteLogGroup"
+            },
+            {
+              "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+              "path": "requestParameters.logGroupName",
+              "value": "ibfmmtycqp-kgu-dvyhz-mqbw"
+            },
+            {
+              "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "사용자 Wax를 그룹 nmwwi에 추가하는 변경 호출이 있었다.",
+          "fields": [
+            {
+              "event_id": "79381f01-52c5-40b5-ab3f-f6ce8814cd59",
+              "path": "eventName",
+              "value": "AddUserToGroup"
+            },
+            {
+              "event_id": "79381f01-52c5-40b5-ab3f-f6ce8814cd59",
+              "path": "requestParameters.userName",
+              "value": "Wax"
+            },
+            {
+              "event_id": "79381f01-52c5-40b5-ab3f-f6ce8814cd59",
+              "path": "requestParameters.groupName",
+              "value": "nmwwi"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "주체는 IAMUser sam.iyer이며 MFA 미인증이다. 액세스 키가 임시 자격 증명 접두사(ASIA)인데 세션 creationDate가 2014-03-25로 비정상적이다.",
+          "fields": [
+            {
+              "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIANW5TAH4FILZLP7NH"
+            },
+            {
+              "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "false"
+            },
+            {
+              "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2014-03-25T18:45:11Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "MFA 없는 자동화 클라이언트로 4초 간격에 로그 삭제(방어 회피 가능)와 그룹 멤버십 변경(권한 조작 가능)이 연달아 일어난 것은 침해된 자격 증명의 전형적 패턴과 부합한다. 다만 정상 관리 작업 가능성도 배제하지 못한다.",
+          "fields": [
+            {
+              "event_id": "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+              "path": "eventTime",
+              "value": "2025-10-23T16:15:10Z"
+            },
+            {
+              "event_id": "79381f01-52c5-40b5-ab3f-f6ce8814cd59",
+              "path": "eventTime",
+              "value": "2025-10-23T16:15:14Z"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 sam.iyer 자격 증명으로 공격자가 로그 그룹을 삭제해 흔적을 지우고, 사용자 Wax를 그룹에 넣어 권한/지속성을 확보했다.",
+          "supporting_event_ids": [
+            "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "악성 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 두 이벤트만으로는 정상 여부를 가를 베이스라인이 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자 sam.iyer가 스크립트로 불필요한 로그 그룹을 정리하고 사용자 그룹 멤버십을 정상 관리했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+            "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+          ],
+          "refuting_note": "정상성을 보여 주는 이벤트(변경 티켓, 평소 IP/UA, MFA 인증 등)는 찾았으나 없음. 오히려 MFA 미인증과 ASIA 키/2014 세션 날짜 불일치가 있다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "sam.iyer의 평소 소스 IP·UA·작업 패턴(로그 삭제/그룹 관리 권한 보유 여부 포함)은 어떠한가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "그룹 nmwwi가 어떤 권한(관리자 등)을 부여하며 사용자 Wax는 누구인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "삭제된 로그 그룹의 용도와 승인된 변경 요청이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 키 이전·이후의 다른 활동(조회, 키 생성 등)은 어떠한가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::193066653877:user/sam.iyer",
+        "credential_type": "액세스 키 ASIANW5TAH4FILZLP7NH (ASIA 접두사 임시 키 형태, MFA 미인증)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.196",
+          "user_agent": "Boto3/1.43.80 md/Botocore#1.43.80 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.80",
+          "count": 2,
+          "first_seen": "2025-10-23T16:15:10Z",
+          "last_seen": "2025-10-23T16:15:14Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "7005ba2f-5d13-4a7d-ad56-8cdcbce8bc16",
+          "79381f01-52c5-40b5-ab3f-f6ce8814cd59"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "DeleteLogGroup은 감사 로그를 제거해 증거 인멸·방어 회피에 쓰일 수 있는 고위험 행위이고, 곧이어 AddUserToGroup으로 권한 구성이 바뀌었다. MFA 없이 4초 간격으로 두 변경이 이어졌으며 자격 증명 메타데이터(ASIA 키, 2014 세션 날짜)도 비정상이다. 단, 정상 여부를 가를 베이스라인이 없어 확신도는 낮다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 errorCode가 있는 실패 호출이 없었고, 읽기 전용 호출도 없었다. 서비스(invokedBy) 행위도 없었다.",
+          "scope": {
+            "event_sources": [
+              "logs.amazonaws.com",
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-4"
+            ],
+            "time_from": "2025-10-23T16:15:10Z",
+            "time_to": "2025-10-23T16:15:14Z"
+          }
+        },
+        {
+          "text": "정상 활동을 뒷받침하는 이벤트(변경 승인, MFA 인증, 평소 IP/UA 일치)는 이 케이스 범위에서 찾았으나 없음.",
+          "scope": {
+            "event_sources": [
+              "logs.amazonaws.com",
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-4"
+            ],
+            "time_from": "2025-10-23T16:15:10Z",
+            "time_to": "2025-10-23T16:15:14Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.58,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.6,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

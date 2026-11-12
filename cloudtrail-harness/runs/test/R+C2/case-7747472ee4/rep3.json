@@ -1,0 +1,548 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-7747472ee4",
+    "rep": 3
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1562.008"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "8792c124-b756-4dd8-964f-afb0c16cbdab",
+      "0516de9e-9a3d-4ac8-9657-c0be12f757cb"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "01:28:46Z, SAML 사용자 parker.meyer가 203.0.113.109에서 Edge 브라우저로 Grafana 'action' 호출을 했다(readOnly=false, errorCode 필드에 '200'). 호출 내용은 requestParameters가 null이라 알 수 없다.",
+        "event_ids": [
+          "0516de9e-9a3d-4ac8-9657-c0be12f757cb"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "3초 뒤 01:28:49Z, 같은 IP에서 다른 계정(239349456594)의 IAM 사용자 alex.diaz 자격 증명으로 대상 계정(425920570340)의 CloudTrail 트레일 GHWO-hzdof에 StopLogging을 호출했다. 로깅 중단은 방어 회피에 해당한다.",
+        "event_ids": [
+          "8792c124-b756-4dd8-964f-afb0c16cbdab"
+        ],
+        "claim_ids": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "parker.meyer(SAMLUser)가 Grafana action을 203.0.113.109에서 호출했다. readOnly=false이고 errorCode 값이 '200'이다.",
+        "fields": [
+          {
+            "event_id": "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+            "path": "userIdentity.type",
+            "value": "SAMLUser"
+          },
+          {
+            "event_id": "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.109"
+          },
+          {
+            "event_id": "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "alex.diaz가 CloudTrail 트레일에 StopLogging을 호출했고 오류 없이 기록되었다.",
+        "fields": [
+          {
+            "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "path": "eventName",
+            "value": "StopLogging"
+          },
+          {
+            "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "path": "requestParameters.name",
+            "value": "arn:aws:cloudtrail:il-central-1:425920570340:trail/GHWO-hzdof"
+          },
+          {
+            "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출 주체 계정(239349456594)이 대상 계정(425920570340)과 다르다. IAMUser인데 accessKeyId가 임시 자격 증명 접두사(ASIA)이고 세션 creationDate가 2020-01-09로 이벤트 시각과 5년 이상 차이 나며 userAgent가 'signin.amazonaws.com'이다. 필드 간 모순이다.",
+        "fields": [
+          {
+            "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "path": "userIdentity.accountId",
+            "value": "239349456594"
+          },
+          {
+            "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "path": "recipientAccountId",
+            "value": "425920570340"
+          },
+          {
+            "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIAFDGJB5QFYNCQ5J3J"
+          },
+          {
+            "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2020-01-09T16:36:17Z"
+          },
+          {
+            "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "path": "userAgent",
+            "value": "signin.amazonaws.com"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "서로 다른 두 신원이 같은 IP에서 3초 간격으로 활동했고 그 직후 감사 로그가 중단되었다. 동일 행위자가 로그 중단을 시도했을 가능성이 높다. 단일 행위(StopLogging)를 고위험으로 본다.",
+        "fields": [
+          {
+            "event_id": "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.109"
+          },
+          {
+            "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.109"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취했거나 위조된 자격 증명으로 공격자가 CloudTrail을 중단해 이후 활동을 숨기려 했다.",
+        "supporting_event_ids": [
+          "8792c124-b756-4dd8-964f-afb0c16cbdab",
+          "0516de9e-9a3d-4ac8-9657-c0be12f757cb"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "MFA 인증(mfaAuthenticated=true)이 기록되어 있으나 이는 정당성의 근거로 쓰지 않는다. 직접 반박하는 이벤트는 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 계획된 트레일 정비·교체 작업으로 로깅을 일시 중지했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "8792c124-b756-4dd8-964f-afb0c16cbdab"
+        ],
+        "refuting_note": "교차 계정 주체, ASIA 키와 2020년 세션 생성일의 모순, 다른 신원과 동일 IP 사용이 이 가설과 맞지 않는다. 변경 요청이나 StartLogging 재개 이벤트는 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 239349456594의 alex.diaz가 계정 425920570340에 대한 정당한 교차 계정 접근 권한을 가지고 있는가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "StopLogging이 승인된 변경 작업이었는가, 이후 StartLogging으로 복구되었는가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "Grafana action의 실제 내용과 parker.meyer와 alex.diaz의 관계(동일 인물 또는 동일 사무실 IP 여부)",
+        "would_change_verdict": true
+      },
+      {
+        "question": "StopLogging 이후 같은 IP에서 다른 활동이 있었는가(이 케이스는 이벤트 2건뿐)",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::239349456594:user/alex.diaz",
+      "credential_type": "임시 자격 증명 접두사(ASIA) 키, 세션 MFA=true로 기록됨",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.109",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+        "count": 1,
+        "first_seen": "2025-10-20T01:28:46Z",
+        "last_seen": "2025-10-20T01:28:46Z"
+      },
+      {
+        "source_ip": "203.0.113.109",
+        "user_agent": "signin.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-20T01:28:49Z",
+        "last_seen": "2025-10-20T01:28:49Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+        "8792c124-b756-4dd8-964f-afb0c16cbdab"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+        "attributed_to_actor": true,
+        "reason": "invokedBy=signin.amazonaws.com이 있어 서비스 행위로 분류하지만, invokedBy만으로는 행위자 귀속을 배제할 수 없다. 다른 신원과 공유한 IP, 교차 계정 주체, 자격 증명 필드 모순이라는 별도 근거로 행위자에게 귀속한다."
+      }
+    ],
+    "high_risk_rationale": "CloudTrail StopLogging은 감사 로그를 끊어 이후 활동을 숨기는 방어 회피 행위다. 여기에 교차 계정 주체, 자격 증명 필드 모순, 다른 신원과 같은 IP 사용이 겹쳐 단일 호출이지만 고위험으로 본다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에서 StopLogging 이후 StartLogging으로 로깅을 복구한 이벤트를 찾지 못했다. 이벤트가 2건뿐이라 범위가 제한적이다.",
+        "scope": {
+          "event_sources": [
+            "cloudtrail.amazonaws.com",
+            "grafana.amazonaws.com"
+          ],
+          "regions": [
+            "il-central-1"
+          ],
+          "time_from": "2025-10-20T01:28:46Z",
+          "time_to": "2025-10-20T01:28:49Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1562.008\"],\"technique_basis\":[{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c4\"]}],\"evidence_event_ids\":[\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"0516de9e-9a3d-4ac8-9657-c0be12f757cb\"],\"narrative_steps\":[{\"order\":1,\"text\":\"01:28:46Z, SAML 사용자 parker.meyer가 203.0.113.109에서 Edge 브라우저로 Grafana 'action' 호출을 했다(readOnly=false, errorCode 필드에 '200'). requestParameters가 null이라 호출 내용은 알 수 없다.\",\"event_ids\":[\"0516de9e-9a3d-4ac8-9657-c0be12f757cb\"],\"claim_ids\":[\"c1\"]},{\"order\":2,\"text\":\"3초 뒤 01:28:49Z, 같은 IP에서 다른 계정(239349456594)의 IAM 사용자 alex.diaz 자격 증명으로 대상 계정(425920570340)의 CloudTrail 트레일 GHWO-hzdof에 StopLogging을 호출했다. 로깅 중단은 방어 회피에 해당한다.\",\"event_ids\":[\"8792c124-b756-4dd8-964f-afb0c16cbdab\"],\"claim_ids\":[\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"parker.meyer(SAMLUser)가 Grafana action을 203.0.113.109에서 호출했다. readOnly=false이고 errorCode 값이 '200'이다.\",\"fields\":[{\"event_id\":\"0516de9e-9a3d-4ac8-9657-c0be12f757cb\",\"path\":\"userIdentity.type\",\"value\":\"SAMLUser\"},{\"event_id\":\"0516de9e-9a3d-4ac8-9657-c0be12f757cb\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.109\"},{\"event_id\":\"0516de9e-9a3d-4ac8-9657-c0be12f757cb\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"alex.diaz가 CloudTrail 트레일에 StopLogging을 호출했고 오류 없이 기록되었다.\",\"fields\":[{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"path\":\"eventName\",\"value\":\"StopLogging\"},{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"path\":\"requestParameters.name\",\"value\":\"arn:aws:cloudtrail:il-central-1:425920570340:trail/GHWO-hzdof\"},{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출 주체 계정(239349456594)이 대상 계정(425920570340)과 다르다. IAMUser인데 accessKeyId가 임시 자격 증명 접두사(ASIA)이고 세션 creationDate가 2020-01-09로 이벤트 시각과 5년 이상 차이 나며 userAgent가 'signin.amazonaws.com'이다. 필드 간 모순이다.\",\"fields\":[{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"path\":\"userIdentity.accountId\",\"value\":\"239349456594\"},{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"path\":\"recipientAccountId\",\"value\":\"425920570340\"},{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIAFDGJB5QFYNCQ5J3J\"},{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2020-01-09T16:36:17Z\"},{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"path\":\"userAgent\",\"value\":\"signin.amazonaws.com\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"서로 다른 두 신원이 같은 IP에서 3초 간격으로 활동했고 그 직후 감사 로그가 중단되었다. 동일 행위자가 로그 중단을 시도했을 가능성이 높다. 단일 행위(StopLogging)를 고위험으로 본다.\",\"fields\":[{\"event_id\":\"0516de9e-9a3d-4ac8-9657-c0be12f757cb\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.109\"},{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.109\"}],\"derived_from\":[\"c1\",\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취했거나 위조된 자격 증명으로 공격자가 CloudTrail을 중단해 이후 활동을 숨기려 했다.\",\"supporting_event_ids\":[\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"0516de9e-9a3d-4ac8-9657-c0be12f757cb\"],\"refuting_event_ids\":[],\"refuting_note\":\"MFA 인증(mfaAuthenticated=true)이 기록되어 있으나 이는 정당성의 근거로 쓰지 않는다. 직접 반박하는 이벤트는 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"관리자가 계획된 트레일 정비·교체 작업으로 로깅을 일시 중지했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"8792c124-b756-4dd8-964f-afb0c16cbdab\"],\"refuting_note\":\"교차 계정 주체, ASIA 키와 2020년 세션 생성일의 모순, 다른 신원과 동일 IP 사용이 이 가설과 맞지 않는다. 변경 요청이나 StartLogging 재개 이벤트는 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"계정 239349456594의 alex.diaz가 계정 425920570340에 대한 정당한 교차 계정 접근 권한을 가지고 있는가\",\"would_change_verdict\":true},{\"question\":\"StopLogging이 승인된 변경 작업이었는가, 이후 StartLogging으로 복구되었는가\",\"would_change_verdict\":true},{\"question\":\"Grafana action의 실제 내용과 parker.meyer와 alex.diaz의 관계(동일 인물 또는 동일 사무실 IP 여부)\",\"would_change_verdict\":true},{\"question\":\"StopLogging 이후 같은 IP에서 다른 활동이 있었는가(이 케이스는 이벤트 2건뿐)\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::239349456594:user/alex.diaz\",\"credential_type\":\"임시 자격 증명 접두사(ASIA) 키, 세션 MFA=true로 기록됨\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.109\",\"user_agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0\",\"count\":1,\"first_seen\":\"2025-10-20T01:28:46Z\",\"last_seen\":\"2025-10-20T01:28:46Z\"},{\"source_ip\":\"203.0.113.109\",\"user_agent\":\"signin.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-20T01:28:49Z\",\"last_seen\":\"2025-10-20T01:28:49Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"0516de9e-9a3d-4ac8-9657-c0be12f757cb\",\"8792c124-b756-4dd8-964f-afb0c16cbdab\"]},\"service_events\":[{\"event_id\":\"8792c124-b756-4dd8-964f-afb0c16cbdab\",\"attributed_to_actor\":true,\"reason\":\"invokedBy=signin.amazonaws.com이 있어 서비스 행위로 분류하지만, invokedBy만으로는 행위자 귀속을 배제할 수 없다. 다른 신원과 공유한 IP, 교차 계정 주체, 자격 증명 필드 모순이라는 별도 근거로 행위자에게 귀속한다.\"}],\"high_risk_rationale\":\"CloudTrail StopLogging은 감사 로그를 끊어 이후 활동을 숨기는 방어 회피 행위다. 여기에 교차 계정 주체, 자격 증명 필드 모순, 다른 신원과 같은 IP 사용이 겹쳐 단일 호출이지만 고위험으로 본다.\",\"negative_statements\":[{\"text\":\"이 케이스에서 StopLogging 이후 StartLogging으로 로깅을 복구한 이벤트를 찾지 못했다. 이벤트가 2건뿐이라 범위가 제한적이다.\",\"scope\":{\"event_sources\":[\"cloudtrail.amazonaws.com\",\"grafana.amazonaws.com\"],\"regions\":[\"il-central-1\"],\"time_from\":\"2025-10-20T01:28:46Z\",\"time_to\":\"2025-10-20T01:28:49Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "da08893d793534dc2d388be513ab51d8b805ed8eea8c1ab1d044c5bd400170bf",
+    "started_at": "2026-11-10T02:33:40.496+00:00",
+    "ended_at": "2026-11-10T02:34:36.088+00:00",
+    "duration_ms": 52481,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 8777,
+      "cache_creation_input_tokens": 7311,
+      "cache_read_input_tokens": 31252
+    },
+    "total_cost_usd": 0.12014719999999998,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1562.008"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "8792c124-b756-4dd8-964f-afb0c16cbdab",
+        "0516de9e-9a3d-4ac8-9657-c0be12f757cb"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "01:28:46Z, SAML 사용자 parker.meyer가 203.0.113.109에서 Edge 브라우저로 Grafana 'action' 호출을 했다(readOnly=false, errorCode 필드에 '200'). requestParameters가 null이라 호출 내용은 알 수 없다.",
+          "event_ids": [
+            "0516de9e-9a3d-4ac8-9657-c0be12f757cb"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "3초 뒤 01:28:49Z, 같은 IP에서 다른 계정(239349456594)의 IAM 사용자 alex.diaz 자격 증명으로 대상 계정(425920570340)의 CloudTrail 트레일 GHWO-hzdof에 StopLogging을 호출했다. 로깅 중단은 방어 회피에 해당한다.",
+          "event_ids": [
+            "8792c124-b756-4dd8-964f-afb0c16cbdab"
+          ],
+          "claim_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "parker.meyer(SAMLUser)가 Grafana action을 203.0.113.109에서 호출했다. readOnly=false이고 errorCode 값이 '200'이다.",
+          "fields": [
+            {
+              "event_id": "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+              "path": "userIdentity.type",
+              "value": "SAMLUser"
+            },
+            {
+              "event_id": "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.109"
+            },
+            {
+              "event_id": "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "alex.diaz가 CloudTrail 트레일에 StopLogging을 호출했고 오류 없이 기록되었다.",
+          "fields": [
+            {
+              "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+              "path": "eventName",
+              "value": "StopLogging"
+            },
+            {
+              "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+              "path": "requestParameters.name",
+              "value": "arn:aws:cloudtrail:il-central-1:425920570340:trail/GHWO-hzdof"
+            },
+            {
+              "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출 주체 계정(239349456594)이 대상 계정(425920570340)과 다르다. IAMUser인데 accessKeyId가 임시 자격 증명 접두사(ASIA)이고 세션 creationDate가 2020-01-09로 이벤트 시각과 5년 이상 차이 나며 userAgent가 'signin.amazonaws.com'이다. 필드 간 모순이다.",
+          "fields": [
+            {
+              "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+              "path": "userIdentity.accountId",
+              "value": "239349456594"
+            },
+            {
+              "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+              "path": "recipientAccountId",
+              "value": "425920570340"
+            },
+            {
+              "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIAFDGJB5QFYNCQ5J3J"
+            },
+            {
+              "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2020-01-09T16:36:17Z"
+            },
+            {
+              "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+              "path": "userAgent",
+              "value": "signin.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "서로 다른 두 신원이 같은 IP에서 3초 간격으로 활동했고 그 직후 감사 로그가 중단되었다. 동일 행위자가 로그 중단을 시도했을 가능성이 높다. 단일 행위(StopLogging)를 고위험으로 본다.",
+          "fields": [
+            {
+              "event_id": "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.109"
+            },
+            {
+              "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.109"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취했거나 위조된 자격 증명으로 공격자가 CloudTrail을 중단해 이후 활동을 숨기려 했다.",
+          "supporting_event_ids": [
+            "8792c124-b756-4dd8-964f-afb0c16cbdab",
+            "0516de9e-9a3d-4ac8-9657-c0be12f757cb"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "MFA 인증(mfaAuthenticated=true)이 기록되어 있으나 이는 정당성의 근거로 쓰지 않는다. 직접 반박하는 이벤트는 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 계획된 트레일 정비·교체 작업으로 로깅을 일시 중지했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "8792c124-b756-4dd8-964f-afb0c16cbdab"
+          ],
+          "refuting_note": "교차 계정 주체, ASIA 키와 2020년 세션 생성일의 모순, 다른 신원과 동일 IP 사용이 이 가설과 맞지 않는다. 변경 요청이나 StartLogging 재개 이벤트는 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 239349456594의 alex.diaz가 계정 425920570340에 대한 정당한 교차 계정 접근 권한을 가지고 있는가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "StopLogging이 승인된 변경 작업이었는가, 이후 StartLogging으로 복구되었는가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "Grafana action의 실제 내용과 parker.meyer와 alex.diaz의 관계(동일 인물 또는 동일 사무실 IP 여부)",
+          "would_change_verdict": true
+        },
+        {
+          "question": "StopLogging 이후 같은 IP에서 다른 활동이 있었는가(이 케이스는 이벤트 2건뿐)",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::239349456594:user/alex.diaz",
+        "credential_type": "임시 자격 증명 접두사(ASIA) 키, 세션 MFA=true로 기록됨",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.109",
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36 Edg/155.0.0.0",
+          "count": 1,
+          "first_seen": "2025-10-20T01:28:46Z",
+          "last_seen": "2025-10-20T01:28:46Z"
+        },
+        {
+          "source_ip": "203.0.113.109",
+          "user_agent": "signin.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-20T01:28:49Z",
+          "last_seen": "2025-10-20T01:28:49Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "0516de9e-9a3d-4ac8-9657-c0be12f757cb",
+          "8792c124-b756-4dd8-964f-afb0c16cbdab"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "8792c124-b756-4dd8-964f-afb0c16cbdab",
+          "attributed_to_actor": true,
+          "reason": "invokedBy=signin.amazonaws.com이 있어 서비스 행위로 분류하지만, invokedBy만으로는 행위자 귀속을 배제할 수 없다. 다른 신원과 공유한 IP, 교차 계정 주체, 자격 증명 필드 모순이라는 별도 근거로 행위자에게 귀속한다."
+        }
+      ],
+      "high_risk_rationale": "CloudTrail StopLogging은 감사 로그를 끊어 이후 활동을 숨기는 방어 회피 행위다. 여기에 교차 계정 주체, 자격 증명 필드 모순, 다른 신원과 같은 IP 사용이 겹쳐 단일 호출이지만 고위험으로 본다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에서 StopLogging 이후 StartLogging으로 로깅을 복구한 이벤트를 찾지 못했다. 이벤트가 2건뿐이라 범위가 제한적이다.",
+          "scope": {
+            "event_sources": [
+              "cloudtrail.amazonaws.com",
+              "grafana.amazonaws.com"
+            ],
+            "regions": [
+              "il-central-1"
+            ],
+            "time_from": "2025-10-20T01:28:46Z",
+            "time_to": "2025-10-20T01:28:49Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794293400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.17,
+          "resetsAt": 1794293400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.11,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,474 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-4505025907",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 1건뿐이라 앞뒤 행위가 없고, 공유 대상 계정 623044150198이 조직 내부·승인된 파트너 계정인지, blake.meyer의 평소 활동(접속 IP, 도구, 스냅샷 공유 이력)이 어떤지 알 수 없어 정상 공유와 데이터 반출을 구분할 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1537"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1537",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "1393afde-9c2b-493a-9496-d25082ad241f"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-15 09:37:19Z, IAM 사용자 blake.meyer가 장기 액세스 키로 aws-cli(Windows)를 통해 eu-south-2에서 ModifySnapshotAttribute를 호출해 스냅샷 snap-041993b54a9b3af6f의 CREATE_VOLUME_PERMISSION에 외부 계정 623044150198을 추가했다. 호출은 성공했다(_return=true). 묶음에 다른 이벤트가 없어 전후 맥락은 확인되지 않는다.",
+        "event_ids": [
+          "1393afde-9c2b-493a-9496-d25082ad241f"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser blake.meyer이며 AKIA로 시작하는 장기 액세스 키를 사용했다.",
+        "fields": [
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::759553383195:user/blake.meyer"
+          },
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAIXPYCRTCKRMPQ5G7"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "스냅샷 볼륨 생성 권한에 다른 계정(623044150198)을 추가했고, 호출은 성공했다.",
+        "fields": [
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "requestParameters.createVolumePermission.add.items[0].userId",
+            "value": "623044150198"
+          },
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "requestParameters.snapshotId",
+            "value": "snap-041993b54a9b3af6f"
+          },
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "responseElements._return",
+            "value": "true"
+          },
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "대상 계정은 recipientAccountId(759553383195)와 다르므로 외부 계정으로의 스냅샷 공유다. 스냅샷 데이터 반출 수단이 될 수 있어 위험한 행위이나, 승인된 공유일 가능성도 배제할 수 없다.",
+        "fields": [
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "recipientAccountId",
+            "value": "759553383195"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "호출은 aws-cli 2.34.54(Windows, MSI 설치)에서 IP 192.0.2.3으로 이루어졌다. 비교할 기준 활동은 케이스에 없다.",
+        "fields": [
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.3"
+          },
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "userAgent",
+            "value": "aws-cli/2.34.54 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off"
+          },
+          {
+            "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+            "path": "awsRegion",
+            "value": "eu-south-2"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 또는 오용된 blake.meyer 키로 스냅샷을 공격자 통제 계정 623044150198에 공유해 데이터를 반출했다.",
+        "supporting_event_ids": [
+          "1393afde-9c2b-493a-9496-d25082ad241f"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "이 가설을 반박하는 이벤트를 찾았으나 없음. 다만 가설을 뒷받침하는 추가 이벤트(스냅샷 생성, 이상 로그인 등)도 이 케이스에는 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자가 승인된 다른 계정(파트너 또는 자사 별도 계정)과 백업·마이그레이션 목적으로 스냅샷을 공유했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 이벤트를 찾았으나 없음. 반박하는 이벤트도 없다. 계정 623044150198의 소속을 알 수 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 623044150198이 조직 소유 또는 승인된 파트너 계정인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "blake.meyer가 평소 스냅샷 공유를 하는가, 192.0.2.3과 이 aws-cli 환경이 평소 사용 환경인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "snap-041993b54a9b3af6f의 내용(민감도)과 생성 시점·경위, 직전 CreateSnapshot/CopySnapshot 등 선행 행위는?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "공유 후 623044150198 측에서 스냅샷을 복사·사용했는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::759553383195:user/blake.meyer",
+      "credential_type": "장기 액세스 키(AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.3",
+        "user_agent": "aws-cli/2.34.54 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-10-15T09:37:19Z",
+        "last_seen": "2025-10-15T09:37:19Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "1393afde-9c2b-493a-9496-d25082ad241f"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "단일 이벤트이나 스냅샷을 외부 계정에 공유하는 행위는 디스크 전체 데이터를 반출할 수 있는 고위험 행위다. 그러나 대상 계정의 정당성을 판단할 근거가 없어 suspicious로 확정하지 않고 undetermined로 둔다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에서 해당 스냅샷의 생성·복사, 로그인 이상, 권한 상승, 공유 해제 등 다른 이벤트는 관찰되지 않았다(이벤트 1건뿐이라 부재가 곧 정상의 근거는 아니다).",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "eu-south-2"
+          ],
+          "time_from": "2025-10-15T09:37:19Z",
+          "time_to": "2025-10-15T09:37:19Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 1건뿐이라 앞뒤 행위가 없고, 공유 대상 계정 623044150198이 조직 내부·승인된 파트너 계정인지, blake.meyer의 평소 활동(접속 IP, 도구, 스냅샷 공유 이력)이 어떤지 알 수 없어 정상 공유와 데이터 반출을 구분할 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1537\"],\"technique_basis\":[{\"id\":\"T1537\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c3\"]}],\"evidence_event_ids\":[\"1393afde-9c2b-493a-9496-d25082ad241f\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-15 09:37:19Z, IAM 사용자 blake.meyer가 장기 액세스 키로 aws-cli(Windows)를 통해 eu-south-2에서 ModifySnapshotAttribute를 호출해 스냅샷 snap-041993b54a9b3af6f의 CREATE_VOLUME_PERMISSION에 외부 계정 623044150198을 추가했다. 호출은 성공했다(_return=true). 묶음에 다른 이벤트가 없어 전후 맥락은 확인되지 않는다.\",\"event_ids\":[\"1393afde-9c2b-493a-9496-d25082ad241f\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser blake.meyer이며 AKIA로 시작하는 장기 액세스 키를 사용했다.\",\"fields\":[{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::759553383195:user/blake.meyer\"},{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAIXPYCRTCKRMPQ5G7\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"스냅샷 볼륨 생성 권한에 다른 계정(623044150198)을 추가했고, 호출은 성공했다.\",\"fields\":[{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"requestParameters.createVolumePermission.add.items[0].userId\",\"value\":\"623044150198\"},{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"requestParameters.snapshotId\",\"value\":\"snap-041993b54a9b3af6f\"},{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"responseElements._return\",\"value\":\"true\"},{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"대상 계정은 recipientAccountId(759553383195)와 다르므로 외부 계정으로의 스냅샷 공유다. 스냅샷 데이터 반출 수단이 될 수 있어 위험한 행위이나, 승인된 공유일 가능성도 배제할 수 없다.\",\"fields\":[{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"recipientAccountId\",\"value\":\"759553383195\"}],\"derived_from\":[\"c2\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"호출은 aws-cli 2.34.54(Windows, MSI 설치)에서 IP 192.0.2.3으로 이루어졌다. 비교할 기준 활동은 케이스에 없다.\",\"fields\":[{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.3\"},{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.34.54 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\"},{\"event_id\":\"1393afde-9c2b-493a-9496-d25082ad241f\",\"path\":\"awsRegion\",\"value\":\"eu-south-2\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 또는 오용된 blake.meyer 키로 스냅샷을 공격자 통제 계정 623044150198에 공유해 데이터를 반출했다.\",\"supporting_event_ids\":[\"1393afde-9c2b-493a-9496-d25082ad241f\"],\"refuting_event_ids\":[],\"refuting_note\":\"이 가설을 반박하는 이벤트를 찾았으나 없음. 다만 가설을 뒷받침하는 추가 이벤트(스냅샷 생성, 이상 로그인 등)도 이 케이스에는 없다.\"},{\"kind\":\"benign\",\"text\":\"담당자가 승인된 다른 계정(파트너 또는 자사 별도 계정)과 백업·마이그레이션 목적으로 스냅샷을 공유했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 이벤트를 찾았으나 없음. 반박하는 이벤트도 없다. 계정 623044150198의 소속을 알 수 없다.\"}],\"unknowns\":[{\"question\":\"계정 623044150198이 조직 소유 또는 승인된 파트너 계정인가?\",\"would_change_verdict\":true},{\"question\":\"blake.meyer가 평소 스냅샷 공유를 하는가, 192.0.2.3과 이 aws-cli 환경이 평소 사용 환경인가?\",\"would_change_verdict\":true},{\"question\":\"snap-041993b54a9b3af6f의 내용(민감도)과 생성 시점·경위, 직전 CreateSnapshot/CopySnapshot 등 선행 행위는?\",\"would_change_verdict\":true},{\"question\":\"공유 후 623044150198 측에서 스냅샷을 복사·사용했는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::759553383195:user/blake.meyer\",\"credential_type\":\"장기 액세스 키(AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.3\",\"user_agent\":\"aws-cli/2.34.54 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":1,\"first_seen\":\"2025-10-15T09:37:19Z\",\"last_seen\":\"2025-10-15T09:37:19Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"1393afde-9c2b-493a-9496-d25082ad241f\"]},\"service_events\":[],\"high_risk_rationale\":\"단일 이벤트이나 스냅샷을 외부 계정에 공유하는 행위는 디스크 전체 데이터를 반출할 수 있는 고위험 행위다. 그러나 대상 계정의 정당성을 판단할 근거가 없어 suspicious로 확정하지 않고 undetermined로 둔다.\",\"negative_statements\":[{\"text\":\"이 케이스에서 해당 스냅샷의 생성·복사, 로그인 이상, 권한 상승, 공유 해제 등 다른 이벤트는 관찰되지 않았다(이벤트 1건뿐이라 부재가 곧 정상의 근거는 아니다).\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\"],\"regions\":[\"eu-south-2\"],\"time_from\":\"2025-10-15T09:37:19Z\",\"time_to\":\"2025-10-15T09:37:19Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "3550b3345f7944c9487328f734ad72dc7769740225222e30589a6ff0c86c8942",
+    "started_at": "2026-11-12T00:38:51.117+00:00",
+    "ended_at": "2026-11-12T00:39:14.804+00:00",
+    "duration_ms": 21853,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3569,
+      "cache_creation_input_tokens": 1207,
+      "cache_read_input_tokens": 5425
+    },
+    "total_cost_usd": 0.0410645,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 1건뿐이라 앞뒤 행위가 없고, 공유 대상 계정 623044150198이 조직 내부·승인된 파트너 계정인지, blake.meyer의 평소 활동(접속 IP, 도구, 스냅샷 공유 이력)이 어떤지 알 수 없어 정상 공유와 데이터 반출을 구분할 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1537"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1537",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "1393afde-9c2b-493a-9496-d25082ad241f"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-15 09:37:19Z, IAM 사용자 blake.meyer가 장기 액세스 키로 aws-cli(Windows)를 통해 eu-south-2에서 ModifySnapshotAttribute를 호출해 스냅샷 snap-041993b54a9b3af6f의 CREATE_VOLUME_PERMISSION에 외부 계정 623044150198을 추가했다. 호출은 성공했다(_return=true). 묶음에 다른 이벤트가 없어 전후 맥락은 확인되지 않는다.",
+          "event_ids": [
+            "1393afde-9c2b-493a-9496-d25082ad241f"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser blake.meyer이며 AKIA로 시작하는 장기 액세스 키를 사용했다.",
+          "fields": [
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::759553383195:user/blake.meyer"
+            },
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAIXPYCRTCKRMPQ5G7"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "스냅샷 볼륨 생성 권한에 다른 계정(623044150198)을 추가했고, 호출은 성공했다.",
+          "fields": [
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "requestParameters.createVolumePermission.add.items[0].userId",
+              "value": "623044150198"
+            },
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "requestParameters.snapshotId",
+              "value": "snap-041993b54a9b3af6f"
+            },
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "responseElements._return",
+              "value": "true"
+            },
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "대상 계정은 recipientAccountId(759553383195)와 다르므로 외부 계정으로의 스냅샷 공유다. 스냅샷 데이터 반출 수단이 될 수 있어 위험한 행위이나, 승인된 공유일 가능성도 배제할 수 없다.",
+          "fields": [
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "recipientAccountId",
+              "value": "759553383195"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "호출은 aws-cli 2.34.54(Windows, MSI 설치)에서 IP 192.0.2.3으로 이루어졌다. 비교할 기준 활동은 케이스에 없다.",
+          "fields": [
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.3"
+            },
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "userAgent",
+              "value": "aws-cli/2.34.54 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off"
+            },
+            {
+              "event_id": "1393afde-9c2b-493a-9496-d25082ad241f",
+              "path": "awsRegion",
+              "value": "eu-south-2"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 또는 오용된 blake.meyer 키로 스냅샷을 공격자 통제 계정 623044150198에 공유해 데이터를 반출했다.",
+          "supporting_event_ids": [
+            "1393afde-9c2b-493a-9496-d25082ad241f"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "이 가설을 반박하는 이벤트를 찾았으나 없음. 다만 가설을 뒷받침하는 추가 이벤트(스냅샷 생성, 이상 로그인 등)도 이 케이스에는 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자가 승인된 다른 계정(파트너 또는 자사 별도 계정)과 백업·마이그레이션 목적으로 스냅샷을 공유했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 이벤트를 찾았으나 없음. 반박하는 이벤트도 없다. 계정 623044150198의 소속을 알 수 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 623044150198이 조직 소유 또는 승인된 파트너 계정인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "blake.meyer가 평소 스냅샷 공유를 하는가, 192.0.2.3과 이 aws-cli 환경이 평소 사용 환경인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "snap-041993b54a9b3af6f의 내용(민감도)과 생성 시점·경위, 직전 CreateSnapshot/CopySnapshot 등 선행 행위는?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "공유 후 623044150198 측에서 스냅샷을 복사·사용했는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::759553383195:user/blake.meyer",
+        "credential_type": "장기 액세스 키(AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.3",
+          "user_agent": "aws-cli/2.34.54 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-10-15T09:37:19Z",
+          "last_seen": "2025-10-15T09:37:19Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "1393afde-9c2b-493a-9496-d25082ad241f"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "단일 이벤트이나 스냅샷을 외부 계정에 공유하는 행위는 디스크 전체 데이터를 반출할 수 있는 고위험 행위다. 그러나 대상 계정의 정당성을 판단할 근거가 없어 suspicious로 확정하지 않고 undetermined로 둔다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에서 해당 스냅샷의 생성·복사, 로그인 이상, 권한 상승, 공유 해제 등 다른 이벤트는 관찰되지 않았다(이벤트 1건뿐이라 부재가 곧 정상의 근거는 아니다).",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "eu-south-2"
+            ],
+            "time_from": "2025-10-15T09:37:19Z",
+            "time_to": "2025-10-15T09:37:19Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794448200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.17,
+          "resetsAt": 1794448200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.31,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

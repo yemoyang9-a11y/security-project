@@ -1,0 +1,520 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-0d25c9761c",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 이벤트가 하나뿐이라 이 호출 전후의 행위(로그인·자격 증명 사용 이력, 이후 SSH 접속, 규칙 삭제 여부)와 변경 승인 여부가 없다. 그래서 정당한 관리 작업의 설정 실수인지 권한 없는 행위자의 노출 시도인지 가릴 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "379182eb-0961-465e-9314-e64ca84f5693"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-27T03:35:01Z, IAM 사용자 finley.iyer가 장기 액세스 키(AKIA...)로 ap-southeast-7 리전에서 AuthorizeSecurityGroupIngress를 호출했다. 대상은 sg-003dc7f1f1c686164, TCP 22 인바운드다. 요청 cidrIp는 208.236.235.254/0이고, 응답에도 같은 값으로 규칙 sgr-09b3e3d2ca1edf2a2가 생성됐다. 접두어 길이가 /0이라 호스트 부분이 무시되어 사실상 전체 인터넷(0.0.0.0/0)에 SSH가 열린다. 호출은 성공했다(오류 코드 없음).",
+        "event_ids": [
+          "379182eb-0961-465e-9314-e64ca84f5693"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "이 케이스에는 이 호출 외 이벤트가 없어 이후 SSH 접속 시도, 규칙 제거, 같은 키의 다른 활동을 볼 수 없다. 정상·악성 어느 쪽도 확정할 근거가 없다.",
+        "event_ids": [
+          "379182eb-0961-465e-9314-e64ca84f5693"
+        ],
+        "claim_ids": [
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 장기 액세스 키를 쓰는 IAM 사용자이며 서비스 호출이 아니다.",
+        "fields": [
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::329110214990:user/finley.iyer"
+          },
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAW47DGRSFXNDMGO2X"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "SSH(22/tcp) 인바운드 규칙이 /0 CIDR로 추가됐고 호출은 성공했다.",
+        "fields": [
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "requestParameters.cidrIp",
+            "value": "208.236.235.254/0"
+          },
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "requestParameters.fromPort",
+            "value": "22"
+          },
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "responseElements.securityGroupRuleSet.items[0].securityGroupRuleId",
+            "value": "sgr-09b3e3d2ca1edf2a2"
+          },
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "responseElements._return",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "/0 접두어는 지정한 IP와 무관하게 모든 주소를 허용하므로 관리 포트가 인터넷 전체에 노출되는 고위험 변경이다. 다만 의도된 변경인지 설정 실수인지는 이 이벤트만으로 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "requestParameters.cidrIp",
+            "value": "208.236.235.254/0"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "호출은 aws-cli 2.39.3 (Linux, Ubuntu 22.04)에서 198.51.100.29로 들어왔고 변경 호출이다. 리전은 ap-southeast-7이다.",
+        "fields": [
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.29"
+          },
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "userAgent",
+            "value": "aws-cli/2.39.3 ... os/linux#5.15.0-1084-aws ... md/distrib#ubuntu.22"
+          },
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "awsRegion",
+            "value": "ap-southeast-7"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "묶음에 이벤트가 하나뿐이어서 앞뒤 맥락이 없다. R08에 따라 단일 이상 호출만으로 suspicious로 판정하지 않고, 정상 근거도 없어 benign도 아니다.",
+        "fields": [
+          {
+            "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+            "path": "eventName",
+            "value": "AuthorizeSecurityGroupIngress"
+          }
+        ],
+        "derived_from": [
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "자격 증명을 탈취한 공격자가 SSH를 인터넷 전체에 열어 원격 접근 경로를 확보하려 했다.",
+        "supporting_event_ids": [
+          "379182eb-0961-465e-9314-e64ca84f5693"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 이 호출 외에 비정상 로그인, 정찰, 권한 상승 이벤트가 케이스에 없어 반박도 확인도 못 한다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 테스트나 임시 접속을 위해 CIDR을 잘못 입력(/32 대신 /0)했다.",
+        "supporting_event_ids": [
+          "379182eb-0961-465e-9314-e64ca84f5693"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 호스트 주소가 들어 있어 /32를 의도했다고 볼 여지는 있지만, 변경 승인이나 이후 수정 이벤트가 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "finley.iyer와 이 액세스 키의 평소 사용 IP, 리전(ap-southeast-7 사용 이력)은 어떤가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "sg-003dc7f1f1c686164는 어떤 인스턴스에 연결돼 있고 인터넷에 노출된 상태인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 규칙 추가 이후 규칙 삭제·수정이나 해당 인스턴스로의 SSH 접속이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "변경 요청이나 승인 기록이 있는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::329110214990:user/finley.iyer",
+      "credential_type": "장기 액세스 키 (AKIA 접두어)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.29",
+        "user_agent": "aws-cli/2.39.3 md/awscrt#0.38.0 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-09-27T03:35:01Z",
+        "last_seen": "2025-09-27T03:35:01Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "379182eb-0961-465e-9314-e64ca84f5693"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "SSH(22/tcp)를 /0 CIDR로 열면 관리 포트가 인터넷 전체에 노출되는 단일 고위험 변경이다. 다만 의도와 행위자 정당성을 판단할 맥락이 없어 suspicious로 확정하지 않았다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에서는 해당 호출 외 다른 이벤트(로그인, 정찰, 권한 변경, 데이터 접근, 규칙 삭제)를 찾지 못했다. 케이스에 이벤트가 1건뿐이기 때문이다.",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-7"
+          ],
+          "time_from": "2025-09-27T03:35:01Z",
+          "time_to": "2025-09-27T03:35:01Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 이벤트가 하나뿐이라 이 호출 전후의 행위(로그인·자격 증명 사용 이력, 이후 SSH 접속, 규칙 삭제 여부)와 변경 승인 여부가 없다. 그래서 정당한 관리 작업의 설정 실수인지 권한 없는 행위자의 노출 시도인지 가릴 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"379182eb-0961-465e-9314-e64ca84f5693\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-27T03:35:01Z, IAM 사용자 finley.iyer가 장기 액세스 키(AKIA...)로 ap-southeast-7 리전에서 AuthorizeSecurityGroupIngress를 호출했다. 대상은 sg-003dc7f1f1c686164, TCP 22 인바운드다. 요청 cidrIp는 208.236.235.254/0이고, 응답에도 같은 값으로 규칙 sgr-09b3e3d2ca1edf2a2가 생성됐다. 접두어 길이가 /0이라 호스트 부분이 무시되어 사실상 전체 인터넷(0.0.0.0/0)에 SSH가 열린다. 호출은 성공했다(오류 코드 없음).\",\"event_ids\":[\"379182eb-0961-465e-9314-e64ca84f5693\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]},{\"order\":2,\"text\":\"이 케이스에는 이 호출 외 이벤트가 없어 이후 SSH 접속 시도, 규칙 제거, 같은 키의 다른 활동을 볼 수 없다. 정상·악성 어느 쪽도 확정할 근거가 없다.\",\"event_ids\":[\"379182eb-0961-465e-9314-e64ca84f5693\"],\"claim_ids\":[\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 장기 액세스 키를 쓰는 IAM 사용자이며 서비스 호출이 아니다.\",\"fields\":[{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::329110214990:user/finley.iyer\"},{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAW47DGRSFXNDMGO2X\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"SSH(22/tcp) 인바운드 규칙이 /0 CIDR로 추가됐고 호출은 성공했다.\",\"fields\":[{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"requestParameters.cidrIp\",\"value\":\"208.236.235.254/0\"},{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"requestParameters.fromPort\",\"value\":\"22\"},{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"responseElements.securityGroupRuleSet.items[0].securityGroupRuleId\",\"value\":\"sgr-09b3e3d2ca1edf2a2\"},{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"responseElements._return\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"/0 접두어는 지정한 IP와 무관하게 모든 주소를 허용하므로 관리 포트가 인터넷 전체에 노출되는 고위험 변경이다. 다만 의도된 변경인지 설정 실수인지는 이 이벤트만으로 알 수 없다.\",\"fields\":[{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"requestParameters.cidrIp\",\"value\":\"208.236.235.254/0\"}],\"derived_from\":[\"c2\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"호출은 aws-cli 2.39.3 (Linux, Ubuntu 22.04)에서 198.51.100.29로 들어왔고 변경 호출이다. 리전은 ap-southeast-7이다.\",\"fields\":[{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.29\"},{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.39.3 ... os/linux#5.15.0-1084-aws ... md/distrib#ubuntu.22\"},{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"awsRegion\",\"value\":\"ap-southeast-7\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"묶음에 이벤트가 하나뿐이어서 앞뒤 맥락이 없다. R08에 따라 단일 이상 호출만으로 suspicious로 판정하지 않고, 정상 근거도 없어 benign도 아니다.\",\"fields\":[{\"event_id\":\"379182eb-0961-465e-9314-e64ca84f5693\",\"path\":\"eventName\",\"value\":\"AuthorizeSecurityGroupIngress\"}],\"derived_from\":[\"c3\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"자격 증명을 탈취한 공격자가 SSH를 인터넷 전체에 열어 원격 접근 경로를 확보하려 했다.\",\"supporting_event_ids\":[\"379182eb-0961-465e-9314-e64ca84f5693\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 이 호출 외에 비정상 로그인, 정찰, 권한 상승 이벤트가 케이스에 없어 반박도 확인도 못 한다.\"},{\"kind\":\"benign\",\"text\":\"관리자가 테스트나 임시 접속을 위해 CIDR을 잘못 입력(/32 대신 /0)했다.\",\"supporting_event_ids\":[\"379182eb-0961-465e-9314-e64ca84f5693\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 호스트 주소가 들어 있어 /32를 의도했다고 볼 여지는 있지만, 변경 승인이나 이후 수정 이벤트가 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"finley.iyer와 이 액세스 키의 평소 사용 IP, 리전(ap-southeast-7 사용 이력)은 어떤가?\",\"would_change_verdict\":true},{\"question\":\"sg-003dc7f1f1c686164는 어떤 인스턴스에 연결돼 있고 인터넷에 노출된 상태인가?\",\"would_change_verdict\":true},{\"question\":\"이 규칙 추가 이후 규칙 삭제·수정이나 해당 인스턴스로의 SSH 접속이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"변경 요청이나 승인 기록이 있는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::329110214990:user/finley.iyer\",\"credential_type\":\"장기 액세스 키 (AKIA 접두어)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.29\",\"user_agent\":\"aws-cli/2.39.3 md/awscrt#0.38.0 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off\",\"count\":1,\"first_seen\":\"2025-09-27T03:35:01Z\",\"last_seen\":\"2025-09-27T03:35:01Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"379182eb-0961-465e-9314-e64ca84f5693\"]},\"service_events\":[],\"high_risk_rationale\":\"SSH(22/tcp)를 /0 CIDR로 열면 관리 포트가 인터넷 전체에 노출되는 단일 고위험 변경이다. 다만 의도와 행위자 정당성을 판단할 맥락이 없어 suspicious로 확정하지 않았다.\",\"negative_statements\":[{\"text\":\"이 케이스에서는 해당 호출 외 다른 이벤트(로그인, 정찰, 권한 변경, 데이터 접근, 규칙 삭제)를 찾지 못했다. 케이스에 이벤트가 1건뿐이기 때문이다.\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\"],\"regions\":[\"ap-southeast-7\"],\"time_from\":\"2025-09-27T03:35:01Z\",\"time_to\":\"2025-09-27T03:35:01Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "647c06ff268a231989513b9bd57b21db7be6d0b68c53002a62266c5dbfd400c5",
+    "started_at": "2026-11-09T03:40:20.479+00:00",
+    "ended_at": "2026-11-09T03:40:48.229+00:00",
+    "duration_ms": 25623,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4170,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 10794
+    },
+    "total_cost_usd": 0.0427834,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 이벤트가 하나뿐이라 이 호출 전후의 행위(로그인·자격 증명 사용 이력, 이후 SSH 접속, 규칙 삭제 여부)와 변경 승인 여부가 없다. 그래서 정당한 관리 작업의 설정 실수인지 권한 없는 행위자의 노출 시도인지 가릴 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "379182eb-0961-465e-9314-e64ca84f5693"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-27T03:35:01Z, IAM 사용자 finley.iyer가 장기 액세스 키(AKIA...)로 ap-southeast-7 리전에서 AuthorizeSecurityGroupIngress를 호출했다. 대상은 sg-003dc7f1f1c686164, TCP 22 인바운드다. 요청 cidrIp는 208.236.235.254/0이고, 응답에도 같은 값으로 규칙 sgr-09b3e3d2ca1edf2a2가 생성됐다. 접두어 길이가 /0이라 호스트 부분이 무시되어 사실상 전체 인터넷(0.0.0.0/0)에 SSH가 열린다. 호출은 성공했다(오류 코드 없음).",
+          "event_ids": [
+            "379182eb-0961-465e-9314-e64ca84f5693"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "이 케이스에는 이 호출 외 이벤트가 없어 이후 SSH 접속 시도, 규칙 제거, 같은 키의 다른 활동을 볼 수 없다. 정상·악성 어느 쪽도 확정할 근거가 없다.",
+          "event_ids": [
+            "379182eb-0961-465e-9314-e64ca84f5693"
+          ],
+          "claim_ids": [
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 장기 액세스 키를 쓰는 IAM 사용자이며 서비스 호출이 아니다.",
+          "fields": [
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::329110214990:user/finley.iyer"
+            },
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAW47DGRSFXNDMGO2X"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "SSH(22/tcp) 인바운드 규칙이 /0 CIDR로 추가됐고 호출은 성공했다.",
+          "fields": [
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "requestParameters.cidrIp",
+              "value": "208.236.235.254/0"
+            },
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "requestParameters.fromPort",
+              "value": "22"
+            },
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "responseElements.securityGroupRuleSet.items[0].securityGroupRuleId",
+              "value": "sgr-09b3e3d2ca1edf2a2"
+            },
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "responseElements._return",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "/0 접두어는 지정한 IP와 무관하게 모든 주소를 허용하므로 관리 포트가 인터넷 전체에 노출되는 고위험 변경이다. 다만 의도된 변경인지 설정 실수인지는 이 이벤트만으로 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "requestParameters.cidrIp",
+              "value": "208.236.235.254/0"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "호출은 aws-cli 2.39.3 (Linux, Ubuntu 22.04)에서 198.51.100.29로 들어왔고 변경 호출이다. 리전은 ap-southeast-7이다.",
+          "fields": [
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.29"
+            },
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "userAgent",
+              "value": "aws-cli/2.39.3 ... os/linux#5.15.0-1084-aws ... md/distrib#ubuntu.22"
+            },
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "awsRegion",
+              "value": "ap-southeast-7"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "묶음에 이벤트가 하나뿐이어서 앞뒤 맥락이 없다. R08에 따라 단일 이상 호출만으로 suspicious로 판정하지 않고, 정상 근거도 없어 benign도 아니다.",
+          "fields": [
+            {
+              "event_id": "379182eb-0961-465e-9314-e64ca84f5693",
+              "path": "eventName",
+              "value": "AuthorizeSecurityGroupIngress"
+            }
+          ],
+          "derived_from": [
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "자격 증명을 탈취한 공격자가 SSH를 인터넷 전체에 열어 원격 접근 경로를 확보하려 했다.",
+          "supporting_event_ids": [
+            "379182eb-0961-465e-9314-e64ca84f5693"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 이 호출 외에 비정상 로그인, 정찰, 권한 상승 이벤트가 케이스에 없어 반박도 확인도 못 한다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 테스트나 임시 접속을 위해 CIDR을 잘못 입력(/32 대신 /0)했다.",
+          "supporting_event_ids": [
+            "379182eb-0961-465e-9314-e64ca84f5693"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 호스트 주소가 들어 있어 /32를 의도했다고 볼 여지는 있지만, 변경 승인이나 이후 수정 이벤트가 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "finley.iyer와 이 액세스 키의 평소 사용 IP, 리전(ap-southeast-7 사용 이력)은 어떤가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "sg-003dc7f1f1c686164는 어떤 인스턴스에 연결돼 있고 인터넷에 노출된 상태인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 규칙 추가 이후 규칙 삭제·수정이나 해당 인스턴스로의 SSH 접속이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "변경 요청이나 승인 기록이 있는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::329110214990:user/finley.iyer",
+        "credential_type": "장기 액세스 키 (AKIA 접두어)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.29",
+          "user_agent": "aws-cli/2.39.3 md/awscrt#0.38.0 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-09-27T03:35:01Z",
+          "last_seen": "2025-09-27T03:35:01Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "379182eb-0961-465e-9314-e64ca84f5693"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "SSH(22/tcp)를 /0 CIDR로 열면 관리 포트가 인터넷 전체에 노출되는 단일 고위험 변경이다. 다만 의도와 행위자 정당성을 판단할 맥락이 없어 suspicious로 확정하지 않았다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에서는 해당 호출 외 다른 이벤트(로그인, 정찰, 권한 변경, 데이터 접근, 규칙 삭제)를 찾지 못했다. 케이스에 이벤트가 1건뿐이기 때문이다.",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-7"
+            ],
+            "time_from": "2025-09-27T03:35:01Z",
+            "time_to": "2025-09-27T03:35:01Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.4,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.59,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

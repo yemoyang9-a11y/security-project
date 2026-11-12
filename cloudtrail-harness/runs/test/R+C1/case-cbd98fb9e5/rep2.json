@@ -1,0 +1,780 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-cbd98fb9e5",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "userData 내용이 <sensitiveDataRemoved>로 가려져 있고, 이 IAM 사용자와 접속 IP(203.0.113.210)·UA의 평소 패턴(baseline), 해당 인스턴스 변경에 대한 승인·변경 티켓 정보가 케이스에 없다. 그래서 정상 운영 작업인지 userData를 이용한 코드 실행 시도인지 구분할 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "997f5f91-d042-4eff-a243-854d88662ed1",
+      "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+      "6602604e-36b4-4111-8970-c3ed9c9056ba"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 emery.ortiz의 장기 액세스 키가 eu-west-1에서 인스턴스 i-ddd6c7b0e18f0e35f를 DescribeInstances로 조회했다.",
+        "event_ids": [
+          "3accd6a7-60dc-46b4-ba4c-152bcd35c781"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "5초 뒤 같은 인스턴스에 force=true로 StopInstances를 호출했고, 상태가 running에서 stopping으로 바뀌었다.",
+        "event_ids": [
+          "997f5f91-d042-4eff-a243-854d88662ed1"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "약 2분 동안 DescribeInstances를 27회 반복 호출했다. 중지 완료를 기다리는 폴링으로 해석된다.",
+        "event_ids": [
+          "f0611803-5b89-41c3-94b6-b500d3c93148",
+          "0594a3f9-0214-4794-b9df-08d4a3e8026d",
+          "2fadcc48-2490-4100-b663-d4cf2867c26c",
+          "9e8c368f-3209-4cc8-be17-b42c643541e9",
+          "81a3f43e-6ebe-4238-ac03-dc0b1ed34394"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "09:36:15에 ModifyInstanceAttribute로 userData를 변경했다. 값은 마스킹되어 내용을 알 수 없다.",
+        "event_ids": [
+          "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9"
+        ],
+        "claim_ids": [
+          "c5"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "2초 뒤 StartInstances로 인스턴스를 stopped에서 pending으로 시작했고, 이후 DescribeInstances 4회로 상태를 확인했다.",
+        "event_ids": [
+          "6602604e-36b4-4111-8970-c3ed9c9056ba",
+          "a07f4241-ef83-4403-acbd-31e81958e1f9",
+          "6a67a9b7-1959-44b7-949e-b9697c9944ec"
+        ],
+        "claim_ids": [
+          "c6",
+          "c7"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser emery.ortiz이며 AKIA로 시작하는 장기 액세스 키를 쓴다. 세션 발급 주체(sessionContext)는 없다.",
+        "fields": [
+          {
+            "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::689671759040:user/emery.ortiz"
+          },
+          {
+            "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAHONKKSWCAG6ZEJEV"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "전 이벤트가 같은 IP와 같은 Boto3(macOS, arm64) UA를 쓰고 errorCode가 없다.",
+        "fields": [
+          {
+            "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.210"
+          },
+          {
+            "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+            "path": "userAgent",
+            "value": "Boto3/1.43.15 ... os/macos#24.6.0 md/arch#arm64 ..."
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "StopInstances가 force=true로 실행되어 running 인스턴스가 stopping 상태가 되었다.",
+        "fields": [
+          {
+            "event_id": "997f5f91-d042-4eff-a243-854d88662ed1",
+            "path": "requestParameters.force",
+            "value": "true"
+          },
+          {
+            "event_id": "997f5f91-d042-4eff-a243-854d88662ed1",
+            "path": "responseElements.instancesSet.items[0].previousState.name",
+            "value": "running"
+          },
+          {
+            "event_id": "997f5f91-d042-4eff-a243-854d88662ed1",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "Stop 이후 반복된 DescribeInstances는 상태 대기 폴링으로 보이며, 사람이 직접 한 조작이라기보다 스크립트 자동화에 가깝다.",
+        "fields": [
+          {
+            "event_id": "f0611803-5b89-41c3-94b6-b500d3c93148",
+            "path": "eventName",
+            "value": "DescribeInstances"
+          },
+          {
+            "event_id": "f0611803-5b89-41c3-94b6-b500d3c93148",
+            "path": "readOnly",
+            "value": "true"
+          }
+        ],
+        "derived_from": [
+          "c3"
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "중지된 인스턴스의 userData를 변경했고 호출은 성공했다. 값은 마스킹되어 있다.",
+        "fields": [
+          {
+            "event_id": "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+            "path": "requestParameters.userData",
+            "value": "<sensitiveDataRemoved>"
+          },
+          {
+            "event_id": "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+            "path": "responseElements._return",
+            "value": "true"
+          },
+          {
+            "event_id": "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "userData 변경 2초 뒤 같은 인스턴스를 시작했다.",
+        "fields": [
+          {
+            "event_id": "6602604e-36b4-4111-8970-c3ed9c9056ba",
+            "path": "responseElements.instancesSet.items[0].previousState.name",
+            "value": "stopped"
+          },
+          {
+            "event_id": "6602604e-36b4-4111-8970-c3ed9c9056ba",
+            "path": "responseElements.instancesSet.items[0].currentState.name",
+            "value": "pending"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c7",
+        "basis": "inferred",
+        "text": "중지, userData 변경, 시작이라는 연속 순서는 부팅 시 코드를 실행시키는 공격 절차와 같다. 하지만 정상 운영(부트스트랩 수정, 재구성)에서도 흔한 절차이므로 이 순서만으로는 악의를 확정할 수 없다.",
+        "fields": [
+          {
+            "event_id": "997f5f91-d042-4eff-a243-854d88662ed1",
+            "path": "eventTime",
+            "value": "2025-09-29T09:33:14Z"
+          },
+          {
+            "event_id": "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+            "path": "eventTime",
+            "value": "2025-09-29T09:36:15Z"
+          },
+          {
+            "event_id": "6602604e-36b4-4111-8970-c3ed9c9056ba",
+            "path": "eventTime",
+            "value": "2025-09-29T09:36:17Z"
+          }
+        ],
+        "derived_from": [
+          "c3",
+          "c5",
+          "c6"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 장기 키로 공격자가 인스턴스를 중지하고 userData에 악성 스크립트를 심은 뒤 재시작해 부팅 시 코드를 실행시켰다.",
+        "supporting_event_ids": [
+          "997f5f91-d042-4eff-a243-854d88662ed1",
+          "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+          "6602604e-36b4-4111-8970-c3ed9c9056ba"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "악성임을 뒷받침하는 직접 근거(userData 내용, 비정상 IP·UA, 인증 실패, 다른 계정·리전 탐색)는 찾았으나 없음. 반박도 하지 못함."
+      },
+      {
+        "kind": "benign",
+        "text": "사용자 본인이 Boto3 스크립트로 인스턴스의 부트스트랩 설정을 바꾸려고 중지, userData 수정, 시작을 자동으로 수행했다.",
+        "supporting_event_ids": [
+          "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+          "f0611803-5b89-41c3-94b6-b500d3c93148",
+          "6a67a9b7-1959-44b7-949e-b9697c9944ec"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 직접 근거(변경 승인, 알려진 IP·UA, 평소 작업 이력)는 케이스에 없음. 단일 인스턴스에만 작업이 집중된 점과 에러 없는 일관된 자동화 패턴은 정상 가설과 양립하지만 결정적이지 않다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "userData에 설정된 실제 내용(스크립트 본문)은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "203.0.113.210과 macOS Boto3 UA는 emery.ortiz의 평소 접속 패턴인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "대상 인스턴스 i-ddd6c7b0e18f0e35f의 용도와, 이 변경에 대한 승인·변경 티켓이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 키(AKIAHONKKSWCAG6ZEJEV)의 최근 생성·회전 이력이나 다른 리전·서비스에서의 이상 활동이 있는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::689671759040:user/emery.ortiz",
+      "credential_type": "장기 액세스 키(AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.210",
+        "user_agent": "Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15",
+        "count": 35,
+        "first_seen": "2025-09-29T09:33:09Z",
+        "last_seen": "2025-09-29T09:36:24Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+        "f0611803-5b89-41c3-94b6-b500d3c93148",
+        "fa837a30-a0d9-45dd-915e-bd51fea9b62a",
+        "d3aae8c2-c621-4172-b986-99de46814c9d",
+        "82f77e93-6c57-4e8e-8270-1bc5937d3db1",
+        "af941d6a-ce9e-4fce-af33-16a2f5b297c9",
+        "d1e7d8cd-4a79-448f-ad5a-3780e6a8a2c6",
+        "0594a3f9-0214-4794-b9df-08d4a3e8026d",
+        "e00234f1-8f87-4f3c-9a84-ee0320589df6",
+        "31f5c301-7cfe-4d52-ab19-f6a42a3fc413",
+        "b24625ef-93f4-470b-a705-d63f0dfa4b46",
+        "821ee417-9b9e-426c-8a12-176057a701d1",
+        "1d909de0-e955-4cb1-91c8-e420774ba437",
+        "b6187fc4-998e-4a1d-912d-cbc0ced50cc4",
+        "c38236d8-8b01-4582-9a5c-88a780ba6305",
+        "2fadcc48-2490-4100-b663-d4cf2867c26c",
+        "cf03ccf7-0123-4dd6-b161-552ca8548743",
+        "96ff8bfb-d83a-4218-ae2c-089781149260",
+        "11952dea-50fd-4dc4-9f1e-5f28e51bb9c0",
+        "4b406284-0b3d-4c60-b88e-0d5e2854f2e5",
+        "b0aa234c-4012-4f60-9d87-6fde3f6404e0",
+        "525c33c9-44f9-494d-983b-e7498bed6dc9",
+        "589be21f-240f-4135-97c7-417eeefb7383",
+        "505a6279-a611-4f02-90f8-f9630722a6e7",
+        "f6f568f9-d177-49ba-903a-6a1a3eb7d3fd",
+        "9e8c368f-3209-4cc8-be17-b42c643541e9",
+        "531fe3e4-4ad8-4984-b059-ebad490366b9",
+        "7aa843eb-7d99-4a50-8726-84ac4ff0dcc7",
+        "a07f4241-ef83-4403-acbd-31e81958e1f9",
+        "fcb882ca-28e3-4800-a6ed-b79a4cba4d6b",
+        "58e7f0d2-7d01-4f08-b804-8bef8af9895c",
+        "6a67a9b7-1959-44b7-949e-b9697c9944ec"
+      ],
+      "mutating_event_ids": [
+        "997f5f91-d042-4eff-a243-854d88662ed1",
+        "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+        "6602604e-36b4-4111-8970-c3ed9c9056ba"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스의 모든 이벤트에서 errorCode(실패 호출)는 없었다. invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없었다.",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "eu-west-1"
+          ],
+          "time_from": "2025-09-29T09:33:09Z",
+          "time_to": "2025-09-29T09:36:24Z"
+        }
+      },
+      {
+        "text": "이 케이스에는 IAM 변경, 자격 증명 생성, 데이터 접근(S3 등), 다른 인스턴스·리전 대상 호출이 없었다. 범위는 위 35개 이벤트다.",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "eu-west-1"
+          ],
+          "time_from": "2025-09-29T09:33:09Z",
+          "time_to": "2025-09-29T09:36:24Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c5",
+      "c7"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"userData 내용이 <sensitiveDataRemoved>로 가려져 있고, 이 IAM 사용자와 접속 IP(203.0.113.210)·UA의 평소 패턴(baseline), 해당 인스턴스 변경에 대한 승인·변경 티켓 정보가 케이스에 없다. 그래서 정상 운영 작업인지 userData를 이용한 코드 실행 시도인지 구분할 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"997f5f91-d042-4eff-a243-854d88662ed1\",\"7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9\",\"6602604e-36b4-4111-8970-c3ed9c9056ba\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 emery.ortiz의 장기 액세스 키가 eu-west-1에서 인스턴스 i-ddd6c7b0e18f0e35f를 DescribeInstances로 조회했다.\",\"event_ids\":[\"3accd6a7-60dc-46b4-ba4c-152bcd35c781\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"5초 뒤 같은 인스턴스에 force=true로 StopInstances를 호출했고, 상태가 running에서 stopping으로 바뀌었다.\",\"event_ids\":[\"997f5f91-d042-4eff-a243-854d88662ed1\"],\"claim_ids\":[\"c3\"]},{\"order\":3,\"text\":\"약 2분 동안 DescribeInstances를 27회 반복 호출했다. 중지 완료를 기다리는 폴링으로 해석된다.\",\"event_ids\":[\"f0611803-5b89-41c3-94b6-b500d3c93148\",\"0594a3f9-0214-4794-b9df-08d4a3e8026d\",\"2fadcc48-2490-4100-b663-d4cf2867c26c\",\"9e8c368f-3209-4cc8-be17-b42c643541e9\",\"81a3f43e-6ebe-4238-ac03-dc0b1ed34394\"],\"claim_ids\":[\"c4\"]},{\"order\":4,\"text\":\"09:36:15에 ModifyInstanceAttribute로 userData를 변경했다. 값은 마스킹되어 내용을 알 수 없다.\",\"event_ids\":[\"7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9\"],\"claim_ids\":[\"c5\"]},{\"order\":5,\"text\":\"2초 뒤 StartInstances로 인스턴스를 stopped에서 pending으로 시작했고, 이후 DescribeInstances 4회로 상태를 확인했다.\",\"event_ids\":[\"6602604e-36b4-4111-8970-c3ed9c9056ba\",\"a07f4241-ef83-4403-acbd-31e81958e1f9\",\"6a67a9b7-1959-44b7-949e-b9697c9944ec\"],\"claim_ids\":[\"c6\",\"c7\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser emery.ortiz이며 AKIA로 시작하는 장기 액세스 키를 쓴다. 세션 발급 주체(sessionContext)는 없다.\",\"fields\":[{\"event_id\":\"3accd6a7-60dc-46b4-ba4c-152bcd35c781\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"3accd6a7-60dc-46b4-ba4c-152bcd35c781\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::689671759040:user/emery.ortiz\"},{\"event_id\":\"3accd6a7-60dc-46b4-ba4c-152bcd35c781\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAHONKKSWCAG6ZEJEV\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"전 이벤트가 같은 IP와 같은 Boto3(macOS, arm64) UA를 쓰고 errorCode가 없다.\",\"fields\":[{\"event_id\":\"3accd6a7-60dc-46b4-ba4c-152bcd35c781\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.210\"},{\"event_id\":\"3accd6a7-60dc-46b4-ba4c-152bcd35c781\",\"path\":\"userAgent\",\"value\":\"Boto3/1.43.15 ... os/macos#24.6.0 md/arch#arm64 ...\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"StopInstances가 force=true로 실행되어 running 인스턴스가 stopping 상태가 되었다.\",\"fields\":[{\"event_id\":\"997f5f91-d042-4eff-a243-854d88662ed1\",\"path\":\"requestParameters.force\",\"value\":\"true\"},{\"event_id\":\"997f5f91-d042-4eff-a243-854d88662ed1\",\"path\":\"responseElements.instancesSet.items[0].previousState.name\",\"value\":\"running\"},{\"event_id\":\"997f5f91-d042-4eff-a243-854d88662ed1\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"Stop 이후 반복된 DescribeInstances는 상태 대기 폴링으로 보이며, 사람이 직접 한 조작이라기보다 스크립트 자동화에 가깝다.\",\"fields\":[{\"event_id\":\"f0611803-5b89-41c3-94b6-b500d3c93148\",\"path\":\"eventName\",\"value\":\"DescribeInstances\"},{\"event_id\":\"f0611803-5b89-41c3-94b6-b500d3c93148\",\"path\":\"readOnly\",\"value\":\"true\"}],\"derived_from\":[\"c3\"]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"중지된 인스턴스의 userData를 변경했고 호출은 성공했다. 값은 마스킹되어 있다.\",\"fields\":[{\"event_id\":\"7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9\",\"path\":\"requestParameters.userData\",\"value\":\"<sensitiveDataRemoved>\"},{\"event_id\":\"7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9\",\"path\":\"responseElements._return\",\"value\":\"true\"},{\"event_id\":\"7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"userData 변경 2초 뒤 같은 인스턴스를 시작했다.\",\"fields\":[{\"event_id\":\"6602604e-36b4-4111-8970-c3ed9c9056ba\",\"path\":\"responseElements.instancesSet.items[0].previousState.name\",\"value\":\"stopped\"},{\"event_id\":\"6602604e-36b4-4111-8970-c3ed9c9056ba\",\"path\":\"responseElements.instancesSet.items[0].currentState.name\",\"value\":\"pending\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"inferred\",\"text\":\"중지, userData 변경, 시작이라는 연속 순서는 부팅 시 코드를 실행시키는 공격 절차와 같다. 하지만 정상 운영(부트스트랩 수정, 재구성)에서도 흔한 절차이므로 이 순서만으로는 악의를 확정할 수 없다.\",\"fields\":[{\"event_id\":\"997f5f91-d042-4eff-a243-854d88662ed1\",\"path\":\"eventTime\",\"value\":\"2025-09-29T09:33:14Z\"},{\"event_id\":\"7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9\",\"path\":\"eventTime\",\"value\":\"2025-09-29T09:36:15Z\"},{\"event_id\":\"6602604e-36b4-4111-8970-c3ed9c9056ba\",\"path\":\"eventTime\",\"value\":\"2025-09-29T09:36:17Z\"}],\"derived_from\":[\"c3\",\"c5\",\"c6\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 장기 키로 공격자가 인스턴스를 중지하고 userData에 악성 스크립트를 심은 뒤 재시작해 부팅 시 코드를 실행시켰다.\",\"supporting_event_ids\":[\"997f5f91-d042-4eff-a243-854d88662ed1\",\"7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9\",\"6602604e-36b4-4111-8970-c3ed9c9056ba\"],\"refuting_event_ids\":[],\"refuting_note\":\"악성임을 뒷받침하는 직접 근거(userData 내용, 비정상 IP·UA, 인증 실패, 다른 계정·리전 탐색)는 찾았으나 없음. 반박도 하지 못함.\"},{\"kind\":\"benign\",\"text\":\"사용자 본인이 Boto3 스크립트로 인스턴스의 부트스트랩 설정을 바꾸려고 중지, userData 수정, 시작을 자동으로 수행했다.\",\"supporting_event_ids\":[\"3accd6a7-60dc-46b4-ba4c-152bcd35c781\",\"f0611803-5b89-41c3-94b6-b500d3c93148\",\"6a67a9b7-1959-44b7-949e-b9697c9944ec\"],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 직접 근거(변경 승인, 알려진 IP·UA, 평소 작업 이력)는 케이스에 없음. 단일 인스턴스에만 작업이 집중된 점과 에러 없는 일관된 자동화 패턴은 정상 가설과 양립하지만 결정적이지 않다.\"}],\"unknowns\":[{\"question\":\"userData에 설정된 실제 내용(스크립트 본문)은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"203.0.113.210과 macOS Boto3 UA는 emery.ortiz의 평소 접속 패턴인가?\",\"would_change_verdict\":true},{\"question\":\"대상 인스턴스 i-ddd6c7b0e18f0e35f의 용도와, 이 변경에 대한 승인·변경 티켓이 있는가?\",\"would_change_verdict\":true},{\"question\":\"이 키(AKIAHONKKSWCAG6ZEJEV)의 최근 생성·회전 이력이나 다른 리전·서비스에서의 이상 활동이 있는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::689671759040:user/emery.ortiz\",\"credential_type\":\"장기 액세스 키(AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.210\",\"user_agent\":\"Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15\",\"count\":35,\"first_seen\":\"2025-09-29T09:33:09Z\",\"last_seen\":\"2025-09-29T09:36:24Z\"}],\"call_split\":{\"read_only_event_ids\":[\"3accd6a7-60dc-46b4-ba4c-152bcd35c781\",\"f0611803-5b89-41c3-94b6-b500d3c93148\",\"fa837a30-a0d9-45dd-915e-bd51fea9b62a\",\"d3aae8c2-c621-4172-b986-99de46814c9d\",\"82f77e93-6c57-4e8e-8270-1bc5937d3db1\",\"af941d6a-ce9e-4fce-af33-16a2f5b297c9\",\"d1e7d8cd-4a79-448f-ad5a-3780e6a8a2c6\",\"0594a3f9-0214-4794-b9df-08d4a3e8026d\",\"e00234f1-8f87-4f3c-9a84-ee0320589df6\",\"31f5c301-7cfe-4d52-ab19-f6a42a3fc413\",\"b24625ef-93f4-470b-a705-d63f0dfa4b46\",\"821ee417-9b9e-426c-8a12-176057a701d1\",\"1d909de0-e955-4cb1-91c8-e420774ba437\",\"b6187fc4-998e-4a1d-912d-cbc0ced50cc4\",\"c38236d8-8b01-4582-9a5c-88a780ba6305\",\"2fadcc48-2490-4100-b663-d4cf2867c26c\",\"cf03ccf7-0123-4dd6-b161-552ca8548743\",\"96ff8bfb-d83a-4218-ae2c-089781149260\",\"11952dea-50fd-4dc4-9f1e-5f28e51bb9c0\",\"4b406284-0b3d-4c60-b88e-0d5e2854f2e5\",\"b0aa234c-4012-4f60-9d87-6fde3f6404e0\",\"525c33c9-44f9-494d-983b-e7498bed6dc9\",\"589be21f-240f-4135-97c7-417eeefb7383\",\"505a6279-a611-4f02-90f8-f9630722a6e7\",\"f6f568f9-d177-49ba-903a-6a1a3eb7d3fd\",\"9e8c368f-3209-4cc8-be17-b42c643541e9\",\"531fe3e4-4ad8-4984-b059-ebad490366b9\",\"7aa843eb-7d99-4a50-8726-84ac4ff0dcc7\",\"a07f4241-ef83-4403-acbd-31e81958e1f9\",\"fcb882ca-28e3-4800-a6ed-b79a4cba4d6b\",\"58e7f0d2-7d01-4f08-b804-8bef8af9895c\",\"6a67a9b7-1959-44b7-949e-b9697c9944ec\"],\"mutating_event_ids\":[\"997f5f91-d042-4eff-a243-854d88662ed1\",\"7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9\",\"6602604e-36b4-4111-8970-c3ed9c9056ba\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스의 모든 이벤트에서 errorCode(실패 호출)는 없었다. invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없었다.\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\"],\"regions\":[\"eu-west-1\"],\"time_from\":\"2025-09-29T09:33:09Z\",\"time_to\":\"2025-09-29T09:36:24Z\"}},{\"text\":\"이 케이스에는 IAM 변경, 자격 증명 생성, 데이터 접근(S3 등), 다른 인스턴스·리전 대상 호출이 없었다. 범위는 위 35개 이벤트다.\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\"],\"regions\":[\"eu-west-1\"],\"time_from\":\"2025-09-29T09:33:09Z\",\"time_to\":\"2025-09-29T09:36:24Z\"}}],\"verdict_basis_claim_ids\":[\"c5\",\"c7\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "78d324fb6389abb31cf3ec15fbe786f9cb01157a3262be79226da42a4565df1d",
+    "started_at": "2026-11-09T04:52:20.433+00:00",
+    "ended_at": "2026-11-09T04:53:08.391+00:00",
+    "duration_ms": 45429,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6598,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 28103
+    },
+    "total_cost_usd": 0.0687943,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "userData 내용이 <sensitiveDataRemoved>로 가려져 있고, 이 IAM 사용자와 접속 IP(203.0.113.210)·UA의 평소 패턴(baseline), 해당 인스턴스 변경에 대한 승인·변경 티켓 정보가 케이스에 없다. 그래서 정상 운영 작업인지 userData를 이용한 코드 실행 시도인지 구분할 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "997f5f91-d042-4eff-a243-854d88662ed1",
+        "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+        "6602604e-36b4-4111-8970-c3ed9c9056ba"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 emery.ortiz의 장기 액세스 키가 eu-west-1에서 인스턴스 i-ddd6c7b0e18f0e35f를 DescribeInstances로 조회했다.",
+          "event_ids": [
+            "3accd6a7-60dc-46b4-ba4c-152bcd35c781"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "5초 뒤 같은 인스턴스에 force=true로 StopInstances를 호출했고, 상태가 running에서 stopping으로 바뀌었다.",
+          "event_ids": [
+            "997f5f91-d042-4eff-a243-854d88662ed1"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "약 2분 동안 DescribeInstances를 27회 반복 호출했다. 중지 완료를 기다리는 폴링으로 해석된다.",
+          "event_ids": [
+            "f0611803-5b89-41c3-94b6-b500d3c93148",
+            "0594a3f9-0214-4794-b9df-08d4a3e8026d",
+            "2fadcc48-2490-4100-b663-d4cf2867c26c",
+            "9e8c368f-3209-4cc8-be17-b42c643541e9",
+            "81a3f43e-6ebe-4238-ac03-dc0b1ed34394"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "09:36:15에 ModifyInstanceAttribute로 userData를 변경했다. 값은 마스킹되어 내용을 알 수 없다.",
+          "event_ids": [
+            "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9"
+          ],
+          "claim_ids": [
+            "c5"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "2초 뒤 StartInstances로 인스턴스를 stopped에서 pending으로 시작했고, 이후 DescribeInstances 4회로 상태를 확인했다.",
+          "event_ids": [
+            "6602604e-36b4-4111-8970-c3ed9c9056ba",
+            "a07f4241-ef83-4403-acbd-31e81958e1f9",
+            "6a67a9b7-1959-44b7-949e-b9697c9944ec"
+          ],
+          "claim_ids": [
+            "c6",
+            "c7"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser emery.ortiz이며 AKIA로 시작하는 장기 액세스 키를 쓴다. 세션 발급 주체(sessionContext)는 없다.",
+          "fields": [
+            {
+              "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::689671759040:user/emery.ortiz"
+            },
+            {
+              "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAHONKKSWCAG6ZEJEV"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "전 이벤트가 같은 IP와 같은 Boto3(macOS, arm64) UA를 쓰고 errorCode가 없다.",
+          "fields": [
+            {
+              "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.210"
+            },
+            {
+              "event_id": "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+              "path": "userAgent",
+              "value": "Boto3/1.43.15 ... os/macos#24.6.0 md/arch#arm64 ..."
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "StopInstances가 force=true로 실행되어 running 인스턴스가 stopping 상태가 되었다.",
+          "fields": [
+            {
+              "event_id": "997f5f91-d042-4eff-a243-854d88662ed1",
+              "path": "requestParameters.force",
+              "value": "true"
+            },
+            {
+              "event_id": "997f5f91-d042-4eff-a243-854d88662ed1",
+              "path": "responseElements.instancesSet.items[0].previousState.name",
+              "value": "running"
+            },
+            {
+              "event_id": "997f5f91-d042-4eff-a243-854d88662ed1",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "Stop 이후 반복된 DescribeInstances는 상태 대기 폴링으로 보이며, 사람이 직접 한 조작이라기보다 스크립트 자동화에 가깝다.",
+          "fields": [
+            {
+              "event_id": "f0611803-5b89-41c3-94b6-b500d3c93148",
+              "path": "eventName",
+              "value": "DescribeInstances"
+            },
+            {
+              "event_id": "f0611803-5b89-41c3-94b6-b500d3c93148",
+              "path": "readOnly",
+              "value": "true"
+            }
+          ],
+          "derived_from": [
+            "c3"
+          ]
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "중지된 인스턴스의 userData를 변경했고 호출은 성공했다. 값은 마스킹되어 있다.",
+          "fields": [
+            {
+              "event_id": "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+              "path": "requestParameters.userData",
+              "value": "<sensitiveDataRemoved>"
+            },
+            {
+              "event_id": "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+              "path": "responseElements._return",
+              "value": "true"
+            },
+            {
+              "event_id": "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "userData 변경 2초 뒤 같은 인스턴스를 시작했다.",
+          "fields": [
+            {
+              "event_id": "6602604e-36b4-4111-8970-c3ed9c9056ba",
+              "path": "responseElements.instancesSet.items[0].previousState.name",
+              "value": "stopped"
+            },
+            {
+              "event_id": "6602604e-36b4-4111-8970-c3ed9c9056ba",
+              "path": "responseElements.instancesSet.items[0].currentState.name",
+              "value": "pending"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "inferred",
+          "text": "중지, userData 변경, 시작이라는 연속 순서는 부팅 시 코드를 실행시키는 공격 절차와 같다. 하지만 정상 운영(부트스트랩 수정, 재구성)에서도 흔한 절차이므로 이 순서만으로는 악의를 확정할 수 없다.",
+          "fields": [
+            {
+              "event_id": "997f5f91-d042-4eff-a243-854d88662ed1",
+              "path": "eventTime",
+              "value": "2025-09-29T09:33:14Z"
+            },
+            {
+              "event_id": "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+              "path": "eventTime",
+              "value": "2025-09-29T09:36:15Z"
+            },
+            {
+              "event_id": "6602604e-36b4-4111-8970-c3ed9c9056ba",
+              "path": "eventTime",
+              "value": "2025-09-29T09:36:17Z"
+            }
+          ],
+          "derived_from": [
+            "c3",
+            "c5",
+            "c6"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 장기 키로 공격자가 인스턴스를 중지하고 userData에 악성 스크립트를 심은 뒤 재시작해 부팅 시 코드를 실행시켰다.",
+          "supporting_event_ids": [
+            "997f5f91-d042-4eff-a243-854d88662ed1",
+            "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+            "6602604e-36b4-4111-8970-c3ed9c9056ba"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "악성임을 뒷받침하는 직접 근거(userData 내용, 비정상 IP·UA, 인증 실패, 다른 계정·리전 탐색)는 찾았으나 없음. 반박도 하지 못함."
+        },
+        {
+          "kind": "benign",
+          "text": "사용자 본인이 Boto3 스크립트로 인스턴스의 부트스트랩 설정을 바꾸려고 중지, userData 수정, 시작을 자동으로 수행했다.",
+          "supporting_event_ids": [
+            "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+            "f0611803-5b89-41c3-94b6-b500d3c93148",
+            "6a67a9b7-1959-44b7-949e-b9697c9944ec"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 직접 근거(변경 승인, 알려진 IP·UA, 평소 작업 이력)는 케이스에 없음. 단일 인스턴스에만 작업이 집중된 점과 에러 없는 일관된 자동화 패턴은 정상 가설과 양립하지만 결정적이지 않다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "userData에 설정된 실제 내용(스크립트 본문)은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "203.0.113.210과 macOS Boto3 UA는 emery.ortiz의 평소 접속 패턴인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "대상 인스턴스 i-ddd6c7b0e18f0e35f의 용도와, 이 변경에 대한 승인·변경 티켓이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 키(AKIAHONKKSWCAG6ZEJEV)의 최근 생성·회전 이력이나 다른 리전·서비스에서의 이상 활동이 있는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::689671759040:user/emery.ortiz",
+        "credential_type": "장기 액세스 키(AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.210",
+          "user_agent": "Boto3/1.43.15 md/Botocore#1.43.15 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.15",
+          "count": 35,
+          "first_seen": "2025-09-29T09:33:09Z",
+          "last_seen": "2025-09-29T09:36:24Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "3accd6a7-60dc-46b4-ba4c-152bcd35c781",
+          "f0611803-5b89-41c3-94b6-b500d3c93148",
+          "fa837a30-a0d9-45dd-915e-bd51fea9b62a",
+          "d3aae8c2-c621-4172-b986-99de46814c9d",
+          "82f77e93-6c57-4e8e-8270-1bc5937d3db1",
+          "af941d6a-ce9e-4fce-af33-16a2f5b297c9",
+          "d1e7d8cd-4a79-448f-ad5a-3780e6a8a2c6",
+          "0594a3f9-0214-4794-b9df-08d4a3e8026d",
+          "e00234f1-8f87-4f3c-9a84-ee0320589df6",
+          "31f5c301-7cfe-4d52-ab19-f6a42a3fc413",
+          "b24625ef-93f4-470b-a705-d63f0dfa4b46",
+          "821ee417-9b9e-426c-8a12-176057a701d1",
+          "1d909de0-e955-4cb1-91c8-e420774ba437",
+          "b6187fc4-998e-4a1d-912d-cbc0ced50cc4",
+          "c38236d8-8b01-4582-9a5c-88a780ba6305",
+          "2fadcc48-2490-4100-b663-d4cf2867c26c",
+          "cf03ccf7-0123-4dd6-b161-552ca8548743",
+          "96ff8bfb-d83a-4218-ae2c-089781149260",
+          "11952dea-50fd-4dc4-9f1e-5f28e51bb9c0",
+          "4b406284-0b3d-4c60-b88e-0d5e2854f2e5",
+          "b0aa234c-4012-4f60-9d87-6fde3f6404e0",
+          "525c33c9-44f9-494d-983b-e7498bed6dc9",
+          "589be21f-240f-4135-97c7-417eeefb7383",
+          "505a6279-a611-4f02-90f8-f9630722a6e7",
+          "f6f568f9-d177-49ba-903a-6a1a3eb7d3fd",
+          "9e8c368f-3209-4cc8-be17-b42c643541e9",
+          "531fe3e4-4ad8-4984-b059-ebad490366b9",
+          "7aa843eb-7d99-4a50-8726-84ac4ff0dcc7",
+          "a07f4241-ef83-4403-acbd-31e81958e1f9",
+          "fcb882ca-28e3-4800-a6ed-b79a4cba4d6b",
+          "58e7f0d2-7d01-4f08-b804-8bef8af9895c",
+          "6a67a9b7-1959-44b7-949e-b9697c9944ec"
+        ],
+        "mutating_event_ids": [
+          "997f5f91-d042-4eff-a243-854d88662ed1",
+          "7cc2bc34-0b5c-41cf-92bd-4d497b10a2a9",
+          "6602604e-36b4-4111-8970-c3ed9c9056ba"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스의 모든 이벤트에서 errorCode(실패 호출)는 없었다. invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없었다.",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "eu-west-1"
+            ],
+            "time_from": "2025-09-29T09:33:09Z",
+            "time_to": "2025-09-29T09:36:24Z"
+          }
+        },
+        {
+          "text": "이 케이스에는 IAM 변경, 자격 증명 생성, 데이터 접근(S3 등), 다른 인스턴스·리전 대상 호출이 없었다. 범위는 위 35개 이벤트다.",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "eu-west-1"
+            ],
+            "time_from": "2025-09-29T09:33:09Z",
+            "time_to": "2025-09-29T09:36:24Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c5",
+        "c7"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.89,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.63,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,433 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-33a4a2acce",
+    "rep": 3
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 StopLogging 이벤트 1건뿐이다. 이 호출이 승인된 변경 작업인지 알 수 없다. 앞뒤 행위(로깅 재개, 다른 변경 호출, 콘솔·키 사용 이력)와 logan.chen 및 IP 203.0.113.59의 평소 활동 기준선도 없다. 정상임을 보여 주는 근거도, 공격 활동이라고 확정할 두 번째 근거도 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1562.008"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "f9d8625d-079b-41a9-8244-2921a7f5bd30"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-13T04:01:29Z, IAM 사용자 logan.chen이 장기 액세스 키(AKIA...)로 ap-south-2에서 CloudTrail StopLogging을 호출했다. 대상 트레일은 vw-alcu-hmxvw-grajvkpsyi다. 호출은 Boto3(Linux) 클라이언트에서 203.0.113.59로 들어왔다. 오류 없이 기록됐고 readOnly=false인 변경 호출이다. 이 케이스에는 앞뒤 이벤트가 없어 맥락을 확인할 수 없다.",
+        "event_ids": [
+          "f9d8625d-079b-41a9-8244-2921a7f5bd30"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "IAM 사용자 logan.chen이 CloudTrail StopLogging을 호출했다. 대상 트레일은 vw-alcu-hmxvw-grajvkpsyi이고 리전은 ap-south-2다.",
+        "fields": [
+          {
+            "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+            "path": "eventName",
+            "value": "StopLogging"
+          },
+          {
+            "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+            "path": "requestParameters.name",
+            "value": "vw-alcu-hmxvw-grajvkpsyi"
+          },
+          {
+            "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::592171834776:user/logan.chen"
+          },
+          {
+            "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+            "path": "awsRegion",
+            "value": "ap-south-2"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "inferred",
+        "text": "StopLogging은 감사 로그 수집을 중단하므로 방어 회피(로그 비활성화)에 해당할 수 있다. 다만 운영상 정당한 트레일 정비에도 쓰이므로 이 이벤트 하나로 의도를 판정할 수 없다.",
+        "fields": [
+          {
+            "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출은 장기 액세스 키(AKIA)와 Boto3 클라이언트로 이뤄졌고 소스 IP는 203.0.113.59다. 오류 코드는 없다.",
+        "fields": [
+          {
+            "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA6YBCP2DQ3TH6N4VN"
+          },
+          {
+            "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.59"
+          },
+          {
+            "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+            "path": "userAgent",
+            "value": "Boto3/1.42.48 ... os/linux ... Botocore/1.42.48"
+          },
+          {
+            "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+            "path": "responseElements",
+            "value": "null"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 logan.chen 액세스 키로 공격자가 활동 흔적을 숨기려고 CloudTrail 로깅을 중단했다.",
+        "supporting_event_ids": [
+          "f9d8625d-079b-41a9-8244-2921a7f5bd30"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "반박하는 이벤트를 찾았으나 없음. 본 범위는 이 케이스의 이벤트 1건이다. 다만 공격이라고 뒷받침할 두 번째 이벤트(이상 IP 이력, 추가 변경 호출 등)도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자 logan.chen이 트레일 재구성이나 점검을 위해 승인된 자동화 스크립트로 로깅을 일시 중단했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 이벤트를 찾았으나 없음. 변경 승인, 로깅 재개(StartLogging), 평소 IP·클라이언트 기준선이 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "이후 StartLogging으로 로깅이 재개됐는가, 아니면 계속 중단된 상태인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "logan.chen과 이 액세스 키의 평소 소스 IP와 클라이언트(Boto3/Linux) 사용 이력은 무엇인가? 203.0.113.59가 기존에 쓰던 IP인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 시각 전후에 같은 키·IP로 다른 변경 호출(권한 상승, 데이터 접근, 트레일 삭제·수정)이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "해당 트레일 중단에 대한 변경 승인이나 티켓이 있었는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::592171834776:user/logan.chen",
+      "credential_type": "장기 액세스 키 (AKIA6YBCP2DQ3TH6N4VN)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.59",
+        "user_agent": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48",
+        "count": 1,
+        "first_seen": "2025-10-13T04:01:29Z",
+        "last_seen": "2025-10-13T04:01:29Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "f9d8625d-079b-41a9-8244-2921a7f5bd30"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "StopLogging은 감사 추적을 끊는 고위험 행위이지만, 이 케이스에는 이 호출 하나뿐이다. 맥락 없이는 공격 활동과 승인된 정비를 구분할 수 없어 suspicious로 확정하지 않았다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에서 errorCode가 있는 실패 호출은 없었다. userIdentity.invokedBy가 있는 서비스 행위 이벤트도 없었다. StartLogging 등 로깅 재개 이벤트와 다른 변경 호출도 보이지 않았다.",
+        "scope": {
+          "event_sources": [
+            "cloudtrail.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-2"
+          ],
+          "time_from": "2025-10-13T04:01:29Z",
+          "time_to": "2025-10-13T04:01:29Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 StopLogging 이벤트 1건뿐이다. 이 호출이 승인된 변경 작업인지 알 수 없다. 앞뒤 행위(로깅 재개, 다른 변경 호출, 콘솔·키 사용 이력)와 logan.chen 및 IP 203.0.113.59의 평소 활동 기준선도 없다. 정상임을 보여 주는 근거도, 공격 활동이라고 확정할 두 번째 근거도 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1562.008\"],\"technique_basis\":[{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]}],\"evidence_event_ids\":[\"f9d8625d-079b-41a9-8244-2921a7f5bd30\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-13T04:01:29Z, IAM 사용자 logan.chen이 장기 액세스 키(AKIA...)로 ap-south-2에서 CloudTrail StopLogging을 호출했다. 대상 트레일은 vw-alcu-hmxvw-grajvkpsyi다. 호출은 Boto3(Linux) 클라이언트에서 203.0.113.59로 들어왔다. 오류 없이 기록됐고 readOnly=false인 변경 호출이다. 이 케이스에는 앞뒤 이벤트가 없어 맥락을 확인할 수 없다.\",\"event_ids\":[\"f9d8625d-079b-41a9-8244-2921a7f5bd30\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"IAM 사용자 logan.chen이 CloudTrail StopLogging을 호출했다. 대상 트레일은 vw-alcu-hmxvw-grajvkpsyi이고 리전은 ap-south-2다.\",\"fields\":[{\"event_id\":\"f9d8625d-079b-41a9-8244-2921a7f5bd30\",\"path\":\"eventName\",\"value\":\"StopLogging\"},{\"event_id\":\"f9d8625d-079b-41a9-8244-2921a7f5bd30\",\"path\":\"requestParameters.name\",\"value\":\"vw-alcu-hmxvw-grajvkpsyi\"},{\"event_id\":\"f9d8625d-079b-41a9-8244-2921a7f5bd30\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::592171834776:user/logan.chen\"},{\"event_id\":\"f9d8625d-079b-41a9-8244-2921a7f5bd30\",\"path\":\"awsRegion\",\"value\":\"ap-south-2\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"inferred\",\"text\":\"StopLogging은 감사 로그 수집을 중단하므로 방어 회피(로그 비활성화)에 해당할 수 있다. 다만 운영상 정당한 트레일 정비에도 쓰이므로 이 이벤트 하나로 의도를 판정할 수 없다.\",\"fields\":[{\"event_id\":\"f9d8625d-079b-41a9-8244-2921a7f5bd30\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[\"c1\"]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출은 장기 액세스 키(AKIA)와 Boto3 클라이언트로 이뤄졌고 소스 IP는 203.0.113.59다. 오류 코드는 없다.\",\"fields\":[{\"event_id\":\"f9d8625d-079b-41a9-8244-2921a7f5bd30\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA6YBCP2DQ3TH6N4VN\"},{\"event_id\":\"f9d8625d-079b-41a9-8244-2921a7f5bd30\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.59\"},{\"event_id\":\"f9d8625d-079b-41a9-8244-2921a7f5bd30\",\"path\":\"userAgent\",\"value\":\"Boto3/1.42.48 ... os/linux ... Botocore/1.42.48\"},{\"event_id\":\"f9d8625d-079b-41a9-8244-2921a7f5bd30\",\"path\":\"responseElements\",\"value\":\"null\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 logan.chen 액세스 키로 공격자가 활동 흔적을 숨기려고 CloudTrail 로깅을 중단했다.\",\"supporting_event_ids\":[\"f9d8625d-079b-41a9-8244-2921a7f5bd30\"],\"refuting_event_ids\":[],\"refuting_note\":\"반박하는 이벤트를 찾았으나 없음. 본 범위는 이 케이스의 이벤트 1건이다. 다만 공격이라고 뒷받침할 두 번째 이벤트(이상 IP 이력, 추가 변경 호출 등)도 없다.\"},{\"kind\":\"benign\",\"text\":\"관리자 logan.chen이 트레일 재구성이나 점검을 위해 승인된 자동화 스크립트로 로깅을 일시 중단했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 이벤트를 찾았으나 없음. 변경 승인, 로깅 재개(StartLogging), 평소 IP·클라이언트 기준선이 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"이후 StartLogging으로 로깅이 재개됐는가, 아니면 계속 중단된 상태인가?\",\"would_change_verdict\":true},{\"question\":\"logan.chen과 이 액세스 키의 평소 소스 IP와 클라이언트(Boto3/Linux) 사용 이력은 무엇인가? 203.0.113.59가 기존에 쓰던 IP인가?\",\"would_change_verdict\":true},{\"question\":\"이 시각 전후에 같은 키·IP로 다른 변경 호출(권한 상승, 데이터 접근, 트레일 삭제·수정)이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"해당 트레일 중단에 대한 변경 승인이나 티켓이 있었는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::592171834776:user/logan.chen\",\"credential_type\":\"장기 액세스 키 (AKIA6YBCP2DQ3TH6N4VN)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.59\",\"user_agent\":\"Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48\",\"count\":1,\"first_seen\":\"2025-10-13T04:01:29Z\",\"last_seen\":\"2025-10-13T04:01:29Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"f9d8625d-079b-41a9-8244-2921a7f5bd30\"]},\"service_events\":[],\"high_risk_rationale\":\"StopLogging은 감사 추적을 끊는 고위험 행위이지만, 이 케이스에는 이 호출 하나뿐이다. 맥락 없이는 공격 활동과 승인된 정비를 구분할 수 없어 suspicious로 확정하지 않았다.\",\"negative_statements\":[{\"text\":\"이 케이스에서 errorCode가 있는 실패 호출은 없었다. userIdentity.invokedBy가 있는 서비스 행위 이벤트도 없었다. StartLogging 등 로깅 재개 이벤트와 다른 변경 호출도 보이지 않았다.\",\"scope\":{\"event_sources\":[\"cloudtrail.amazonaws.com\"],\"regions\":[\"ap-south-2\"],\"time_from\":\"2025-10-13T04:01:29Z\",\"time_to\":\"2025-10-13T04:01:29Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "fdb6996b14378f5630fbca1323c9a7a370bed5a17c1803c7d1b3e8001d015822",
+    "started_at": "2026-11-10T02:25:54.686+00:00",
+    "ended_at": "2026-11-10T02:26:35.154+00:00",
+    "duration_ms": 38246,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6756,
+      "cache_creation_input_tokens": 6774,
+      "cache_read_input_tokens": 19963
+    },
+    "total_cost_usd": 0.0966603,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 StopLogging 이벤트 1건뿐이다. 이 호출이 승인된 변경 작업인지 알 수 없다. 앞뒤 행위(로깅 재개, 다른 변경 호출, 콘솔·키 사용 이력)와 logan.chen 및 IP 203.0.113.59의 평소 활동 기준선도 없다. 정상임을 보여 주는 근거도, 공격 활동이라고 확정할 두 번째 근거도 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1562.008"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "f9d8625d-079b-41a9-8244-2921a7f5bd30"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-13T04:01:29Z, IAM 사용자 logan.chen이 장기 액세스 키(AKIA...)로 ap-south-2에서 CloudTrail StopLogging을 호출했다. 대상 트레일은 vw-alcu-hmxvw-grajvkpsyi다. 호출은 Boto3(Linux) 클라이언트에서 203.0.113.59로 들어왔다. 오류 없이 기록됐고 readOnly=false인 변경 호출이다. 이 케이스에는 앞뒤 이벤트가 없어 맥락을 확인할 수 없다.",
+          "event_ids": [
+            "f9d8625d-079b-41a9-8244-2921a7f5bd30"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "IAM 사용자 logan.chen이 CloudTrail StopLogging을 호출했다. 대상 트레일은 vw-alcu-hmxvw-grajvkpsyi이고 리전은 ap-south-2다.",
+          "fields": [
+            {
+              "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+              "path": "eventName",
+              "value": "StopLogging"
+            },
+            {
+              "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+              "path": "requestParameters.name",
+              "value": "vw-alcu-hmxvw-grajvkpsyi"
+            },
+            {
+              "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::592171834776:user/logan.chen"
+            },
+            {
+              "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+              "path": "awsRegion",
+              "value": "ap-south-2"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "inferred",
+          "text": "StopLogging은 감사 로그 수집을 중단하므로 방어 회피(로그 비활성화)에 해당할 수 있다. 다만 운영상 정당한 트레일 정비에도 쓰이므로 이 이벤트 하나로 의도를 판정할 수 없다.",
+          "fields": [
+            {
+              "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출은 장기 액세스 키(AKIA)와 Boto3 클라이언트로 이뤄졌고 소스 IP는 203.0.113.59다. 오류 코드는 없다.",
+          "fields": [
+            {
+              "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA6YBCP2DQ3TH6N4VN"
+            },
+            {
+              "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.59"
+            },
+            {
+              "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+              "path": "userAgent",
+              "value": "Boto3/1.42.48 ... os/linux ... Botocore/1.42.48"
+            },
+            {
+              "event_id": "f9d8625d-079b-41a9-8244-2921a7f5bd30",
+              "path": "responseElements",
+              "value": "null"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 logan.chen 액세스 키로 공격자가 활동 흔적을 숨기려고 CloudTrail 로깅을 중단했다.",
+          "supporting_event_ids": [
+            "f9d8625d-079b-41a9-8244-2921a7f5bd30"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "반박하는 이벤트를 찾았으나 없음. 본 범위는 이 케이스의 이벤트 1건이다. 다만 공격이라고 뒷받침할 두 번째 이벤트(이상 IP 이력, 추가 변경 호출 등)도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자 logan.chen이 트레일 재구성이나 점검을 위해 승인된 자동화 스크립트로 로깅을 일시 중단했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 이벤트를 찾았으나 없음. 변경 승인, 로깅 재개(StartLogging), 평소 IP·클라이언트 기준선이 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "이후 StartLogging으로 로깅이 재개됐는가, 아니면 계속 중단된 상태인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "logan.chen과 이 액세스 키의 평소 소스 IP와 클라이언트(Boto3/Linux) 사용 이력은 무엇인가? 203.0.113.59가 기존에 쓰던 IP인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 시각 전후에 같은 키·IP로 다른 변경 호출(권한 상승, 데이터 접근, 트레일 삭제·수정)이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "해당 트레일 중단에 대한 변경 승인이나 티켓이 있었는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::592171834776:user/logan.chen",
+        "credential_type": "장기 액세스 키 (AKIA6YBCP2DQ3TH6N4VN)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.59",
+          "user_agent": "Boto3/1.42.48 md/Botocore#1.42.48 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.48",
+          "count": 1,
+          "first_seen": "2025-10-13T04:01:29Z",
+          "last_seen": "2025-10-13T04:01:29Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "f9d8625d-079b-41a9-8244-2921a7f5bd30"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "StopLogging은 감사 추적을 끊는 고위험 행위이지만, 이 케이스에는 이 호출 하나뿐이다. 맥락 없이는 공격 활동과 승인된 정비를 구분할 수 없어 suspicious로 확정하지 않았다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에서 errorCode가 있는 실패 호출은 없었다. userIdentity.invokedBy가 있는 서비스 행위 이벤트도 없었다. StartLogging 등 로깅 재개 이벤트와 다른 변경 호출도 보이지 않았다.",
+          "scope": {
+            "event_sources": [
+              "cloudtrail.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-2"
+            ],
+            "time_from": "2025-10-13T04:01:29Z",
+            "time_to": "2025-10-13T04:01:29Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794293400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.1,
+          "resetsAt": 1794293400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.11,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

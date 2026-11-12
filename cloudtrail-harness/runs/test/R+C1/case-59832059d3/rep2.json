@@ -1,0 +1,664 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-59832059d3",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1078.004",
+      "T1496"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "T1496",
+        "provenance": "memory",
+        "claim_ids": [
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+      "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+      "50af72d2-b170-4404-aba2-3ad0a565a844"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 emery.chen의 장기 액세스 키(AKIA...)로 analytics-writer-role을 AssumeRole 했다. 세션 이름은 다른 사람 이름(casey.nakamura-...)이고 유효시간은 900초다.",
+        "event_ids": [
+          "04ce95c6-0f6a-452d-b075-4534df68b1b5"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "3초 뒤 같은 IP·UA·역할·세션 이름으로 AssumeRole을 다시 호출해 새 임시 자격 증명(ASIAZFF66PPCOVAVY55Q)을 받았다. 스크립트에 의한 반복 호출로 보인다.",
+        "event_ids": [
+          "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56"
+        ],
+        "claim_ids": [
+          "c2"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "두 번째 자격 증명으로 ec2:RunInstances를 호출했다. GPU 인스턴스 p2.xlarge를 최대 10대(maxCount=10) 요청했으나 UnauthorizedOperation으로 거부되었다.",
+        "event_ids": [
+          "50af72d2-b170-4404-aba2-3ad0a565a844"
+        ],
+        "claim_ids": [
+          "c3",
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "IAM 사용자 emery.chen이 장기 키로 analytics-writer-role을 가정했고, 요청한 roleSessionName은 casey.nakamura-...로 호출 주체와 이름이 다르다.",
+        "fields": [
+          {
+            "event_id": "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::623395352926:user/emery.chen"
+          },
+          {
+            "event_id": "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+            "path": "requestParameters.roleSessionName",
+            "value": "casey.nakamura-1722511821294449000"
+          },
+          {
+            "event_id": "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAJICVEVEQG643MLBZ"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "3초 간격으로 AssumeRole이 두 번 호출되었고, 두 번째 세션 자격 증명이 이후 RunInstances에 사용되었다.",
+        "fields": [
+          {
+            "event_id": "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+            "path": "responseElements.credentials.accessKeyId",
+            "value": "ASIAZFF66PPCOVAVY55Q"
+          },
+          {
+            "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIAZFF66PPCOVAVY55Q"
+          },
+          {
+            "event_id": "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+            "path": "eventTime",
+            "value": "2025-10-09T17:36:45Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "RunInstances가 권한 부족으로 실패했다. 오류 메시지의 계정 ID(468000167208)는 recipientAccountId(623395352926)와 다르다.",
+        "fields": [
+          {
+            "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+            "path": "errorCode",
+            "value": "Client.UnauthorizedOperation"
+          },
+          {
+            "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+            "path": "recipientAccountId",
+            "value": "623395352926"
+          },
+          {
+            "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+            "path": "responseElements",
+            "value": "null"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "요청 내용은 GPU 인스턴스 유형 p2.xlarge, 최대 10대, 모니터링 비활성화다.",
+        "fields": [
+          {
+            "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+            "path": "requestParameters.instanceType",
+            "value": "p2.xlarge"
+          },
+          {
+            "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+            "path": "requestParameters.instancesSet.items[0].maxCount",
+            "value": "10"
+          },
+          {
+            "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+            "path": "requestParameters.monitoring.enabled",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "분석(analytics) 쓰기 역할에서 다수의 GPU 인스턴스를 요청한 것은 컴퓨팅 자원 탈취(채굴 등) 시도 패턴과 일치한다. 다만 실패했고 목적은 이 묶음만으로 확정할 수 없다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c4"
+        ]
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "세 호출 모두 동일한 IP와 Windows Boto3 UA를 쓴다. 세션 creationDate(2024-08-01)와 expiration(Aug 1, 2024)이 eventTime(2025-10-09)과 일치하지 않는 시간 불일치가 있다.",
+        "fields": [
+          {
+            "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2024-08-01T11:30:22Z"
+          },
+          {
+            "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.35"
+          },
+          {
+            "event_id": "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+            "path": "responseElements.credentials.expiration",
+            "value": "Aug 1, 2024, 11:45:22 AM"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 emery.chen 장기 키로 역할을 가정한 뒤 GPU 인스턴스를 대량 생성하려 했다(자원 탈취).",
+        "supporting_event_ids": [
+          "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+          "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+          "50af72d2-b170-4404-aba2-3ad0a565a844"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "RunInstances가 거부되어 실제 자원 생성은 없었다. 이 점은 피해 범위를 줄일 뿐 악성 가설을 반박하지는 않는다. 가설을 직접 반박하는 이벤트는 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자가 분석 작업용 인스턴스를 시험 삼아 띄우려 했으나 권한이 없어 실패했다.",
+        "supporting_event_ids": [
+          "50af72d2-b170-4404-aba2-3ad0a565a844"
+        ],
+        "refuting_event_ids": [
+          "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+          "50af72d2-b170-4404-aba2-3ad0a565a844"
+        ],
+        "refuting_note": "세션 이름이 호출 사용자와 다르고, 분석용 쓰기 역할이 GPU 10대를 요청한다. 정상 업무임을 보여 주는 이벤트는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "emery.chen 키 소유자가 이 호출을 했는지, 그리고 casey.nakamura 이름의 세션을 쓸 정당한 사유가 있는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.35가 emery.chen의 평소 접속 IP·UA인지(과거 기준선)",
+        "would_change_verdict": true
+      },
+      {
+        "question": "오류 메시지의 계정 ID 468000167208과 세션 시간(2024-08-01) 불일치가 로그 변조나 가공 때문인지, 다른 계정으로의 시도인지",
+        "would_change_verdict": false
+      },
+      {
+        "question": "이 묶음 이후나 다른 리전에서 다른 EC2 생성이나 권한 변경이 있었는지",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::623395352926:user/emery.chen",
+      "credential_type": "장기 액세스 키(AKIA) 후 AssumeRole 임시 자격 증명(ASIA)",
+      "session_issuer_arn": "arn:aws:iam::623395352926:role/analytics-writer-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.35",
+        "user_agent": "Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91",
+        "count": 3,
+        "first_seen": "2025-10-09T17:36:42Z",
+        "last_seen": "2025-10-09T17:36:47Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+        "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56"
+      ],
+      "mutating_event_ids": [
+        "50af72d2-b170-4404-aba2-3ad0a565a844"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "GPU 인스턴스 10대를 한 번에 요청한 시도는 자원 탈취의 대표 패턴이다. 여기에 AssumeRole 2회와 세션 이름·호출자 불일치가 겹쳐 근거 이벤트가 3개다. RunInstances는 거부되어 실제 피해는 확인되지 않았다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 성공한 RunInstances나 다른 변경 호출이 없다. 변경 호출은 실패한 RunInstances 1건뿐이다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "il-central-1"
+          ],
+          "time_from": "2025-10-09T17:36:42Z",
+          "time_to": "2025-10-09T17:36:47Z"
+        }
+      },
+      {
+        "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 묶음에서 찾았으나 없음.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "il-central-1"
+          ],
+          "time_from": "2025-10-09T17:36:42Z",
+          "time_to": "2025-10-09T17:36:47Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1078.004\",\"T1496\"],\"technique_basis\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]},{\"id\":\"T1496\",\"provenance\":\"memory\",\"claim_ids\":[\"c4\",\"c5\"]}],\"evidence_event_ids\":[\"04ce95c6-0f6a-452d-b075-4534df68b1b5\",\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\",\"50af72d2-b170-4404-aba2-3ad0a565a844\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 emery.chen의 장기 액세스 키(AKIA...)로 analytics-writer-role을 AssumeRole 했다. 세션 이름은 다른 사람 이름(casey.nakamura-...)이고 유효시간은 900초다.\",\"event_ids\":[\"04ce95c6-0f6a-452d-b075-4534df68b1b5\"],\"claim_ids\":[\"c1\"]},{\"order\":2,\"text\":\"3초 뒤 같은 IP·UA·역할·세션 이름으로 AssumeRole을 다시 호출해 새 임시 자격 증명(ASIAZFF66PPCOVAVY55Q)을 받았다. 스크립트에 의한 반복 호출로 보인다.\",\"event_ids\":[\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\"],\"claim_ids\":[\"c2\"]},{\"order\":3,\"text\":\"두 번째 자격 증명으로 ec2:RunInstances를 호출했다. GPU 인스턴스 p2.xlarge를 최대 10대(maxCount=10) 요청했으나 UnauthorizedOperation으로 거부되었다.\",\"event_ids\":[\"50af72d2-b170-4404-aba2-3ad0a565a844\"],\"claim_ids\":[\"c3\",\"c4\",\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"IAM 사용자 emery.chen이 장기 키로 analytics-writer-role을 가정했고, 요청한 roleSessionName은 casey.nakamura-...로 호출 주체와 이름이 다르다.\",\"fields\":[{\"event_id\":\"04ce95c6-0f6a-452d-b075-4534df68b1b5\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::623395352926:user/emery.chen\"},{\"event_id\":\"04ce95c6-0f6a-452d-b075-4534df68b1b5\",\"path\":\"requestParameters.roleSessionName\",\"value\":\"casey.nakamura-1722511821294449000\"},{\"event_id\":\"04ce95c6-0f6a-452d-b075-4534df68b1b5\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAJICVEVEQG643MLBZ\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"3초 간격으로 AssumeRole이 두 번 호출되었고, 두 번째 세션 자격 증명이 이후 RunInstances에 사용되었다.\",\"fields\":[{\"event_id\":\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\",\"path\":\"responseElements.credentials.accessKeyId\",\"value\":\"ASIAZFF66PPCOVAVY55Q\"},{\"event_id\":\"50af72d2-b170-4404-aba2-3ad0a565a844\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIAZFF66PPCOVAVY55Q\"},{\"event_id\":\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\",\"path\":\"eventTime\",\"value\":\"2025-10-09T17:36:45Z\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"RunInstances가 권한 부족으로 실패했다. 오류 메시지의 계정 ID(468000167208)는 recipientAccountId(623395352926)와 다르다.\",\"fields\":[{\"event_id\":\"50af72d2-b170-4404-aba2-3ad0a565a844\",\"path\":\"errorCode\",\"value\":\"Client.UnauthorizedOperation\"},{\"event_id\":\"50af72d2-b170-4404-aba2-3ad0a565a844\",\"path\":\"recipientAccountId\",\"value\":\"623395352926\"},{\"event_id\":\"50af72d2-b170-4404-aba2-3ad0a565a844\",\"path\":\"responseElements\",\"value\":\"null\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"요청 내용은 GPU 인스턴스 유형 p2.xlarge, 최대 10대, 모니터링 비활성화다.\",\"fields\":[{\"event_id\":\"50af72d2-b170-4404-aba2-3ad0a565a844\",\"path\":\"requestParameters.instanceType\",\"value\":\"p2.xlarge\"},{\"event_id\":\"50af72d2-b170-4404-aba2-3ad0a565a844\",\"path\":\"requestParameters.instancesSet.items[0].maxCount\",\"value\":\"10\"},{\"event_id\":\"50af72d2-b170-4404-aba2-3ad0a565a844\",\"path\":\"requestParameters.monitoring.enabled\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"분석(analytics) 쓰기 역할에서 다수의 GPU 인스턴스를 요청한 것은 컴퓨팅 자원 탈취(채굴 등) 시도 패턴과 일치한다. 다만 실패했고 목적은 이 묶음만으로 확정할 수 없다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\",\"c4\"]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"세 호출 모두 동일한 IP와 Windows Boto3 UA를 쓴다. 세션 creationDate(2024-08-01)와 expiration(Aug 1, 2024)이 eventTime(2025-10-09)과 일치하지 않는 시간 불일치가 있다.\",\"fields\":[{\"event_id\":\"50af72d2-b170-4404-aba2-3ad0a565a844\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2024-08-01T11:30:22Z\"},{\"event_id\":\"50af72d2-b170-4404-aba2-3ad0a565a844\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.35\"},{\"event_id\":\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\",\"path\":\"responseElements.credentials.expiration\",\"value\":\"Aug 1, 2024, 11:45:22 AM\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 emery.chen 장기 키로 역할을 가정한 뒤 GPU 인스턴스를 대량 생성하려 했다(자원 탈취).\",\"supporting_event_ids\":[\"04ce95c6-0f6a-452d-b075-4534df68b1b5\",\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\",\"50af72d2-b170-4404-aba2-3ad0a565a844\"],\"refuting_event_ids\":[],\"refuting_note\":\"RunInstances가 거부되어 실제 자원 생성은 없었다. 이 점은 피해 범위를 줄일 뿐 악성 가설을 반박하지는 않는다. 가설을 직접 반박하는 이벤트는 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"담당자가 분석 작업용 인스턴스를 시험 삼아 띄우려 했으나 권한이 없어 실패했다.\",\"supporting_event_ids\":[\"50af72d2-b170-4404-aba2-3ad0a565a844\"],\"refuting_event_ids\":[\"04ce95c6-0f6a-452d-b075-4534df68b1b5\",\"50af72d2-b170-4404-aba2-3ad0a565a844\"],\"refuting_note\":\"세션 이름이 호출 사용자와 다르고, 분석용 쓰기 역할이 GPU 10대를 요청한다. 정상 업무임을 보여 주는 이벤트는 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"emery.chen 키 소유자가 이 호출을 했는지, 그리고 casey.nakamura 이름의 세션을 쓸 정당한 사유가 있는지\",\"would_change_verdict\":true},{\"question\":\"198.51.100.35가 emery.chen의 평소 접속 IP·UA인지(과거 기준선)\",\"would_change_verdict\":true},{\"question\":\"오류 메시지의 계정 ID 468000167208과 세션 시간(2024-08-01) 불일치가 로그 변조나 가공 때문인지, 다른 계정으로의 시도인지\",\"would_change_verdict\":false},{\"question\":\"이 묶음 이후나 다른 리전에서 다른 EC2 생성이나 권한 변경이 있었는지\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::623395352926:user/emery.chen\",\"credential_type\":\"장기 액세스 키(AKIA) 후 AssumeRole 임시 자격 증명(ASIA)\",\"session_issuer_arn\":\"arn:aws:iam::623395352926:role/analytics-writer-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.35\",\"user_agent\":\"Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91\",\"count\":3,\"first_seen\":\"2025-10-09T17:36:42Z\",\"last_seen\":\"2025-10-09T17:36:47Z\"}],\"call_split\":{\"read_only_event_ids\":[\"04ce95c6-0f6a-452d-b075-4534df68b1b5\",\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\"],\"mutating_event_ids\":[\"50af72d2-b170-4404-aba2-3ad0a565a844\"]},\"service_events\":[],\"high_risk_rationale\":\"GPU 인스턴스 10대를 한 번에 요청한 시도는 자원 탈취의 대표 패턴이다. 여기에 AssumeRole 2회와 세션 이름·호출자 불일치가 겹쳐 근거 이벤트가 3개다. RunInstances는 거부되어 실제 피해는 확인되지 않았다.\",\"negative_statements\":[{\"text\":\"이 묶음에는 성공한 RunInstances나 다른 변경 호출이 없다. 변경 호출은 실패한 RunInstances 1건뿐이다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"ec2.amazonaws.com\"],\"regions\":[\"il-central-1\"],\"time_from\":\"2025-10-09T17:36:42Z\",\"time_to\":\"2025-10-09T17:36:47Z\"}},{\"text\":\"invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 묶음에서 찾았으나 없음.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"ec2.amazonaws.com\"],\"regions\":[\"il-central-1\"],\"time_from\":\"2025-10-09T17:36:42Z\",\"time_to\":\"2025-10-09T17:36:47Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "e612c78b4d2efc281f19110172a351476155bb5406494b42eb8c6b99fffa3f35",
+    "started_at": "2026-11-09T04:17:29.632+00:00",
+    "ended_at": "2026-11-09T04:18:05.304+00:00",
+    "duration_ms": 33183,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5417,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 14581
+    },
+    "total_cost_usd": 0.05563209999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1078.004",
+        "T1496"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "T1496",
+          "provenance": "memory",
+          "claim_ids": [
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+        "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+        "50af72d2-b170-4404-aba2-3ad0a565a844"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 emery.chen의 장기 액세스 키(AKIA...)로 analytics-writer-role을 AssumeRole 했다. 세션 이름은 다른 사람 이름(casey.nakamura-...)이고 유효시간은 900초다.",
+          "event_ids": [
+            "04ce95c6-0f6a-452d-b075-4534df68b1b5"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "3초 뒤 같은 IP·UA·역할·세션 이름으로 AssumeRole을 다시 호출해 새 임시 자격 증명(ASIAZFF66PPCOVAVY55Q)을 받았다. 스크립트에 의한 반복 호출로 보인다.",
+          "event_ids": [
+            "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56"
+          ],
+          "claim_ids": [
+            "c2"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "두 번째 자격 증명으로 ec2:RunInstances를 호출했다. GPU 인스턴스 p2.xlarge를 최대 10대(maxCount=10) 요청했으나 UnauthorizedOperation으로 거부되었다.",
+          "event_ids": [
+            "50af72d2-b170-4404-aba2-3ad0a565a844"
+          ],
+          "claim_ids": [
+            "c3",
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "IAM 사용자 emery.chen이 장기 키로 analytics-writer-role을 가정했고, 요청한 roleSessionName은 casey.nakamura-...로 호출 주체와 이름이 다르다.",
+          "fields": [
+            {
+              "event_id": "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::623395352926:user/emery.chen"
+            },
+            {
+              "event_id": "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+              "path": "requestParameters.roleSessionName",
+              "value": "casey.nakamura-1722511821294449000"
+            },
+            {
+              "event_id": "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAJICVEVEQG643MLBZ"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "3초 간격으로 AssumeRole이 두 번 호출되었고, 두 번째 세션 자격 증명이 이후 RunInstances에 사용되었다.",
+          "fields": [
+            {
+              "event_id": "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+              "path": "responseElements.credentials.accessKeyId",
+              "value": "ASIAZFF66PPCOVAVY55Q"
+            },
+            {
+              "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIAZFF66PPCOVAVY55Q"
+            },
+            {
+              "event_id": "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+              "path": "eventTime",
+              "value": "2025-10-09T17:36:45Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "RunInstances가 권한 부족으로 실패했다. 오류 메시지의 계정 ID(468000167208)는 recipientAccountId(623395352926)와 다르다.",
+          "fields": [
+            {
+              "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+              "path": "errorCode",
+              "value": "Client.UnauthorizedOperation"
+            },
+            {
+              "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+              "path": "recipientAccountId",
+              "value": "623395352926"
+            },
+            {
+              "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+              "path": "responseElements",
+              "value": "null"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "요청 내용은 GPU 인스턴스 유형 p2.xlarge, 최대 10대, 모니터링 비활성화다.",
+          "fields": [
+            {
+              "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+              "path": "requestParameters.instanceType",
+              "value": "p2.xlarge"
+            },
+            {
+              "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+              "path": "requestParameters.instancesSet.items[0].maxCount",
+              "value": "10"
+            },
+            {
+              "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+              "path": "requestParameters.monitoring.enabled",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "분석(analytics) 쓰기 역할에서 다수의 GPU 인스턴스를 요청한 것은 컴퓨팅 자원 탈취(채굴 등) 시도 패턴과 일치한다. 다만 실패했고 목적은 이 묶음만으로 확정할 수 없다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c4"
+          ]
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "세 호출 모두 동일한 IP와 Windows Boto3 UA를 쓴다. 세션 creationDate(2024-08-01)와 expiration(Aug 1, 2024)이 eventTime(2025-10-09)과 일치하지 않는 시간 불일치가 있다.",
+          "fields": [
+            {
+              "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2024-08-01T11:30:22Z"
+            },
+            {
+              "event_id": "50af72d2-b170-4404-aba2-3ad0a565a844",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.35"
+            },
+            {
+              "event_id": "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+              "path": "responseElements.credentials.expiration",
+              "value": "Aug 1, 2024, 11:45:22 AM"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 emery.chen 장기 키로 역할을 가정한 뒤 GPU 인스턴스를 대량 생성하려 했다(자원 탈취).",
+          "supporting_event_ids": [
+            "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+            "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+            "50af72d2-b170-4404-aba2-3ad0a565a844"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "RunInstances가 거부되어 실제 자원 생성은 없었다. 이 점은 피해 범위를 줄일 뿐 악성 가설을 반박하지는 않는다. 가설을 직접 반박하는 이벤트는 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자가 분석 작업용 인스턴스를 시험 삼아 띄우려 했으나 권한이 없어 실패했다.",
+          "supporting_event_ids": [
+            "50af72d2-b170-4404-aba2-3ad0a565a844"
+          ],
+          "refuting_event_ids": [
+            "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+            "50af72d2-b170-4404-aba2-3ad0a565a844"
+          ],
+          "refuting_note": "세션 이름이 호출 사용자와 다르고, 분석용 쓰기 역할이 GPU 10대를 요청한다. 정상 업무임을 보여 주는 이벤트는 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "emery.chen 키 소유자가 이 호출을 했는지, 그리고 casey.nakamura 이름의 세션을 쓸 정당한 사유가 있는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.35가 emery.chen의 평소 접속 IP·UA인지(과거 기준선)",
+          "would_change_verdict": true
+        },
+        {
+          "question": "오류 메시지의 계정 ID 468000167208과 세션 시간(2024-08-01) 불일치가 로그 변조나 가공 때문인지, 다른 계정으로의 시도인지",
+          "would_change_verdict": false
+        },
+        {
+          "question": "이 묶음 이후나 다른 리전에서 다른 EC2 생성이나 권한 변경이 있었는지",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::623395352926:user/emery.chen",
+        "credential_type": "장기 액세스 키(AKIA) 후 AssumeRole 임시 자격 증명(ASIA)",
+        "session_issuer_arn": "arn:aws:iam::623395352926:role/analytics-writer-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.35",
+          "user_agent": "Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91",
+          "count": 3,
+          "first_seen": "2025-10-09T17:36:42Z",
+          "last_seen": "2025-10-09T17:36:47Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+          "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56"
+        ],
+        "mutating_event_ids": [
+          "50af72d2-b170-4404-aba2-3ad0a565a844"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "GPU 인스턴스 10대를 한 번에 요청한 시도는 자원 탈취의 대표 패턴이다. 여기에 AssumeRole 2회와 세션 이름·호출자 불일치가 겹쳐 근거 이벤트가 3개다. RunInstances는 거부되어 실제 피해는 확인되지 않았다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 성공한 RunInstances나 다른 변경 호출이 없다. 변경 호출은 실패한 RunInstances 1건뿐이다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "il-central-1"
+            ],
+            "time_from": "2025-10-09T17:36:42Z",
+            "time_to": "2025-10-09T17:36:47Z"
+          }
+        },
+        {
+          "text": "invokedBy가 있거나 AWS 서비스 주체인 이벤트는 이 묶음에서 찾았으나 없음.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "il-central-1"
+            ],
+            "time_from": "2025-10-09T17:36:42Z",
+            "time_to": "2025-10-09T17:36:47Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.63,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.61,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

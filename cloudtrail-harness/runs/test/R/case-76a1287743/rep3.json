@@ -1,0 +1,412 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-76a1287743",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 GetSecretValue 1건뿐이며 정상임을 보여 주는 근거(평소 사용 패턴, 소스 IP의 정상 여부, 앞뒤 행위)도, 악의적임을 보여 주는 근거(인증 실패, 열거, 이후 오남용)도 케이스에 없다. 판단에 필요한 기준선과 주변 맥락이 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 quinn.iyer가 장기 액세스 키(AKIA...)로 ap-east-1 리전에서 Secrets Manager의 특정 시크릿에 대해 GetSecretValue를 1회 호출했다. 오류 코드는 없다. responseElements가 null이므로 값 반환 여부는 이 이벤트만으로 확인할 수 없다.",
+        "event_ids": [
+          "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser quinn.iyer이며 장기 액세스 키를 사용했다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::897493341396:user/quinn.iyer"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA2LSRTJVE5ISS4LT6"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "호출은 읽기 전용 GetSecretValue이며 오류 없이 기록되었다.",
+        "fields": [
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "eventName",
+            "value": "GetSecretValue"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "errorCode",
+            "value": "(없음)"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "소스 IP는 198.51.100.70, 클라이언트는 macOS에서 실행된 Boto3(Python)이다.",
+        "fields": [
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.70"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "userAgent",
+            "value": "Boto3/1.43.36 ... os/macos#24.6.0 ..."
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "단일 읽기 호출이며 앞뒤 행위가 없어 정상 여부도 악성 여부도 판정할 근거가 부족하다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "유출되었거나 탈취된 장기 액세스 키로 외부 IP에서 시크릿을 조회했다(자격 증명 접근).",
+        "supporting_event_ids": [
+          "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "이 케이스에는 반박 이벤트가 없다. 다만 이상 징후(실패 호출, 열거, 후속 오남용)도 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "사용자가 자신의 macOS 개발 환경에서 Boto3 스크립트로 정당하게 시크릿을 조회했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 이벤트 1건뿐이라 반박 이벤트도 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "198.51.100.70이 quinn.iyer의 평소 접속 IP인가, 이 사용자가 과거에 이 시크릿을 조회한 적이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후에 같은 키로 다른 호출(열거, 권한 변경, 다른 리전 접근)이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "해당 시크릿의 용도와 quinn.iyer의 접근 권한이 업무상 정당한가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::897493341396:user/quinn.iyer",
+      "credential_type": "장기 액세스 키 (AKIA2LSRTJVE5ISS4LT6)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.70",
+        "user_agent": "Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36",
+        "count": 1,
+        "first_seen": "2025-09-15T06:21:18Z",
+        "last_seen": "2025-09-15T06:21:18Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+      ],
+      "mutating_event_ids": []
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스(이벤트 1건)에서는 실패한 호출, 변경 호출, 서비스 행위 이벤트를 찾았으나 없음.",
+        "scope": {
+          "event_sources": [
+            "secretsmanager.amazonaws.com"
+          ],
+          "regions": [
+            "ap-east-1"
+          ],
+          "time_from": "2025-09-15T06:21:18Z",
+          "time_to": "2025-09-15T06:21:18Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 GetSecretValue 1건뿐이며 정상임을 보여 주는 근거(평소 사용 패턴, 소스 IP의 정상 여부, 앞뒤 행위)도, 악의적임을 보여 주는 근거(인증 실패, 열거, 이후 오남용)도 케이스에 없다. 판단에 필요한 기준선과 주변 맥락이 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 quinn.iyer가 장기 액세스 키(AKIA...)로 ap-east-1 리전에서 Secrets Manager의 특정 시크릿에 대해 GetSecretValue를 1회 호출했다. 오류 코드는 없다. responseElements가 null이므로 값 반환 여부는 이 이벤트만으로 확인할 수 없다.\",\"event_ids\":[\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser quinn.iyer이며 장기 액세스 키를 사용했다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::897493341396:user/quinn.iyer\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA2LSRTJVE5ISS4LT6\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"호출은 읽기 전용 GetSecretValue이며 오류 없이 기록되었다.\",\"fields\":[{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"eventName\",\"value\":\"GetSecretValue\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"errorCode\",\"value\":\"(없음)\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"소스 IP는 198.51.100.70, 클라이언트는 macOS에서 실행된 Boto3(Python)이다.\",\"fields\":[{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.70\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"userAgent\",\"value\":\"Boto3/1.43.36 ... os/macos#24.6.0 ...\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"단일 읽기 호출이며 앞뒤 행위가 없어 정상 여부도 악성 여부도 판정할 근거가 부족하다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"유출되었거나 탈취된 장기 액세스 키로 외부 IP에서 시크릿을 조회했다(자격 증명 접근).\",\"supporting_event_ids\":[\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\"],\"refuting_event_ids\":[],\"refuting_note\":\"이 케이스에는 반박 이벤트가 없다. 다만 이상 징후(실패 호출, 열거, 후속 오남용)도 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"사용자가 자신의 macOS 개발 환경에서 Boto3 스크립트로 정당하게 시크릿을 조회했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 이벤트 1건뿐이라 반박 이벤트도 없다.\"}],\"unknowns\":[{\"question\":\"198.51.100.70이 quinn.iyer의 평소 접속 IP인가, 이 사용자가 과거에 이 시크릿을 조회한 적이 있는가?\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후에 같은 키로 다른 호출(열거, 권한 변경, 다른 리전 접근)이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"해당 시크릿의 용도와 quinn.iyer의 접근 권한이 업무상 정당한가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::897493341396:user/quinn.iyer\",\"credential_type\":\"장기 액세스 키 (AKIA2LSRTJVE5ISS4LT6)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.70\",\"user_agent\":\"Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36\",\"count\":1,\"first_seen\":\"2025-09-15T06:21:18Z\",\"last_seen\":\"2025-09-15T06:21:18Z\"}],\"call_split\":{\"read_only_event_ids\":[\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\"],\"mutating_event_ids\":[]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스(이벤트 1건)에서는 실패한 호출, 변경 호출, 서비스 행위 이벤트를 찾았으나 없음.\",\"scope\":{\"event_sources\":[\"secretsmanager.amazonaws.com\"],\"regions\":[\"ap-east-1\"],\"time_from\":\"2025-09-15T06:21:18Z\",\"time_to\":\"2025-09-15T06:21:18Z\"}}],\"verdict_basis_claim_ids\":[\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "234f3be3735419987d34e67fda6447539cc5293b663a8be80bcc28ea3c99a7f0",
+    "started_at": "2026-11-09T08:52:10.461+00:00",
+    "ended_at": "2026-11-09T08:52:27.828+00:00",
+    "duration_ms": 15543,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2658,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 6569
+    },
+    "total_cost_usd": 0.027240900000000002,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 GetSecretValue 1건뿐이며 정상임을 보여 주는 근거(평소 사용 패턴, 소스 IP의 정상 여부, 앞뒤 행위)도, 악의적임을 보여 주는 근거(인증 실패, 열거, 이후 오남용)도 케이스에 없다. 판단에 필요한 기준선과 주변 맥락이 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 quinn.iyer가 장기 액세스 키(AKIA...)로 ap-east-1 리전에서 Secrets Manager의 특정 시크릿에 대해 GetSecretValue를 1회 호출했다. 오류 코드는 없다. responseElements가 null이므로 값 반환 여부는 이 이벤트만으로 확인할 수 없다.",
+          "event_ids": [
+            "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser quinn.iyer이며 장기 액세스 키를 사용했다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::897493341396:user/quinn.iyer"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA2LSRTJVE5ISS4LT6"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "호출은 읽기 전용 GetSecretValue이며 오류 없이 기록되었다.",
+          "fields": [
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "eventName",
+              "value": "GetSecretValue"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "errorCode",
+              "value": "(없음)"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "소스 IP는 198.51.100.70, 클라이언트는 macOS에서 실행된 Boto3(Python)이다.",
+          "fields": [
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.70"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "userAgent",
+              "value": "Boto3/1.43.36 ... os/macos#24.6.0 ..."
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "단일 읽기 호출이며 앞뒤 행위가 없어 정상 여부도 악성 여부도 판정할 근거가 부족하다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "유출되었거나 탈취된 장기 액세스 키로 외부 IP에서 시크릿을 조회했다(자격 증명 접근).",
+          "supporting_event_ids": [
+            "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "이 케이스에는 반박 이벤트가 없다. 다만 이상 징후(실패 호출, 열거, 후속 오남용)도 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "사용자가 자신의 macOS 개발 환경에서 Boto3 스크립트로 정당하게 시크릿을 조회했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 이벤트 1건뿐이라 반박 이벤트도 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "198.51.100.70이 quinn.iyer의 평소 접속 IP인가, 이 사용자가 과거에 이 시크릿을 조회한 적이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후에 같은 키로 다른 호출(열거, 권한 변경, 다른 리전 접근)이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "해당 시크릿의 용도와 quinn.iyer의 접근 권한이 업무상 정당한가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::897493341396:user/quinn.iyer",
+        "credential_type": "장기 액세스 키 (AKIA2LSRTJVE5ISS4LT6)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.70",
+          "user_agent": "Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36",
+          "count": 1,
+          "first_seen": "2025-09-15T06:21:18Z",
+          "last_seen": "2025-09-15T06:21:18Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+        ],
+        "mutating_event_ids": []
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스(이벤트 1건)에서는 실패한 호출, 변경 호출, 서비스 행위 이벤트를 찾았으나 없음.",
+          "scope": {
+            "event_sources": [
+              "secretsmanager.amazonaws.com"
+            ],
+            "regions": [
+              "ap-east-1"
+            ],
+            "time_from": "2025-09-15T06:21:18Z",
+            "time_to": "2025-09-15T06:21:18Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.56,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.06,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

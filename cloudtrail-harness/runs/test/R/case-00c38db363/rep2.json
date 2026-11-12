@@ -1,0 +1,609 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-00c38db363",
+    "rep": 2
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1098.003"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098.003",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "de90cf73-0213-453d-99cf-2fdb21366676",
+      "4e0be95d-662d-4dcc-974a-c200753efc22"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 noel.foster의 장기 액세스 키(AKIA...)로 Windows 기반 Boto3 클라이언트(192.0.2.130)에서 역할 qcgjnaduj-teo-uuyj에 AdministratorAccess 관리형 정책을 연결했다(AttachRolePolicy). errorCode는 없다.",
+        "event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "5초 뒤 같은 주체·IP·UA로 같은 이름의 역할을 생성했다(CreateRole). 신뢰 정책이 외부 계정 875384665546의 root에 sts:AssumeRole을 허용하며, 권한 경계로 AWSDenyAll이 지정되어 있다.",
+        "event_ids": [
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "종합: 외부 계정이 맡을 수 있는 관리자 권한 역할을 만드는 백도어형 구성이다. 다만 AWSDenyAll 경계가 실효 권한을 막고, 연결이 생성보다 먼저 기록되어 순서와 응답 createDate(2024-08-01)가 서로 맞지 않는다.",
+        "event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676",
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "claim_ids": [
+          "c5",
+          "c6"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser noel.foster이며 장기 액세스 키를 사용했다. 세션 발급 주체(역할)는 없다.",
+        "fields": [
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA3YWHRHUTQXB477NN"
+          },
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::147616036849:user/noel.foster"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "역할에 AdministratorAccess 정책을 연결하는 호출이 오류 없이 기록되었다.",
+        "fields": [
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "eventName",
+            "value": "AttachRolePolicy"
+          },
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "requestParameters.policyArn",
+            "value": "arn:aws:iam::aws:policy/AdministratorAccess"
+          },
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "생성된 역할의 신뢰 정책이 외부 계정 875384665546 root를 신뢰한다.",
+        "fields": [
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "requestParameters.assumeRolePolicyDocument",
+            "value": "Principal.AWS=arn:aws:iam::875384665546:root, Action=sts:AssumeRole"
+          },
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "recipientAccountId",
+            "value": "147616036849"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "역할에 AWSDenyAll 권한 경계가 지정되었다.",
+        "fields": [
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "requestParameters.permissionsBoundary",
+            "value": "arn:aws:iam::aws:policy/AWSDenyAll"
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "외부 계정 신뢰와 관리자 정책 연결의 조합은 외부 접근용 권한 상승·지속성 구성에 해당하며 고위험이다. 두 이벤트가 같은 역할 이름, 주체, IP, UA로 5초 간격에 발생했다.",
+        "fields": [
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "requestParameters.roleName",
+            "value": "qcgjnaduj-teo-uuyj"
+          },
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "requestParameters.roleName",
+            "value": "qcgjnaduj-teo-uuyj"
+          }
+        ]
+      },
+      {
+        "id": "c6",
+        "basis": "inferred",
+        "text": "AWSDenyAll 경계는 역할의 실효 권한을 막아 위험을 낮춘다. 연결(23:09:04)이 생성(23:09:09)보다 앞서고 응답 createDate가 2024-08-01이어서 로그 순서나 역할 이력이 불일치한다. 원인은 이 케이스만으로 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "responseElements.role.createDate",
+            "value": "Aug 1, 2024 1:37:41 PM"
+          },
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "eventTime",
+            "value": "2025-10-17T23:09:09Z"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취했거나 오용한 noel.foster 액세스 키로 외부 계정이 맡을 수 있는 관리자 역할 백도어를 만들었다.",
+        "supporting_event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676",
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "refuting_event_ids": [
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "refuting_note": "AWSDenyAll 권한 경계가 실효 권한을 차단하므로 실제 악용 가능성은 낮아진다. 다만 경계는 나중에 제거될 수 있다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 AWSDenyAll 경계를 둔 안전한 테스트나 탐지 검증용 역할을 자동화 도구로 만들었다. 875384665546은 조직 소유 계정일 수 있다.",
+        "supporting_event_ids": [
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 계정 875384665546이 조직 소유임을 보여 주거나 승인된 작업임을 보여 주는 이벤트가 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 875384665546은 조직이 소유한 계정인가, 외부 계정인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "noel.foster가 이 작업을 할 권한과 승인된 변경 요청이 있었는가? 액세스 키가 탈취되었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이후 AWSDenyAll 경계가 제거되었는가, 외부 계정이 이 역할을 AssumeRole 했는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "연결이 생성보다 먼저 기록되고 createDate가 2024년인 이유는 무엇인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::147616036849:user/noel.foster",
+      "credential_type": "장기 액세스 키 (AKIA3YWHRHUTQXB477NN)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.130",
+        "user_agent": "Boto3/1.43.58 md/Botocore#1.43.58 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.58",
+        "count": 2,
+        "first_seen": "2025-10-17T23:09:04Z",
+        "last_seen": "2025-10-17T23:09:09Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "de90cf73-0213-453d-99cf-2fdb21366676",
+        "4e0be95d-662d-4dcc-974a-c200753efc22"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "외부 AWS 계정 root를 신뢰하는 역할에 AdministratorAccess를 연결하는 행위는 외부에서 전체 관리자 권한을 얻을 수 있는 구성이다. 두 호출이 같은 주체·IP·UA로 5초 간격에 이어졌다. 다만 AWSDenyAll 권한 경계가 실효 권한을 막는다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스(IAM, 2025-10-17 23:09:04~23:09:09, us-east-2)에는 외부 계정 875384665546이 이 역할을 AssumeRole 했다는 이벤트가 없다. 권한 경계 제거(DeleteRolePermissionsBoundary)나 정책 변경 이벤트도 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "us-east-2"
+          ],
+          "time_from": "2025-10-17T23:09:04Z",
+          "time_to": "2025-10-17T23:09:09Z"
+        }
+      },
+      {
+        "text": "이 케이스에는 오류 코드(errorCode)가 있는 이벤트와 invokedBy가 있는 서비스 행위 이벤트가 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "us-east-2"
+          ],
+          "time_from": "2025-10-17T23:09:04Z",
+          "time_to": "2025-10-17T23:09:09Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1098.003\"],\"technique_basis\":[{\"id\":\"T1098.003\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c3\",\"c4\"]}],\"evidence_event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\",\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 noel.foster의 장기 액세스 키(AKIA...)로 Windows 기반 Boto3 클라이언트(192.0.2.130)에서 역할 qcgjnaduj-teo-uuyj에 AdministratorAccess 관리형 정책을 연결했다(AttachRolePolicy). errorCode는 없다.\",\"event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"5초 뒤 같은 주체·IP·UA로 같은 이름의 역할을 생성했다(CreateRole). 신뢰 정책이 외부 계정 875384665546의 root에 sts:AssumeRole을 허용하며, 권한 경계로 AWSDenyAll이 지정되어 있다.\",\"event_ids\":[\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"claim_ids\":[\"c3\",\"c4\"]},{\"order\":3,\"text\":\"종합: 외부 계정이 맡을 수 있는 관리자 권한 역할을 만드는 백도어형 구성이다. 다만 AWSDenyAll 경계가 실효 권한을 막고, 연결이 생성보다 먼저 기록되어 순서와 응답 createDate(2024-08-01)가 서로 맞지 않는다.\",\"event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\",\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"claim_ids\":[\"c5\",\"c6\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser noel.foster이며 장기 액세스 키를 사용했다. 세션 발급 주체(역할)는 없다.\",\"fields\":[{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA3YWHRHUTQXB477NN\"},{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::147616036849:user/noel.foster\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"역할에 AdministratorAccess 정책을 연결하는 호출이 오류 없이 기록되었다.\",\"fields\":[{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"eventName\",\"value\":\"AttachRolePolicy\"},{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"requestParameters.policyArn\",\"value\":\"arn:aws:iam::aws:policy/AdministratorAccess\"},{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"생성된 역할의 신뢰 정책이 외부 계정 875384665546 root를 신뢰한다.\",\"fields\":[{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"requestParameters.assumeRolePolicyDocument\",\"value\":\"Principal.AWS=arn:aws:iam::875384665546:root, Action=sts:AssumeRole\"},{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"recipientAccountId\",\"value\":\"147616036849\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"역할에 AWSDenyAll 권한 경계가 지정되었다.\",\"fields\":[{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"requestParameters.permissionsBoundary\",\"value\":\"arn:aws:iam::aws:policy/AWSDenyAll\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"외부 계정 신뢰와 관리자 정책 연결의 조합은 외부 접근용 권한 상승·지속성 구성에 해당하며 고위험이다. 두 이벤트가 같은 역할 이름, 주체, IP, UA로 5초 간격에 발생했다.\",\"fields\":[{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"requestParameters.roleName\",\"value\":\"qcgjnaduj-teo-uuyj\"},{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"requestParameters.roleName\",\"value\":\"qcgjnaduj-teo-uuyj\"}],\"derived_from\":[\"c2\",\"c3\"]},{\"id\":\"c6\",\"basis\":\"inferred\",\"text\":\"AWSDenyAll 경계는 역할의 실효 권한을 막아 위험을 낮춘다. 연결(23:09:04)이 생성(23:09:09)보다 앞서고 응답 createDate가 2024-08-01이어서 로그 순서나 역할 이력이 불일치한다. 원인은 이 케이스만으로 알 수 없다.\",\"fields\":[{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"responseElements.role.createDate\",\"value\":\"Aug 1, 2024 1:37:41 PM\"},{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"eventTime\",\"value\":\"2025-10-17T23:09:09Z\"}],\"derived_from\":[\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취했거나 오용한 noel.foster 액세스 키로 외부 계정이 맡을 수 있는 관리자 역할 백도어를 만들었다.\",\"supporting_event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\",\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"refuting_event_ids\":[\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"refuting_note\":\"AWSDenyAll 권한 경계가 실효 권한을 차단하므로 실제 악용 가능성은 낮아진다. 다만 경계는 나중에 제거될 수 있다.\"},{\"kind\":\"benign\",\"text\":\"관리자가 AWSDenyAll 경계를 둔 안전한 테스트나 탐지 검증용 역할을 자동화 도구로 만들었다. 875384665546은 조직 소유 계정일 수 있다.\",\"supporting_event_ids\":[\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 계정 875384665546이 조직 소유임을 보여 주거나 승인된 작업임을 보여 주는 이벤트가 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"계정 875384665546은 조직이 소유한 계정인가, 외부 계정인가?\",\"would_change_verdict\":true},{\"question\":\"noel.foster가 이 작업을 할 권한과 승인된 변경 요청이 있었는가? 액세스 키가 탈취되었는가?\",\"would_change_verdict\":true},{\"question\":\"이후 AWSDenyAll 경계가 제거되었는가, 외부 계정이 이 역할을 AssumeRole 했는가?\",\"would_change_verdict\":true},{\"question\":\"연결이 생성보다 먼저 기록되고 createDate가 2024년인 이유는 무엇인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::147616036849:user/noel.foster\",\"credential_type\":\"장기 액세스 키 (AKIA3YWHRHUTQXB477NN)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.130\",\"user_agent\":\"Boto3/1.43.58 md/Botocore#1.43.58 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.58\",\"count\":2,\"first_seen\":\"2025-10-17T23:09:04Z\",\"last_seen\":\"2025-10-17T23:09:09Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\",\"4e0be95d-662d-4dcc-974a-c200753efc22\"]},\"service_events\":[],\"high_risk_rationale\":\"외부 AWS 계정 root를 신뢰하는 역할에 AdministratorAccess를 연결하는 행위는 외부에서 전체 관리자 권한을 얻을 수 있는 구성이다. 두 호출이 같은 주체·IP·UA로 5초 간격에 이어졌다. 다만 AWSDenyAll 권한 경계가 실효 권한을 막는다.\",\"negative_statements\":[{\"text\":\"이 케이스(IAM, 2025-10-17 23:09:04~23:09:09, us-east-2)에는 외부 계정 875384665546이 이 역할을 AssumeRole 했다는 이벤트가 없다. 권한 경계 제거(DeleteRolePermissionsBoundary)나 정책 변경 이벤트도 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"us-east-2\"],\"time_from\":\"2025-10-17T23:09:04Z\",\"time_to\":\"2025-10-17T23:09:09Z\"}},{\"text\":\"이 케이스에는 오류 코드(errorCode)가 있는 이벤트와 invokedBy가 있는 서비스 행위 이벤트가 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"us-east-2\"],\"time_from\":\"2025-10-17T23:09:04Z\",\"time_to\":\"2025-10-17T23:09:09Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "64d2f3e8dad8f73cec5a4acdc5dbb370c4117d450c200958fb25ef5a79f74ea1",
+    "started_at": "2026-11-09T02:40:18.381+00:00",
+    "ended_at": "2026-11-09T02:41:10.340+00:00",
+    "duration_ms": 49847,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 9153,
+      "cache_creation_input_tokens": 7811,
+      "cache_read_input_tokens": 15388
+    },
+    "total_cost_usd": 0.12432080000000001,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1098.003"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098.003",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "de90cf73-0213-453d-99cf-2fdb21366676",
+        "4e0be95d-662d-4dcc-974a-c200753efc22"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 noel.foster의 장기 액세스 키(AKIA...)로 Windows 기반 Boto3 클라이언트(192.0.2.130)에서 역할 qcgjnaduj-teo-uuyj에 AdministratorAccess 관리형 정책을 연결했다(AttachRolePolicy). errorCode는 없다.",
+          "event_ids": [
+            "de90cf73-0213-453d-99cf-2fdb21366676"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "5초 뒤 같은 주체·IP·UA로 같은 이름의 역할을 생성했다(CreateRole). 신뢰 정책이 외부 계정 875384665546의 root에 sts:AssumeRole을 허용하며, 권한 경계로 AWSDenyAll이 지정되어 있다.",
+          "event_ids": [
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "종합: 외부 계정이 맡을 수 있는 관리자 권한 역할을 만드는 백도어형 구성이다. 다만 AWSDenyAll 경계가 실효 권한을 막고, 연결이 생성보다 먼저 기록되어 순서와 응답 createDate(2024-08-01)가 서로 맞지 않는다.",
+          "event_ids": [
+            "de90cf73-0213-453d-99cf-2fdb21366676",
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "claim_ids": [
+            "c5",
+            "c6"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser noel.foster이며 장기 액세스 키를 사용했다. 세션 발급 주체(역할)는 없다.",
+          "fields": [
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA3YWHRHUTQXB477NN"
+            },
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::147616036849:user/noel.foster"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "역할에 AdministratorAccess 정책을 연결하는 호출이 오류 없이 기록되었다.",
+          "fields": [
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "eventName",
+              "value": "AttachRolePolicy"
+            },
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "requestParameters.policyArn",
+              "value": "arn:aws:iam::aws:policy/AdministratorAccess"
+            },
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "생성된 역할의 신뢰 정책이 외부 계정 875384665546 root를 신뢰한다.",
+          "fields": [
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "requestParameters.assumeRolePolicyDocument",
+              "value": "Principal.AWS=arn:aws:iam::875384665546:root, Action=sts:AssumeRole"
+            },
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "recipientAccountId",
+              "value": "147616036849"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "역할에 AWSDenyAll 권한 경계가 지정되었다.",
+          "fields": [
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "requestParameters.permissionsBoundary",
+              "value": "arn:aws:iam::aws:policy/AWSDenyAll"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "외부 계정 신뢰와 관리자 정책 연결의 조합은 외부 접근용 권한 상승·지속성 구성에 해당하며 고위험이다. 두 이벤트가 같은 역할 이름, 주체, IP, UA로 5초 간격에 발생했다.",
+          "fields": [
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "requestParameters.roleName",
+              "value": "qcgjnaduj-teo-uuyj"
+            },
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "requestParameters.roleName",
+              "value": "qcgjnaduj-teo-uuyj"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "id": "c6",
+          "basis": "inferred",
+          "text": "AWSDenyAll 경계는 역할의 실효 권한을 막아 위험을 낮춘다. 연결(23:09:04)이 생성(23:09:09)보다 앞서고 응답 createDate가 2024-08-01이어서 로그 순서나 역할 이력이 불일치한다. 원인은 이 케이스만으로 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "responseElements.role.createDate",
+              "value": "Aug 1, 2024 1:37:41 PM"
+            },
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "eventTime",
+              "value": "2025-10-17T23:09:09Z"
+            }
+          ],
+          "derived_from": [
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취했거나 오용한 noel.foster 액세스 키로 외부 계정이 맡을 수 있는 관리자 역할 백도어를 만들었다.",
+          "supporting_event_ids": [
+            "de90cf73-0213-453d-99cf-2fdb21366676",
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "refuting_event_ids": [
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "refuting_note": "AWSDenyAll 권한 경계가 실효 권한을 차단하므로 실제 악용 가능성은 낮아진다. 다만 경계는 나중에 제거될 수 있다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 AWSDenyAll 경계를 둔 안전한 테스트나 탐지 검증용 역할을 자동화 도구로 만들었다. 875384665546은 조직 소유 계정일 수 있다.",
+          "supporting_event_ids": [
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 계정 875384665546이 조직 소유임을 보여 주거나 승인된 작업임을 보여 주는 이벤트가 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 875384665546은 조직이 소유한 계정인가, 외부 계정인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "noel.foster가 이 작업을 할 권한과 승인된 변경 요청이 있었는가? 액세스 키가 탈취되었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이후 AWSDenyAll 경계가 제거되었는가, 외부 계정이 이 역할을 AssumeRole 했는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "연결이 생성보다 먼저 기록되고 createDate가 2024년인 이유는 무엇인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::147616036849:user/noel.foster",
+        "credential_type": "장기 액세스 키 (AKIA3YWHRHUTQXB477NN)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.130",
+          "user_agent": "Boto3/1.43.58 md/Botocore#1.43.58 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.58",
+          "count": 2,
+          "first_seen": "2025-10-17T23:09:04Z",
+          "last_seen": "2025-10-17T23:09:09Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676",
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "외부 AWS 계정 root를 신뢰하는 역할에 AdministratorAccess를 연결하는 행위는 외부에서 전체 관리자 권한을 얻을 수 있는 구성이다. 두 호출이 같은 주체·IP·UA로 5초 간격에 이어졌다. 다만 AWSDenyAll 권한 경계가 실효 권한을 막는다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스(IAM, 2025-10-17 23:09:04~23:09:09, us-east-2)에는 외부 계정 875384665546이 이 역할을 AssumeRole 했다는 이벤트가 없다. 권한 경계 제거(DeleteRolePermissionsBoundary)나 정책 변경 이벤트도 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "us-east-2"
+            ],
+            "time_from": "2025-10-17T23:09:04Z",
+            "time_to": "2025-10-17T23:09:09Z"
+          }
+        },
+        {
+          "text": "이 케이스에는 오류 코드(errorCode)가 있는 이벤트와 invokedBy가 있는 서비스 행위 이벤트가 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "us-east-2"
+            ],
+            "time_from": "2025-10-17T23:09:04Z",
+            "time_to": "2025-10-17T23:09:09Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.11,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.56,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

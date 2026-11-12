@@ -1,0 +1,598 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-b0b8567228",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "low",
+    "techniques": [
+      "T1098",
+      "T1033"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "id": "T1033",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+      "34f9899f-9c56-41b7-9810-6d5d437c455d",
+      "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 parker.rossi의 장기 액세스 키로 Linux boto3 클라이언트가 STS GetCallerIdentity를 호출해 자신의 신원을 확인했다(읽기 전용).",
+        "event_ids": [
+          "c29eff4e-6004-4d8b-bc0e-e1e0301e0077"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "2초 뒤 같은 키·IP·UA로 다른 IAM 사용자 fhlat-qqxuxul-nwbn에 대해 CreateLoginProfile을 호출했고 성공했다. 해당 사용자에 콘솔 로그인 비밀번호가 생겼다.",
+        "event_ids": [
+          "34f9899f-9c56-41b7-9810-6d5d437c455d"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "2초 뒤 같은 사용자에 대해 DeleteLoginProfile을 시도했으나 생성 중이라는 이유로 EntityTemporarilyUnmodifiableException으로 실패했다. 따라서 로그인 프로파일은 남아 있을 가능성이 있다.",
+        "event_ids": [
+          "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser parker.rossi이고 장기 액세스 키(AKIA)를 쓴다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::781470944128:user/parker.rossi"
+          },
+          {
+            "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAESMPHUGXMMCDNV4P"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "GetCallerIdentity는 읽기 전용 호출이며 이어지는 변경 호출 직전에 실행됐다.",
+        "fields": [
+          {
+            "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+            "path": "eventName",
+            "value": "GetCallerIdentity"
+          },
+          {
+            "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+            "path": "readOnly",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출자 자신이 아닌 다른 사용자 fhlat-qqxuxul-nwbn에 대한 CreateLoginProfile이 성공했다. 응답의 createDate가 이벤트 시각(2025-09-29)과 달리 Aug 1, 2024로 불일치한다.",
+        "fields": [
+          {
+            "event_id": "34f9899f-9c56-41b7-9810-6d5d437c455d",
+            "path": "eventName",
+            "value": "CreateLoginProfile"
+          },
+          {
+            "event_id": "34f9899f-9c56-41b7-9810-6d5d437c455d",
+            "path": "requestParameters.userName",
+            "value": "fhlat-qqxuxul-nwbn"
+          },
+          {
+            "event_id": "34f9899f-9c56-41b7-9810-6d5d437c455d",
+            "path": "responseElements.loginProfile.createDate",
+            "value": "Aug 1, 2024 1:42:21 PM"
+          },
+          {
+            "event_id": "34f9899f-9c56-41b7-9810-6d5d437c455d",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "DeleteLoginProfile이 실패했다(errorCode). 생성 직후 삭제를 시도한 패턴이다.",
+        "fields": [
+          {
+            "event_id": "b3f186d0-f070-4e2a-943a-cd5d11fb59bb",
+            "path": "errorCode",
+            "value": "EntityTemporarilyUnmodifiableException"
+          },
+          {
+            "event_id": "b3f186d0-f070-4e2a-943a-cd5d11fb59bb",
+            "path": "eventName",
+            "value": "DeleteLoginProfile"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "탐색 직후 타 계정에 콘솔 비밀번호를 만드는 행위는 접근 경로 확보(권한 상승·지속성) 패턴이다. 다만 4초 안의 생성·삭제는 자동화 테스트나 관리 스크립트일 수도 있어 확신은 낮다.",
+        "fields": [],
+        "derived_from": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 parker.rossi 키로 신원을 확인한 뒤 다른 IAM 사용자에 로그인 프로파일을 만들어 콘솔 접근 경로를 확보하려 했고, 흔적을 지우려고 삭제를 시도했다.",
+        "supporting_event_ids": [
+          "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+          "34f9899f-9c56-41b7-9810-6d5d437c455d",
+          "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "악성임을 직접 반박하는 이벤트는 찾았으나 없음. 다만 생성 직후 삭제 시도는 공격자의 지속성 확보 의도와 상충한다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자나 자동화 스크립트가 로그인 프로파일 생성·삭제 동작을 테스트하거나 프로비저닝했다.",
+        "supporting_event_ids": [
+          "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+        ],
+        "refuting_event_ids": [
+          "34f9899f-9c56-41b7-9810-6d5d437c455d"
+        ],
+        "refuting_note": "정상 업무임을 보여 주는 이벤트(변경 승인, 대상 사용자 소유 관계 등)는 케이스에 없다. 응답 createDate의 시각 불일치도 설명되지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "parker.rossi가 IAM 사용자 관리 권한을 가진 정당한 관리자이고, 이 작업이 승인된 변경이었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "대상 사용자 fhlat-qqxuxul-nwbn은 어떤 계정이며 이후 콘솔 로그인(ConsoleLogin)이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "소스 IP 198.51.100.166이 parker.rossi의 평소 접속 IP인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "로그인 프로파일이 지금도 남아 있는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::781470944128:user/parker.rossi",
+      "credential_type": "장기 액세스 키(AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.166",
+        "user_agent": "Boto3/1.43.101 md/Botocore#1.43.101 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.101",
+        "count": 3,
+        "first_seen": "2025-09-29T16:36:02Z",
+        "last_seen": "2025-09-29T16:36:06Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "c29eff4e-6004-4d8b-bc0e-e1e0301e0077"
+      ],
+      "mutating_event_ids": [
+        "34f9899f-9c56-41b7-9810-6d5d437c455d",
+        "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "CreateLoginProfile은 다른 IAM 사용자에게 콘솔 로그인 자격을 만들어 주는 호출로, 권한 상승·지속성 확보에 쓰이는 고위험 행위다. 여기에 직전 GetCallerIdentity 탐색과 직후 삭제 시도(실패)가 이어져 2개 이상의 근거가 있다. 다만 정당한 관리 작업일 가능성을 배제할 맥락이 없어 확신도는 low다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 서비스 행위(invokedBy)나 AWS 서비스 주체의 이벤트가 없다. 세 이벤트 모두 IAMUser 키로 직접 호출됐다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ca-west-1"
+          ],
+          "time_from": "2025-09-29T16:36:02Z",
+          "time_to": "2025-09-29T16:36:06Z"
+        }
+      },
+      {
+        "text": "이 묶음에서 대상 사용자의 ConsoleLogin이나 추가 권한 부여(AttachUserPolicy 등) 이벤트는 찾았으나 없음.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ca-west-1"
+          ],
+          "time_from": "2025-09-29T16:36:02Z",
+          "time_to": "2025-09-29T16:36:06Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"low\",\"techniques\":[\"T1098\",\"T1033\"],\"technique_basis\":[{\"id\":\"T1098\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\",\"c4\"]},{\"id\":\"T1033\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\"]}],\"evidence_event_ids\":[\"c29eff4e-6004-4d8b-bc0e-e1e0301e0077\",\"34f9899f-9c56-41b7-9810-6d5d437c455d\",\"b3f186d0-f070-4e2a-943a-cd5d11fb59bb\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 parker.rossi의 장기 액세스 키로 Linux boto3 클라이언트가 STS GetCallerIdentity를 호출해 자신의 신원을 확인했다(읽기 전용).\",\"event_ids\":[\"c29eff4e-6004-4d8b-bc0e-e1e0301e0077\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"2초 뒤 같은 키·IP·UA로 다른 IAM 사용자 fhlat-qqxuxul-nwbn에 대해 CreateLoginProfile을 호출했고 성공했다. 해당 사용자에 콘솔 로그인 비밀번호가 생겼다.\",\"event_ids\":[\"34f9899f-9c56-41b7-9810-6d5d437c455d\"],\"claim_ids\":[\"c3\"]},{\"order\":3,\"text\":\"2초 뒤 같은 사용자에 대해 DeleteLoginProfile을 시도했으나 생성 중이라는 이유로 EntityTemporarilyUnmodifiableException으로 실패했다. 따라서 로그인 프로파일은 남아 있을 가능성이 있다.\",\"event_ids\":[\"b3f186d0-f070-4e2a-943a-cd5d11fb59bb\"],\"claim_ids\":[\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser parker.rossi이고 장기 액세스 키(AKIA)를 쓴다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"c29eff4e-6004-4d8b-bc0e-e1e0301e0077\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"c29eff4e-6004-4d8b-bc0e-e1e0301e0077\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::781470944128:user/parker.rossi\"},{\"event_id\":\"c29eff4e-6004-4d8b-bc0e-e1e0301e0077\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAESMPHUGXMMCDNV4P\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"GetCallerIdentity는 읽기 전용 호출이며 이어지는 변경 호출 직전에 실행됐다.\",\"fields\":[{\"event_id\":\"c29eff4e-6004-4d8b-bc0e-e1e0301e0077\",\"path\":\"eventName\",\"value\":\"GetCallerIdentity\"},{\"event_id\":\"c29eff4e-6004-4d8b-bc0e-e1e0301e0077\",\"path\":\"readOnly\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출자 자신이 아닌 다른 사용자 fhlat-qqxuxul-nwbn에 대한 CreateLoginProfile이 성공했다. 응답의 createDate가 이벤트 시각(2025-09-29)과 달리 Aug 1, 2024로 불일치한다.\",\"fields\":[{\"event_id\":\"34f9899f-9c56-41b7-9810-6d5d437c455d\",\"path\":\"eventName\",\"value\":\"CreateLoginProfile\"},{\"event_id\":\"34f9899f-9c56-41b7-9810-6d5d437c455d\",\"path\":\"requestParameters.userName\",\"value\":\"fhlat-qqxuxul-nwbn\"},{\"event_id\":\"34f9899f-9c56-41b7-9810-6d5d437c455d\",\"path\":\"responseElements.loginProfile.createDate\",\"value\":\"Aug 1, 2024 1:42:21 PM\"},{\"event_id\":\"34f9899f-9c56-41b7-9810-6d5d437c455d\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"DeleteLoginProfile이 실패했다(errorCode). 생성 직후 삭제를 시도한 패턴이다.\",\"fields\":[{\"event_id\":\"b3f186d0-f070-4e2a-943a-cd5d11fb59bb\",\"path\":\"errorCode\",\"value\":\"EntityTemporarilyUnmodifiableException\"},{\"event_id\":\"b3f186d0-f070-4e2a-943a-cd5d11fb59bb\",\"path\":\"eventName\",\"value\":\"DeleteLoginProfile\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"탐색 직후 타 계정에 콘솔 비밀번호를 만드는 행위는 접근 경로 확보(권한 상승·지속성) 패턴이다. 다만 4초 안의 생성·삭제는 자동화 테스트나 관리 스크립트일 수도 있어 확신은 낮다.\",\"fields\":[],\"derived_from\":[\"c2\",\"c3\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 parker.rossi 키로 신원을 확인한 뒤 다른 IAM 사용자에 로그인 프로파일을 만들어 콘솔 접근 경로를 확보하려 했고, 흔적을 지우려고 삭제를 시도했다.\",\"supporting_event_ids\":[\"c29eff4e-6004-4d8b-bc0e-e1e0301e0077\",\"34f9899f-9c56-41b7-9810-6d5d437c455d\",\"b3f186d0-f070-4e2a-943a-cd5d11fb59bb\"],\"refuting_event_ids\":[],\"refuting_note\":\"악성임을 직접 반박하는 이벤트는 찾았으나 없음. 다만 생성 직후 삭제 시도는 공격자의 지속성 확보 의도와 상충한다.\"},{\"kind\":\"benign\",\"text\":\"관리자나 자동화 스크립트가 로그인 프로파일 생성·삭제 동작을 테스트하거나 프로비저닝했다.\",\"supporting_event_ids\":[\"b3f186d0-f070-4e2a-943a-cd5d11fb59bb\"],\"refuting_event_ids\":[\"34f9899f-9c56-41b7-9810-6d5d437c455d\"],\"refuting_note\":\"정상 업무임을 보여 주는 이벤트(변경 승인, 대상 사용자 소유 관계 등)는 케이스에 없다. 응답 createDate의 시각 불일치도 설명되지 않는다.\"}],\"unknowns\":[{\"question\":\"parker.rossi가 IAM 사용자 관리 권한을 가진 정당한 관리자이고, 이 작업이 승인된 변경이었는가?\",\"would_change_verdict\":true},{\"question\":\"대상 사용자 fhlat-qqxuxul-nwbn은 어떤 계정이며 이후 콘솔 로그인(ConsoleLogin)이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"소스 IP 198.51.100.166이 parker.rossi의 평소 접속 IP인가?\",\"would_change_verdict\":true},{\"question\":\"로그인 프로파일이 지금도 남아 있는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::781470944128:user/parker.rossi\",\"credential_type\":\"장기 액세스 키(AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.166\",\"user_agent\":\"Boto3/1.43.101 md/Botocore#1.43.101 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.101\",\"count\":3,\"first_seen\":\"2025-09-29T16:36:02Z\",\"last_seen\":\"2025-09-29T16:36:06Z\"}],\"call_split\":{\"read_only_event_ids\":[\"c29eff4e-6004-4d8b-bc0e-e1e0301e0077\"],\"mutating_event_ids\":[\"34f9899f-9c56-41b7-9810-6d5d437c455d\",\"b3f186d0-f070-4e2a-943a-cd5d11fb59bb\"]},\"service_events\":[],\"high_risk_rationale\":\"CreateLoginProfile은 다른 IAM 사용자에게 콘솔 로그인 자격을 만들어 주는 호출로, 권한 상승·지속성 확보에 쓰이는 고위험 행위다. 여기에 직전 GetCallerIdentity 탐색과 직후 삭제 시도(실패)가 이어져 2개 이상의 근거가 있다. 다만 정당한 관리 작업일 가능성을 배제할 맥락이 없어 확신도는 low다.\",\"negative_statements\":[{\"text\":\"이 묶음에는 서비스 행위(invokedBy)나 AWS 서비스 주체의 이벤트가 없다. 세 이벤트 모두 IAMUser 키로 직접 호출됐다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"iam.amazonaws.com\"],\"regions\":[\"ca-west-1\"],\"time_from\":\"2025-09-29T16:36:02Z\",\"time_to\":\"2025-09-29T16:36:06Z\"}},{\"text\":\"이 묶음에서 대상 사용자의 ConsoleLogin이나 추가 권한 부여(AttachUserPolicy 등) 이벤트는 찾았으나 없음.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"iam.amazonaws.com\"],\"regions\":[\"ca-west-1\"],\"time_from\":\"2025-09-29T16:36:02Z\",\"time_to\":\"2025-09-29T16:36:06Z\"}}],\"verdict_basis_claim_ids\":[\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "b3cdbae155a7c3bf6161fc9e27b94a3c8d486bcc49cbd14ba36e6f91a3c4c8a8",
+    "started_at": "2026-11-09T03:27:54.014+00:00",
+    "ended_at": "2026-11-09T03:28:29.511+00:00",
+    "duration_ms": 33344,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4846,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 11662
+    },
+    "total_cost_usd": 0.04963019999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "low",
+      "techniques": [
+        "T1098",
+        "T1033"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "id": "T1033",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+        "34f9899f-9c56-41b7-9810-6d5d437c455d",
+        "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 parker.rossi의 장기 액세스 키로 Linux boto3 클라이언트가 STS GetCallerIdentity를 호출해 자신의 신원을 확인했다(읽기 전용).",
+          "event_ids": [
+            "c29eff4e-6004-4d8b-bc0e-e1e0301e0077"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "2초 뒤 같은 키·IP·UA로 다른 IAM 사용자 fhlat-qqxuxul-nwbn에 대해 CreateLoginProfile을 호출했고 성공했다. 해당 사용자에 콘솔 로그인 비밀번호가 생겼다.",
+          "event_ids": [
+            "34f9899f-9c56-41b7-9810-6d5d437c455d"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "2초 뒤 같은 사용자에 대해 DeleteLoginProfile을 시도했으나 생성 중이라는 이유로 EntityTemporarilyUnmodifiableException으로 실패했다. 따라서 로그인 프로파일은 남아 있을 가능성이 있다.",
+          "event_ids": [
+            "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser parker.rossi이고 장기 액세스 키(AKIA)를 쓴다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::781470944128:user/parker.rossi"
+            },
+            {
+              "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAESMPHUGXMMCDNV4P"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "GetCallerIdentity는 읽기 전용 호출이며 이어지는 변경 호출 직전에 실행됐다.",
+          "fields": [
+            {
+              "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+              "path": "eventName",
+              "value": "GetCallerIdentity"
+            },
+            {
+              "event_id": "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+              "path": "readOnly",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출자 자신이 아닌 다른 사용자 fhlat-qqxuxul-nwbn에 대한 CreateLoginProfile이 성공했다. 응답의 createDate가 이벤트 시각(2025-09-29)과 달리 Aug 1, 2024로 불일치한다.",
+          "fields": [
+            {
+              "event_id": "34f9899f-9c56-41b7-9810-6d5d437c455d",
+              "path": "eventName",
+              "value": "CreateLoginProfile"
+            },
+            {
+              "event_id": "34f9899f-9c56-41b7-9810-6d5d437c455d",
+              "path": "requestParameters.userName",
+              "value": "fhlat-qqxuxul-nwbn"
+            },
+            {
+              "event_id": "34f9899f-9c56-41b7-9810-6d5d437c455d",
+              "path": "responseElements.loginProfile.createDate",
+              "value": "Aug 1, 2024 1:42:21 PM"
+            },
+            {
+              "event_id": "34f9899f-9c56-41b7-9810-6d5d437c455d",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "DeleteLoginProfile이 실패했다(errorCode). 생성 직후 삭제를 시도한 패턴이다.",
+          "fields": [
+            {
+              "event_id": "b3f186d0-f070-4e2a-943a-cd5d11fb59bb",
+              "path": "errorCode",
+              "value": "EntityTemporarilyUnmodifiableException"
+            },
+            {
+              "event_id": "b3f186d0-f070-4e2a-943a-cd5d11fb59bb",
+              "path": "eventName",
+              "value": "DeleteLoginProfile"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "탐색 직후 타 계정에 콘솔 비밀번호를 만드는 행위는 접근 경로 확보(권한 상승·지속성) 패턴이다. 다만 4초 안의 생성·삭제는 자동화 테스트나 관리 스크립트일 수도 있어 확신은 낮다.",
+          "fields": [],
+          "derived_from": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 parker.rossi 키로 신원을 확인한 뒤 다른 IAM 사용자에 로그인 프로파일을 만들어 콘솔 접근 경로를 확보하려 했고, 흔적을 지우려고 삭제를 시도했다.",
+          "supporting_event_ids": [
+            "c29eff4e-6004-4d8b-bc0e-e1e0301e0077",
+            "34f9899f-9c56-41b7-9810-6d5d437c455d",
+            "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "악성임을 직접 반박하는 이벤트는 찾았으나 없음. 다만 생성 직후 삭제 시도는 공격자의 지속성 확보 의도와 상충한다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자나 자동화 스크립트가 로그인 프로파일 생성·삭제 동작을 테스트하거나 프로비저닝했다.",
+          "supporting_event_ids": [
+            "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+          ],
+          "refuting_event_ids": [
+            "34f9899f-9c56-41b7-9810-6d5d437c455d"
+          ],
+          "refuting_note": "정상 업무임을 보여 주는 이벤트(변경 승인, 대상 사용자 소유 관계 등)는 케이스에 없다. 응답 createDate의 시각 불일치도 설명되지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "parker.rossi가 IAM 사용자 관리 권한을 가진 정당한 관리자이고, 이 작업이 승인된 변경이었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "대상 사용자 fhlat-qqxuxul-nwbn은 어떤 계정이며 이후 콘솔 로그인(ConsoleLogin)이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "소스 IP 198.51.100.166이 parker.rossi의 평소 접속 IP인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "로그인 프로파일이 지금도 남아 있는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::781470944128:user/parker.rossi",
+        "credential_type": "장기 액세스 키(AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.166",
+          "user_agent": "Boto3/1.43.101 md/Botocore#1.43.101 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.101",
+          "count": 3,
+          "first_seen": "2025-09-29T16:36:02Z",
+          "last_seen": "2025-09-29T16:36:06Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "c29eff4e-6004-4d8b-bc0e-e1e0301e0077"
+        ],
+        "mutating_event_ids": [
+          "34f9899f-9c56-41b7-9810-6d5d437c455d",
+          "b3f186d0-f070-4e2a-943a-cd5d11fb59bb"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "CreateLoginProfile은 다른 IAM 사용자에게 콘솔 로그인 자격을 만들어 주는 호출로, 권한 상승·지속성 확보에 쓰이는 고위험 행위다. 여기에 직전 GetCallerIdentity 탐색과 직후 삭제 시도(실패)가 이어져 2개 이상의 근거가 있다. 다만 정당한 관리 작업일 가능성을 배제할 맥락이 없어 확신도는 low다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 서비스 행위(invokedBy)나 AWS 서비스 주체의 이벤트가 없다. 세 이벤트 모두 IAMUser 키로 직접 호출됐다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ca-west-1"
+            ],
+            "time_from": "2025-09-29T16:36:02Z",
+            "time_to": "2025-09-29T16:36:06Z"
+          }
+        },
+        {
+          "text": "이 묶음에서 대상 사용자의 ConsoleLogin이나 추가 권한 부여(AttachUserPolicy 등) 이벤트는 찾았으나 없음.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ca-west-1"
+            ],
+            "time_from": "2025-09-29T16:36:02Z",
+            "time_to": "2025-09-29T16:36:06Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.33,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.58,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

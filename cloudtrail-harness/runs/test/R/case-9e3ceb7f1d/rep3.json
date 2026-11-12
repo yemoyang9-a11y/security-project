@@ -1,0 +1,510 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-9e3ceb7f1d",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "low",
+    "techniques": [
+      "T1537"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1537",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "5906ceea-8340-4fde-84c4-be766308e060"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-27T16:11:32Z, SSO AdministratorAccess 역할 세션(parker.foster)으로 보이는 주체가 Boto3 클라이언트(192.0.2.62)에서 RAM AssociateResourceShare를 호출해 EBS 볼륨 vol-0c741433d3ddb73c7을 외부 계정 506787432958과 공유하는 리소스 공유에 연결했다. 응답에서 외부 주체 연결(external=true)이 ASSOCIATING 상태로 확인된다. 호출은 성공했고 errorCode는 없다.",
+        "event_ids": [
+          "5906ceea-8340-4fde-84c4-be766308e060"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4",
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole이며 ARN은 계정 328474433172의 security-backup-role인데, accountId와 세션 발급자는 계정 262998503137의 AWSReservedSSO_AWSAdministratorAccess 역할이다. 자격 증명은 임시 키(ASIA)이고 MFA는 false다.",
+        "fields": [
+          {
+            "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::328474433172:assumed-role/security-backup-role"
+          },
+          {
+            "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::262998503137:role/aws-reserved/sso.amazonaws.com/ouqmd-gnrcbprul-1i/AWSReservedSSO_AWSAdministratorAccess_a5e2839336c5dedf"
+          },
+          {
+            "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "세션 creationDate(2026-10-10)가 eventTime(2025-10-27)보다 늦고, ARN 계정과 accountId가 불일치한다. 로그 필드 간 모순이다.",
+        "fields": [
+          {
+            "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2026-10-10T18:02:09Z"
+          },
+          {
+            "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+            "path": "eventTime",
+            "value": "2025-10-27T16:11:32Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "EBS 볼륨을 외부 계정 506787432958에 공유하도록 연결했고 응답에 external=true가 있다. 변경 호출(readOnly=false)이며 성공했다.",
+        "fields": [
+          {
+            "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+            "path": "requestParameters.principals[0]",
+            "value": "506787432958"
+          },
+          {
+            "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+            "path": "requestParameters.resourceArns[0]",
+            "value": "arn:aws:ec2:ap-south-2:262998503137:volume/vol-0c741433d3ddb73c7"
+          },
+          {
+            "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+            "path": "responseElements.resourceShareAssociations[1].external",
+            "value": "true"
+          },
+          {
+            "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "스토리지 볼륨(데이터)을 외부 계정에 노출하는 행위는 데이터 유출(클라우드 계정으로의 전송) 가능성이 있는 고위험 단일 행위다.",
+        "fields": [],
+        "derived_from": [
+          "c3"
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "주체 식별 정보가 서로 모순되어 자격 증명 위조·도용 또는 로그 가공 가능성이 있다. 다만 세션 이름은 정당성 근거로 쓰지 않았다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 관리자 SSO 자격 증명으로 공격자가 EBS 볼륨을 자신의 외부 계정(506787432958)에 공유해 데이터를 빼냈다.",
+        "supporting_event_ids": [
+          "5906ceea-8340-4fde-84c4-be766308e060"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 다만 이 케이스에 이벤트가 하나뿐이라 확증할 앞뒤 행위도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 백업·DR 목적으로 조직이 소유한 다른 계정에 볼륨을 공유했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "5906ceea-8340-4fde-84c4-be766308e060"
+        ],
+        "refuting_note": "정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 대상 계정이 외부(external=true)이고 주체 필드가 모순되어 정상 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 506787432958이 조직 내부 또는 승인된 백업 계정인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "ARN 계정(328474433172)과 세션 발급 계정(262998503137)의 불일치, creationDate가 eventTime보다 늦은 점이 로그 가공 오류인가 실제 자격 증명 이상인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후의 로그인·AssumeRole·CreateResourceShare·볼륨 접근 이벤트는 어떤가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "parker.foster가 해당 시각에 이 작업을 요청·승인했는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::328474433172:assumed-role/security-backup-role",
+      "credential_type": "임시 자격 증명(ASIA 액세스 키, SSO 세션)",
+      "session_issuer_arn": "arn:aws:iam::262998503137:role/aws-reserved/sso.amazonaws.com/ouqmd-gnrcbprul-1i/AWSReservedSSO_AWSAdministratorAccess_a5e2839336c5dedf"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.62",
+        "user_agent": "Boto3/1.40.65 md/Botocore#1.40.65 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.40.65",
+        "count": 1,
+        "first_seen": "2025-10-27T16:11:32Z",
+        "last_seen": "2025-10-27T16:11:32Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "5906ceea-8340-4fde-84c4-be766308e060"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "이벤트가 하나뿐이지만, 데이터가 담긴 EBS 볼륨을 외부 계정(external=true)에 공유하는 것은 데이터 유출로 이어질 수 있는 고위험 행위다. 여기에 주체 ARN 계정과 세션 발급 계정의 불일치, 세션 생성 시각이 이벤트 시각보다 늦은 모순, MFA 미사용이 겹친다. 대상 계정이 승인된 곳인지 확인할 수 없어 확신도는 low로 둔다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 해당 호출 전후의 이벤트가 없어, 같은 주체의 다른 활동(로그인, 권한 상승, 볼륨 접근, 스냅샷 생성)은 확인하지 못했다. 이는 활동이 없었다는 뜻이 아니라 본 범위에 없다는 뜻이다.",
+        "scope": {
+          "event_sources": [
+            "ram.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-2"
+          ],
+          "time_from": "2025-10-27T16:11:32Z",
+          "time_to": "2025-10-27T16:11:32Z"
+        }
+      },
+      {
+        "text": "이 케이스의 이벤트에는 invokedBy 필드와 AWS 서비스 주체가 없어 서비스 행위로 분류할 이벤트가 없다.",
+        "scope": {
+          "event_sources": [
+            "ram.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-2"
+          ],
+          "time_from": "2025-10-27T16:11:32Z",
+          "time_to": "2025-10-27T16:11:32Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"low\",\"techniques\":[\"T1537\"],\"technique_basis\":[{\"id\":\"T1537\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\",\"c4\"]}],\"evidence_event_ids\":[\"5906ceea-8340-4fde-84c4-be766308e060\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-27T16:11:32Z, SSO AdministratorAccess 역할 세션(parker.foster)으로 보이는 주체가 Boto3 클라이언트(192.0.2.62)에서 RAM AssociateResourceShare를 호출해 EBS 볼륨 vol-0c741433d3ddb73c7을 외부 계정 506787432958과 공유하는 리소스 공유에 연결했다. 응답에서 외부 주체 연결(external=true)이 ASSOCIATING 상태로 확인된다. 호출은 성공했고 errorCode는 없다.\",\"event_ids\":[\"5906ceea-8340-4fde-84c4-be766308e060\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole이며 ARN은 계정 328474433172의 security-backup-role인데, accountId와 세션 발급자는 계정 262998503137의 AWSReservedSSO_AWSAdministratorAccess 역할이다. 자격 증명은 임시 키(ASIA)이고 MFA는 false다.\",\"fields\":[{\"event_id\":\"5906ceea-8340-4fde-84c4-be766308e060\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::328474433172:assumed-role/security-backup-role\"},{\"event_id\":\"5906ceea-8340-4fde-84c4-be766308e060\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::262998503137:role/aws-reserved/sso.amazonaws.com/ouqmd-gnrcbprul-1i/AWSReservedSSO_AWSAdministratorAccess_a5e2839336c5dedf\"},{\"event_id\":\"5906ceea-8340-4fde-84c4-be766308e060\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"세션 creationDate(2026-10-10)가 eventTime(2025-10-27)보다 늦고, ARN 계정과 accountId가 불일치한다. 로그 필드 간 모순이다.\",\"fields\":[{\"event_id\":\"5906ceea-8340-4fde-84c4-be766308e060\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2026-10-10T18:02:09Z\"},{\"event_id\":\"5906ceea-8340-4fde-84c4-be766308e060\",\"path\":\"eventTime\",\"value\":\"2025-10-27T16:11:32Z\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"EBS 볼륨을 외부 계정 506787432958에 공유하도록 연결했고 응답에 external=true가 있다. 변경 호출(readOnly=false)이며 성공했다.\",\"fields\":[{\"event_id\":\"5906ceea-8340-4fde-84c4-be766308e060\",\"path\":\"requestParameters.principals[0]\",\"value\":\"506787432958\"},{\"event_id\":\"5906ceea-8340-4fde-84c4-be766308e060\",\"path\":\"requestParameters.resourceArns[0]\",\"value\":\"arn:aws:ec2:ap-south-2:262998503137:volume/vol-0c741433d3ddb73c7\"},{\"event_id\":\"5906ceea-8340-4fde-84c4-be766308e060\",\"path\":\"responseElements.resourceShareAssociations[1].external\",\"value\":\"true\"},{\"event_id\":\"5906ceea-8340-4fde-84c4-be766308e060\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"스토리지 볼륨(데이터)을 외부 계정에 노출하는 행위는 데이터 유출(클라우드 계정으로의 전송) 가능성이 있는 고위험 단일 행위다.\",\"fields\":[],\"derived_from\":[\"c3\"]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"주체 식별 정보가 서로 모순되어 자격 증명 위조·도용 또는 로그 가공 가능성이 있다. 다만 세션 이름은 정당성 근거로 쓰지 않았다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 관리자 SSO 자격 증명으로 공격자가 EBS 볼륨을 자신의 외부 계정(506787432958)에 공유해 데이터를 빼냈다.\",\"supporting_event_ids\":[\"5906ceea-8340-4fde-84c4-be766308e060\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 다만 이 케이스에 이벤트가 하나뿐이라 확증할 앞뒤 행위도 없다.\"},{\"kind\":\"benign\",\"text\":\"관리자가 백업·DR 목적으로 조직이 소유한 다른 계정에 볼륨을 공유했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"5906ceea-8340-4fde-84c4-be766308e060\"],\"refuting_note\":\"정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 대상 계정이 외부(external=true)이고 주체 필드가 모순되어 정상 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"계정 506787432958이 조직 내부 또는 승인된 백업 계정인가?\",\"would_change_verdict\":true},{\"question\":\"ARN 계정(328474433172)과 세션 발급 계정(262998503137)의 불일치, creationDate가 eventTime보다 늦은 점이 로그 가공 오류인가 실제 자격 증명 이상인가?\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후의 로그인·AssumeRole·CreateResourceShare·볼륨 접근 이벤트는 어떤가?\",\"would_change_verdict\":true},{\"question\":\"parker.foster가 해당 시각에 이 작업을 요청·승인했는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::328474433172:assumed-role/security-backup-role\",\"credential_type\":\"임시 자격 증명(ASIA 액세스 키, SSO 세션)\",\"session_issuer_arn\":\"arn:aws:iam::262998503137:role/aws-reserved/sso.amazonaws.com/ouqmd-gnrcbprul-1i/AWSReservedSSO_AWSAdministratorAccess_a5e2839336c5dedf\"},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.62\",\"user_agent\":\"Boto3/1.40.65 md/Botocore#1.40.65 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.40.65\",\"count\":1,\"first_seen\":\"2025-10-27T16:11:32Z\",\"last_seen\":\"2025-10-27T16:11:32Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"5906ceea-8340-4fde-84c4-be766308e060\"]},\"service_events\":[],\"high_risk_rationale\":\"이벤트가 하나뿐이지만, 데이터가 담긴 EBS 볼륨을 외부 계정(external=true)에 공유하는 것은 데이터 유출로 이어질 수 있는 고위험 행위다. 여기에 주체 ARN 계정과 세션 발급 계정의 불일치, 세션 생성 시각이 이벤트 시각보다 늦은 모순, MFA 미사용이 겹친다. 대상 계정이 승인된 곳인지 확인할 수 없어 확신도는 low로 둔다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 해당 호출 전후의 이벤트가 없어, 같은 주체의 다른 활동(로그인, 권한 상승, 볼륨 접근, 스냅샷 생성)은 확인하지 못했다. 이는 활동이 없었다는 뜻이 아니라 본 범위에 없다는 뜻이다.\",\"scope\":{\"event_sources\":[\"ram.amazonaws.com\"],\"regions\":[\"ap-south-2\"],\"time_from\":\"2025-10-27T16:11:32Z\",\"time_to\":\"2025-10-27T16:11:32Z\"}},{\"text\":\"이 케이스의 이벤트에는 invokedBy 필드와 AWS 서비스 주체가 없어 서비스 행위로 분류할 이벤트가 없다.\",\"scope\":{\"event_sources\":[\"ram.amazonaws.com\"],\"regions\":[\"ap-south-2\"],\"time_from\":\"2025-10-27T16:11:32Z\",\"time_to\":\"2025-10-27T16:11:32Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "d2fbcc854a7b630c12f8d417f433ce12b667f38835f423bb89d340da87df8a6e",
+    "started_at": "2026-11-09T02:51:59.921+00:00",
+    "ended_at": "2026-11-09T02:52:27.912+00:00",
+    "duration_ms": 26656,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4247,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 7221
+    },
+    "total_cost_usd": 0.0431961,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "low",
+      "techniques": [
+        "T1537"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1537",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "5906ceea-8340-4fde-84c4-be766308e060"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-27T16:11:32Z, SSO AdministratorAccess 역할 세션(parker.foster)으로 보이는 주체가 Boto3 클라이언트(192.0.2.62)에서 RAM AssociateResourceShare를 호출해 EBS 볼륨 vol-0c741433d3ddb73c7을 외부 계정 506787432958과 공유하는 리소스 공유에 연결했다. 응답에서 외부 주체 연결(external=true)이 ASSOCIATING 상태로 확인된다. 호출은 성공했고 errorCode는 없다.",
+          "event_ids": [
+            "5906ceea-8340-4fde-84c4-be766308e060"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole이며 ARN은 계정 328474433172의 security-backup-role인데, accountId와 세션 발급자는 계정 262998503137의 AWSReservedSSO_AWSAdministratorAccess 역할이다. 자격 증명은 임시 키(ASIA)이고 MFA는 false다.",
+          "fields": [
+            {
+              "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::328474433172:assumed-role/security-backup-role"
+            },
+            {
+              "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::262998503137:role/aws-reserved/sso.amazonaws.com/ouqmd-gnrcbprul-1i/AWSReservedSSO_AWSAdministratorAccess_a5e2839336c5dedf"
+            },
+            {
+              "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "세션 creationDate(2026-10-10)가 eventTime(2025-10-27)보다 늦고, ARN 계정과 accountId가 불일치한다. 로그 필드 간 모순이다.",
+          "fields": [
+            {
+              "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2026-10-10T18:02:09Z"
+            },
+            {
+              "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+              "path": "eventTime",
+              "value": "2025-10-27T16:11:32Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "EBS 볼륨을 외부 계정 506787432958에 공유하도록 연결했고 응답에 external=true가 있다. 변경 호출(readOnly=false)이며 성공했다.",
+          "fields": [
+            {
+              "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+              "path": "requestParameters.principals[0]",
+              "value": "506787432958"
+            },
+            {
+              "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+              "path": "requestParameters.resourceArns[0]",
+              "value": "arn:aws:ec2:ap-south-2:262998503137:volume/vol-0c741433d3ddb73c7"
+            },
+            {
+              "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+              "path": "responseElements.resourceShareAssociations[1].external",
+              "value": "true"
+            },
+            {
+              "event_id": "5906ceea-8340-4fde-84c4-be766308e060",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "스토리지 볼륨(데이터)을 외부 계정에 노출하는 행위는 데이터 유출(클라우드 계정으로의 전송) 가능성이 있는 고위험 단일 행위다.",
+          "fields": [],
+          "derived_from": [
+            "c3"
+          ]
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "주체 식별 정보가 서로 모순되어 자격 증명 위조·도용 또는 로그 가공 가능성이 있다. 다만 세션 이름은 정당성 근거로 쓰지 않았다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 관리자 SSO 자격 증명으로 공격자가 EBS 볼륨을 자신의 외부 계정(506787432958)에 공유해 데이터를 빼냈다.",
+          "supporting_event_ids": [
+            "5906ceea-8340-4fde-84c4-be766308e060"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 다만 이 케이스에 이벤트가 하나뿐이라 확증할 앞뒤 행위도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 백업·DR 목적으로 조직이 소유한 다른 계정에 볼륨을 공유했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "5906ceea-8340-4fde-84c4-be766308e060"
+          ],
+          "refuting_note": "정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 대상 계정이 외부(external=true)이고 주체 필드가 모순되어 정상 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 506787432958이 조직 내부 또는 승인된 백업 계정인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "ARN 계정(328474433172)과 세션 발급 계정(262998503137)의 불일치, creationDate가 eventTime보다 늦은 점이 로그 가공 오류인가 실제 자격 증명 이상인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후의 로그인·AssumeRole·CreateResourceShare·볼륨 접근 이벤트는 어떤가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "parker.foster가 해당 시각에 이 작업을 요청·승인했는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::328474433172:assumed-role/security-backup-role",
+        "credential_type": "임시 자격 증명(ASIA 액세스 키, SSO 세션)",
+        "session_issuer_arn": "arn:aws:iam::262998503137:role/aws-reserved/sso.amazonaws.com/ouqmd-gnrcbprul-1i/AWSReservedSSO_AWSAdministratorAccess_a5e2839336c5dedf"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.62",
+          "user_agent": "Boto3/1.40.65 md/Botocore#1.40.65 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.40.65",
+          "count": 1,
+          "first_seen": "2025-10-27T16:11:32Z",
+          "last_seen": "2025-10-27T16:11:32Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "5906ceea-8340-4fde-84c4-be766308e060"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "이벤트가 하나뿐이지만, 데이터가 담긴 EBS 볼륨을 외부 계정(external=true)에 공유하는 것은 데이터 유출로 이어질 수 있는 고위험 행위다. 여기에 주체 ARN 계정과 세션 발급 계정의 불일치, 세션 생성 시각이 이벤트 시각보다 늦은 모순, MFA 미사용이 겹친다. 대상 계정이 승인된 곳인지 확인할 수 없어 확신도는 low로 둔다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 해당 호출 전후의 이벤트가 없어, 같은 주체의 다른 활동(로그인, 권한 상승, 볼륨 접근, 스냅샷 생성)은 확인하지 못했다. 이는 활동이 없었다는 뜻이 아니라 본 범위에 없다는 뜻이다.",
+          "scope": {
+            "event_sources": [
+              "ram.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-2"
+            ],
+            "time_from": "2025-10-27T16:11:32Z",
+            "time_to": "2025-10-27T16:11:32Z"
+          }
+        },
+        {
+          "text": "이 케이스의 이벤트에는 invokedBy 필드와 AWS 서비스 주체가 없어 서비스 행위로 분류할 이벤트가 없다.",
+          "scope": {
+            "event_sources": [
+              "ram.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-2"
+            ],
+            "time_from": "2025-10-27T16:11:32Z",
+            "time_to": "2025-10-27T16:11:32Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.19,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.57,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

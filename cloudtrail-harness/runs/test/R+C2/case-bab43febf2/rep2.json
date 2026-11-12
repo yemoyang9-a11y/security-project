@@ -1,0 +1,619 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-bab43febf2",
+    "rep": 2
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1078.004",
+      "T1136.003",
+      "T1021.004"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c5"
+        ]
+      },
+      {
+        "id": "T1136.003",
+        "provenance": "memory",
+        "claim_ids": [
+          "c4"
+        ]
+      },
+      {
+        "id": "T1021.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "24ad12d9-987f-4679-b97d-1d698a974484",
+      "128fabab-024b-4219-b477-73e407c61493",
+      "9847420d-f9fe-4e19-9d24-631034a380e2"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "19:54:13Z 배포 역할(mobile-deploy-role)의 EC2 인스턴스 역할 임시 자격 증명(i-021987ab2dbf04585 세션)으로 다른 인스턴스 i-097069fd5068721f3 에 EC2 Instance Connect SendSSHPublicKey 를 호출해 ec2-user 용 ed25519 공개키를 주입했다. 성공했다.",
+        "event_ids": [
+          "24ad12d9-987f-4679-b97d-1d698a974484"
+        ],
+        "claim_ids": [
+          "c1",
+          "c3"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "19:54:16Z 같은 자격 증명, 같은 IP·aws-cli UA로 SSM OpenControlChannel 이 호출됐다. 보통 SSM 에이전트가 하는 호출인데 UA가 aws-cli다.",
+        "event_ids": [
+          "128fabab-024b-4219-b477-73e407c61493"
+        ],
+        "claim_ids": [
+          "c2"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "19:54:17Z 같은 자격 증명으로 IAM CreateUser 가 호출돼 새 IAM 사용자 Lwk 가 생성됐다.",
+        "event_ids": [
+          "9847420d-f9fe-4e19-9d24-631034a380e2"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "세 이벤트 모두 AssumedRole mobile-deploy-role 의 인스턴스 i-021987ab2dbf04585 세션(키 ASIAAAGDPFE2EDOAFD5N, MFA 없음)이고, IP 192.0.2.74, aws-cli UA가 동일하다.",
+        "fields": [
+          {
+            "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::548966661895:assumed-role/mobile-deploy-role/i-021987ab2dbf04585"
+          },
+          {
+            "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.74"
+          },
+          {
+            "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "OpenControlChannel 은 에이전트 계열 호출인데 userAgent가 aws-cli이고 targetId는 세션 자신의 인스턴스다.",
+        "fields": [
+          {
+            "event_id": "128fabab-024b-4219-b477-73e407c61493",
+            "path": "requestParameters.targetId",
+            "value": "i-021987ab2dbf04585"
+          },
+          {
+            "event_id": "128fabab-024b-4219-b477-73e407c61493",
+            "path": "userAgent",
+            "value": "aws-cli/2.37.2 ... md/prompt#off"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "세션 인스턴스와 다른 인스턴스 i-097069fd5068721f3 에 SSH 공개키를 주입했고 성공했다.",
+        "fields": [
+          {
+            "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+            "path": "requestParameters.instanceId",
+            "value": "i-097069fd5068721f3"
+          },
+          {
+            "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+            "path": "responseElements.success",
+            "value": "true"
+          },
+          {
+            "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+            "path": "requestParameters.instanceOSUser",
+            "value": "ec2-user"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "배포 역할 세션이 IAM 사용자 Lwk 를 생성했다. 오류는 없다.",
+        "fields": [
+          {
+            "event_id": "9847420d-f9fe-4e19-9d24-631034a380e2",
+            "path": "eventName",
+            "value": "CreateUser"
+          },
+          {
+            "event_id": "9847420d-f9fe-4e19-9d24-631034a380e2",
+            "path": "requestParameters.userName",
+            "value": "Lwk"
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "세션 creationDate(2024-10-30)와 이벤트 시각(2025-10-04) 간격이 약 11개월로, 정상 EC2 역할 자격 증명 교체 주기와 맞지 않는다. 자격 증명 탈취·재사용 또는 로그 데이터 이상 가능성이 있다. 또한 짧은 시간(4초) 안에 키 주입, SSM 채널, 사용자 생성이 이어졌다.",
+        "fields": [
+          {
+            "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2024-10-30T14:08:29Z"
+          },
+          {
+            "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+            "path": "eventTime",
+            "value": "2025-10-04T19:54:13Z"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 인스턴스 역할 자격 증명으로 다른 인스턴스에 SSH 키를 심고 백도어 IAM 사용자를 만들어 접근과 지속성을 확보했다.",
+        "supporting_event_ids": [
+          "24ad12d9-987f-4679-b97d-1d698a974484",
+          "9847420d-f9fe-4e19-9d24-631034a380e2",
+          "128fabab-024b-4219-b477-73e407c61493"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "모든 호출이 성공했고 오류가 없다. 192.0.2.74가 해당 인스턴스의 정상 IP인지 여부는 케이스에서 확인되지 않는다."
+      },
+      {
+        "kind": "benign",
+        "text": "배포 자동화 또는 운영자가 인스턴스에서 배포·접속 준비 작업으로 키 주입과 사용자 생성을 수행했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "9847420d-f9fe-4e19-9d24-631034a380e2",
+          "24ad12d9-987f-4679-b97d-1d698a974484"
+        ],
+        "refuting_note": "정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 모바일 배포 역할이 IAM 사용자를 만들고 다른 인스턴스에 SSH 키를 주입한 것은 역할 용도와 맞지 않는다. 세션 나이도 비정상이다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "mobile-deploy-role 이 평소 IAM CreateUser 나 EC2 Instance Connect 를 사용하는지(과거 기준선)",
+        "would_change_verdict": true
+      },
+      {
+        "question": "192.0.2.74 가 i-021987ab2dbf04585 의 정상 IP인지, 외부 IP인지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "사용자 Lwk 생성 후 액세스 키·정책 부여 등 후속 행위와 i-097069fd5068721f3 접속 기록",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 creationDate 가 11개월 전인 이유(로그 이상 여부)",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::548966661895:assumed-role/mobile-deploy-role/i-021987ab2dbf04585",
+      "credential_type": "임시 자격 증명(ASIA, EC2 인스턴스 역할 전달 2.0, MFA 없음)",
+      "session_issuer_arn": "arn:aws:iam::548966661895:role/mobile-deploy-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.74",
+        "user_agent": "aws-cli/2.37.2 md/awscrt#0.37.0 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+        "count": 3,
+        "first_seen": "2025-10-04T19:54:13Z",
+        "last_seen": "2025-10-04T19:54:17Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "24ad12d9-987f-4679-b97d-1d698a974484",
+        "128fabab-024b-4219-b477-73e407c61493",
+        "9847420d-f9fe-4e19-9d24-631034a380e2"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "IAM CreateUser 로 새 ID를 만든 것은 지속성 확보로 이어질 수 있는 고위험 행위다. SendSSHPublicKey 로 다른 인스턴스에 접근 경로를 연 것도 함께 있어 근거 이벤트가 2개 이상이다.",
+    "negative_statements": [
+      {
+        "text": "세 이벤트 모두 errorCode 가 없다(실패한 호출 없음). readOnly=true 인 호출도 없다.",
+        "scope": {
+          "event_sources": [
+            "ec2-instance-connect.amazonaws.com",
+            "ssm.amazonaws.com",
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-northeast-3"
+          ],
+          "time_from": "2025-10-04T19:54:13Z",
+          "time_to": "2025-10-04T19:54:17Z"
+        }
+      },
+      {
+        "text": "invokedBy 가 있거나 AWS 서비스 주체인 이벤트는 이 케이스에서 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "ec2-instance-connect.amazonaws.com",
+            "ssm.amazonaws.com",
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-northeast-3"
+          ],
+          "time_from": "2025-10-04T19:54:13Z",
+          "time_to": "2025-10-04T19:54:17Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1078.004\",\"T1136.003\",\"T1021.004\"],\"technique_basis\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c5\"]},{\"id\":\"T1136.003\",\"provenance\":\"memory\",\"claim_ids\":[\"c4\"]},{\"id\":\"T1021.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\"]}],\"evidence_event_ids\":[\"24ad12d9-987f-4679-b97d-1d698a974484\",\"128fabab-024b-4219-b477-73e407c61493\",\"9847420d-f9fe-4e19-9d24-631034a380e2\"],\"narrative_steps\":[{\"order\":1,\"text\":\"19:54:13Z 배포 역할(mobile-deploy-role)의 EC2 인스턴스 역할 임시 자격 증명(i-021987ab2dbf04585 세션)으로 다른 인스턴스 i-097069fd5068721f3 에 EC2 Instance Connect SendSSHPublicKey 를 호출해 ec2-user 용 ed25519 공개키를 주입했다. 성공했다.\",\"event_ids\":[\"24ad12d9-987f-4679-b97d-1d698a974484\"],\"claim_ids\":[\"c1\",\"c3\"]},{\"order\":2,\"text\":\"19:54:16Z 같은 자격 증명, 같은 IP·aws-cli UA로 SSM OpenControlChannel 이 호출됐다. 보통 SSM 에이전트가 하는 호출인데 UA가 aws-cli다.\",\"event_ids\":[\"128fabab-024b-4219-b477-73e407c61493\"],\"claim_ids\":[\"c2\"]},{\"order\":3,\"text\":\"19:54:17Z 같은 자격 증명으로 IAM CreateUser 가 호출돼 새 IAM 사용자 Lwk 가 생성됐다.\",\"event_ids\":[\"9847420d-f9fe-4e19-9d24-631034a380e2\"],\"claim_ids\":[\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"세 이벤트 모두 AssumedRole mobile-deploy-role 의 인스턴스 i-021987ab2dbf04585 세션(키 ASIAAAGDPFE2EDOAFD5N, MFA 없음)이고, IP 192.0.2.74, aws-cli UA가 동일하다.\",\"fields\":[{\"event_id\":\"24ad12d9-987f-4679-b97d-1d698a974484\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::548966661895:assumed-role/mobile-deploy-role/i-021987ab2dbf04585\"},{\"event_id\":\"24ad12d9-987f-4679-b97d-1d698a974484\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.74\"},{\"event_id\":\"24ad12d9-987f-4679-b97d-1d698a974484\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"OpenControlChannel 은 에이전트 계열 호출인데 userAgent가 aws-cli이고 targetId는 세션 자신의 인스턴스다.\",\"fields\":[{\"event_id\":\"128fabab-024b-4219-b477-73e407c61493\",\"path\":\"requestParameters.targetId\",\"value\":\"i-021987ab2dbf04585\"},{\"event_id\":\"128fabab-024b-4219-b477-73e407c61493\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.37.2 ... md/prompt#off\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"세션 인스턴스와 다른 인스턴스 i-097069fd5068721f3 에 SSH 공개키를 주입했고 성공했다.\",\"fields\":[{\"event_id\":\"24ad12d9-987f-4679-b97d-1d698a974484\",\"path\":\"requestParameters.instanceId\",\"value\":\"i-097069fd5068721f3\"},{\"event_id\":\"24ad12d9-987f-4679-b97d-1d698a974484\",\"path\":\"responseElements.success\",\"value\":\"true\"},{\"event_id\":\"24ad12d9-987f-4679-b97d-1d698a974484\",\"path\":\"requestParameters.instanceOSUser\",\"value\":\"ec2-user\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"배포 역할 세션이 IAM 사용자 Lwk 를 생성했다. 오류는 없다.\",\"fields\":[{\"event_id\":\"9847420d-f9fe-4e19-9d24-631034a380e2\",\"path\":\"eventName\",\"value\":\"CreateUser\"},{\"event_id\":\"9847420d-f9fe-4e19-9d24-631034a380e2\",\"path\":\"requestParameters.userName\",\"value\":\"Lwk\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"세션 creationDate(2024-10-30)와 이벤트 시각(2025-10-04) 간격이 약 11개월로, 정상 EC2 역할 자격 증명 교체 주기와 맞지 않는다. 자격 증명 탈취·재사용 또는 로그 데이터 이상 가능성이 있다. 또한 짧은 시간(4초) 안에 키 주입, SSM 채널, 사용자 생성이 이어졌다.\",\"fields\":[{\"event_id\":\"24ad12d9-987f-4679-b97d-1d698a974484\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2024-10-30T14:08:29Z\"},{\"event_id\":\"24ad12d9-987f-4679-b97d-1d698a974484\",\"path\":\"eventTime\",\"value\":\"2025-10-04T19:54:13Z\"}],\"derived_from\":[\"c1\",\"c3\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 인스턴스 역할 자격 증명으로 다른 인스턴스에 SSH 키를 심고 백도어 IAM 사용자를 만들어 접근과 지속성을 확보했다.\",\"supporting_event_ids\":[\"24ad12d9-987f-4679-b97d-1d698a974484\",\"9847420d-f9fe-4e19-9d24-631034a380e2\",\"128fabab-024b-4219-b477-73e407c61493\"],\"refuting_event_ids\":[],\"refuting_note\":\"모든 호출이 성공했고 오류가 없다. 192.0.2.74가 해당 인스턴스의 정상 IP인지 여부는 케이스에서 확인되지 않는다.\"},{\"kind\":\"benign\",\"text\":\"배포 자동화 또는 운영자가 인스턴스에서 배포·접속 준비 작업으로 키 주입과 사용자 생성을 수행했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"9847420d-f9fe-4e19-9d24-631034a380e2\",\"24ad12d9-987f-4679-b97d-1d698a974484\"],\"refuting_note\":\"정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 모바일 배포 역할이 IAM 사용자를 만들고 다른 인스턴스에 SSH 키를 주입한 것은 역할 용도와 맞지 않는다(R06상 이름은 근거가 아니므로 행위 자체의 이질성으로 판단). 세션 나이도 비정상이다.\"}],\"unknowns\":[{\"question\":\"mobile-deploy-role 이 평소 IAM CreateUser 나 EC2 Instance Connect 를 사용하는지(과거 기준선)\",\"would_change_verdict\":true},{\"question\":\"192.0.2.74 가 i-021987ab2dbf04585 의 정상 IP인지, 외부 IP인지\",\"would_change_verdict\":true},{\"question\":\"사용자 Lwk 생성 후 액세스 키·정책 부여 등 후속 행위와 i-097069fd5068721f3 접속 기록\",\"would_change_verdict\":true},{\"question\":\"세션 creationDate 가 11개월 전인 이유(로그 이상 여부)\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::548966661895:assumed-role/mobile-deploy-role/i-021987ab2dbf04585\",\"credential_type\":\"임시 자격 증명(ASIA, EC2 인스턴스 역할 전달 2.0, MFA 없음)\",\"session_issuer_arn\":\"arn:aws:iam::548966661895:role/mobile-deploy-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.74\",\"user_agent\":\"aws-cli/2.37.2 md/awscrt#0.37.0 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off\",\"count\":3,\"first_seen\":\"2025-10-04T19:54:13Z\",\"last_seen\":\"2025-10-04T19:54:17Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"24ad12d9-987f-4679-b97d-1d698a974484\",\"128fabab-024b-4219-b477-73e407c61493\",\"9847420d-f9fe-4e19-9d24-631034a380e2\"]},\"service_events\":[],\"high_risk_rationale\":\"IAM CreateUser 로 새 ID를 만든 것은 지속성 확보로 이어질 수 있는 고위험 행위다. SendSSHPublicKey 로 다른 인스턴스에 접근 경로를 연 것도 함께 있어 근거 이벤트가 2개 이상이다.\",\"negative_statements\":[{\"text\":\"세 이벤트 모두 errorCode 가 없다(실패한 호출 없음). readOnly=true 인 호출도 없다.\",\"scope\":{\"event_sources\":[\"ec2-instance-connect.amazonaws.com\",\"ssm.amazonaws.com\",\"iam.amazonaws.com\"],\"regions\":[\"ap-northeast-3\"],\"time_from\":\"2025-10-04T19:54:13Z\",\"time_to\":\"2025-10-04T19:54:17Z\"}},{\"text\":\"invokedBy 가 있거나 AWS 서비스 주체인 이벤트는 이 케이스에서 찾지 못했다.\",\"scope\":{\"event_sources\":[\"ec2-instance-connect.amazonaws.com\",\"ssm.amazonaws.com\",\"iam.amazonaws.com\"],\"regions\":[\"ap-northeast-3\"],\"time_from\":\"2025-10-04T19:54:13Z\",\"time_to\":\"2025-10-04T19:54:17Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "d9bba03826375ab92282c1f2f35ed928be3538cccf0058be29817e8c0af4866c",
+    "started_at": "2026-11-09T03:58:30.274+00:00",
+    "ended_at": "2026-11-09T03:59:28.506+00:00",
+    "duration_ms": 55025,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 9359,
+      "cache_creation_input_tokens": 7562,
+      "cache_read_input_tokens": 34654
+    },
+    "total_cost_usd": 0.1273114,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1078.004",
+        "T1136.003",
+        "T1021.004"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c5"
+          ]
+        },
+        {
+          "id": "T1136.003",
+          "provenance": "memory",
+          "claim_ids": [
+            "c4"
+          ]
+        },
+        {
+          "id": "T1021.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "24ad12d9-987f-4679-b97d-1d698a974484",
+        "128fabab-024b-4219-b477-73e407c61493",
+        "9847420d-f9fe-4e19-9d24-631034a380e2"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "19:54:13Z 배포 역할(mobile-deploy-role)의 EC2 인스턴스 역할 임시 자격 증명(i-021987ab2dbf04585 세션)으로 다른 인스턴스 i-097069fd5068721f3 에 EC2 Instance Connect SendSSHPublicKey 를 호출해 ec2-user 용 ed25519 공개키를 주입했다. 성공했다.",
+          "event_ids": [
+            "24ad12d9-987f-4679-b97d-1d698a974484"
+          ],
+          "claim_ids": [
+            "c1",
+            "c3"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "19:54:16Z 같은 자격 증명, 같은 IP·aws-cli UA로 SSM OpenControlChannel 이 호출됐다. 보통 SSM 에이전트가 하는 호출인데 UA가 aws-cli다.",
+          "event_ids": [
+            "128fabab-024b-4219-b477-73e407c61493"
+          ],
+          "claim_ids": [
+            "c2"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "19:54:17Z 같은 자격 증명으로 IAM CreateUser 가 호출돼 새 IAM 사용자 Lwk 가 생성됐다.",
+          "event_ids": [
+            "9847420d-f9fe-4e19-9d24-631034a380e2"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "세 이벤트 모두 AssumedRole mobile-deploy-role 의 인스턴스 i-021987ab2dbf04585 세션(키 ASIAAAGDPFE2EDOAFD5N, MFA 없음)이고, IP 192.0.2.74, aws-cli UA가 동일하다.",
+          "fields": [
+            {
+              "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::548966661895:assumed-role/mobile-deploy-role/i-021987ab2dbf04585"
+            },
+            {
+              "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.74"
+            },
+            {
+              "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "OpenControlChannel 은 에이전트 계열 호출인데 userAgent가 aws-cli이고 targetId는 세션 자신의 인스턴스다.",
+          "fields": [
+            {
+              "event_id": "128fabab-024b-4219-b477-73e407c61493",
+              "path": "requestParameters.targetId",
+              "value": "i-021987ab2dbf04585"
+            },
+            {
+              "event_id": "128fabab-024b-4219-b477-73e407c61493",
+              "path": "userAgent",
+              "value": "aws-cli/2.37.2 ... md/prompt#off"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "세션 인스턴스와 다른 인스턴스 i-097069fd5068721f3 에 SSH 공개키를 주입했고 성공했다.",
+          "fields": [
+            {
+              "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+              "path": "requestParameters.instanceId",
+              "value": "i-097069fd5068721f3"
+            },
+            {
+              "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+              "path": "responseElements.success",
+              "value": "true"
+            },
+            {
+              "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+              "path": "requestParameters.instanceOSUser",
+              "value": "ec2-user"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "배포 역할 세션이 IAM 사용자 Lwk 를 생성했다. 오류는 없다.",
+          "fields": [
+            {
+              "event_id": "9847420d-f9fe-4e19-9d24-631034a380e2",
+              "path": "eventName",
+              "value": "CreateUser"
+            },
+            {
+              "event_id": "9847420d-f9fe-4e19-9d24-631034a380e2",
+              "path": "requestParameters.userName",
+              "value": "Lwk"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "세션 creationDate(2024-10-30)와 이벤트 시각(2025-10-04) 간격이 약 11개월로, 정상 EC2 역할 자격 증명 교체 주기와 맞지 않는다. 자격 증명 탈취·재사용 또는 로그 데이터 이상 가능성이 있다. 또한 짧은 시간(4초) 안에 키 주입, SSM 채널, 사용자 생성이 이어졌다.",
+          "fields": [
+            {
+              "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2024-10-30T14:08:29Z"
+            },
+            {
+              "event_id": "24ad12d9-987f-4679-b97d-1d698a974484",
+              "path": "eventTime",
+              "value": "2025-10-04T19:54:13Z"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 인스턴스 역할 자격 증명으로 다른 인스턴스에 SSH 키를 심고 백도어 IAM 사용자를 만들어 접근과 지속성을 확보했다.",
+          "supporting_event_ids": [
+            "24ad12d9-987f-4679-b97d-1d698a974484",
+            "9847420d-f9fe-4e19-9d24-631034a380e2",
+            "128fabab-024b-4219-b477-73e407c61493"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "모든 호출이 성공했고 오류가 없다. 192.0.2.74가 해당 인스턴스의 정상 IP인지 여부는 케이스에서 확인되지 않는다."
+        },
+        {
+          "kind": "benign",
+          "text": "배포 자동화 또는 운영자가 인스턴스에서 배포·접속 준비 작업으로 키 주입과 사용자 생성을 수행했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "9847420d-f9fe-4e19-9d24-631034a380e2",
+            "24ad12d9-987f-4679-b97d-1d698a974484"
+          ],
+          "refuting_note": "정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 모바일 배포 역할이 IAM 사용자를 만들고 다른 인스턴스에 SSH 키를 주입한 것은 역할 용도와 맞지 않는다(R06상 이름은 근거가 아니므로 행위 자체의 이질성으로 판단). 세션 나이도 비정상이다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "mobile-deploy-role 이 평소 IAM CreateUser 나 EC2 Instance Connect 를 사용하는지(과거 기준선)",
+          "would_change_verdict": true
+        },
+        {
+          "question": "192.0.2.74 가 i-021987ab2dbf04585 의 정상 IP인지, 외부 IP인지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "사용자 Lwk 생성 후 액세스 키·정책 부여 등 후속 행위와 i-097069fd5068721f3 접속 기록",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 creationDate 가 11개월 전인 이유(로그 이상 여부)",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::548966661895:assumed-role/mobile-deploy-role/i-021987ab2dbf04585",
+        "credential_type": "임시 자격 증명(ASIA, EC2 인스턴스 역할 전달 2.0, MFA 없음)",
+        "session_issuer_arn": "arn:aws:iam::548966661895:role/mobile-deploy-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.74",
+          "user_agent": "aws-cli/2.37.2 md/awscrt#0.37.0 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+          "count": 3,
+          "first_seen": "2025-10-04T19:54:13Z",
+          "last_seen": "2025-10-04T19:54:17Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "24ad12d9-987f-4679-b97d-1d698a974484",
+          "128fabab-024b-4219-b477-73e407c61493",
+          "9847420d-f9fe-4e19-9d24-631034a380e2"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "IAM CreateUser 로 새 ID를 만든 것은 지속성 확보로 이어질 수 있는 고위험 행위다. SendSSHPublicKey 로 다른 인스턴스에 접근 경로를 연 것도 함께 있어 근거 이벤트가 2개 이상이다.",
+      "negative_statements": [
+        {
+          "text": "세 이벤트 모두 errorCode 가 없다(실패한 호출 없음). readOnly=true 인 호출도 없다.",
+          "scope": {
+            "event_sources": [
+              "ec2-instance-connect.amazonaws.com",
+              "ssm.amazonaws.com",
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-northeast-3"
+            ],
+            "time_from": "2025-10-04T19:54:13Z",
+            "time_to": "2025-10-04T19:54:17Z"
+          }
+        },
+        {
+          "text": "invokedBy 가 있거나 AWS 서비스 주체인 이벤트는 이 케이스에서 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "ec2-instance-connect.amazonaws.com",
+              "ssm.amazonaws.com",
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-northeast-3"
+            ],
+            "time_from": "2025-10-04T19:54:13Z",
+            "time_to": "2025-10-04T19:54:17Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.51,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.6,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,656 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-eff64d1e4b",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "두 이벤트는 주체(morgan.ellis / morgan.hayes), 출발 IP, 사용자 에이전트가 모두 달라 하나의 행위자 활동으로 묶을 근거가 없다. 정상 여부를 가릴 앞뒤 맥락도 없다. 변경 관리 기록이나 WAF 삭제 승인 여부, 두 IAM 사용자의 평소 접속 IP와 콘솔 로그인 이력, 계정 255042743252에서 327683020236으로의 접근 경로(역할 위임 등), WAF Web ACL이 실제 사용 중이었는지가 없다. 이 정보 없이는 정상 정리 작업인지 방어 약화 시도인지 판단할 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "acd1b530-0371-4744-8ace-f3aacd83d455",
+      "16803edb-6dc5-436a-aab3-ee55801d46f8"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "09:06:46Z, 계정 255042743252 소속 IAM 사용자 morgan.ellis가 콘솔(signin.amazonaws.com)을 통해 수신 계정 327683020236의 ca-central-1에서 CloudTrail 트레일 PZKB-dxqqw에 StartLogging을 호출했다. 로깅을 켜는 변경 호출이며 오류는 없다. 주체 계정과 수신 계정이 다르고, 세션 creationDate가 2020-01-08로 이벤트 시각과 5년 이상 차이 난다.",
+        "event_ids": [
+          "acd1b530-0371-4744-8ace-f3aacd83d455"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "3초 뒤인 09:06:49Z, 계정 327683020236의 다른 IAM 사용자 morgan.hayes가 다른 IP(192.0.2.212)와 Chrome 브라우저 UA로 같은 리전에서 WAFv2 DeleteWebACL을 호출했다. MFA는 false이며 오류는 없다. 방어 수단 삭제일 수 있으나 이 호출 하나만으로는 악의 여부를 판단할 수 없다.",
+        "event_ids": [
+          "16803edb-6dc5-436a-aab3-ee55801d46f8"
+        ],
+        "claim_ids": [
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "두 이벤트는 주체, IP, UA가 모두 다르고 한쪽은 로깅 활성화, 다른 쪽은 WAF 삭제여서 같은 행위자의 연속 행위로 볼 근거가 없다. 판정에 필요한 맥락이 케이스에 없어 undetermined로 둔다.",
+        "event_ids": [
+          "acd1b530-0371-4744-8ace-f3aacd83d455",
+          "16803edb-6dc5-436a-aab3-ee55801d46f8"
+        ],
+        "claim_ids": [
+          "c6"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "morgan.ellis는 IAMUser이며 계정 255042743252 소속인데 수신 계정은 327683020236이다. 임시 자격 증명(ASIA 접두사) 키를 쓰고 MFA 인증 true이며 invokedBy는 signin.amazonaws.com이다.",
+        "fields": [
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::255042743252:user/morgan.ellis"
+          },
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "recipientAccountId",
+            "value": "327683020236"
+          },
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIAMMQHQM4CHROB2ZKW"
+          },
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          },
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "userIdentity.invokedBy",
+            "value": "signin.amazonaws.com"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "StartLogging 호출은 변경 호출이고 오류 없이 트레일 PZKB-dxqqw를 대상으로 했다.",
+        "fields": [
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "eventName",
+            "value": "StartLogging"
+          },
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "requestParameters.name",
+            "value": "PZKB-dxqqw"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "세션 creationDate(2020-01-08)가 이벤트 시각(2025-10-31)과 크게 어긋나고 주체 계정과 수신 계정이 다르다. 이상 징후이긴 하지만 StartLogging은 로깅을 켜는 방향이라 그 자체로 공격 근거가 되지 않는다. 자격 증명 경로를 확인해야 한다.",
+        "fields": [
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2020-01-08T15:12:16Z"
+          }
+        ],
+        "derived_from": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "morgan.hayes(계정 327683020236)는 MFA 없이 다른 IP와 Chrome UA로 WAFv2 DeleteWebACL을 호출했다. 변경 호출이고 errorCode는 없다.",
+        "fields": [
+          {
+            "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::327683020236:user/morgan.hayes"
+          },
+          {
+            "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "false"
+          },
+          {
+            "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.212"
+          },
+          {
+            "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+            "path": "eventName",
+            "value": "DeleteWebACL"
+          },
+          {
+            "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "DeleteWebACL은 방어 수단을 제거할 수 있지만 같은 사용자의 이전·이후 행위, 대상 ACL의 연결 상태, 승인 여부가 케이스에 없어 단독으로는 악성 판정 근거가 되지 않는다(R08).",
+        "fields": [
+          {
+            "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+            "path": "requestParameters.scope",
+            "value": "REGIONAL"
+          }
+        ],
+        "derived_from": [
+          "c4"
+        ]
+      },
+      {
+        "id": "c6",
+        "basis": "inferred",
+        "text": "두 이벤트는 주체, IP, UA가 모두 달라 같은 행위자의 연속 행위라는 근거가 없다. 시각이 3초 차이라는 점만 공통이다.",
+        "fields": [
+          {
+            "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.237"
+          },
+          {
+            "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.212"
+          }
+        ],
+        "derived_from": [
+          "c1",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 자격 증명으로 방어 체계를 약화시키려 했다. 계정 간 접근과 비정상 세션 생성일로 트레일을 조작하고, MFA 없는 사용자로 WAF를 삭제했다는 가설이다.",
+        "supporting_event_ids": [
+          "acd1b530-0371-4744-8ace-f3aacd83d455",
+          "16803edb-6dc5-436a-aab3-ee55801d46f8"
+        ],
+        "refuting_event_ids": [
+          "acd1b530-0371-4744-8ace-f3aacd83d455"
+        ],
+        "refuting_note": "StartLogging은 로깅을 켜는 호출이라 방어 회피와 반대 방향이다. 두 이벤트의 주체, IP, UA가 달라 같은 행위자라는 연결 증거가 없다. 두 이벤트 모두 errorCode가 없고 권한 탐색이나 실패 패턴도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 정상 운영 작업으로 트레일 로깅을 재개하고, 별도 담당자가 불필요한 WAF Web ACL을 정리했다는 가설이다.",
+        "supporting_event_ids": [
+          "acd1b530-0371-4744-8ace-f3aacd83d455"
+        ],
+        "refuting_event_ids": [
+          "acd1b530-0371-4744-8ace-f3aacd83d455",
+          "16803edb-6dc5-436a-aab3-ee55801d46f8"
+        ],
+        "refuting_note": "정상성을 직접 보여 주는 이벤트(승인 기록, 평소 IP와 일치, 정상 로그인 맥락)는 찾았으나 없음. 오히려 주체와 수신 계정 불일치, 세션 생성일 이상, MFA 없는 삭제 호출이 정상 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 255042743252의 morgan.ellis가 계정 327683020236에 접근할 수 있는 정당한 경로(역할 위임, 리소스 정책 등)가 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "morgan.hayes의 DeleteWebACL이 승인된 변경이었고 삭제된 Web ACL이 리소스에 연결되어 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "192.0.2.212와 203.0.113.237이 각 사용자의 평소 접속 IP인가? 두 IP 사이에 연관이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 creationDate 2020-01-08은 실제 값인가, 로그 생성 오류인가?",
+        "would_change_verdict": false
+      },
+      {
+        "question": "이 시각 전후에 같은 주체나 IP의 다른 활동(콘솔 로그인, 트레일 중지·삭제 등)이 있는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::327683020236:user/morgan.hayes",
+      "credential_type": "임시 자격 증명(ASIA 접두사 액세스 키), MFA 미인증. 케이스에는 morgan.ellis(arn:aws:iam::255042743252:user/morgan.ellis, ASIA 키, MFA 인증)도 있어 주체가 2명이다.",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.237",
+        "user_agent": "signin.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-31T09:06:46Z",
+        "last_seen": "2025-10-31T09:06:46Z"
+      },
+      {
+        "source_ip": "192.0.2.212",
+        "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+        "count": 1,
+        "first_seen": "2025-10-31T09:06:49Z",
+        "last_seen": "2025-10-31T09:06:49Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "acd1b530-0371-4744-8ace-f3aacd83d455",
+        "16803edb-6dc5-436a-aab3-ee55801d46f8"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+        "attributed_to_actor": false,
+        "reason": "userIdentity.invokedBy가 signin.amazonaws.com이다. 서비스 행위로 분류하며, 다른 근거 없이 행위자에게 돌리지 않는다. 다만 콘솔 로그인 맥락을 확인하는 것은 unknowns에 남긴다."
+      }
+    ],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스의 두 이벤트에는 errorCode가 없다. 실패한 호출, 권한 탐색용 읽기 호출, 자격 증명 생성 호출은 이 범위에서 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "cloudtrail.amazonaws.com",
+            "wafv2.amazonaws.com"
+          ],
+          "regions": [
+            "ca-central-1"
+          ],
+          "time_from": "2025-10-31T09:06:46Z",
+          "time_to": "2025-10-31T09:06:49Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c3",
+      "c5",
+      "c6"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"두 이벤트는 주체(morgan.ellis / morgan.hayes), 출발 IP, 사용자 에이전트가 모두 달라 하나의 행위자 활동으로 묶을 근거가 없다. 정상 여부를 가릴 앞뒤 맥락도 없다. 변경 관리 기록이나 WAF 삭제 승인 여부, 두 IAM 사용자의 평소 접속 IP와 콘솔 로그인 이력, 계정 255042743252에서 327683020236으로의 접근 경로(역할 위임 등), WAF Web ACL이 실제 사용 중이었는지가 없다. 이 정보 없이는 정상 정리 작업인지 방어 약화 시도인지 판단할 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"16803edb-6dc5-436a-aab3-ee55801d46f8\"],\"narrative_steps\":[{\"order\":1,\"text\":\"09:06:46Z, 계정 255042743252 소속 IAM 사용자 morgan.ellis가 콘솔(signin.amazonaws.com)을 통해 수신 계정 327683020236의 ca-central-1에서 CloudTrail 트레일 PZKB-dxqqw에 StartLogging을 호출했다. 로깅을 켜는 변경 호출이며 오류는 없다. 주체 계정과 수신 계정이 다르고, 세션 creationDate가 2020-01-08로 이벤트 시각과 5년 이상 차이 난다.\",\"event_ids\":[\"acd1b530-0371-4744-8ace-f3aacd83d455\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]},{\"order\":2,\"text\":\"3초 뒤인 09:06:49Z, 계정 327683020236의 다른 IAM 사용자 morgan.hayes가 다른 IP(192.0.2.212)와 Chrome 브라우저 UA로 같은 리전에서 WAFv2 DeleteWebACL을 호출했다. MFA는 false이며 오류는 없다. 방어 수단 삭제일 수 있으나 이 호출 하나만으로는 악의 여부를 판단할 수 없다.\",\"event_ids\":[\"16803edb-6dc5-436a-aab3-ee55801d46f8\"],\"claim_ids\":[\"c4\",\"c5\"]},{\"order\":3,\"text\":\"두 이벤트는 주체, IP, UA가 모두 다르고 한쪽은 로깅 활성화, 다른 쪽은 WAF 삭제여서 같은 행위자의 연속 행위로 볼 근거가 없다. 판정에 필요한 맥락이 케이스에 없어 undetermined로 둔다.\",\"event_ids\":[\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"16803edb-6dc5-436a-aab3-ee55801d46f8\"],\"claim_ids\":[\"c6\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"morgan.ellis는 IAMUser이며 계정 255042743252 소속인데 수신 계정은 327683020236이다. 임시 자격 증명(ASIA 접두사) 키를 쓰고 MFA 인증 true이며 invokedBy는 signin.amazonaws.com이다.\",\"fields\":[{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::255042743252:user/morgan.ellis\"},{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"recipientAccountId\",\"value\":\"327683020236\"},{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIAMMQHQM4CHROB2ZKW\"},{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"},{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"userIdentity.invokedBy\",\"value\":\"signin.amazonaws.com\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"StartLogging 호출은 변경 호출이고 오류 없이 트레일 PZKB-dxqqw를 대상으로 했다.\",\"fields\":[{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"eventName\",\"value\":\"StartLogging\"},{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"requestParameters.name\",\"value\":\"PZKB-dxqqw\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"세션 creationDate(2020-01-08)가 이벤트 시각(2025-10-31)과 크게 어긋나고 주체 계정과 수신 계정이 다르다. 이상 징후이긴 하지만 StartLogging은 로깅을 켜는 방향이라 그 자체로 공격 근거가 되지 않는다. 자격 증명 경로를 확인해야 한다.\",\"fields\":[{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2020-01-08T15:12:16Z\"}],\"derived_from\":[\"c1\",\"c2\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"morgan.hayes(계정 327683020236)는 MFA 없이 다른 IP와 Chrome UA로 WAFv2 DeleteWebACL을 호출했다. 변경 호출이고 errorCode는 없다.\",\"fields\":[{\"event_id\":\"16803edb-6dc5-436a-aab3-ee55801d46f8\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::327683020236:user/morgan.hayes\"},{\"event_id\":\"16803edb-6dc5-436a-aab3-ee55801d46f8\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"false\"},{\"event_id\":\"16803edb-6dc5-436a-aab3-ee55801d46f8\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.212\"},{\"event_id\":\"16803edb-6dc5-436a-aab3-ee55801d46f8\",\"path\":\"eventName\",\"value\":\"DeleteWebACL\"},{\"event_id\":\"16803edb-6dc5-436a-aab3-ee55801d46f8\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"DeleteWebACL은 방어 수단을 제거할 수 있지만 같은 사용자의 이전·이후 행위, 대상 ACL의 연결 상태, 승인 여부가 케이스에 없어 단독으로는 악성 판정 근거가 되지 않는다(R08).\",\"fields\":[{\"event_id\":\"16803edb-6dc5-436a-aab3-ee55801d46f8\",\"path\":\"requestParameters.scope\",\"value\":\"REGIONAL\"}],\"derived_from\":[\"c4\"]},{\"id\":\"c6\",\"basis\":\"inferred\",\"text\":\"두 이벤트는 주체, IP, UA가 모두 달라 같은 행위자의 연속 행위라는 근거가 없다. 시각이 3초 차이라는 점만 공통이다.\",\"fields\":[{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.237\"},{\"event_id\":\"16803edb-6dc5-436a-aab3-ee55801d46f8\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.212\"}],\"derived_from\":[\"c1\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 자격 증명으로 방어 체계를 약화시키려 했다. 계정 간 접근과 비정상 세션 생성일로 트레일을 조작하고, MFA 없는 사용자로 WAF를 삭제했다는 가설이다.\",\"supporting_event_ids\":[\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"16803edb-6dc5-436a-aab3-ee55801d46f8\"],\"refuting_event_ids\":[\"acd1b530-0371-4744-8ace-f3aacd83d455\"],\"refuting_note\":\"StartLogging은 로깅을 켜는 호출이라 방어 회피와 반대 방향이다. 두 이벤트의 주체, IP, UA가 달라 같은 행위자라는 연결 증거가 없다. 두 이벤트 모두 errorCode가 없고 권한 탐색이나 실패 패턴도 없다.\"},{\"kind\":\"benign\",\"text\":\"관리자가 정상 운영 작업으로 트레일 로깅을 재개하고, 별도 담당자가 불필요한 WAF Web ACL을 정리했다는 가설이다.\",\"supporting_event_ids\":[\"acd1b530-0371-4744-8ace-f3aacd83d455\"],\"refuting_event_ids\":[\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"16803edb-6dc5-436a-aab3-ee55801d46f8\"],\"refuting_note\":\"정상성을 직접 보여 주는 이벤트(승인 기록, 평소 IP와 일치, 정상 로그인 맥락)는 찾았으나 없음. 오히려 주체와 수신 계정 불일치, 세션 생성일 이상, MFA 없는 삭제 호출이 정상 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"계정 255042743252의 morgan.ellis가 계정 327683020236에 접근할 수 있는 정당한 경로(역할 위임, 리소스 정책 등)가 있는가?\",\"would_change_verdict\":true},{\"question\":\"morgan.hayes의 DeleteWebACL이 승인된 변경이었고 삭제된 Web ACL이 리소스에 연결되어 있었는가?\",\"would_change_verdict\":true},{\"question\":\"192.0.2.212와 203.0.113.237이 각 사용자의 평소 접속 IP인가? 두 IP 사이에 연관이 있는가?\",\"would_change_verdict\":true},{\"question\":\"세션 creationDate 2020-01-08은 실제 값인가, 로그 생성 오류인가?\",\"would_change_verdict\":false},{\"question\":\"이 시각 전후에 같은 주체나 IP의 다른 활동(콘솔 로그인, 트레일 중지·삭제 등)이 있는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::327683020236:user/morgan.hayes\",\"credential_type\":\"임시 자격 증명(ASIA 접두사 액세스 키), MFA 미인증. 케이스에는 morgan.ellis(arn:aws:iam::255042743252:user/morgan.ellis, ASIA 키, MFA 인증)도 있어 주체가 2명이다.\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.237\",\"user_agent\":\"signin.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-31T09:06:46Z\",\"last_seen\":\"2025-10-31T09:06:46Z\"},{\"source_ip\":\"192.0.2.212\",\"user_agent\":\"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36\",\"count\":1,\"first_seen\":\"2025-10-31T09:06:49Z\",\"last_seen\":\"2025-10-31T09:06:49Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"16803edb-6dc5-436a-aab3-ee55801d46f8\"]},\"service_events\":[{\"event_id\":\"acd1b530-0371-4744-8ace-f3aacd83d455\",\"attributed_to_actor\":false,\"reason\":\"userIdentity.invokedBy가 signin.amazonaws.com이다. 서비스 행위로 분류하며, 다른 근거 없이 행위자에게 돌리지 않는다. 다만 콘솔 로그인 맥락을 확인하는 것은 unknowns에 남긴다.\"}],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스의 두 이벤트에는 errorCode가 없다. 실패한 호출, 권한 탐색용 읽기 호출, 자격 증명 생성 호출은 이 범위에서 찾지 못했다.\",\"scope\":{\"event_sources\":[\"cloudtrail.amazonaws.com\",\"wafv2.amazonaws.com\"],\"regions\":[\"ca-central-1\"],\"time_from\":\"2025-10-31T09:06:46Z\",\"time_to\":\"2025-10-31T09:06:49Z\"}}],\"verdict_basis_claim_ids\":[\"c3\",\"c5\",\"c6\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "318e758b71ab984aca56932a46dc54e966182d299041f3db653fa2419f4b0e4a",
+    "started_at": "2026-11-10T02:59:21.375+00:00",
+    "ended_at": "2026-11-10T03:00:02.084+00:00",
+    "duration_ms": 38242,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5997,
+      "cache_creation_input_tokens": 1731,
+      "cache_read_input_tokens": 9422
+    },
+    "total_cost_usd": 0.06784019999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "두 이벤트는 주체(morgan.ellis / morgan.hayes), 출발 IP, 사용자 에이전트가 모두 달라 하나의 행위자 활동으로 묶을 근거가 없다. 정상 여부를 가릴 앞뒤 맥락도 없다. 변경 관리 기록이나 WAF 삭제 승인 여부, 두 IAM 사용자의 평소 접속 IP와 콘솔 로그인 이력, 계정 255042743252에서 327683020236으로의 접근 경로(역할 위임 등), WAF Web ACL이 실제 사용 중이었는지가 없다. 이 정보 없이는 정상 정리 작업인지 방어 약화 시도인지 판단할 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "acd1b530-0371-4744-8ace-f3aacd83d455",
+        "16803edb-6dc5-436a-aab3-ee55801d46f8"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "09:06:46Z, 계정 255042743252 소속 IAM 사용자 morgan.ellis가 콘솔(signin.amazonaws.com)을 통해 수신 계정 327683020236의 ca-central-1에서 CloudTrail 트레일 PZKB-dxqqw에 StartLogging을 호출했다. 로깅을 켜는 변경 호출이며 오류는 없다. 주체 계정과 수신 계정이 다르고, 세션 creationDate가 2020-01-08로 이벤트 시각과 5년 이상 차이 난다.",
+          "event_ids": [
+            "acd1b530-0371-4744-8ace-f3aacd83d455"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "3초 뒤인 09:06:49Z, 계정 327683020236의 다른 IAM 사용자 morgan.hayes가 다른 IP(192.0.2.212)와 Chrome 브라우저 UA로 같은 리전에서 WAFv2 DeleteWebACL을 호출했다. MFA는 false이며 오류는 없다. 방어 수단 삭제일 수 있으나 이 호출 하나만으로는 악의 여부를 판단할 수 없다.",
+          "event_ids": [
+            "16803edb-6dc5-436a-aab3-ee55801d46f8"
+          ],
+          "claim_ids": [
+            "c4",
+            "c5"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "두 이벤트는 주체, IP, UA가 모두 다르고 한쪽은 로깅 활성화, 다른 쪽은 WAF 삭제여서 같은 행위자의 연속 행위로 볼 근거가 없다. 판정에 필요한 맥락이 케이스에 없어 undetermined로 둔다.",
+          "event_ids": [
+            "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "16803edb-6dc5-436a-aab3-ee55801d46f8"
+          ],
+          "claim_ids": [
+            "c6"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "morgan.ellis는 IAMUser이며 계정 255042743252 소속인데 수신 계정은 327683020236이다. 임시 자격 증명(ASIA 접두사) 키를 쓰고 MFA 인증 true이며 invokedBy는 signin.amazonaws.com이다.",
+          "fields": [
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::255042743252:user/morgan.ellis"
+            },
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "recipientAccountId",
+              "value": "327683020236"
+            },
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIAMMQHQM4CHROB2ZKW"
+            },
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            },
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "userIdentity.invokedBy",
+              "value": "signin.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "StartLogging 호출은 변경 호출이고 오류 없이 트레일 PZKB-dxqqw를 대상으로 했다.",
+          "fields": [
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "eventName",
+              "value": "StartLogging"
+            },
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "requestParameters.name",
+              "value": "PZKB-dxqqw"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "세션 creationDate(2020-01-08)가 이벤트 시각(2025-10-31)과 크게 어긋나고 주체 계정과 수신 계정이 다르다. 이상 징후이긴 하지만 StartLogging은 로깅을 켜는 방향이라 그 자체로 공격 근거가 되지 않는다. 자격 증명 경로를 확인해야 한다.",
+          "fields": [
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2020-01-08T15:12:16Z"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "morgan.hayes(계정 327683020236)는 MFA 없이 다른 IP와 Chrome UA로 WAFv2 DeleteWebACL을 호출했다. 변경 호출이고 errorCode는 없다.",
+          "fields": [
+            {
+              "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::327683020236:user/morgan.hayes"
+            },
+            {
+              "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "false"
+            },
+            {
+              "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.212"
+            },
+            {
+              "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+              "path": "eventName",
+              "value": "DeleteWebACL"
+            },
+            {
+              "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "DeleteWebACL은 방어 수단을 제거할 수 있지만 같은 사용자의 이전·이후 행위, 대상 ACL의 연결 상태, 승인 여부가 케이스에 없어 단독으로는 악성 판정 근거가 되지 않는다(R08).",
+          "fields": [
+            {
+              "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+              "path": "requestParameters.scope",
+              "value": "REGIONAL"
+            }
+          ],
+          "derived_from": [
+            "c4"
+          ]
+        },
+        {
+          "id": "c6",
+          "basis": "inferred",
+          "text": "두 이벤트는 주체, IP, UA가 모두 달라 같은 행위자의 연속 행위라는 근거가 없다. 시각이 3초 차이라는 점만 공통이다.",
+          "fields": [
+            {
+              "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.237"
+            },
+            {
+              "event_id": "16803edb-6dc5-436a-aab3-ee55801d46f8",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.212"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 자격 증명으로 방어 체계를 약화시키려 했다. 계정 간 접근과 비정상 세션 생성일로 트레일을 조작하고, MFA 없는 사용자로 WAF를 삭제했다는 가설이다.",
+          "supporting_event_ids": [
+            "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "16803edb-6dc5-436a-aab3-ee55801d46f8"
+          ],
+          "refuting_event_ids": [
+            "acd1b530-0371-4744-8ace-f3aacd83d455"
+          ],
+          "refuting_note": "StartLogging은 로깅을 켜는 호출이라 방어 회피와 반대 방향이다. 두 이벤트의 주체, IP, UA가 달라 같은 행위자라는 연결 증거가 없다. 두 이벤트 모두 errorCode가 없고 권한 탐색이나 실패 패턴도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 정상 운영 작업으로 트레일 로깅을 재개하고, 별도 담당자가 불필요한 WAF Web ACL을 정리했다는 가설이다.",
+          "supporting_event_ids": [
+            "acd1b530-0371-4744-8ace-f3aacd83d455"
+          ],
+          "refuting_event_ids": [
+            "acd1b530-0371-4744-8ace-f3aacd83d455",
+            "16803edb-6dc5-436a-aab3-ee55801d46f8"
+          ],
+          "refuting_note": "정상성을 직접 보여 주는 이벤트(승인 기록, 평소 IP와 일치, 정상 로그인 맥락)는 찾았으나 없음. 오히려 주체와 수신 계정 불일치, 세션 생성일 이상, MFA 없는 삭제 호출이 정상 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 255042743252의 morgan.ellis가 계정 327683020236에 접근할 수 있는 정당한 경로(역할 위임, 리소스 정책 등)가 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "morgan.hayes의 DeleteWebACL이 승인된 변경이었고 삭제된 Web ACL이 리소스에 연결되어 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "192.0.2.212와 203.0.113.237이 각 사용자의 평소 접속 IP인가? 두 IP 사이에 연관이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 creationDate 2020-01-08은 실제 값인가, 로그 생성 오류인가?",
+          "would_change_verdict": false
+        },
+        {
+          "question": "이 시각 전후에 같은 주체나 IP의 다른 활동(콘솔 로그인, 트레일 중지·삭제 등)이 있는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::327683020236:user/morgan.hayes",
+        "credential_type": "임시 자격 증명(ASIA 접두사 액세스 키), MFA 미인증. 케이스에는 morgan.ellis(arn:aws:iam::255042743252:user/morgan.ellis, ASIA 키, MFA 인증)도 있어 주체가 2명이다.",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.237",
+          "user_agent": "signin.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-31T09:06:46Z",
+          "last_seen": "2025-10-31T09:06:46Z"
+        },
+        {
+          "source_ip": "192.0.2.212",
+          "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/154.0.0.0 Safari/537.36",
+          "count": 1,
+          "first_seen": "2025-10-31T09:06:49Z",
+          "last_seen": "2025-10-31T09:06:49Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "acd1b530-0371-4744-8ace-f3aacd83d455",
+          "16803edb-6dc5-436a-aab3-ee55801d46f8"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "acd1b530-0371-4744-8ace-f3aacd83d455",
+          "attributed_to_actor": false,
+          "reason": "userIdentity.invokedBy가 signin.amazonaws.com이다. 서비스 행위로 분류하며, 다른 근거 없이 행위자에게 돌리지 않는다. 다만 콘솔 로그인 맥락을 확인하는 것은 unknowns에 남긴다."
+        }
+      ],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스의 두 이벤트에는 errorCode가 없다. 실패한 호출, 권한 탐색용 읽기 호출, 자격 증명 생성 호출은 이 범위에서 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "cloudtrail.amazonaws.com",
+              "wafv2.amazonaws.com"
+            ],
+            "regions": [
+              "ca-central-1"
+            ],
+            "time_from": "2025-10-31T09:06:46Z",
+            "time_to": "2025-10-31T09:06:49Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c3",
+        "c5",
+        "c6"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794293400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.38,
+          "resetsAt": 1794293400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.13,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

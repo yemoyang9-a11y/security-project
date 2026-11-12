@@ -1,0 +1,744 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-3d00d27b44",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이 묶음에는 finley.diaz가 이 작업을 수행할 권한이 있었는지, 해당 RDS 클러스터·스냅샷·스택셋이 계정 소유자가 관리하던 리소스인지 보여 주는 정보가 없다. 평소 호출 패턴(기준선), 변경 요청이나 승인 기록, 접속 IP 192.0.2.120의 정상 여부, 직전 인증이나 자격 증명 이상 징후가 없다. CreateStackSet은 템플릿이나 권한 파라미터가 기록되지 않았다. 이벤트는 3건이고 모두 성공했으며 약 2초 안에 끝났다.",
+    "confidence": "low",
+    "techniques": [
+      "T1485"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1485",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c7"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "2326b907-3bba-419a-b2b4-a2a29edde223",
+      "8a128329-90d4-4626-9cae-3f308191bbb0",
+      "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 finley.diaz가 장기 액세스 키(AKIA...)로 aws-cli(Windows)를 사용해 ap-southeast-7 리전에서 RDS Aurora 클러스터를 skipFinalSnapshot=true로 삭제했다. 대상 클러스터는 stopped 상태였고 멤버 인스턴스가 없었으며 삭제 보호는 꺼져 있었다.",
+        "event_ids": [
+          "2326b907-3bba-419a-b2b4-a2a29edde223"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "1초 뒤 같은 주체가 스냅샷에서 MySQL 인스턴스를 복원했다. 복원된 인스턴스는 publiclyAccessible=true, storageEncrypted=false였다.",
+        "event_ids": [
+          "8a128329-90d4-4626-9cae-3f308191bbb0"
+        ],
+        "claim_ids": [
+          "c4",
+          "c5"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "1초 뒤 같은 주체가 CloudFormation StackSet(tpgrxjcezj-cegjf-suy)을 생성했다. 요청 파라미터에는 이름과 토큰만 있고 템플릿 정보는 없다.",
+        "event_ids": [
+          "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+        ],
+        "claim_ids": [
+          "c6"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "세 리소스 이름이 같은 임의 문자열 토큰 tpgrxjcezj를 공유하고 호출이 2초 안에 연속 발생했다. 이는 한 스크립트나 자동화가 만든 흐름일 가능성을 보여 주지만, 권한 있는 작업인지 공격자의 작업인지는 구분하지 못한다.",
+        "event_ids": [
+          "2326b907-3bba-419a-b2b4-a2a29edde223",
+          "8a128329-90d4-4626-9cae-3f308191bbb0",
+          "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+        ],
+        "claim_ids": [
+          "c7"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser finley.diaz이며 장기 액세스 키를 사용했다. 세션 발급 주체(sessionContext)는 없다.",
+        "fields": [
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::626983733621:user/finley.diaz"
+          },
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAZ73Y6QE5SPJXI3BE"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "DeleteDBCluster가 최종 스냅샷 없이 실행되어 백업 보존 14일 설정의 클러스터가 삭제되었다.",
+        "fields": [
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "eventName",
+            "value": "DeleteDBCluster"
+          },
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "requestParameters.skipFinalSnapshot",
+            "value": "true"
+          },
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "responseElements.backupRetentionPeriod",
+            "value": "14"
+          },
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "삭제된 클러스터는 stopped 상태이고 dBClusterMembers가 비어 있었으며 생성일이 2024-10-10이다. 삭제 보호는 꺼져 있었다.",
+        "fields": [
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "responseElements.status",
+            "value": "stopped"
+          },
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "responseElements.dBClusterMembers",
+            "value": "[]"
+          },
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "responseElements.clusterCreateTime",
+            "value": "Oct 10, 2024 3:18:55 PM"
+          },
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "responseElements.deletionProtection",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "RestoreDBInstanceFromDBSnapshot으로 인터넷에서 접근 가능한 비암호화 MySQL 인스턴스가 생성되었다.",
+        "fields": [
+          {
+            "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+            "path": "eventName",
+            "value": "RestoreDBInstanceFromDBSnapshot"
+          },
+          {
+            "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+            "path": "responseElements.publiclyAccessible",
+            "value": "true"
+          },
+          {
+            "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+            "path": "responseElements.storageEncrypted",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "복원은 삭제된 클러스터와 이름 접두어가 같은 스냅샷을 사용한다. 따라서 삭제와 복원이 같은 작업 흐름에 속할 가능성이 있다. 다만 클러스터는 Aurora이고 복원 결과는 일반 MySQL 인스턴스여서 직접 연결된 관계는 확인되지 않는다.",
+        "fields": [
+          {
+            "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+            "path": "requestParameters.dBSnapshotIdentifier",
+            "value": "hgyu-tpgrxjcezj-ibzvc-wzchakxg-31611-tpdx"
+          },
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "requestParameters.dBClusterIdentifier",
+            "value": "hgyu-tpgrxjcezj-ibzvc-wzchakxg-31611-fnjgncf"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c4"
+        ]
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "CloudFormation CreateStackSet이 성공했다. 기록된 요청 파라미터에는 stackSetName과 clientRequestToken뿐이다.",
+        "fields": [
+          {
+            "event_id": "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3",
+            "path": "eventName",
+            "value": "CreateStackSet"
+          },
+          {
+            "event_id": "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3",
+            "path": "requestParameters.stackSetName",
+            "value": "tpgrxjcezj-cegjf-suy"
+          },
+          {
+            "event_id": "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3",
+            "path": "responseElements.stackSetId",
+            "value": "tpgrxjcezj-cegjf-suy:11c4915f-65ac-46d9-a173-17c8e89d8718"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c7",
+        "basis": "inferred",
+        "text": "세 이벤트는 같은 키·IP·UA로 2초 안에 서로 다른 서비스(rds, cloudformation)를 연속 호출했고 리소스 이름에 공통 토큰 tpgrxjcezj가 있다. 이는 한 스크립트나 자동화 흐름을 시사한다. 그러나 이것만으로는 정당한 정리·테스트 작업인지 파괴와 노출을 노린 공격자의 작업인지 구분할 수 없다.",
+        "fields": [
+          {
+            "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "path": "eventTime",
+            "value": "2025-10-27T00:01:46Z"
+          },
+          {
+            "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+            "path": "eventTime",
+            "value": "2025-10-27T00:01:47Z"
+          },
+          {
+            "event_id": "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3",
+            "path": "eventTime",
+            "value": "2025-10-27T00:01:48Z"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c4",
+          "c6"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 finley.diaz 액세스 키로 공격자가 클러스터를 백업 없이 삭제해 데이터를 파괴하고, 공개 접근 가능한 비암호화 DB를 복원해 노출 경로를 만들며, StackSet으로 다른 리소스나 지속성 수단을 배포하려 했다.",
+        "supporting_event_ids": [
+          "2326b907-3bba-419a-b2b4-a2a29edde223",
+          "8a128329-90d4-4626-9cae-3f308191bbb0",
+          "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "이 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 삭제된 클러스터는 stopped 상태에 멤버가 없고 1년 전 생성된 리소스여서 실제 데이터 손실이 작았을 가능성이 있다(2326b907). StackSet의 내용이 기록되지 않아 악성 배포로 볼 근거도 부족하다(f3d93f83)."
+      },
+      {
+        "kind": "benign",
+        "text": "finley.diaz가 자동화 스크립트나 테스트 하니스로 오래된 중지 클러스터를 정리하고, 스냅샷 복원과 StackSet 생성을 검증했다. 세 리소스가 공통 이름 토큰을 쓰는 점이 이 해석과 맞는다.",
+        "supporting_event_ids": [
+          "2326b907-3bba-419a-b2b4-a2a29edde223",
+          "8a128329-90d4-4626-9cae-3f308191bbb0",
+          "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+        ],
+        "refuting_event_ids": [
+          "8a128329-90d4-4626-9cae-3f308191bbb0"
+        ],
+        "refuting_note": "복원된 인스턴스가 publiclyAccessible=true, storageEncrypted=false여서 일반적인 보안 설정과 맞지 않는다. 정상임을 직접 보여 주는 승인·변경 기록은 이 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "finley.diaz에게 RDS 삭제·복원과 CloudFormation StackSet 생성을 수행할 권한과 업무상 이유가 있었는가? 변경 요청이나 승인 기록은 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "액세스 키 AKIAZ73Y6QE5SPJXI3BE와 IP 192.0.2.120, 이 aws-cli 환경(Windows)은 이 사용자의 평소 패턴과 일치하는가? 최근 키 유출이나 비정상 로그인 징후는 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "StackSet 템플릿 내용과 이후 CreateStackInstances 실행 여부, 어떤 리소스가 배포되었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "복원된 공개 접근 DB의 보안 그룹 sg-4e483165가 외부 접근을 허용했는가? 이후 DB에 접속하거나 스냅샷을 공유·복사한 흔적이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "삭제된 클러스터에 보존이 필요한 데이터가 있었는가? 복원에 쓰인 스냅샷은 삭제된 클러스터와 관련이 있는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::626983733621:user/finley.diaz",
+      "credential_type": "장기 IAM 액세스 키 (AKIAZ73Y6QE5SPJXI3BE)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.120",
+        "user_agent": "aws-cli/2.35.11 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+        "count": 3,
+        "first_seen": "2025-10-27T00:01:46Z",
+        "last_seen": "2025-10-27T00:01:48Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "2326b907-3bba-419a-b2b4-a2a29edde223",
+        "8a128329-90d4-4626-9cae-3f308191bbb0",
+        "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스의 3개 이벤트에는 errorCode가 없고 모두 성공했다. 읽기 전용(readOnly=true) 호출은 없다. invokedBy나 AWS 서비스 주체 이벤트도 없고 모든 호출이 IAM 사용자 직접 호출이다. 이 케이스에 포함된 이벤트 범위 밖의 활동(인증 이벤트, 이후 DB 접속, StackSet 인스턴스 배포 등)은 확인하지 못했다.",
+        "scope": {
+          "event_sources": [
+            "rds.amazonaws.com",
+            "cloudformation.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-7"
+          ],
+          "time_from": "2025-10-27T00:01:46Z",
+          "time_to": "2025-10-27T00:01:48Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4",
+      "c6",
+      "c7"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이 묶음에는 finley.diaz가 이 작업을 수행할 권한이 있었는지, 해당 RDS 클러스터·스냅샷·스택셋이 계정 소유자가 관리하던 리소스인지 보여 주는 정보가 없다. 평소 호출 패턴(기준선), 변경 요청이나 승인 기록, 접속 IP 192.0.2.120의 정상 여부, 직전 인증이나 자격 증명 이상 징후가 없다. CreateStackSet은 템플릿이나 권한 파라미터가 기록되지 않았다. 이벤트는 3건이고 모두 성공했으며 약 2초 안에 끝났다.\",\"confidence\":\"low\",\"techniques\":[\"T1485\"],\"technique_basis\":[{\"id\":\"T1485\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c7\"]}],\"evidence_event_ids\":[\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 finley.diaz가 장기 액세스 키(AKIA...)로 aws-cli(Windows)를 사용해 ap-southeast-7 리전에서 RDS Aurora 클러스터를 skipFinalSnapshot=true로 삭제했다. 대상 클러스터는 stopped 상태였고 멤버 인스턴스가 없었으며 삭제 보호는 꺼져 있었다.\",\"event_ids\":[\"2326b907-3bba-419a-b2b4-a2a29edde223\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]},{\"order\":2,\"text\":\"1초 뒤 같은 주체가 스냅샷에서 MySQL 인스턴스를 복원했다. 복원된 인스턴스는 publiclyAccessible=true, storageEncrypted=false였다.\",\"event_ids\":[\"8a128329-90d4-4626-9cae-3f308191bbb0\"],\"claim_ids\":[\"c4\",\"c5\"]},{\"order\":3,\"text\":\"1초 뒤 같은 주체가 CloudFormation StackSet(tpgrxjcezj-cegjf-suy)을 생성했다. 요청 파라미터에는 이름과 토큰만 있고 템플릿 정보는 없다.\",\"event_ids\":[\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\"],\"claim_ids\":[\"c6\"]},{\"order\":4,\"text\":\"세 리소스 이름이 같은 임의 문자열 토큰 tpgrxjcezj를 공유하고 호출이 2초 안에 연속 발생했다. 이는 한 스크립트나 자동화가 만든 흐름일 가능성을 보여 주지만, 권한 있는 작업인지 공격자의 작업인지는 구분하지 못한다.\",\"event_ids\":[\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\"],\"claim_ids\":[\"c7\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser finley.diaz이며 장기 액세스 키를 사용했다. 세션 발급 주체(sessionContext)는 없다.\",\"fields\":[{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::626983733621:user/finley.diaz\"},{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAZ73Y6QE5SPJXI3BE\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"DeleteDBCluster가 최종 스냅샷 없이 실행되어 백업 보존 14일 설정의 클러스터가 삭제되었다.\",\"fields\":[{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"eventName\",\"value\":\"DeleteDBCluster\"},{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"requestParameters.skipFinalSnapshot\",\"value\":\"true\"},{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"responseElements.backupRetentionPeriod\",\"value\":\"14\"},{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"삭제된 클러스터는 stopped 상태이고 dBClusterMembers가 비어 있었으며 생성일이 2024-10-10이다. 삭제 보호는 꺼져 있었다.\",\"fields\":[{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"responseElements.status\",\"value\":\"stopped\"},{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"responseElements.dBClusterMembers\",\"value\":\"[]\"},{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"responseElements.clusterCreateTime\",\"value\":\"Oct 10, 2024 3:18:55 PM\"},{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"responseElements.deletionProtection\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"RestoreDBInstanceFromDBSnapshot으로 인터넷에서 접근 가능한 비암호화 MySQL 인스턴스가 생성되었다.\",\"fields\":[{\"event_id\":\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"path\":\"eventName\",\"value\":\"RestoreDBInstanceFromDBSnapshot\"},{\"event_id\":\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"path\":\"responseElements.publiclyAccessible\",\"value\":\"true\"},{\"event_id\":\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"path\":\"responseElements.storageEncrypted\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"복원은 삭제된 클러스터와 이름 접두어가 같은 스냅샷을 사용한다. 따라서 삭제와 복원이 같은 작업 흐름에 속할 가능성이 있다. 다만 클러스터는 Aurora이고 복원 결과는 일반 MySQL 인스턴스여서 직접 연결된 관계는 확인되지 않는다.\",\"fields\":[{\"event_id\":\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"path\":\"requestParameters.dBSnapshotIdentifier\",\"value\":\"hgyu-tpgrxjcezj-ibzvc-wzchakxg-31611-tpdx\"},{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"requestParameters.dBClusterIdentifier\",\"value\":\"hgyu-tpgrxjcezj-ibzvc-wzchakxg-31611-fnjgncf\"}],\"derived_from\":[\"c2\",\"c4\"]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"CloudFormation CreateStackSet이 성공했다. 기록된 요청 파라미터에는 stackSetName과 clientRequestToken뿐이다.\",\"fields\":[{\"event_id\":\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\",\"path\":\"eventName\",\"value\":\"CreateStackSet\"},{\"event_id\":\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\",\"path\":\"requestParameters.stackSetName\",\"value\":\"tpgrxjcezj-cegjf-suy\"},{\"event_id\":\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\",\"path\":\"responseElements.stackSetId\",\"value\":\"tpgrxjcezj-cegjf-suy:11c4915f-65ac-46d9-a173-17c8e89d8718\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"inferred\",\"text\":\"세 이벤트는 같은 키·IP·UA로 2초 안에 서로 다른 서비스(rds, cloudformation)를 연속 호출했고 리소스 이름에 공통 토큰 tpgrxjcezj가 있다. 이는 한 스크립트나 자동화 흐름을 시사한다. 그러나 이것만으로는 정당한 정리·테스트 작업인지 파괴와 노출을 노린 공격자의 작업인지 구분할 수 없다.\",\"fields\":[{\"event_id\":\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"path\":\"eventTime\",\"value\":\"2025-10-27T00:01:46Z\"},{\"event_id\":\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"path\":\"eventTime\",\"value\":\"2025-10-27T00:01:47Z\"},{\"event_id\":\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\",\"path\":\"eventTime\",\"value\":\"2025-10-27T00:01:48Z\"}],\"derived_from\":[\"c2\",\"c4\",\"c6\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 finley.diaz 액세스 키로 공격자가 클러스터를 백업 없이 삭제해 데이터를 파괴하고, 공개 접근 가능한 비암호화 DB를 복원해 노출 경로를 만들며, StackSet으로 다른 리소스나 지속성 수단을 배포하려 했다.\",\"supporting_event_ids\":[\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\"],\"refuting_event_ids\":[],\"refuting_note\":\"이 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 삭제된 클러스터는 stopped 상태에 멤버가 없고 1년 전 생성된 리소스여서 실제 데이터 손실이 작았을 가능성이 있다(2326b907). StackSet의 내용이 기록되지 않아 악성 배포로 볼 근거도 부족하다(f3d93f83).\"},{\"kind\":\"benign\",\"text\":\"finley.diaz가 자동화 스크립트나 테스트 하니스로 오래된 중지 클러스터를 정리하고, 스냅샷 복원과 StackSet 생성을 검증했다. 세 리소스가 공통 이름 토큰을 쓰는 점이 이 해석과 맞는다.\",\"supporting_event_ids\":[\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\"],\"refuting_event_ids\":[\"8a128329-90d4-4626-9cae-3f308191bbb0\"],\"refuting_note\":\"복원된 인스턴스가 publiclyAccessible=true, storageEncrypted=false여서 일반적인 보안 설정과 맞지 않는다. 정상임을 직접 보여 주는 승인·변경 기록은 이 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"finley.diaz에게 RDS 삭제·복원과 CloudFormation StackSet 생성을 수행할 권한과 업무상 이유가 있었는가? 변경 요청이나 승인 기록은 있는가?\",\"would_change_verdict\":true},{\"question\":\"액세스 키 AKIAZ73Y6QE5SPJXI3BE와 IP 192.0.2.120, 이 aws-cli 환경(Windows)은 이 사용자의 평소 패턴과 일치하는가? 최근 키 유출이나 비정상 로그인 징후는 있는가?\",\"would_change_verdict\":true},{\"question\":\"StackSet 템플릿 내용과 이후 CreateStackInstances 실행 여부, 어떤 리소스가 배포되었는가?\",\"would_change_verdict\":true},{\"question\":\"복원된 공개 접근 DB의 보안 그룹 sg-4e483165가 외부 접근을 허용했는가? 이후 DB에 접속하거나 스냅샷을 공유·복사한 흔적이 있는가?\",\"would_change_verdict\":true},{\"question\":\"삭제된 클러스터에 보존이 필요한 데이터가 있었는가? 복원에 쓰인 스냅샷은 삭제된 클러스터와 관련이 있는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::626983733621:user/finley.diaz\",\"credential_type\":\"장기 IAM 액세스 키 (AKIAZ73Y6QE5SPJXI3BE)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.120\",\"user_agent\":\"aws-cli/2.35.11 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off\",\"count\":3,\"first_seen\":\"2025-10-27T00:01:46Z\",\"last_seen\":\"2025-10-27T00:01:48Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"2326b907-3bba-419a-b2b4-a2a29edde223\",\"8a128329-90d4-4626-9cae-3f308191bbb0\",\"f3d93f83-9ad1-4d5d-b9cf-14d2361240d3\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스의 3개 이벤트에는 errorCode가 없고 모두 성공했다. 읽기 전용(readOnly=true) 호출은 없다. invokedBy나 AWS 서비스 주체 이벤트도 없고 모든 호출이 IAM 사용자 직접 호출이다. 이 케이스에 포함된 이벤트 범위 밖의 활동(인증 이벤트, 이후 DB 접속, StackSet 인스턴스 배포 등)은 확인하지 못했다.\",\"scope\":{\"event_sources\":[\"rds.amazonaws.com\",\"cloudformation.amazonaws.com\"],\"regions\":[\"ap-southeast-7\"],\"time_from\":\"2025-10-27T00:01:46Z\",\"time_to\":\"2025-10-27T00:01:48Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\",\"c6\",\"c7\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "15f752ca902ee41c5fd53277d151892d8fd35d785985ca1ac1afa3a85873dfd2",
+    "started_at": "2026-11-10T03:11:56.184+00:00",
+    "ended_at": "2026-11-10T03:12:43.376+00:00",
+    "duration_ms": 44647,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6646,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 14028
+    },
+    "total_cost_usd": 0.0678668,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이 묶음에는 finley.diaz가 이 작업을 수행할 권한이 있었는지, 해당 RDS 클러스터·스냅샷·스택셋이 계정 소유자가 관리하던 리소스인지 보여 주는 정보가 없다. 평소 호출 패턴(기준선), 변경 요청이나 승인 기록, 접속 IP 192.0.2.120의 정상 여부, 직전 인증이나 자격 증명 이상 징후가 없다. CreateStackSet은 템플릿이나 권한 파라미터가 기록되지 않았다. 이벤트는 3건이고 모두 성공했으며 약 2초 안에 끝났다.",
+      "confidence": "low",
+      "techniques": [
+        "T1485"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1485",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c7"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "2326b907-3bba-419a-b2b4-a2a29edde223",
+        "8a128329-90d4-4626-9cae-3f308191bbb0",
+        "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 finley.diaz가 장기 액세스 키(AKIA...)로 aws-cli(Windows)를 사용해 ap-southeast-7 리전에서 RDS Aurora 클러스터를 skipFinalSnapshot=true로 삭제했다. 대상 클러스터는 stopped 상태였고 멤버 인스턴스가 없었으며 삭제 보호는 꺼져 있었다.",
+          "event_ids": [
+            "2326b907-3bba-419a-b2b4-a2a29edde223"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "1초 뒤 같은 주체가 스냅샷에서 MySQL 인스턴스를 복원했다. 복원된 인스턴스는 publiclyAccessible=true, storageEncrypted=false였다.",
+          "event_ids": [
+            "8a128329-90d4-4626-9cae-3f308191bbb0"
+          ],
+          "claim_ids": [
+            "c4",
+            "c5"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "1초 뒤 같은 주체가 CloudFormation StackSet(tpgrxjcezj-cegjf-suy)을 생성했다. 요청 파라미터에는 이름과 토큰만 있고 템플릿 정보는 없다.",
+          "event_ids": [
+            "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+          ],
+          "claim_ids": [
+            "c6"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "세 리소스 이름이 같은 임의 문자열 토큰 tpgrxjcezj를 공유하고 호출이 2초 안에 연속 발생했다. 이는 한 스크립트나 자동화가 만든 흐름일 가능성을 보여 주지만, 권한 있는 작업인지 공격자의 작업인지는 구분하지 못한다.",
+          "event_ids": [
+            "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "8a128329-90d4-4626-9cae-3f308191bbb0",
+            "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+          ],
+          "claim_ids": [
+            "c7"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser finley.diaz이며 장기 액세스 키를 사용했다. 세션 발급 주체(sessionContext)는 없다.",
+          "fields": [
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::626983733621:user/finley.diaz"
+            },
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAZ73Y6QE5SPJXI3BE"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "DeleteDBCluster가 최종 스냅샷 없이 실행되어 백업 보존 14일 설정의 클러스터가 삭제되었다.",
+          "fields": [
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "eventName",
+              "value": "DeleteDBCluster"
+            },
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "requestParameters.skipFinalSnapshot",
+              "value": "true"
+            },
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "responseElements.backupRetentionPeriod",
+              "value": "14"
+            },
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "삭제된 클러스터는 stopped 상태이고 dBClusterMembers가 비어 있었으며 생성일이 2024-10-10이다. 삭제 보호는 꺼져 있었다.",
+          "fields": [
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "responseElements.status",
+              "value": "stopped"
+            },
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "responseElements.dBClusterMembers",
+              "value": "[]"
+            },
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "responseElements.clusterCreateTime",
+              "value": "Oct 10, 2024 3:18:55 PM"
+            },
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "responseElements.deletionProtection",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "RestoreDBInstanceFromDBSnapshot으로 인터넷에서 접근 가능한 비암호화 MySQL 인스턴스가 생성되었다.",
+          "fields": [
+            {
+              "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+              "path": "eventName",
+              "value": "RestoreDBInstanceFromDBSnapshot"
+            },
+            {
+              "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+              "path": "responseElements.publiclyAccessible",
+              "value": "true"
+            },
+            {
+              "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+              "path": "responseElements.storageEncrypted",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "복원은 삭제된 클러스터와 이름 접두어가 같은 스냅샷을 사용한다. 따라서 삭제와 복원이 같은 작업 흐름에 속할 가능성이 있다. 다만 클러스터는 Aurora이고 복원 결과는 일반 MySQL 인스턴스여서 직접 연결된 관계는 확인되지 않는다.",
+          "fields": [
+            {
+              "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+              "path": "requestParameters.dBSnapshotIdentifier",
+              "value": "hgyu-tpgrxjcezj-ibzvc-wzchakxg-31611-tpdx"
+            },
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "requestParameters.dBClusterIdentifier",
+              "value": "hgyu-tpgrxjcezj-ibzvc-wzchakxg-31611-fnjgncf"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c4"
+          ]
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "CloudFormation CreateStackSet이 성공했다. 기록된 요청 파라미터에는 stackSetName과 clientRequestToken뿐이다.",
+          "fields": [
+            {
+              "event_id": "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3",
+              "path": "eventName",
+              "value": "CreateStackSet"
+            },
+            {
+              "event_id": "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3",
+              "path": "requestParameters.stackSetName",
+              "value": "tpgrxjcezj-cegjf-suy"
+            },
+            {
+              "event_id": "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3",
+              "path": "responseElements.stackSetId",
+              "value": "tpgrxjcezj-cegjf-suy:11c4915f-65ac-46d9-a173-17c8e89d8718"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "inferred",
+          "text": "세 이벤트는 같은 키·IP·UA로 2초 안에 서로 다른 서비스(rds, cloudformation)를 연속 호출했고 리소스 이름에 공통 토큰 tpgrxjcezj가 있다. 이는 한 스크립트나 자동화 흐름을 시사한다. 그러나 이것만으로는 정당한 정리·테스트 작업인지 파괴와 노출을 노린 공격자의 작업인지 구분할 수 없다.",
+          "fields": [
+            {
+              "event_id": "2326b907-3bba-419a-b2b4-a2a29edde223",
+              "path": "eventTime",
+              "value": "2025-10-27T00:01:46Z"
+            },
+            {
+              "event_id": "8a128329-90d4-4626-9cae-3f308191bbb0",
+              "path": "eventTime",
+              "value": "2025-10-27T00:01:47Z"
+            },
+            {
+              "event_id": "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3",
+              "path": "eventTime",
+              "value": "2025-10-27T00:01:48Z"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c4",
+            "c6"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 finley.diaz 액세스 키로 공격자가 클러스터를 백업 없이 삭제해 데이터를 파괴하고, 공개 접근 가능한 비암호화 DB를 복원해 노출 경로를 만들며, StackSet으로 다른 리소스나 지속성 수단을 배포하려 했다.",
+          "supporting_event_ids": [
+            "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "8a128329-90d4-4626-9cae-3f308191bbb0",
+            "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "이 가설을 직접 반박하는 이벤트는 찾았으나 없음. 다만 삭제된 클러스터는 stopped 상태에 멤버가 없고 1년 전 생성된 리소스여서 실제 데이터 손실이 작았을 가능성이 있다(2326b907). StackSet의 내용이 기록되지 않아 악성 배포로 볼 근거도 부족하다(f3d93f83)."
+        },
+        {
+          "kind": "benign",
+          "text": "finley.diaz가 자동화 스크립트나 테스트 하니스로 오래된 중지 클러스터를 정리하고, 스냅샷 복원과 StackSet 생성을 검증했다. 세 리소스가 공통 이름 토큰을 쓰는 점이 이 해석과 맞는다.",
+          "supporting_event_ids": [
+            "2326b907-3bba-419a-b2b4-a2a29edde223",
+            "8a128329-90d4-4626-9cae-3f308191bbb0",
+            "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+          ],
+          "refuting_event_ids": [
+            "8a128329-90d4-4626-9cae-3f308191bbb0"
+          ],
+          "refuting_note": "복원된 인스턴스가 publiclyAccessible=true, storageEncrypted=false여서 일반적인 보안 설정과 맞지 않는다. 정상임을 직접 보여 주는 승인·변경 기록은 이 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "finley.diaz에게 RDS 삭제·복원과 CloudFormation StackSet 생성을 수행할 권한과 업무상 이유가 있었는가? 변경 요청이나 승인 기록은 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "액세스 키 AKIAZ73Y6QE5SPJXI3BE와 IP 192.0.2.120, 이 aws-cli 환경(Windows)은 이 사용자의 평소 패턴과 일치하는가? 최근 키 유출이나 비정상 로그인 징후는 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "StackSet 템플릿 내용과 이후 CreateStackInstances 실행 여부, 어떤 리소스가 배포되었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "복원된 공개 접근 DB의 보안 그룹 sg-4e483165가 외부 접근을 허용했는가? 이후 DB에 접속하거나 스냅샷을 공유·복사한 흔적이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "삭제된 클러스터에 보존이 필요한 데이터가 있었는가? 복원에 쓰인 스냅샷은 삭제된 클러스터와 관련이 있는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::626983733621:user/finley.diaz",
+        "credential_type": "장기 IAM 액세스 키 (AKIAZ73Y6QE5SPJXI3BE)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.120",
+          "user_agent": "aws-cli/2.35.11 md/awscrt#0.32.2 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#standard md/installer#msi md/prompt#off",
+          "count": 3,
+          "first_seen": "2025-10-27T00:01:46Z",
+          "last_seen": "2025-10-27T00:01:48Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "2326b907-3bba-419a-b2b4-a2a29edde223",
+          "8a128329-90d4-4626-9cae-3f308191bbb0",
+          "f3d93f83-9ad1-4d5d-b9cf-14d2361240d3"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스의 3개 이벤트에는 errorCode가 없고 모두 성공했다. 읽기 전용(readOnly=true) 호출은 없다. invokedBy나 AWS 서비스 주체 이벤트도 없고 모든 호출이 IAM 사용자 직접 호출이다. 이 케이스에 포함된 이벤트 범위 밖의 활동(인증 이벤트, 이후 DB 접속, StackSet 인스턴스 배포 등)은 확인하지 못했다.",
+          "scope": {
+            "event_sources": [
+              "rds.amazonaws.com",
+              "cloudformation.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-7"
+            ],
+            "time_from": "2025-10-27T00:01:46Z",
+            "time_to": "2025-10-27T00:01:48Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4",
+        "c6",
+        "c7"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794293400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.49,
+          "resetsAt": 1794293400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.15,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

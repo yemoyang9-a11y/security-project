@@ -1,0 +1,434 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-2c48903e86",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 UpdateLoginProfile 한 건뿐이다. 호출자 sam.rossi가 다른 IAM 사용자의 콘솔 비밀번호를 바꿀 권한과 업무상 이유가 있는지, 이 호출 전후에 로그인이나 권한 상승 행위가 있었는지 알 수 없다. sam.rossi의 평소 IP·UserAgent 기준선도 없어 203.0.113.6이 평소 접속지인지 판단할 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1098"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "b60b7e49-d69a-416f-9af5-ca475862aba5"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-11T05:10:10Z, IAM 사용자 sam.rossi가 장기 액세스 키(AKIA...)로 us-west-1에서 IAM UpdateLoginProfile을 호출했다. 대상은 다른 사용자 hcxchw-qtvsl-uecncru-eiuu다. 오류 없이 성공했고 상태를 바꾸는 호출이다. 앞뒤 이벤트가 없어 정상 관리 작업인지 계정 탈취 시도인지는 구분되지 않는다.",
+        "event_ids": [
+          "b60b7e49-d69a-416f-9af5-ca475862aba5"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "호출자는 IAMUser sam.rossi이고 장기 액세스 키를 사용했다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::276093341949:user/sam.rossi"
+          },
+          {
+            "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIACMQF4KY6DDS4BF2B"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "UpdateLoginProfile이 호출자 본인이 아닌 다른 사용자를 대상으로 성공했다. 상태 변경 호출이며 errorCode는 없다.",
+        "fields": [
+          {
+            "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+            "path": "eventName",
+            "value": "UpdateLoginProfile"
+          },
+          {
+            "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+            "path": "requestParameters.userName",
+            "value": "hcxchw-qtvsl-uecncru-eiuu"
+          },
+          {
+            "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "다른 사용자의 콘솔 비밀번호 변경은 계정 접근 조작(T1098)에 해당할 수 있다. 정상적인 관리자 비밀번호 재설정과 외형이 같아 이것만으로는 악성으로 판단할 수 없다.",
+        "fields": [],
+        "derived_from": [
+          "c2"
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "요청은 Windows의 Boto3 클라이언트에서 IP 203.0.113.6으로 왔다.",
+        "fields": [
+          {
+            "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.6"
+          },
+          {
+            "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+            "path": "userAgent",
+            "value": "Boto3/1.42.91 ... os/windows#10 ... lang/python#3.13.12"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 sam.rossi 액세스 키로 공격자가 다른 사용자의 콘솔 비밀번호를 바꿔 그 계정을 장악하려 한다(계정 접근 조작).",
+        "supporting_event_ids": [
+          "b60b7e49-d69a-416f-9af5-ca475862aba5"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "이 가설을 반박하는 이벤트는 케이스에 없다. 이 묶음에는 이벤트가 한 건뿐이어서 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "sam.rossi가 IAM 관리 권한으로 사용자의 비밀번호를 정상적으로 재설정했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 이벤트(변경 요청 기록, 평소 IP 등)를 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "sam.rossi가 IAM 사용자 비밀번호를 재설정할 권한과 업무상 이유가 있는가(티켓, 관리자 역할 여부)?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "대상 사용자 hcxchw-qtvsl-uecncru-eiuu가 이후 콘솔 로그인(ConsoleLogin)이나 권한 변경을 했는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "sam.rossi의 평소 접속 IP·UserAgent와 203.0.113.6이 일치하는가? 같은 키로 다른 의심 호출이 있었는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::276093341949:user/sam.rossi",
+      "credential_type": "장기 액세스 키 (AKIACMQF4KY6DDS4BF2B)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.6",
+        "user_agent": "Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91",
+        "count": 1,
+        "first_seen": "2025-10-11T05:10:10Z",
+        "last_seen": "2025-10-11T05:10:10Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "b60b7e49-d69a-416f-9af5-ca475862aba5"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 UpdateLoginProfile 외에 로그인, 권한 부여, 키 생성 같은 후속·선행 이벤트가 없다. 케이스에 포함된 1건만 확인했으며 실제로 없었다는 뜻은 아니다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "us-west-1"
+          ],
+          "time_from": "2025-10-11T05:10:10Z",
+          "time_to": "2025-10-11T05:10:10Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 UpdateLoginProfile 한 건뿐이다. 호출자 sam.rossi가 다른 IAM 사용자의 콘솔 비밀번호를 바꿀 권한과 업무상 이유가 있는지, 이 호출 전후에 로그인이나 권한 상승 행위가 있었는지 알 수 없다. sam.rossi의 평소 IP·UserAgent 기준선도 없어 203.0.113.6이 평소 접속지인지 판단할 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1098\"],\"technique_basis\":[{\"id\":\"T1098\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c3\"]}],\"evidence_event_ids\":[\"b60b7e49-d69a-416f-9af5-ca475862aba5\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-11T05:10:10Z, IAM 사용자 sam.rossi가 장기 액세스 키(AKIA...)로 us-west-1에서 IAM UpdateLoginProfile을 호출했다. 대상은 다른 사용자 hcxchw-qtvsl-uecncru-eiuu다. 오류 없이 성공했고 상태를 바꾸는 호출이다. 앞뒤 이벤트가 없어 정상 관리 작업인지 계정 탈취 시도인지는 구분되지 않는다.\",\"event_ids\":[\"b60b7e49-d69a-416f-9af5-ca475862aba5\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"호출자는 IAMUser sam.rossi이고 장기 액세스 키를 사용했다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"b60b7e49-d69a-416f-9af5-ca475862aba5\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"b60b7e49-d69a-416f-9af5-ca475862aba5\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::276093341949:user/sam.rossi\"},{\"event_id\":\"b60b7e49-d69a-416f-9af5-ca475862aba5\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIACMQF4KY6DDS4BF2B\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"UpdateLoginProfile이 호출자 본인이 아닌 다른 사용자를 대상으로 성공했다. 상태 변경 호출이며 errorCode는 없다.\",\"fields\":[{\"event_id\":\"b60b7e49-d69a-416f-9af5-ca475862aba5\",\"path\":\"eventName\",\"value\":\"UpdateLoginProfile\"},{\"event_id\":\"b60b7e49-d69a-416f-9af5-ca475862aba5\",\"path\":\"requestParameters.userName\",\"value\":\"hcxchw-qtvsl-uecncru-eiuu\"},{\"event_id\":\"b60b7e49-d69a-416f-9af5-ca475862aba5\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"다른 사용자의 콘솔 비밀번호 변경은 계정 접근 조작(T1098)에 해당할 수 있다. 정상적인 관리자 비밀번호 재설정과 외형이 같아 이것만으로는 악성으로 판단할 수 없다.\",\"fields\":[],\"derived_from\":[\"c2\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"요청은 Windows의 Boto3 클라이언트에서 IP 203.0.113.6으로 왔다.\",\"fields\":[{\"event_id\":\"b60b7e49-d69a-416f-9af5-ca475862aba5\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.6\"},{\"event_id\":\"b60b7e49-d69a-416f-9af5-ca475862aba5\",\"path\":\"userAgent\",\"value\":\"Boto3/1.42.91 ... os/windows#10 ... lang/python#3.13.12\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 sam.rossi 액세스 키로 공격자가 다른 사용자의 콘솔 비밀번호를 바꿔 그 계정을 장악하려 한다(계정 접근 조작).\",\"supporting_event_ids\":[\"b60b7e49-d69a-416f-9af5-ca475862aba5\"],\"refuting_event_ids\":[],\"refuting_note\":\"이 가설을 반박하는 이벤트는 케이스에 없다. 이 묶음에는 이벤트가 한 건뿐이어서 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"sam.rossi가 IAM 관리 권한으로 사용자의 비밀번호를 정상적으로 재설정했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 이벤트(변경 요청 기록, 평소 IP 등)를 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"sam.rossi가 IAM 사용자 비밀번호를 재설정할 권한과 업무상 이유가 있는가(티켓, 관리자 역할 여부)?\",\"would_change_verdict\":true},{\"question\":\"대상 사용자 hcxchw-qtvsl-uecncru-eiuu가 이후 콘솔 로그인(ConsoleLogin)이나 권한 변경을 했는가?\",\"would_change_verdict\":true},{\"question\":\"sam.rossi의 평소 접속 IP·UserAgent와 203.0.113.6이 일치하는가? 같은 키로 다른 의심 호출이 있었는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::276093341949:user/sam.rossi\",\"credential_type\":\"장기 액세스 키 (AKIACMQF4KY6DDS4BF2B)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.6\",\"user_agent\":\"Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91\",\"count\":1,\"first_seen\":\"2025-10-11T05:10:10Z\",\"last_seen\":\"2025-10-11T05:10:10Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"b60b7e49-d69a-416f-9af5-ca475862aba5\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음에는 UpdateLoginProfile 외에 로그인, 권한 부여, 키 생성 같은 후속·선행 이벤트가 없다. 케이스에 포함된 1건만 확인했으며 실제로 없었다는 뜻은 아니다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"us-west-1\"],\"time_from\":\"2025-10-11T05:10:10Z\",\"time_to\":\"2025-10-11T05:10:10Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "bea1f5b3f826020476709ae3cfaebcebba6dc6756c092aeee14a96106fff1465",
+    "started_at": "2026-11-09T07:07:22.051+00:00",
+    "ended_at": "2026-11-09T07:07:46.964+00:00",
+    "duration_ms": 21942,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3183,
+      "cache_creation_input_tokens": 1343,
+      "cache_read_input_tokens": 13910
+    },
+    "total_cost_usd": 0.038597,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 UpdateLoginProfile 한 건뿐이다. 호출자 sam.rossi가 다른 IAM 사용자의 콘솔 비밀번호를 바꿀 권한과 업무상 이유가 있는지, 이 호출 전후에 로그인이나 권한 상승 행위가 있었는지 알 수 없다. sam.rossi의 평소 IP·UserAgent 기준선도 없어 203.0.113.6이 평소 접속지인지 판단할 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1098"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "b60b7e49-d69a-416f-9af5-ca475862aba5"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-11T05:10:10Z, IAM 사용자 sam.rossi가 장기 액세스 키(AKIA...)로 us-west-1에서 IAM UpdateLoginProfile을 호출했다. 대상은 다른 사용자 hcxchw-qtvsl-uecncru-eiuu다. 오류 없이 성공했고 상태를 바꾸는 호출이다. 앞뒤 이벤트가 없어 정상 관리 작업인지 계정 탈취 시도인지는 구분되지 않는다.",
+          "event_ids": [
+            "b60b7e49-d69a-416f-9af5-ca475862aba5"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "호출자는 IAMUser sam.rossi이고 장기 액세스 키를 사용했다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::276093341949:user/sam.rossi"
+            },
+            {
+              "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIACMQF4KY6DDS4BF2B"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "UpdateLoginProfile이 호출자 본인이 아닌 다른 사용자를 대상으로 성공했다. 상태 변경 호출이며 errorCode는 없다.",
+          "fields": [
+            {
+              "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+              "path": "eventName",
+              "value": "UpdateLoginProfile"
+            },
+            {
+              "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+              "path": "requestParameters.userName",
+              "value": "hcxchw-qtvsl-uecncru-eiuu"
+            },
+            {
+              "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "다른 사용자의 콘솔 비밀번호 변경은 계정 접근 조작(T1098)에 해당할 수 있다. 정상적인 관리자 비밀번호 재설정과 외형이 같아 이것만으로는 악성으로 판단할 수 없다.",
+          "fields": [],
+          "derived_from": [
+            "c2"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "요청은 Windows의 Boto3 클라이언트에서 IP 203.0.113.6으로 왔다.",
+          "fields": [
+            {
+              "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.6"
+            },
+            {
+              "event_id": "b60b7e49-d69a-416f-9af5-ca475862aba5",
+              "path": "userAgent",
+              "value": "Boto3/1.42.91 ... os/windows#10 ... lang/python#3.13.12"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 sam.rossi 액세스 키로 공격자가 다른 사용자의 콘솔 비밀번호를 바꿔 그 계정을 장악하려 한다(계정 접근 조작).",
+          "supporting_event_ids": [
+            "b60b7e49-d69a-416f-9af5-ca475862aba5"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "이 가설을 반박하는 이벤트는 케이스에 없다. 이 묶음에는 이벤트가 한 건뿐이어서 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "sam.rossi가 IAM 관리 권한으로 사용자의 비밀번호를 정상적으로 재설정했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 이벤트(변경 요청 기록, 평소 IP 등)를 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "sam.rossi가 IAM 사용자 비밀번호를 재설정할 권한과 업무상 이유가 있는가(티켓, 관리자 역할 여부)?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "대상 사용자 hcxchw-qtvsl-uecncru-eiuu가 이후 콘솔 로그인(ConsoleLogin)이나 권한 변경을 했는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "sam.rossi의 평소 접속 IP·UserAgent와 203.0.113.6이 일치하는가? 같은 키로 다른 의심 호출이 있었는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::276093341949:user/sam.rossi",
+        "credential_type": "장기 액세스 키 (AKIACMQF4KY6DDS4BF2B)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.6",
+          "user_agent": "Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91",
+          "count": 1,
+          "first_seen": "2025-10-11T05:10:10Z",
+          "last_seen": "2025-10-11T05:10:10Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "b60b7e49-d69a-416f-9af5-ca475862aba5"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 UpdateLoginProfile 외에 로그인, 권한 부여, 키 생성 같은 후속·선행 이벤트가 없다. 케이스에 포함된 1건만 확인했으며 실제로 없었다는 뜻은 아니다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "us-west-1"
+            ],
+            "time_from": "2025-10-11T05:10:10Z",
+            "time_to": "2025-10-11T05:10:10Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.13,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.01,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

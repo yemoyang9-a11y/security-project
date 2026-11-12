@@ -1,0 +1,574 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-5b527a8a59",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 2건뿐이라 parker.brooks의 평소 행위 기준선, 소스 IP(198.51.100.240)의 정당성, sam.rossi 토큰 발급 요청 여부, 발급된 토큰의 이후 사용 내역이 없다. 정상과 악성을 가를 근거가 케이스에 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1078.004"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+      "e5fd734f-0977-41e2-9203-0456d5573206"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 parker.brooks의 장기 액세스 키로 STS GetFederationToken을 호출했다. 페더레이션 사용자 이름은 sam.rossi이고 인라인 정책은 Action *, Resource * 전체 허용이다. 응답에 임시 자격 증명(ASIAGQZYK5CG6WGGLPYF)이 발급되었다.",
+        "event_ids": [
+          "a93d7fe5-649f-4d9c-8cb9-0d33547865e5"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "4초 뒤 발급된 임시 자격 증명으로 같은 IP와 같은 aws-cli UA에서 GetCallerIdentity(읽기 전용)를 호출해 자격 증명 동작과 신원을 확인했다. 이후 다른 활동은 이 묶음에 없다.",
+        "event_ids": [
+          "e5fd734f-0977-41e2-9203-0456d5573206"
+        ],
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "응답의 expiration(2024-11-30)과 세션 creationDate(2024-11-30)가 eventTime(2025-10-12)과 맞지 않는 시각 불일치가 있다. 원인은 알 수 없다.",
+        "event_ids": [
+          "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+          "e5fd734f-0977-41e2-9203-0456d5573206"
+        ],
+        "claim_ids": [
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "IAM 사용자 parker.brooks의 장기 키(AKIA...)가 GetFederationToken을 호출했고 변경성 호출(readOnly=false)이다.",
+        "fields": [
+          {
+            "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIASN26WHUWWGX4OUTD"
+          },
+          {
+            "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "path": "eventName",
+            "value": "GetFederationToken"
+          },
+          {
+            "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "요청 정책이 모든 액션과 리소스를 허용한다. 실제 권한은 발급자 권한과의 교집합이다.",
+        "fields": [
+          {
+            "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "path": "requestParameters.name",
+            "value": "sam.rossi"
+          },
+          {
+            "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "path": "requestParameters.policy",
+            "value": "Effect Allow, Action *, Resource *"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "발급된 임시 자격 증명이 4초 뒤 같은 IP와 UA에서 GetCallerIdentity에 쓰였다. 세션 발급자는 parker.brooks다.",
+        "fields": [
+          {
+            "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+            "path": "userIdentity.type",
+            "value": "FederatedUser"
+          },
+          {
+            "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::749410537481:user/parker.brooks"
+          },
+          {
+            "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.240"
+          },
+          {
+            "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+            "path": "readOnly",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "전체 허용 정책의 페더레이션 토큰을 만들고 곧바로 신원 확인을 한 패턴은 자격 증명 확보·지속성 확보 시도일 수 있으나, 관리자의 정상 테스트와도 구별되지 않는다. 이후 후속 행위가 없다.",
+        "fields": [],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "토큰 만료·세션 생성 시각(2024-11-30)이 이벤트 시각(2025-10-12)보다 과거여서 시각 필드가 서로 모순된다.",
+        "fields": [
+          {
+            "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "path": "responseElements.credentials.expiration",
+            "value": "Nov 30, 2024, 8:43:17 PM"
+          },
+          {
+            "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2024-11-30T08:43:17Z"
+          },
+          {
+            "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "path": "eventTime",
+            "value": "2025-10-12T10:55:24Z"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "parker.brooks의 키를 탈취한 공격자가 전체 허용 정책의 페더레이션 토큰을 만들어 키가 폐기되어도 접근을 유지하려 하고, GetCallerIdentity로 확인했다.",
+        "supporting_event_ids": [
+          "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+          "e5fd734f-0977-41e2-9203-0456d5573206"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "결정적으로 반박하는 이벤트는 찾았으나 없음. 다만 같은 IP·UA 유지, 권한 상승이나 데이터 접근 등 후속 행위 없음은 악성을 뒷받침하지도 않는다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자나 개발자가 sam.rossi용 임시 자격 증명을 발급하고 CLI로 동작을 확인한 정상 업무다.",
+        "supporting_event_ids": [
+          "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+          "e5fd734f-0977-41e2-9203-0456d5573206"
+        ],
+        "refuting_event_ids": [
+          "a93d7fe5-649f-4d9c-8cb9-0d33547865e5"
+        ],
+        "refuting_note": "Action *, Resource * 정책과 시각 필드 불일치는 정상 가설과 맞지 않지만 정상 여부를 확인해 줄 이벤트는 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "parker.brooks가 평소 GetFederationToken을 호출하는가, 그리고 198.51.100.240이 이 사용자의 알려진 IP인가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "sam.rossi에게 임시 자격 증명을 발급하라는 정당한 요청이 있었는가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "발급된 임시 자격 증명(ASIAGQZYK5CG6WGGLPYF)이 이후 다른 호출에 쓰였는가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "parker.brooks에게 부여된 권한 범위는 어디까지인가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "expiration·creationDate(2024-11-30)와 eventTime(2025-10-12)의 불일치 원인은 무엇인가",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::749410537481:user/parker.brooks",
+      "credential_type": "장기 액세스 키(AKIA...), 이후 임시 자격 증명(ASIA...)을 가진 FederatedUser sam.rossi 세션",
+      "session_issuer_arn": "arn:aws:iam::749410537481:user/parker.brooks"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.240",
+        "user_agent": "aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+        "count": 2,
+        "first_seen": "2025-10-12T10:55:24Z",
+        "last_seen": "2025-10-12T10:55:28Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "e5fd734f-0977-41e2-9203-0456d5573206"
+      ],
+      "mutating_event_ids": [
+        "a93d7fe5-649f-4d9c-8cb9-0d33547865e5"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음에서 IAM 변경, 데이터 접근, 다른 리전·다른 IP의 사용, AWS 서비스(invokedBy) 이벤트는 찾지 못했다. 본 범위는 이 케이스의 두 이벤트뿐이다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com"
+          ],
+          "regions": [
+            "sa-east-1"
+          ],
+          "time_from": "2025-10-12T10:55:24Z",
+          "time_to": "2025-10-12T10:55:28Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 2건뿐이라 parker.brooks의 평소 행위 기준선, 소스 IP(198.51.100.240)의 정당성, sam.rossi 토큰 발급 요청 여부, 발급된 토큰의 이후 사용 내역이 없다. 정상과 악성을 가를 근거가 케이스에 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1078.004\"],\"technique_basis\":[{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c4\"]}],\"evidence_event_ids\":[\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"e5fd734f-0977-41e2-9203-0456d5573206\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 parker.brooks의 장기 액세스 키로 STS GetFederationToken을 호출했다. 페더레이션 사용자 이름은 sam.rossi이고 인라인 정책은 Action *, Resource * 전체 허용이다. 응답에 임시 자격 증명(ASIAGQZYK5CG6WGGLPYF)이 발급되었다.\",\"event_ids\":[\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"4초 뒤 발급된 임시 자격 증명으로 같은 IP와 같은 aws-cli UA에서 GetCallerIdentity(읽기 전용)를 호출해 자격 증명 동작과 신원을 확인했다. 이후 다른 활동은 이 묶음에 없다.\",\"event_ids\":[\"e5fd734f-0977-41e2-9203-0456d5573206\"],\"claim_ids\":[\"c3\",\"c4\"]},{\"order\":3,\"text\":\"응답의 expiration(2024-11-30)과 세션 creationDate(2024-11-30)가 eventTime(2025-10-12)과 맞지 않는 시각 불일치가 있다. 원인은 알 수 없다.\",\"event_ids\":[\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"e5fd734f-0977-41e2-9203-0456d5573206\"],\"claim_ids\":[\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"IAM 사용자 parker.brooks의 장기 키(AKIA...)가 GetFederationToken을 호출했고 변경성 호출(readOnly=false)이다.\",\"fields\":[{\"event_id\":\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIASN26WHUWWGX4OUTD\"},{\"event_id\":\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"path\":\"eventName\",\"value\":\"GetFederationToken\"},{\"event_id\":\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"요청 정책이 모든 액션과 리소스를 허용한다. 실제 권한은 발급자 권한과의 교집합이다.\",\"fields\":[{\"event_id\":\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"path\":\"requestParameters.name\",\"value\":\"sam.rossi\"},{\"event_id\":\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"path\":\"requestParameters.policy\",\"value\":\"Effect Allow, Action *, Resource *\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"발급된 임시 자격 증명이 4초 뒤 같은 IP와 UA에서 GetCallerIdentity에 쓰였다. 세션 발급자는 parker.brooks다.\",\"fields\":[{\"event_id\":\"e5fd734f-0977-41e2-9203-0456d5573206\",\"path\":\"userIdentity.type\",\"value\":\"FederatedUser\"},{\"event_id\":\"e5fd734f-0977-41e2-9203-0456d5573206\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::749410537481:user/parker.brooks\"},{\"event_id\":\"e5fd734f-0977-41e2-9203-0456d5573206\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.240\"},{\"event_id\":\"e5fd734f-0977-41e2-9203-0456d5573206\",\"path\":\"readOnly\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"전체 허용 정책의 페더레이션 토큰을 만들고 곧바로 신원 확인을 한 패턴은 자격 증명 확보·지속성 확보 시도일 수 있으나, 관리자의 정상 테스트와도 구별되지 않는다. 이후 후속 행위가 없다.\",\"fields\":[],\"derived_from\":[\"c1\",\"c2\",\"c3\"]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"토큰 만료·세션 생성 시각(2024-11-30)이 이벤트 시각(2025-10-12)보다 과거여서 시각 필드가 서로 모순된다.\",\"fields\":[{\"event_id\":\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"path\":\"responseElements.credentials.expiration\",\"value\":\"Nov 30, 2024, 8:43:17 PM\"},{\"event_id\":\"e5fd734f-0977-41e2-9203-0456d5573206\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2024-11-30T08:43:17Z\"},{\"event_id\":\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"path\":\"eventTime\",\"value\":\"2025-10-12T10:55:24Z\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"parker.brooks의 키를 탈취한 공격자가 전체 허용 정책의 페더레이션 토큰을 만들어 키가 폐기되어도 접근을 유지하려 하고, GetCallerIdentity로 확인했다.\",\"supporting_event_ids\":[\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"e5fd734f-0977-41e2-9203-0456d5573206\"],\"refuting_event_ids\":[],\"refuting_note\":\"결정적으로 반박하는 이벤트는 찾았으나 없음. 다만 같은 IP·UA 유지, 권한 상승이나 데이터 접근 등 후속 행위 없음은 악성을 뒷받침하지도 않는다.\"},{\"kind\":\"benign\",\"text\":\"관리자나 개발자가 sam.rossi용 임시 자격 증명을 발급하고 CLI로 동작을 확인한 정상 업무다.\",\"supporting_event_ids\":[\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\",\"e5fd734f-0977-41e2-9203-0456d5573206\"],\"refuting_event_ids\":[\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\"],\"refuting_note\":\"Action *, Resource * 정책과 시각 필드 불일치는 정상 가설과 맞지 않지만 정상 여부를 확인해 줄 이벤트는 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"parker.brooks가 평소 GetFederationToken을 호출하는가, 그리고 198.51.100.240이 이 사용자의 알려진 IP인가\",\"would_change_verdict\":true},{\"question\":\"sam.rossi에게 임시 자격 증명을 발급하라는 정당한 요청이 있었는가\",\"would_change_verdict\":true},{\"question\":\"발급된 임시 자격 증명(ASIAGQZYK5CG6WGGLPYF)이 이후 다른 호출에 쓰였는가\",\"would_change_verdict\":true},{\"question\":\"parker.brooks에게 부여된 권한 범위는 어디까지인가\",\"would_change_verdict\":true},{\"question\":\"expiration·creationDate(2024-11-30)와 eventTime(2025-10-12)의 불일치 원인은 무엇인가\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::749410537481:user/parker.brooks\",\"credential_type\":\"장기 액세스 키(AKIA...), 이후 임시 자격 증명(ASIA...)을 가진 FederatedUser sam.rossi 세션\",\"session_issuer_arn\":\"arn:aws:iam::749410537481:user/parker.brooks\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.240\",\"user_agent\":\"aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off\",\"count\":2,\"first_seen\":\"2025-10-12T10:55:24Z\",\"last_seen\":\"2025-10-12T10:55:28Z\"}],\"call_split\":{\"read_only_event_ids\":[\"e5fd734f-0977-41e2-9203-0456d5573206\"],\"mutating_event_ids\":[\"a93d7fe5-649f-4d9c-8cb9-0d33547865e5\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음에서 IAM 변경, 데이터 접근, 다른 리전·다른 IP의 사용, AWS 서비스(invokedBy) 이벤트는 찾지 못했다. 본 범위는 이 케이스의 두 이벤트뿐이다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\"],\"regions\":[\"sa-east-1\"],\"time_from\":\"2025-10-12T10:55:24Z\",\"time_to\":\"2025-10-12T10:55:28Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "6f6c04e73fdb5c7619266ca235724c98d6b4ead3bc5cf268084c320e6db652e5",
+    "started_at": "2026-11-09T04:33:07.679+00:00",
+    "ended_at": "2026-11-09T04:33:42.214+00:00",
+    "duration_ms": 31776,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5035,
+      "cache_creation_input_tokens": 2987,
+      "cache_read_input_tokens": 13910
+    },
+    "total_cost_usd": 0.063693,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 2건뿐이라 parker.brooks의 평소 행위 기준선, 소스 IP(198.51.100.240)의 정당성, sam.rossi 토큰 발급 요청 여부, 발급된 토큰의 이후 사용 내역이 없다. 정상과 악성을 가를 근거가 케이스에 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1078.004"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+        "e5fd734f-0977-41e2-9203-0456d5573206"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 parker.brooks의 장기 액세스 키로 STS GetFederationToken을 호출했다. 페더레이션 사용자 이름은 sam.rossi이고 인라인 정책은 Action *, Resource * 전체 허용이다. 응답에 임시 자격 증명(ASIAGQZYK5CG6WGGLPYF)이 발급되었다.",
+          "event_ids": [
+            "a93d7fe5-649f-4d9c-8cb9-0d33547865e5"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "4초 뒤 발급된 임시 자격 증명으로 같은 IP와 같은 aws-cli UA에서 GetCallerIdentity(읽기 전용)를 호출해 자격 증명 동작과 신원을 확인했다. 이후 다른 활동은 이 묶음에 없다.",
+          "event_ids": [
+            "e5fd734f-0977-41e2-9203-0456d5573206"
+          ],
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "응답의 expiration(2024-11-30)과 세션 creationDate(2024-11-30)가 eventTime(2025-10-12)과 맞지 않는 시각 불일치가 있다. 원인은 알 수 없다.",
+          "event_ids": [
+            "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "e5fd734f-0977-41e2-9203-0456d5573206"
+          ],
+          "claim_ids": [
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "IAM 사용자 parker.brooks의 장기 키(AKIA...)가 GetFederationToken을 호출했고 변경성 호출(readOnly=false)이다.",
+          "fields": [
+            {
+              "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIASN26WHUWWGX4OUTD"
+            },
+            {
+              "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+              "path": "eventName",
+              "value": "GetFederationToken"
+            },
+            {
+              "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "요청 정책이 모든 액션과 리소스를 허용한다. 실제 권한은 발급자 권한과의 교집합이다.",
+          "fields": [
+            {
+              "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+              "path": "requestParameters.name",
+              "value": "sam.rossi"
+            },
+            {
+              "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+              "path": "requestParameters.policy",
+              "value": "Effect Allow, Action *, Resource *"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "발급된 임시 자격 증명이 4초 뒤 같은 IP와 UA에서 GetCallerIdentity에 쓰였다. 세션 발급자는 parker.brooks다.",
+          "fields": [
+            {
+              "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+              "path": "userIdentity.type",
+              "value": "FederatedUser"
+            },
+            {
+              "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::749410537481:user/parker.brooks"
+            },
+            {
+              "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.240"
+            },
+            {
+              "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+              "path": "readOnly",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "전체 허용 정책의 페더레이션 토큰을 만들고 곧바로 신원 확인을 한 패턴은 자격 증명 확보·지속성 확보 시도일 수 있으나, 관리자의 정상 테스트와도 구별되지 않는다. 이후 후속 행위가 없다.",
+          "fields": [],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "토큰 만료·세션 생성 시각(2024-11-30)이 이벤트 시각(2025-10-12)보다 과거여서 시각 필드가 서로 모순된다.",
+          "fields": [
+            {
+              "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+              "path": "responseElements.credentials.expiration",
+              "value": "Nov 30, 2024, 8:43:17 PM"
+            },
+            {
+              "event_id": "e5fd734f-0977-41e2-9203-0456d5573206",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2024-11-30T08:43:17Z"
+            },
+            {
+              "event_id": "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+              "path": "eventTime",
+              "value": "2025-10-12T10:55:24Z"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "parker.brooks의 키를 탈취한 공격자가 전체 허용 정책의 페더레이션 토큰을 만들어 키가 폐기되어도 접근을 유지하려 하고, GetCallerIdentity로 확인했다.",
+          "supporting_event_ids": [
+            "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "e5fd734f-0977-41e2-9203-0456d5573206"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "결정적으로 반박하는 이벤트는 찾았으나 없음. 다만 같은 IP·UA 유지, 권한 상승이나 데이터 접근 등 후속 행위 없음은 악성을 뒷받침하지도 않는다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자나 개발자가 sam.rossi용 임시 자격 증명을 발급하고 CLI로 동작을 확인한 정상 업무다.",
+          "supporting_event_ids": [
+            "a93d7fe5-649f-4d9c-8cb9-0d33547865e5",
+            "e5fd734f-0977-41e2-9203-0456d5573206"
+          ],
+          "refuting_event_ids": [
+            "a93d7fe5-649f-4d9c-8cb9-0d33547865e5"
+          ],
+          "refuting_note": "Action *, Resource * 정책과 시각 필드 불일치는 정상 가설과 맞지 않지만 정상 여부를 확인해 줄 이벤트는 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "parker.brooks가 평소 GetFederationToken을 호출하는가, 그리고 198.51.100.240이 이 사용자의 알려진 IP인가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "sam.rossi에게 임시 자격 증명을 발급하라는 정당한 요청이 있었는가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "발급된 임시 자격 증명(ASIAGQZYK5CG6WGGLPYF)이 이후 다른 호출에 쓰였는가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "parker.brooks에게 부여된 권한 범위는 어디까지인가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "expiration·creationDate(2024-11-30)와 eventTime(2025-10-12)의 불일치 원인은 무엇인가",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::749410537481:user/parker.brooks",
+        "credential_type": "장기 액세스 키(AKIA...), 이후 임시 자격 증명(ASIA...)을 가진 FederatedUser sam.rossi 세션",
+        "session_issuer_arn": "arn:aws:iam::749410537481:user/parker.brooks"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.240",
+          "user_agent": "aws-cli/2.34.10 md/awscrt#0.31.2 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+          "count": 2,
+          "first_seen": "2025-10-12T10:55:24Z",
+          "last_seen": "2025-10-12T10:55:28Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "e5fd734f-0977-41e2-9203-0456d5573206"
+        ],
+        "mutating_event_ids": [
+          "a93d7fe5-649f-4d9c-8cb9-0d33547865e5"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음에서 IAM 변경, 데이터 접근, 다른 리전·다른 IP의 사용, AWS 서비스(invokedBy) 이벤트는 찾지 못했다. 본 범위는 이 케이스의 두 이벤트뿐이다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com"
+            ],
+            "regions": [
+              "sa-east-1"
+            ],
+            "time_from": "2025-10-12T10:55:24Z",
+            "time_to": "2025-10-12T10:55:28Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.74,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.62,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

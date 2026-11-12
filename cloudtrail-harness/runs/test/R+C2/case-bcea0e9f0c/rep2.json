@@ -1,0 +1,442 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-bcea0e9f0c",
+    "rep": 2
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "benign",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "SSM 서비스(ssm.amazonaws.com)가 서비스 연결 역할 AWSServiceRoleForAmazonSSM 세션으로 StateManager 연결(association) 작업의 일환인 SendCommand를 호출했다. 문서는 AWS-RunPatchBaselineAssociation(패치 기준선 적용)이며 comment는 association ID 형식이다. 대상 지정은 instanceIds=[*], targetCount=0이다. 이 묶음에는 이 이벤트 하나뿐이다.",
+        "event_ids": [
+          "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "호출 주체는 AssumedRole이며 invokedBy가 ssm.amazonaws.com이고, 세션 발급 주체는 AWS 서비스 연결 역할이다. sourceIPAddress와 userAgent도 ssm.amazonaws.com이다.",
+        "fields": [
+          {
+            "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+            "path": "userIdentity.invokedBy",
+            "value": "ssm.amazonaws.com"
+          },
+          {
+            "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::697901892938:role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM"
+          },
+          {
+            "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+            "path": "sourceIPAddress",
+            "value": "ssm.amazonaws.com"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "요청은 State Manager가 발행한 패치 기준선 연결 작업이다.",
+        "fields": [
+          {
+            "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+            "path": "requestParameters.documentName",
+            "value": "AWS-RunPatchBaselineAssociation"
+          },
+          {
+            "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+            "path": "responseElements.command.clientName",
+            "value": "StateManager"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "이벤트 시각(2025-10-10)과 세션 생성·요청 시각(2024-11-04)이 약 11개월 어긋난다. 응답의 expiresAfter도 2024-11-05이다. 세션 이름 emery.ortiz는 서비스 연결 역할에 비정상적으로 붙은 이름이지만, 이름은 정당성의 근거로 쓰지 않는다.",
+        "fields": [
+          {
+            "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+            "path": "eventTime",
+            "value": "2025-10-10T07:42:51Z"
+          },
+          {
+            "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2024-11-04T19:56:35Z"
+          },
+          {
+            "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+            "path": "responseElements.command.requestedDateTime",
+            "value": "Nov 4, 2024, 7:56:35 PM"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "서비스가 자동으로 수행한 정기 패치 연결 작업으로 해석된다. 행위자의 수동 활동 근거는 없다. 시각 불일치는 로그 기록 지연이나 데이터 가공 때문일 가능성이 높지만 이 이벤트만으로는 확정할 수 없다.",
+        "fields": [
+          {
+            "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "공격자가 SSM 서비스 역할 세션을 이용해 모든 인스턴스(*)에 SendCommand로 임의 명령을 실행했다.",
+        "supporting_event_ids": [
+          "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+        ],
+        "refuting_event_ids": [
+          "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+        ],
+        "refuting_note": "문서가 AWS 관리형 패치 문서이고 clientName이 StateManager이며 invokedBy가 ssm.amazonaws.com이다. 사용자 IP나 UA는 없고 임의 명령 문서도 없다. 시각 불일치와 세션 이름은 의심 요소지만 단독으로는 부족하다."
+      },
+      {
+        "kind": "benign",
+        "text": "State Manager 연결이 AWS-RunPatchBaselineAssociation을 정기 실행한 정상 서비스 활동이다.",
+        "supporting_event_ids": [
+          "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 다만 시각 불일치(약 11개월)는 완전히 설명되지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "eventTime과 requestedDateTime·세션 생성 시각이 11개월 어긋난 이유(로그 처리 지연 또는 데이터 가공인지)는 무엇인가?",
+        "would_change_verdict": false
+      },
+      {
+        "question": "해당 State Manager association이 계정에 실제로 설정되어 있고 패치 기준선 일정과 일치하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 이름 emery.ortiz가 서비스 연결 역할 세션에 붙은 경위는 무엇인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::697901892938:assumed-role/AWSServiceRoleForAmazonSSM/emery.ortiz",
+      "credential_type": "임시 자격 증명(STS, accessKeyId ASIA...)",
+      "session_issuer_arn": "arn:aws:iam::697901892938:role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "ssm.amazonaws.com",
+        "user_agent": "ssm.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-10T07:42:51Z",
+        "last_seen": "2025-10-10T07:42:51Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+        "attributed_to_actor": false,
+        "reason": "invokedBy가 ssm.amazonaws.com이고 clientName이 StateManager인 서비스 행위라서 다른 근거 없이 행위자에게 돌리지 않았다."
+      }
+    ],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음(이벤트 1건)에서 사용자 IP나 UA로 호출된 사례, 임의 명령 문서 실행, 자격 증명 접근 등 공격자 활동의 근거는 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "ssm.amazonaws.com"
+          ],
+          "regions": [
+            "ca-west-1"
+          ],
+          "time_from": "2025-10-10T07:42:51Z",
+          "time_to": "2025-10-10T07:42:51Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c4"
+    ]
+  },
+  "result_text": "{\"verdict\":\"benign\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\"],\"narrative_steps\":[{\"order\":1,\"text\":\"SSM 서비스(ssm.amazonaws.com)가 서비스 연결 역할 AWSServiceRoleForAmazonSSM 세션으로 StateManager 연결(association) 작업의 일환인 SendCommand를 호출했다. 문서는 AWS-RunPatchBaselineAssociation(패치 기준선 적용)이며 comment는 association ID 형식이다. 대상 지정은 instanceIds=[*], targetCount=0이다. 이 묶음에는 이 이벤트 하나뿐이다.\",\"event_ids\":[\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"호출 주체는 AssumedRole이며 invokedBy가 ssm.amazonaws.com이고, 세션 발급 주체는 AWS 서비스 연결 역할이다. sourceIPAddress와 userAgent도 ssm.amazonaws.com이다.\",\"fields\":[{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"path\":\"userIdentity.invokedBy\",\"value\":\"ssm.amazonaws.com\"},{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::697901892938:role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM\"},{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"path\":\"sourceIPAddress\",\"value\":\"ssm.amazonaws.com\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"요청은 State Manager가 발행한 패치 기준선 연결 작업이다.\",\"fields\":[{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"path\":\"requestParameters.documentName\",\"value\":\"AWS-RunPatchBaselineAssociation\"},{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"path\":\"responseElements.command.clientName\",\"value\":\"StateManager\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"이벤트 시각(2025-10-10)과 세션 생성·요청 시각(2024-11-04)이 약 11개월 어긋난다. 응답의 expiresAfter도 2024-11-05이다. 세션 이름 emery.ortiz는 서비스 연결 역할에 비정상적으로 붙은 이름이지만, 이름은 정당성의 근거로 쓰지 않는다.\",\"fields\":[{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"path\":\"eventTime\",\"value\":\"2025-10-10T07:42:51Z\"},{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2024-11-04T19:56:35Z\"},{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"path\":\"responseElements.command.requestedDateTime\",\"value\":\"Nov 4, 2024, 7:56:35 PM\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"서비스가 자동으로 수행한 정기 패치 연결 작업으로 해석된다. 행위자의 수동 활동 근거는 없다. 시각 불일치는 로그 기록 지연이나 데이터 가공 때문일 가능성이 높지만 이 이벤트만으로는 확정할 수 없다.\",\"fields\":[{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[\"c1\",\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"공격자가 SSM 서비스 역할 세션을 이용해 모든 인스턴스(*)에 SendCommand로 임의 명령을 실행했다.\",\"supporting_event_ids\":[\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\"],\"refuting_event_ids\":[\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\"],\"refuting_note\":\"문서가 AWS 관리형 패치 문서이고 clientName이 StateManager이며 invokedBy가 ssm.amazonaws.com이다. 사용자 IP나 UA는 없고 임의 명령 문서도 없다. 시각 불일치와 세션 이름은 의심 요소지만 단독으로는 부족하다.\"},{\"kind\":\"benign\",\"text\":\"State Manager 연결이 AWS-RunPatchBaselineAssociation을 정기 실행한 정상 서비스 활동이다.\",\"supporting_event_ids\":[\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 다만 시각 불일치(약 11개월)는 완전히 설명되지 않는다.\"}],\"unknowns\":[{\"question\":\"eventTime과 requestedDateTime·세션 생성 시각이 11개월 어긋난 이유(로그 처리 지연 또는 데이터 가공인지)는 무엇인가?\",\"would_change_verdict\":false},{\"question\":\"해당 State Manager association이 계정에 실제로 설정되어 있고 패치 기준선 일정과 일치하는가?\",\"would_change_verdict\":true},{\"question\":\"세션 이름 emery.ortiz가 서비스 연결 역할 세션에 붙은 경위는 무엇인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::697901892938:assumed-role/AWSServiceRoleForAmazonSSM/emery.ortiz\",\"credential_type\":\"임시 자격 증명(STS, accessKeyId ASIA...)\",\"session_issuer_arn\":\"arn:aws:iam::697901892938:role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM\"},\"ip_ua_pairs\":[{\"source_ip\":\"ssm.amazonaws.com\",\"user_agent\":\"ssm.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-10T07:42:51Z\",\"last_seen\":\"2025-10-10T07:42:51Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\"]},\"service_events\":[{\"event_id\":\"05dd8bc0-9668-4d7d-88c2-934b57fb093f\",\"attributed_to_actor\":false,\"reason\":\"invokedBy가 ssm.amazonaws.com이고 clientName이 StateManager인 서비스 행위라서 다른 근거 없이 행위자에게 돌리지 않았다.\"}],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음(이벤트 1건)에서 사용자 IP나 UA로 호출된 사례, 임의 명령 문서 실행, 자격 증명 접근 등 공격자 활동의 근거는 찾지 못했다.\",\"scope\":{\"event_sources\":[\"ssm.amazonaws.com\"],\"regions\":[\"ca-west-1\"],\"time_from\":\"2025-10-10T07:42:51Z\",\"time_to\":\"2025-10-10T07:42:51Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "1c577215b5c60a02338a5b5de96867669f286d67989078f58d1c1e238e1a15fc",
+    "started_at": "2026-11-09T04:26:30.669+00:00",
+    "ended_at": "2026-11-09T04:27:09.725+00:00",
+    "duration_ms": 36201,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6758,
+      "cache_creation_input_tokens": 5761,
+      "cache_read_input_tokens": 32256
+    },
+    "total_cost_usd": 0.09385759999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "benign",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "SSM 서비스(ssm.amazonaws.com)가 서비스 연결 역할 AWSServiceRoleForAmazonSSM 세션으로 StateManager 연결(association) 작업의 일환인 SendCommand를 호출했다. 문서는 AWS-RunPatchBaselineAssociation(패치 기준선 적용)이며 comment는 association ID 형식이다. 대상 지정은 instanceIds=[*], targetCount=0이다. 이 묶음에는 이 이벤트 하나뿐이다.",
+          "event_ids": [
+            "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "호출 주체는 AssumedRole이며 invokedBy가 ssm.amazonaws.com이고, 세션 발급 주체는 AWS 서비스 연결 역할이다. sourceIPAddress와 userAgent도 ssm.amazonaws.com이다.",
+          "fields": [
+            {
+              "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+              "path": "userIdentity.invokedBy",
+              "value": "ssm.amazonaws.com"
+            },
+            {
+              "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::697901892938:role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM"
+            },
+            {
+              "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+              "path": "sourceIPAddress",
+              "value": "ssm.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "요청은 State Manager가 발행한 패치 기준선 연결 작업이다.",
+          "fields": [
+            {
+              "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+              "path": "requestParameters.documentName",
+              "value": "AWS-RunPatchBaselineAssociation"
+            },
+            {
+              "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+              "path": "responseElements.command.clientName",
+              "value": "StateManager"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "이벤트 시각(2025-10-10)과 세션 생성·요청 시각(2024-11-04)이 약 11개월 어긋난다. 응답의 expiresAfter도 2024-11-05이다. 세션 이름 emery.ortiz는 서비스 연결 역할에 비정상적으로 붙은 이름이지만, 이름은 정당성의 근거로 쓰지 않는다.",
+          "fields": [
+            {
+              "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+              "path": "eventTime",
+              "value": "2025-10-10T07:42:51Z"
+            },
+            {
+              "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2024-11-04T19:56:35Z"
+            },
+            {
+              "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+              "path": "responseElements.command.requestedDateTime",
+              "value": "Nov 4, 2024, 7:56:35 PM"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "서비스가 자동으로 수행한 정기 패치 연결 작업으로 해석된다. 행위자의 수동 활동 근거는 없다. 시각 불일치는 로그 기록 지연이나 데이터 가공 때문일 가능성이 높지만 이 이벤트만으로는 확정할 수 없다.",
+          "fields": [
+            {
+              "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "공격자가 SSM 서비스 역할 세션을 이용해 모든 인스턴스(*)에 SendCommand로 임의 명령을 실행했다.",
+          "supporting_event_ids": [
+            "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+          ],
+          "refuting_event_ids": [
+            "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+          ],
+          "refuting_note": "문서가 AWS 관리형 패치 문서이고 clientName이 StateManager이며 invokedBy가 ssm.amazonaws.com이다. 사용자 IP나 UA는 없고 임의 명령 문서도 없다. 시각 불일치와 세션 이름은 의심 요소지만 단독으로는 부족하다."
+        },
+        {
+          "kind": "benign",
+          "text": "State Manager 연결이 AWS-RunPatchBaselineAssociation을 정기 실행한 정상 서비스 활동이다.",
+          "supporting_event_ids": [
+            "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 다만 시각 불일치(약 11개월)는 완전히 설명되지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "eventTime과 requestedDateTime·세션 생성 시각이 11개월 어긋난 이유(로그 처리 지연 또는 데이터 가공인지)는 무엇인가?",
+          "would_change_verdict": false
+        },
+        {
+          "question": "해당 State Manager association이 계정에 실제로 설정되어 있고 패치 기준선 일정과 일치하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 이름 emery.ortiz가 서비스 연결 역할 세션에 붙은 경위는 무엇인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::697901892938:assumed-role/AWSServiceRoleForAmazonSSM/emery.ortiz",
+        "credential_type": "임시 자격 증명(STS, accessKeyId ASIA...)",
+        "session_issuer_arn": "arn:aws:iam::697901892938:role/aws-service-role/ssm.amazonaws.com/AWSServiceRoleForAmazonSSM"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "ssm.amazonaws.com",
+          "user_agent": "ssm.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-10T07:42:51Z",
+          "last_seen": "2025-10-10T07:42:51Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "05dd8bc0-9668-4d7d-88c2-934b57fb093f"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "05dd8bc0-9668-4d7d-88c2-934b57fb093f",
+          "attributed_to_actor": false,
+          "reason": "invokedBy가 ssm.amazonaws.com이고 clientName이 StateManager인 서비스 행위라서 다른 근거 없이 행위자에게 돌리지 않았다."
+        }
+      ],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음(이벤트 1건)에서 사용자 IP나 UA로 호출된 사례, 임의 명령 문서 실행, 자격 증명 접근 등 공격자 활동의 근거는 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "ssm.amazonaws.com"
+            ],
+            "regions": [
+              "ca-west-1"
+            ],
+            "time_from": "2025-10-10T07:42:51Z",
+            "time_to": "2025-10-10T07:42:51Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.69,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.61,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

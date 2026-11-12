@@ -1,0 +1,786 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-3179f2c36e",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트 3건 모두 같은 IAM 사용자·IP·UA에서 19초 안에 일어난 변경 호출이다. 정상 운영 작업임을 보여 주는 근거(변경 요청, 사용자의 평소 행동, 소스 IP의 소유 여부)가 케이스에 없다. 침해를 확정할 근거도 없다. 트래픽 미러 세션·타깃 생성, 트러스트 앵커 활성화, 프로파일·역할 연결 같은 후속 행위가 없고, 복사는 같은 버킷 안에서만 일어났다. 평소 행동 기준선과 후속 이벤트가 없어 어느 쪽도 판단할 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+      "ca378421-a236-493d-a875-89e8629bf004",
+      "88f8b061-4276-4340-9d98-e840fe70f453"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 casey.ellis의 장기 액세스 키(AKIA...)로 ap-northeast-2에서 트래픽 미러 필터 tmf-01bee5a4ef310ec1b에 규칙을 만들었다. 규칙은 ingress, TCP(6), 0.0.0.0/0에서 0.0.0.0/0으로 가는 트래픽을 모두 accept하고 규칙 번호는 1이다. 설명은 무작위처럼 보이는 'HWT Pjgv'다.",
+        "event_ids": [
+          "ba3aa6ad-f867-421e-a0df-d858603fcbdc"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "15초 뒤 같은 주체가 같은 버킷 안에서 S3 CopyObject를 실행했다. 원본 키 'EJINLI.cj'를 접미사가 붙은 'EJINLI-qbrr.cj'로 복사했고 SSE는 AES256이다. 대상이 같은 버킷이다.",
+        "event_ids": [
+          "ca378421-a236-493d-a875-89e8629bf004"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "4초 뒤 같은 주체가 IAM Roles Anywhere 트러스트 앵커 'zpvjdyvfti-oyef'를 enabled=false 상태로 만들었다. 소스는 같은 계정의 ACM PCA다. 응답의 createdAt은 2024-10-10으로, eventTime(2025-10-09)과 약 1년 차이가 난다.",
+        "event_ids": [
+          "88f8b061-4276-4340-9d98-e840fe70f453"
+        ],
+        "claim_ids": [
+          "c5",
+          "c6"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "세 호출은 모두 readOnly=false이고 errorCode가 없다. 앞선 정찰성 읽기 호출은 이 묶음에 없고, 미러 세션·앵커 활성화 같은 후속 호출도 없다. 정상 운영인지 오용인지 가를 근거가 부족해 undetermined로 판정한다.",
+        "event_ids": [
+          "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+          "ca378421-a236-493d-a875-89e8629bf004",
+          "88f8b061-4276-4340-9d98-e840fe70f453"
+        ],
+        "claim_ids": [
+          "c7",
+          "c8"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "세 이벤트의 주체는 IAM 사용자 casey.ellis이고, 장기 액세스 키(AKIA 접두사)로 호출했다. 세션 발급 주체(역할)는 없다.",
+        "fields": [
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::285920595848:user/casey.ellis"
+          },
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAQ4J4CFFBIKLD2AG5"
+          },
+          {
+            "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAQ4J4CFFBIKLD2AG5"
+          },
+          {
+            "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAQ4J4CFFBIKLD2AG5"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "세 이벤트는 같은 소스 IP와 같은 aws-cli UA에서 21:19:31~21:19:50 사이 19초 안에 일어났다.",
+        "fields": [
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.78"
+          },
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "eventTime",
+            "value": "2025-10-09T21:19:31Z"
+          },
+          {
+            "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+            "path": "eventTime",
+            "value": "2025-10-09T21:19:50Z"
+          },
+          {
+            "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+            "path": "userAgent",
+            "value": "aws-cli/2.36.8 ... md/distrib#amzn.2023 md/prompt#off"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "트래픽 미러 필터 규칙은 ingress TCP 전체(0.0.0.0/0→0.0.0.0/0)를 accept하며 규칙 번호는 1이다.",
+        "fields": [
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "requestParameters.CreateTrafficMirrorFilterRuleRequest.RuleAction",
+            "value": "accept"
+          },
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "requestParameters.CreateTrafficMirrorFilterRuleRequest.SourceCidrBlock",
+            "value": "0.0.0.0/0"
+          },
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "requestParameters.CreateTrafficMirrorFilterRuleRequest.TrafficDirection",
+            "value": "ingress"
+          },
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "responseElements.CreateTrafficMirrorFilterRuleResponse.trafficMirrorFilterRule.trafficMirrorFilterRuleId",
+            "value": "tmfr-0e6de11dee1a9c690"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "CopyObject의 원본과 대상은 같은 버킷 안에 있다. 키만 접미사가 붙어 달라졌고, 이 호출은 데이터 이벤트다.",
+        "fields": [
+          {
+            "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+            "path": "requestParameters.bucketName",
+            "value": "zfvpsog-jdqt-zpvjdyvfti-oyef-vnhwfh"
+          },
+          {
+            "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+            "path": "requestParameters.x-amz-copy-source",
+            "value": "zfvpsog-jdqt-zpvjdyvfti-oyef-vnhwfh/oyef-qbrr-sfxrjf/EJINLI.cj"
+          },
+          {
+            "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+            "path": "requestParameters.key",
+            "value": "oyef-qbrr-sfxrjf/EJINLI-qbrr.cj"
+          },
+          {
+            "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+            "path": "responseElements.x-amz-server-side-encryption",
+            "value": "AES256"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "Roles Anywhere 트러스트 앵커는 비활성(enabled=false) 상태로 만들어졌고 소스는 같은 계정의 ACM PCA다.",
+        "fields": [
+          {
+            "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+            "path": "requestParameters.enabled",
+            "value": "false"
+          },
+          {
+            "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+            "path": "requestParameters.source.sourceType",
+            "value": "AWS_ACM_PCA"
+          },
+          {
+            "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+            "path": "requestParameters.source.sourceData.acmPcaArn",
+            "value": "arn:aws:acm-pca:ap-northeast-2:285920595848:certificate-authority/83dcb5a2-4214-4732-bbfb-64d769bfceb4"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "CreateTrustAnchor 응답의 createdAt(2024-10-10)이 eventTime(2025-10-09)보다 약 1년 앞선다.",
+        "fields": [
+          {
+            "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+            "path": "responseElements.trustAnchor.createdAt",
+            "value": "2024-10-10T12:55:43.023139433Z"
+          },
+          {
+            "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+            "path": "eventTime",
+            "value": "2025-10-09T21:19:50Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c7",
+        "basis": "observed",
+        "text": "세 호출은 모두 변경 호출(readOnly=false)이고 errorCode가 없다. 읽기 전용 호출은 케이스에 없다.",
+        "fields": [
+          {
+            "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c8",
+        "basis": "inferred",
+        "text": "규칙 하나, 같은 버킷 안 복사, 비활성 앵커는 모두 이 케이스 안에서는 수집·유출·지속 접근을 완성하지 못한다. 후속 이벤트가 있으면 달라질 수 있다. 서로 다른 세 서비스를 19초 안에 건드린 점과 무작위 같은 설명 문자열, createdAt 불일치는 이상 신호지만 단독으로 악성 판정을 하기엔 부족하다.",
+        "fields": [],
+        "derived_from": [
+          "c3",
+          "c4",
+          "c5",
+          "c6"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "유출된 casey.ellis 액세스 키로 공격자가 (1) 전체 트래픽을 허용하는 미러 필터 규칙으로 스니핑·트래픽 복제를 준비하고, (2) S3 객체를 복사해 준비하고, (3) Roles Anywhere 트러스트 앵커로 지속 접근 경로를 준비했다.",
+        "supporting_event_ids": [
+          "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+          "ca378421-a236-493d-a875-89e8629bf004",
+          "88f8b061-4276-4340-9d98-e840fe70f453"
+        ],
+        "refuting_event_ids": [
+          "88f8b061-4276-4340-9d98-e840fe70f453",
+          "ca378421-a236-493d-a875-89e8629bf004"
+        ],
+        "refuting_note": "트러스트 앵커는 enabled=false이고 연결된 프로파일·역할 호출이 없다. 복사는 같은 버킷 안에서만 일어났고 외부로 나간 흔적이 없다. 미러 세션·타깃 생성도 케이스에 없고, 실패·권한 탐색 호출도 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "casey.ellis가 aws-cli로 테스트·프로비저닝 작업(미러 필터 구성, 객체 사본 생성, 비활성 상태의 Roles Anywhere 앵커 준비)을 순차적으로 실행했다.",
+        "supporting_event_ids": [
+          "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+          "ca378421-a236-493d-a875-89e8629bf004",
+          "88f8b061-4276-4340-9d98-e840fe70f453"
+        ],
+        "refuting_event_ids": [
+          "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+          "88f8b061-4276-4340-9d98-e840fe70f453"
+        ],
+        "refuting_note": "0.0.0.0/0 전체 accept 규칙과 무작위 같은 설명 문자열, 응답 createdAt이 eventTime보다 1년 앞서는 불일치는 정상 운영으로 설명되지 않는다. 정상임을 직접 보여 주는 근거(변경 요청, 평소 행동 기준선)는 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "casey.ellis와 이 액세스 키가 평소 트래픽 미러링, Roles Anywhere, 해당 S3 버킷을 다루는가? 사용자의 평소 행동 기준선이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "소스 IP 192.0.2.78은 조직이 아는 주소(사무실·VPN·자사 EC2)인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "tmf-01bee5a4ef310ec1b 필터가 미러 세션과 타깃에 연결되어 있는가? 연결 대상은 어디인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "트러스트 앵커가 이후 활성화되었는가? Roles Anywhere 프로파일이 만들어졌고 역할과 연결되었는가? 해당 ACM PCA는 조직 소유인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "복사된 객체의 민감도는 어떠한가? 사본이 이후 외부로 전송되었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "응답의 createdAt이 eventTime보다 약 1년 앞서는 이유는 무엇인가? 로그·시뮬레이션 데이터의 특성인가, 기존 리소스의 재사용인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::285920595848:user/casey.ellis",
+      "credential_type": "장기 액세스 키 (AKIAQ4J4CFFBIKLD2AG5)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.78",
+        "user_agent": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+        "count": 3,
+        "first_seen": "2025-10-09T21:19:31Z",
+        "last_seen": "2025-10-09T21:19:50Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+        "ca378421-a236-493d-a875-89e8629bf004",
+        "88f8b061-4276-4340-9d98-e840fe70f453"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 errorCode가 있는 실패 호출, invokedBy가 있는 서비스 행위, 읽기 전용 정찰 호출, 다른 주체의 이벤트가 없다. 트래픽 미러 세션·타깃 생성, 트러스트 앵커 활성화, Roles Anywhere 프로파일 생성도 없다. 본 범위는 아래 시간대, 세 이벤트 소스, 한 리전에 한정한다.",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com",
+            "s3.amazonaws.com",
+            "rolesanywhere.amazonaws.com"
+          ],
+          "regions": [
+            "ap-northeast-2"
+          ],
+          "time_from": "2025-10-09T21:19:31Z",
+          "time_to": "2025-10-09T21:19:50Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c3",
+      "c4",
+      "c5",
+      "c6",
+      "c7",
+      "c8"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트 3건 모두 같은 IAM 사용자·IP·UA에서 19초 안에 일어난 변경 호출이다. 정상 운영 작업임을 보여 주는 근거(변경 요청, 사용자의 평소 행동, 소스 IP의 소유 여부)가 케이스에 없다. 침해를 확정할 근거도 없다. 트래픽 미러 세션·타깃 생성, 트러스트 앵커 활성화, 프로파일·역할 연결 같은 후속 행위가 없고, 복사는 같은 버킷 안에서만 일어났다. 평소 행동 기준선과 후속 이벤트가 없어 어느 쪽도 판단할 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"ca378421-a236-493d-a875-89e8629bf004\",\"88f8b061-4276-4340-9d98-e840fe70f453\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 casey.ellis의 장기 액세스 키(AKIA...)로 ap-northeast-2에서 트래픽 미러 필터 tmf-01bee5a4ef310ec1b에 규칙을 만들었다. 규칙은 ingress, TCP(6), 0.0.0.0/0에서 0.0.0.0/0으로 가는 트래픽을 모두 accept하고 규칙 번호는 1이다. 설명은 무작위처럼 보이는 'HWT Pjgv'다.\",\"event_ids\":[\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]},{\"order\":2,\"text\":\"15초 뒤 같은 주체가 같은 버킷 안에서 S3 CopyObject를 실행했다. 원본 키 'EJINLI.cj'를 접미사가 붙은 'EJINLI-qbrr.cj'로 복사했고 SSE는 AES256이다. 대상이 같은 버킷이다.\",\"event_ids\":[\"ca378421-a236-493d-a875-89e8629bf004\"],\"claim_ids\":[\"c4\"]},{\"order\":3,\"text\":\"4초 뒤 같은 주체가 IAM Roles Anywhere 트러스트 앵커 'zpvjdyvfti-oyef'를 enabled=false 상태로 만들었다. 소스는 같은 계정의 ACM PCA다. 응답의 createdAt은 2024-10-10으로, eventTime(2025-10-09)과 약 1년 차이가 난다.\",\"event_ids\":[\"88f8b061-4276-4340-9d98-e840fe70f453\"],\"claim_ids\":[\"c5\",\"c6\"]},{\"order\":4,\"text\":\"세 호출은 모두 readOnly=false이고 errorCode가 없다. 앞선 정찰성 읽기 호출은 이 묶음에 없고, 미러 세션·앵커 활성화 같은 후속 호출도 없다. 정상 운영인지 오용인지 가를 근거가 부족해 undetermined로 판정한다.\",\"event_ids\":[\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"ca378421-a236-493d-a875-89e8629bf004\",\"88f8b061-4276-4340-9d98-e840fe70f453\"],\"claim_ids\":[\"c7\",\"c8\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"세 이벤트의 주체는 IAM 사용자 casey.ellis이고, 장기 액세스 키(AKIA 접두사)로 호출했다. 세션 발급 주체(역할)는 없다.\",\"fields\":[{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::285920595848:user/casey.ellis\"},{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAQ4J4CFFBIKLD2AG5\"},{\"event_id\":\"ca378421-a236-493d-a875-89e8629bf004\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAQ4J4CFFBIKLD2AG5\"},{\"event_id\":\"88f8b061-4276-4340-9d98-e840fe70f453\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAQ4J4CFFBIKLD2AG5\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"세 이벤트는 같은 소스 IP와 같은 aws-cli UA에서 21:19:31~21:19:50 사이 19초 안에 일어났다.\",\"fields\":[{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.78\"},{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"eventTime\",\"value\":\"2025-10-09T21:19:31Z\"},{\"event_id\":\"88f8b061-4276-4340-9d98-e840fe70f453\",\"path\":\"eventTime\",\"value\":\"2025-10-09T21:19:50Z\"},{\"event_id\":\"88f8b061-4276-4340-9d98-e840fe70f453\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.36.8 ... md/distrib#amzn.2023 md/prompt#off\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"트래픽 미러 필터 규칙은 ingress TCP 전체(0.0.0.0/0→0.0.0.0/0)를 accept하며 규칙 번호는 1이다.\",\"fields\":[{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"requestParameters.CreateTrafficMirrorFilterRuleRequest.RuleAction\",\"value\":\"accept\"},{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"requestParameters.CreateTrafficMirrorFilterRuleRequest.SourceCidrBlock\",\"value\":\"0.0.0.0/0\"},{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"requestParameters.CreateTrafficMirrorFilterRuleRequest.TrafficDirection\",\"value\":\"ingress\"},{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"responseElements.CreateTrafficMirrorFilterRuleResponse.trafficMirrorFilterRule.trafficMirrorFilterRuleId\",\"value\":\"tmfr-0e6de11dee1a9c690\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"CopyObject의 원본과 대상은 같은 버킷 안에 있다. 키만 접미사가 붙어 달라졌고, 이 호출은 데이터 이벤트다.\",\"fields\":[{\"event_id\":\"ca378421-a236-493d-a875-89e8629bf004\",\"path\":\"requestParameters.bucketName\",\"value\":\"zfvpsog-jdqt-zpvjdyvfti-oyef-vnhwfh\"},{\"event_id\":\"ca378421-a236-493d-a875-89e8629bf004\",\"path\":\"requestParameters.x-amz-copy-source\",\"value\":\"zfvpsog-jdqt-zpvjdyvfti-oyef-vnhwfh/oyef-qbrr-sfxrjf/EJINLI.cj\"},{\"event_id\":\"ca378421-a236-493d-a875-89e8629bf004\",\"path\":\"requestParameters.key\",\"value\":\"oyef-qbrr-sfxrjf/EJINLI-qbrr.cj\"},{\"event_id\":\"ca378421-a236-493d-a875-89e8629bf004\",\"path\":\"responseElements.x-amz-server-side-encryption\",\"value\":\"AES256\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"Roles Anywhere 트러스트 앵커는 비활성(enabled=false) 상태로 만들어졌고 소스는 같은 계정의 ACM PCA다.\",\"fields\":[{\"event_id\":\"88f8b061-4276-4340-9d98-e840fe70f453\",\"path\":\"requestParameters.enabled\",\"value\":\"false\"},{\"event_id\":\"88f8b061-4276-4340-9d98-e840fe70f453\",\"path\":\"requestParameters.source.sourceType\",\"value\":\"AWS_ACM_PCA\"},{\"event_id\":\"88f8b061-4276-4340-9d98-e840fe70f453\",\"path\":\"requestParameters.source.sourceData.acmPcaArn\",\"value\":\"arn:aws:acm-pca:ap-northeast-2:285920595848:certificate-authority/83dcb5a2-4214-4732-bbfb-64d769bfceb4\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"CreateTrustAnchor 응답의 createdAt(2024-10-10)이 eventTime(2025-10-09)보다 약 1년 앞선다.\",\"fields\":[{\"event_id\":\"88f8b061-4276-4340-9d98-e840fe70f453\",\"path\":\"responseElements.trustAnchor.createdAt\",\"value\":\"2024-10-10T12:55:43.023139433Z\"},{\"event_id\":\"88f8b061-4276-4340-9d98-e840fe70f453\",\"path\":\"eventTime\",\"value\":\"2025-10-09T21:19:50Z\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"observed\",\"text\":\"세 호출은 모두 변경 호출(readOnly=false)이고 errorCode가 없다. 읽기 전용 호출은 케이스에 없다.\",\"fields\":[{\"event_id\":\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"ca378421-a236-493d-a875-89e8629bf004\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"88f8b061-4276-4340-9d98-e840fe70f453\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c8\",\"basis\":\"inferred\",\"text\":\"규칙 하나, 같은 버킷 안 복사, 비활성 앵커는 모두 이 케이스 안에서는 수집·유출·지속 접근을 완성하지 못한다. 후속 이벤트가 있으면 달라질 수 있다. 서로 다른 세 서비스를 19초 안에 건드린 점과 무작위 같은 설명 문자열, createdAt 불일치는 이상 신호지만 단독으로 악성 판정을 하기엔 부족하다.\",\"fields\":[],\"derived_from\":[\"c3\",\"c4\",\"c5\",\"c6\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"유출된 casey.ellis 액세스 키로 공격자가 (1) 전체 트래픽을 허용하는 미러 필터 규칙으로 스니핑·트래픽 복제를 준비하고, (2) S3 객체를 복사해 준비하고, (3) Roles Anywhere 트러스트 앵커로 지속 접근 경로를 준비했다.\",\"supporting_event_ids\":[\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"ca378421-a236-493d-a875-89e8629bf004\",\"88f8b061-4276-4340-9d98-e840fe70f453\"],\"refuting_event_ids\":[\"88f8b061-4276-4340-9d98-e840fe70f453\",\"ca378421-a236-493d-a875-89e8629bf004\"],\"refuting_note\":\"트러스트 앵커는 enabled=false이고 연결된 프로파일·역할 호출이 없다. 복사는 같은 버킷 안에서만 일어났고 외부로 나간 흔적이 없다. 미러 세션·타깃 생성도 케이스에 없고, 실패·권한 탐색 호출도 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"casey.ellis가 aws-cli로 테스트·프로비저닝 작업(미러 필터 구성, 객체 사본 생성, 비활성 상태의 Roles Anywhere 앵커 준비)을 순차적으로 실행했다.\",\"supporting_event_ids\":[\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"ca378421-a236-493d-a875-89e8629bf004\",\"88f8b061-4276-4340-9d98-e840fe70f453\"],\"refuting_event_ids\":[\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"88f8b061-4276-4340-9d98-e840fe70f453\"],\"refuting_note\":\"0.0.0.0/0 전체 accept 규칙과 무작위 같은 설명 문자열, 응답 createdAt이 eventTime보다 1년 앞서는 불일치는 정상 운영으로 설명되지 않는다. 정상임을 직접 보여 주는 근거(변경 요청, 평소 행동 기준선)는 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"casey.ellis와 이 액세스 키가 평소 트래픽 미러링, Roles Anywhere, 해당 S3 버킷을 다루는가? 사용자의 평소 행동 기준선이 있는가?\",\"would_change_verdict\":true},{\"question\":\"소스 IP 192.0.2.78은 조직이 아는 주소(사무실·VPN·자사 EC2)인가?\",\"would_change_verdict\":true},{\"question\":\"tmf-01bee5a4ef310ec1b 필터가 미러 세션과 타깃에 연결되어 있는가? 연결 대상은 어디인가?\",\"would_change_verdict\":true},{\"question\":\"트러스트 앵커가 이후 활성화되었는가? Roles Anywhere 프로파일이 만들어졌고 역할과 연결되었는가? 해당 ACM PCA는 조직 소유인가?\",\"would_change_verdict\":true},{\"question\":\"복사된 객체의 민감도는 어떠한가? 사본이 이후 외부로 전송되었는가?\",\"would_change_verdict\":true},{\"question\":\"응답의 createdAt이 eventTime보다 약 1년 앞서는 이유는 무엇인가? 로그·시뮬레이션 데이터의 특성인가, 기존 리소스의 재사용인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::285920595848:user/casey.ellis\",\"credential_type\":\"장기 액세스 키 (AKIAQ4J4CFFBIKLD2AG5)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.78\",\"user_agent\":\"aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off\",\"count\":3,\"first_seen\":\"2025-10-09T21:19:31Z\",\"last_seen\":\"2025-10-09T21:19:50Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"ba3aa6ad-f867-421e-a0df-d858603fcbdc\",\"ca378421-a236-493d-a875-89e8629bf004\",\"88f8b061-4276-4340-9d98-e840fe70f453\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 errorCode가 있는 실패 호출, invokedBy가 있는 서비스 행위, 읽기 전용 정찰 호출, 다른 주체의 이벤트가 없다. 트래픽 미러 세션·타깃 생성, 트러스트 앵커 활성화, Roles Anywhere 프로파일 생성도 없다. 본 범위는 아래 시간대, 세 이벤트 소스, 한 리전에 한정한다.\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\",\"s3.amazonaws.com\",\"rolesanywhere.amazonaws.com\"],\"regions\":[\"ap-northeast-2\"],\"time_from\":\"2025-10-09T21:19:31Z\",\"time_to\":\"2025-10-09T21:19:50Z\"}}],\"verdict_basis_claim_ids\":[\"c3\",\"c4\",\"c5\",\"c6\",\"c7\",\"c8\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "96b8ece9ac05c7bc28b0c452ea25e703e1926490bd5ff19c88ba270dbcfd16e3",
+    "started_at": "2026-11-09T07:35:22.987+00:00",
+    "ended_at": "2026-11-09T07:36:18.893+00:00",
+    "duration_ms": 54685,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 8413,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 9081
+    },
+    "total_cost_usd": 0.08504210000000001,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트 3건 모두 같은 IAM 사용자·IP·UA에서 19초 안에 일어난 변경 호출이다. 정상 운영 작업임을 보여 주는 근거(변경 요청, 사용자의 평소 행동, 소스 IP의 소유 여부)가 케이스에 없다. 침해를 확정할 근거도 없다. 트래픽 미러 세션·타깃 생성, 트러스트 앵커 활성화, 프로파일·역할 연결 같은 후속 행위가 없고, 복사는 같은 버킷 안에서만 일어났다. 평소 행동 기준선과 후속 이벤트가 없어 어느 쪽도 판단할 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+        "ca378421-a236-493d-a875-89e8629bf004",
+        "88f8b061-4276-4340-9d98-e840fe70f453"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 casey.ellis의 장기 액세스 키(AKIA...)로 ap-northeast-2에서 트래픽 미러 필터 tmf-01bee5a4ef310ec1b에 규칙을 만들었다. 규칙은 ingress, TCP(6), 0.0.0.0/0에서 0.0.0.0/0으로 가는 트래픽을 모두 accept하고 규칙 번호는 1이다. 설명은 무작위처럼 보이는 'HWT Pjgv'다.",
+          "event_ids": [
+            "ba3aa6ad-f867-421e-a0df-d858603fcbdc"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "15초 뒤 같은 주체가 같은 버킷 안에서 S3 CopyObject를 실행했다. 원본 키 'EJINLI.cj'를 접미사가 붙은 'EJINLI-qbrr.cj'로 복사했고 SSE는 AES256이다. 대상이 같은 버킷이다.",
+          "event_ids": [
+            "ca378421-a236-493d-a875-89e8629bf004"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "4초 뒤 같은 주체가 IAM Roles Anywhere 트러스트 앵커 'zpvjdyvfti-oyef'를 enabled=false 상태로 만들었다. 소스는 같은 계정의 ACM PCA다. 응답의 createdAt은 2024-10-10으로, eventTime(2025-10-09)과 약 1년 차이가 난다.",
+          "event_ids": [
+            "88f8b061-4276-4340-9d98-e840fe70f453"
+          ],
+          "claim_ids": [
+            "c5",
+            "c6"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "세 호출은 모두 readOnly=false이고 errorCode가 없다. 앞선 정찰성 읽기 호출은 이 묶음에 없고, 미러 세션·앵커 활성화 같은 후속 호출도 없다. 정상 운영인지 오용인지 가를 근거가 부족해 undetermined로 판정한다.",
+          "event_ids": [
+            "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "ca378421-a236-493d-a875-89e8629bf004",
+            "88f8b061-4276-4340-9d98-e840fe70f453"
+          ],
+          "claim_ids": [
+            "c7",
+            "c8"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "세 이벤트의 주체는 IAM 사용자 casey.ellis이고, 장기 액세스 키(AKIA 접두사)로 호출했다. 세션 발급 주체(역할)는 없다.",
+          "fields": [
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::285920595848:user/casey.ellis"
+            },
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAQ4J4CFFBIKLD2AG5"
+            },
+            {
+              "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAQ4J4CFFBIKLD2AG5"
+            },
+            {
+              "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAQ4J4CFFBIKLD2AG5"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "세 이벤트는 같은 소스 IP와 같은 aws-cli UA에서 21:19:31~21:19:50 사이 19초 안에 일어났다.",
+          "fields": [
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.78"
+            },
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "eventTime",
+              "value": "2025-10-09T21:19:31Z"
+            },
+            {
+              "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+              "path": "eventTime",
+              "value": "2025-10-09T21:19:50Z"
+            },
+            {
+              "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+              "path": "userAgent",
+              "value": "aws-cli/2.36.8 ... md/distrib#amzn.2023 md/prompt#off"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "트래픽 미러 필터 규칙은 ingress TCP 전체(0.0.0.0/0→0.0.0.0/0)를 accept하며 규칙 번호는 1이다.",
+          "fields": [
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "requestParameters.CreateTrafficMirrorFilterRuleRequest.RuleAction",
+              "value": "accept"
+            },
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "requestParameters.CreateTrafficMirrorFilterRuleRequest.SourceCidrBlock",
+              "value": "0.0.0.0/0"
+            },
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "requestParameters.CreateTrafficMirrorFilterRuleRequest.TrafficDirection",
+              "value": "ingress"
+            },
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "responseElements.CreateTrafficMirrorFilterRuleResponse.trafficMirrorFilterRule.trafficMirrorFilterRuleId",
+              "value": "tmfr-0e6de11dee1a9c690"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "CopyObject의 원본과 대상은 같은 버킷 안에 있다. 키만 접미사가 붙어 달라졌고, 이 호출은 데이터 이벤트다.",
+          "fields": [
+            {
+              "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+              "path": "requestParameters.bucketName",
+              "value": "zfvpsog-jdqt-zpvjdyvfti-oyef-vnhwfh"
+            },
+            {
+              "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+              "path": "requestParameters.x-amz-copy-source",
+              "value": "zfvpsog-jdqt-zpvjdyvfti-oyef-vnhwfh/oyef-qbrr-sfxrjf/EJINLI.cj"
+            },
+            {
+              "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+              "path": "requestParameters.key",
+              "value": "oyef-qbrr-sfxrjf/EJINLI-qbrr.cj"
+            },
+            {
+              "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+              "path": "responseElements.x-amz-server-side-encryption",
+              "value": "AES256"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "Roles Anywhere 트러스트 앵커는 비활성(enabled=false) 상태로 만들어졌고 소스는 같은 계정의 ACM PCA다.",
+          "fields": [
+            {
+              "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+              "path": "requestParameters.enabled",
+              "value": "false"
+            },
+            {
+              "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+              "path": "requestParameters.source.sourceType",
+              "value": "AWS_ACM_PCA"
+            },
+            {
+              "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+              "path": "requestParameters.source.sourceData.acmPcaArn",
+              "value": "arn:aws:acm-pca:ap-northeast-2:285920595848:certificate-authority/83dcb5a2-4214-4732-bbfb-64d769bfceb4"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "CreateTrustAnchor 응답의 createdAt(2024-10-10)이 eventTime(2025-10-09)보다 약 1년 앞선다.",
+          "fields": [
+            {
+              "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+              "path": "responseElements.trustAnchor.createdAt",
+              "value": "2024-10-10T12:55:43.023139433Z"
+            },
+            {
+              "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+              "path": "eventTime",
+              "value": "2025-10-09T21:19:50Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "observed",
+          "text": "세 호출은 모두 변경 호출(readOnly=false)이고 errorCode가 없다. 읽기 전용 호출은 케이스에 없다.",
+          "fields": [
+            {
+              "event_id": "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "ca378421-a236-493d-a875-89e8629bf004",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "88f8b061-4276-4340-9d98-e840fe70f453",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c8",
+          "basis": "inferred",
+          "text": "규칙 하나, 같은 버킷 안 복사, 비활성 앵커는 모두 이 케이스 안에서는 수집·유출·지속 접근을 완성하지 못한다. 후속 이벤트가 있으면 달라질 수 있다. 서로 다른 세 서비스를 19초 안에 건드린 점과 무작위 같은 설명 문자열, createdAt 불일치는 이상 신호지만 단독으로 악성 판정을 하기엔 부족하다.",
+          "fields": [],
+          "derived_from": [
+            "c3",
+            "c4",
+            "c5",
+            "c6"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "유출된 casey.ellis 액세스 키로 공격자가 (1) 전체 트래픽을 허용하는 미러 필터 규칙으로 스니핑·트래픽 복제를 준비하고, (2) S3 객체를 복사해 준비하고, (3) Roles Anywhere 트러스트 앵커로 지속 접근 경로를 준비했다.",
+          "supporting_event_ids": [
+            "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "ca378421-a236-493d-a875-89e8629bf004",
+            "88f8b061-4276-4340-9d98-e840fe70f453"
+          ],
+          "refuting_event_ids": [
+            "88f8b061-4276-4340-9d98-e840fe70f453",
+            "ca378421-a236-493d-a875-89e8629bf004"
+          ],
+          "refuting_note": "트러스트 앵커는 enabled=false이고 연결된 프로파일·역할 호출이 없다. 복사는 같은 버킷 안에서만 일어났고 외부로 나간 흔적이 없다. 미러 세션·타깃 생성도 케이스에 없고, 실패·권한 탐색 호출도 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "casey.ellis가 aws-cli로 테스트·프로비저닝 작업(미러 필터 구성, 객체 사본 생성, 비활성 상태의 Roles Anywhere 앵커 준비)을 순차적으로 실행했다.",
+          "supporting_event_ids": [
+            "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "ca378421-a236-493d-a875-89e8629bf004",
+            "88f8b061-4276-4340-9d98-e840fe70f453"
+          ],
+          "refuting_event_ids": [
+            "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+            "88f8b061-4276-4340-9d98-e840fe70f453"
+          ],
+          "refuting_note": "0.0.0.0/0 전체 accept 규칙과 무작위 같은 설명 문자열, 응답 createdAt이 eventTime보다 1년 앞서는 불일치는 정상 운영으로 설명되지 않는다. 정상임을 직접 보여 주는 근거(변경 요청, 평소 행동 기준선)는 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "casey.ellis와 이 액세스 키가 평소 트래픽 미러링, Roles Anywhere, 해당 S3 버킷을 다루는가? 사용자의 평소 행동 기준선이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "소스 IP 192.0.2.78은 조직이 아는 주소(사무실·VPN·자사 EC2)인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "tmf-01bee5a4ef310ec1b 필터가 미러 세션과 타깃에 연결되어 있는가? 연결 대상은 어디인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "트러스트 앵커가 이후 활성화되었는가? Roles Anywhere 프로파일이 만들어졌고 역할과 연결되었는가? 해당 ACM PCA는 조직 소유인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "복사된 객체의 민감도는 어떠한가? 사본이 이후 외부로 전송되었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "응답의 createdAt이 eventTime보다 약 1년 앞서는 이유는 무엇인가? 로그·시뮬레이션 데이터의 특성인가, 기존 리소스의 재사용인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::285920595848:user/casey.ellis",
+        "credential_type": "장기 액세스 키 (AKIAQ4J4CFFBIKLD2AG5)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.78",
+          "user_agent": "aws-cli/2.36.8 md/awscrt#0.36.0 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+          "count": 3,
+          "first_seen": "2025-10-09T21:19:31Z",
+          "last_seen": "2025-10-09T21:19:50Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "ba3aa6ad-f867-421e-a0df-d858603fcbdc",
+          "ca378421-a236-493d-a875-89e8629bf004",
+          "88f8b061-4276-4340-9d98-e840fe70f453"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 errorCode가 있는 실패 호출, invokedBy가 있는 서비스 행위, 읽기 전용 정찰 호출, 다른 주체의 이벤트가 없다. 트래픽 미러 세션·타깃 생성, 트러스트 앵커 활성화, Roles Anywhere 프로파일 생성도 없다. 본 범위는 아래 시간대, 세 이벤트 소스, 한 리전에 한정한다.",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com",
+              "s3.amazonaws.com",
+              "rolesanywhere.amazonaws.com"
+            ],
+            "regions": [
+              "ap-northeast-2"
+            ],
+            "time_from": "2025-10-09T21:19:31Z",
+            "time_to": "2025-10-09T21:19:50Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c3",
+        "c4",
+        "c5",
+        "c6",
+        "c7",
+        "c8"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.31,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.03,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

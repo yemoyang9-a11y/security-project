@@ -1,0 +1,528 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-e16e55a596",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1556.006"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1556.006",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "5768354a-6918-4daf-973e-d248a68893a7",
+      "d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "02:17:50 IAM 사용자 harper.khan이 198.51.100.50(macOS Chrome)에서 콘솔 로그인에 성공했다.",
+        "event_ids": [
+          "d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "02:17:56 같은 IP·UA로 s3express ListDirectoryBuckets(읽기 전용)를 호출했다. 오류 없음.",
+        "event_ids": [
+          "24fa0fe2-92ad-4a77-b8e8-15e1bf9cc16e"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "02:17:58 다른 주체(계정 455785094792의 reese.patel, 다른 IP 192.0.2.127)가 계정 498264507998의 reese.patel MFA 장치를 비활성화(DeactivateMFADevice)했다. 세션 creationDate가 2020-01-09로 이벤트 시각과 5년 이상 차이 나고, 주체 계정과 대상 계정이 다르다.",
+        "event_ids": [
+          "5768354a-6918-4daf-973e-d248a68893a7"
+        ],
+        "claim_ids": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "harper.khan은 198.51.100.50에서 콘솔 로그인에 성공한 뒤 읽기 전용 호출만 했다. 두 이벤트 모두 errorCode가 없다.",
+        "fields": [
+          {
+            "event_id": "d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd",
+            "path": "responseElements.ConsoleLogin",
+            "value": "Success"
+          },
+          {
+            "event_id": "24fa0fe2-92ad-4a77-b8e8-15e1bf9cc16e",
+            "path": "readOnly",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "DeactivateMFADevice의 주체 계정은 455785094792이고 대상(recipientAccountId·MFA serial)은 498264507998이다. 세션 creationDate는 2020-01-09이다. 소스 IP는 harper.khan 이벤트와 다르다.",
+        "fields": [
+          {
+            "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+            "path": "userIdentity.accountId",
+            "value": "455785094792"
+          },
+          {
+            "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+            "path": "recipientAccountId",
+            "value": "498264507998"
+          },
+          {
+            "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2020-01-09T16:36:17Z"
+          },
+          {
+            "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.127"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "MFA 비활성화는 변경 호출이며 세션은 mfaAuthenticated=true로 기록됐다.",
+        "fields": [
+          {
+            "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+            "path": "eventName",
+            "value": "DeactivateMFADevice"
+          },
+          {
+            "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "다른 계정 주체, 5년 전 세션 생성일, 낯선 IP가 겹친 MFA 제거는 인증 강화 수단을 무력화해 계정 탈취를 준비하는 행위로 해석된다. MFA 제거는 그 자체로 고위험이다.",
+        "fields": [],
+        "derived_from": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취한 자격 증명이나 위조된 세션으로 reese.patel의 MFA를 해제해 지속 접근을 확보하려 했다.",
+        "supporting_event_ids": [
+          "5768354a-6918-4daf-973e-d248a68893a7"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "harper.khan 로그인(d93ed2db)과 MFA 해제를 같은 행위자로 잇는 IP·세션 증거는 없다. 연결은 시간 근접성뿐이다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 MFA를 분실한 사용자 reese.patel을 위해 정상적으로 MFA를 재설정했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "5768354a-6918-4daf-973e-d248a68893a7"
+        ],
+        "refuting_note": "정상 재설정을 보여 주는 이벤트(티켓, 후속 EnableMFADevice, 같은 조직 계정 확인)는 찾았으나 없음. 오히려 계정 불일치와 2020년 세션 날짜가 정상 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 455785094792가 조직 내 신뢰된 계정인가, 그리고 reese.patel이 정당한 관리자인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "MFA 해제 이후 reese.patel의 재등록(EnableMFADevice)이나 로그인 이벤트가 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.50과 192.0.2.127이 동일 행위자와 관련 있는가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::455785094792:user/reese.patel",
+      "credential_type": "임시 액세스 키(ASIA…), 콘솔 세션 (invokedBy=signin.amazonaws.com)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.50",
+        "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+        "count": 2,
+        "first_seen": "2025-10-24T02:17:50Z",
+        "last_seen": "2025-10-24T02:17:56Z"
+      },
+      {
+        "source_ip": "192.0.2.127",
+        "user_agent": "signin.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-24T02:17:58Z",
+        "last_seen": "2025-10-24T02:17:58Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "24fa0fe2-92ad-4a77-b8e8-15e1bf9cc16e"
+      ],
+      "mutating_event_ids": [
+        "d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd",
+        "5768354a-6918-4daf-973e-d248a68893a7"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=signin.amazonaws.com이므로 서비스 경유 이벤트로 분류한다. 특정 사람에게 귀속하지 않는다. 판정은 invokedBy가 아니라 계정 불일치, 세션 날짜, IP 이상에 근거한다."
+      }
+    ],
+    "high_risk_rationale": "MFA 장치 비활성화는 계정의 추가 인증 계층을 제거하는 단일 고위험 행위다. 같은 이벤트 안에서 주체 계정과 대상 계정 불일치, 2020년 세션 creationDate, 낯선 소스 IP가 함께 나타난다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음 3개 이벤트에는 errorCode가 있는 실패 호출이 없다. 또한 MFA 해제 이후의 EnableMFADevice나 다른 IAM 변경은 이 묶음에서 찾았으나 없었다.",
+        "scope": {
+          "event_sources": [
+            "signin.amazonaws.com",
+            "s3express.amazonaws.com",
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-3"
+          ],
+          "time_from": "2025-10-24T02:17:50Z",
+          "time_to": "2025-10-24T02:17:58Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1556.006\"],\"technique_basis\":[{\"id\":\"T1556.006\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\",\"c4\"]}],\"evidence_event_ids\":[\"5768354a-6918-4daf-973e-d248a68893a7\",\"d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd\"],\"narrative_steps\":[{\"order\":1,\"text\":\"02:17:50 IAM 사용자 harper.khan이 198.51.100.50(macOS Chrome)에서 콘솔 로그인에 성공했다.\",\"event_ids\":[\"d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd\"],\"claim_ids\":[\"c1\"]},{\"order\":2,\"text\":\"02:17:56 같은 IP·UA로 s3express ListDirectoryBuckets(읽기 전용)를 호출했다. 오류 없음.\",\"event_ids\":[\"24fa0fe2-92ad-4a77-b8e8-15e1bf9cc16e\"],\"claim_ids\":[\"c1\"]},{\"order\":3,\"text\":\"02:17:58 다른 주체(계정 455785094792의 reese.patel, 다른 IP 192.0.2.127)가 계정 498264507998의 reese.patel MFA 장치를 비활성화(DeactivateMFADevice)했다. 세션 creationDate가 2020-01-09로 이벤트 시각과 5년 이상 차이 나고, 주체 계정과 대상 계정이 다르다.\",\"event_ids\":[\"5768354a-6918-4daf-973e-d248a68893a7\"],\"claim_ids\":[\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"harper.khan은 198.51.100.50에서 콘솔 로그인에 성공한 뒤 읽기 전용 호출만 했다. 두 이벤트 모두 errorCode가 없다.\",\"fields\":[{\"event_id\":\"d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd\",\"path\":\"responseElements.ConsoleLogin\",\"value\":\"Success\"},{\"event_id\":\"24fa0fe2-92ad-4a77-b8e8-15e1bf9cc16e\",\"path\":\"readOnly\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"DeactivateMFADevice의 주체 계정은 455785094792이고 대상(recipientAccountId·MFA serial)은 498264507998이다. 세션 creationDate는 2020-01-09이다. 소스 IP는 harper.khan 이벤트와 다르다.\",\"fields\":[{\"event_id\":\"5768354a-6918-4daf-973e-d248a68893a7\",\"path\":\"userIdentity.accountId\",\"value\":\"455785094792\"},{\"event_id\":\"5768354a-6918-4daf-973e-d248a68893a7\",\"path\":\"recipientAccountId\",\"value\":\"498264507998\"},{\"event_id\":\"5768354a-6918-4daf-973e-d248a68893a7\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2020-01-09T16:36:17Z\"},{\"event_id\":\"5768354a-6918-4daf-973e-d248a68893a7\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.127\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"MFA 비활성화는 변경 호출이며 세션은 mfaAuthenticated=true로 기록됐다.\",\"fields\":[{\"event_id\":\"5768354a-6918-4daf-973e-d248a68893a7\",\"path\":\"eventName\",\"value\":\"DeactivateMFADevice\"},{\"event_id\":\"5768354a-6918-4daf-973e-d248a68893a7\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"5768354a-6918-4daf-973e-d248a68893a7\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"다른 계정 주체, 5년 전 세션 생성일, 낯선 IP가 겹친 MFA 제거는 인증 강화 수단을 무력화해 계정 탈취를 준비하는 행위로 해석된다. MFA 제거는 그 자체로 고위험이다.\",\"fields\":[],\"derived_from\":[\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취한 자격 증명이나 위조된 세션으로 reese.patel의 MFA를 해제해 지속 접근을 확보하려 했다.\",\"supporting_event_ids\":[\"5768354a-6918-4daf-973e-d248a68893a7\"],\"refuting_event_ids\":[],\"refuting_note\":\"harper.khan 로그인(d93ed2db)과 MFA 해제를 같은 행위자로 잇는 IP·세션 증거는 없다. 연결은 시간 근접성뿐이다.\"},{\"kind\":\"benign\",\"text\":\"관리자가 MFA를 분실한 사용자 reese.patel을 위해 정상적으로 MFA를 재설정했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"5768354a-6918-4daf-973e-d248a68893a7\"],\"refuting_note\":\"정상 재설정을 보여 주는 이벤트(티켓, 후속 EnableMFADevice, 같은 조직 계정 확인)는 찾았으나 없음. 오히려 계정 불일치와 2020년 세션 날짜가 정상 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"계정 455785094792가 조직 내 신뢰된 계정인가, 그리고 reese.patel이 정당한 관리자인가?\",\"would_change_verdict\":true},{\"question\":\"MFA 해제 이후 reese.patel의 재등록(EnableMFADevice)이나 로그인 이벤트가 있는가?\",\"would_change_verdict\":true},{\"question\":\"198.51.100.50과 192.0.2.127이 동일 행위자와 관련 있는가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::455785094792:user/reese.patel\",\"credential_type\":\"임시 액세스 키(ASIA…), 콘솔 세션 (invokedBy=signin.amazonaws.com)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.50\",\"user_agent\":\"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36\",\"count\":2,\"first_seen\":\"2025-10-24T02:17:50Z\",\"last_seen\":\"2025-10-24T02:17:56Z\"},{\"source_ip\":\"192.0.2.127\",\"user_agent\":\"signin.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-24T02:17:58Z\",\"last_seen\":\"2025-10-24T02:17:58Z\"}],\"call_split\":{\"read_only_event_ids\":[\"24fa0fe2-92ad-4a77-b8e8-15e1bf9cc16e\"],\"mutating_event_ids\":[\"d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd\",\"5768354a-6918-4daf-973e-d248a68893a7\"]},\"service_events\":[{\"event_id\":\"5768354a-6918-4daf-973e-d248a68893a7\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=signin.amazonaws.com이므로 서비스 경유 이벤트로 분류한다. 특정 사람에게 귀속하지 않는다. 판정은 invokedBy가 아니라 계정 불일치, 세션 날짜, IP 이상에 근거한다.\"}],\"high_risk_rationale\":\"MFA 장치 비활성화는 계정의 추가 인증 계층을 제거하는 단일 고위험 행위다. 같은 이벤트 안에서 주체 계정과 대상 계정 불일치, 2020년 세션 creationDate, 낯선 소스 IP가 함께 나타난다.\",\"negative_statements\":[{\"text\":\"이 묶음 3개 이벤트에는 errorCode가 있는 실패 호출이 없다. 또한 MFA 해제 이후의 EnableMFADevice나 다른 IAM 변경은 이 묶음에서 찾았으나 없었다.\",\"scope\":{\"event_sources\":[\"signin.amazonaws.com\",\"s3express.amazonaws.com\",\"iam.amazonaws.com\"],\"regions\":[\"ap-southeast-3\"],\"time_from\":\"2025-10-24T02:17:50Z\",\"time_to\":\"2025-10-24T02:17:58Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "b36d996021f0806d61324efcd456f4147f78da21127d1cedcb430786b5abb818",
+    "started_at": "2026-11-10T02:30:25.827+00:00",
+    "ended_at": "2026-11-10T02:31:00.658+00:00",
+    "duration_ms": 32102,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4881,
+      "cache_creation_input_tokens": 1992,
+      "cache_read_input_tokens": 9422
+    },
+    "total_cost_usd": 0.05772419999999999,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1556.006"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1556.006",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "5768354a-6918-4daf-973e-d248a68893a7",
+        "d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "02:17:50 IAM 사용자 harper.khan이 198.51.100.50(macOS Chrome)에서 콘솔 로그인에 성공했다.",
+          "event_ids": [
+            "d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "02:17:56 같은 IP·UA로 s3express ListDirectoryBuckets(읽기 전용)를 호출했다. 오류 없음.",
+          "event_ids": [
+            "24fa0fe2-92ad-4a77-b8e8-15e1bf9cc16e"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "02:17:58 다른 주체(계정 455785094792의 reese.patel, 다른 IP 192.0.2.127)가 계정 498264507998의 reese.patel MFA 장치를 비활성화(DeactivateMFADevice)했다. 세션 creationDate가 2020-01-09로 이벤트 시각과 5년 이상 차이 나고, 주체 계정과 대상 계정이 다르다.",
+          "event_ids": [
+            "5768354a-6918-4daf-973e-d248a68893a7"
+          ],
+          "claim_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "harper.khan은 198.51.100.50에서 콘솔 로그인에 성공한 뒤 읽기 전용 호출만 했다. 두 이벤트 모두 errorCode가 없다.",
+          "fields": [
+            {
+              "event_id": "d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd",
+              "path": "responseElements.ConsoleLogin",
+              "value": "Success"
+            },
+            {
+              "event_id": "24fa0fe2-92ad-4a77-b8e8-15e1bf9cc16e",
+              "path": "readOnly",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "DeactivateMFADevice의 주체 계정은 455785094792이고 대상(recipientAccountId·MFA serial)은 498264507998이다. 세션 creationDate는 2020-01-09이다. 소스 IP는 harper.khan 이벤트와 다르다.",
+          "fields": [
+            {
+              "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+              "path": "userIdentity.accountId",
+              "value": "455785094792"
+            },
+            {
+              "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+              "path": "recipientAccountId",
+              "value": "498264507998"
+            },
+            {
+              "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2020-01-09T16:36:17Z"
+            },
+            {
+              "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.127"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "MFA 비활성화는 변경 호출이며 세션은 mfaAuthenticated=true로 기록됐다.",
+          "fields": [
+            {
+              "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+              "path": "eventName",
+              "value": "DeactivateMFADevice"
+            },
+            {
+              "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "다른 계정 주체, 5년 전 세션 생성일, 낯선 IP가 겹친 MFA 제거는 인증 강화 수단을 무력화해 계정 탈취를 준비하는 행위로 해석된다. MFA 제거는 그 자체로 고위험이다.",
+          "fields": [],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취한 자격 증명이나 위조된 세션으로 reese.patel의 MFA를 해제해 지속 접근을 확보하려 했다.",
+          "supporting_event_ids": [
+            "5768354a-6918-4daf-973e-d248a68893a7"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "harper.khan 로그인(d93ed2db)과 MFA 해제를 같은 행위자로 잇는 IP·세션 증거는 없다. 연결은 시간 근접성뿐이다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 MFA를 분실한 사용자 reese.patel을 위해 정상적으로 MFA를 재설정했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "5768354a-6918-4daf-973e-d248a68893a7"
+          ],
+          "refuting_note": "정상 재설정을 보여 주는 이벤트(티켓, 후속 EnableMFADevice, 같은 조직 계정 확인)는 찾았으나 없음. 오히려 계정 불일치와 2020년 세션 날짜가 정상 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 455785094792가 조직 내 신뢰된 계정인가, 그리고 reese.patel이 정당한 관리자인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "MFA 해제 이후 reese.patel의 재등록(EnableMFADevice)이나 로그인 이벤트가 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.50과 192.0.2.127이 동일 행위자와 관련 있는가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::455785094792:user/reese.patel",
+        "credential_type": "임시 액세스 키(ASIA…), 콘솔 세션 (invokedBy=signin.amazonaws.com)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.50",
+          "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/155.0.0.0 Safari/537.36",
+          "count": 2,
+          "first_seen": "2025-10-24T02:17:50Z",
+          "last_seen": "2025-10-24T02:17:56Z"
+        },
+        {
+          "source_ip": "192.0.2.127",
+          "user_agent": "signin.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-24T02:17:58Z",
+          "last_seen": "2025-10-24T02:17:58Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "24fa0fe2-92ad-4a77-b8e8-15e1bf9cc16e"
+        ],
+        "mutating_event_ids": [
+          "d93ed2db-7e38-4e0c-9ba9-f5a8182a59cd",
+          "5768354a-6918-4daf-973e-d248a68893a7"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "5768354a-6918-4daf-973e-d248a68893a7",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=signin.amazonaws.com이므로 서비스 경유 이벤트로 분류한다. 특정 사람에게 귀속하지 않는다. 판정은 invokedBy가 아니라 계정 불일치, 세션 날짜, IP 이상에 근거한다."
+        }
+      ],
+      "high_risk_rationale": "MFA 장치 비활성화는 계정의 추가 인증 계층을 제거하는 단일 고위험 행위다. 같은 이벤트 안에서 주체 계정과 대상 계정 불일치, 2020년 세션 creationDate, 낯선 소스 IP가 함께 나타난다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음 3개 이벤트에는 errorCode가 있는 실패 호출이 없다. 또한 MFA 해제 이후의 EnableMFADevice나 다른 IAM 변경은 이 묶음에서 찾았으나 없었다.",
+          "scope": {
+            "event_sources": [
+              "signin.amazonaws.com",
+              "s3express.amazonaws.com",
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-3"
+            ],
+            "time_from": "2025-10-24T02:17:50Z",
+            "time_to": "2025-10-24T02:17:58Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794293400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.15,
+          "resetsAt": 1794293400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.11,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,416 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-5f3e1d7e11",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "benign",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-06T14:36:55Z, EC2 서비스(ec2.amazonaws.com)가 ap-southeast-4에서 역할 bc2-rysqtvyb-sihg에 대해 STS AssumeRole을 호출했다. 세션 이름이 인스턴스 ID 형식(i-...)인 EC2 인스턴스 프로파일 자격 증명 발급 패턴이다. 사람·외부 IP 행위자의 호출은 이 묶음에 없다.",
+        "event_ids": [
+          "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AWS 서비스이며 invokedBy가 ec2.amazonaws.com이다. sourceIPAddress와 userAgent도 서비스 이름이다.",
+        "fields": [
+          {
+            "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+            "path": "userIdentity.type",
+            "value": "AWSService"
+          },
+          {
+            "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+            "path": "userIdentity.invokedBy",
+            "value": "ec2.amazonaws.com"
+          },
+          {
+            "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+            "path": "sourceIPAddress",
+            "value": "ec2.amazonaws.com"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "요청한 역할과 발급된 세션이 같은 계정 안에 있고, 세션 이름이 인스턴스 ID 형식이다. 이벤트는 쓰기(readOnly=false)로 분류되지만 자격 증명 발급일 뿐이다.",
+        "fields": [
+          {
+            "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+            "path": "requestParameters.roleSessionName",
+            "value": "i-0123456789abcdef0"
+          },
+          {
+            "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+            "path": "recipientAccountId",
+            "value": "983518455248"
+          },
+          {
+            "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "EC2 서비스가 인스턴스 프로파일용으로 수행한 정상적인 역할 수임으로 해석한다. 세션 이름은 정당성의 근거로 쓰지 않았고, 서비스 호출자 필드와 계정 내 역할 수임 구조를 근거로 했다. 한편 expiration(Oct 8, 2024)이 eventTime(2025-09-06)보다 앞서는 점과 인스턴스 ID가 0123456789abcdef0 같은 자리표시자 형태인 점은 이상하나, 로그 가공이나 합성 데이터의 흔적일 가능성이 높고 행위자 활동의 근거는 아니다.",
+        "fields": [
+          {
+            "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+            "path": "responseElements.credentials.expiration",
+            "value": "Oct 8, 2024, 4:15:32 PM"
+          },
+          {
+            "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+            "path": "eventTime",
+            "value": "2025-09-06T14:36:55Z"
+          }
+        ],
+        "derived_from": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "공격자가 탈취한 EC2 인스턴스 자격 증명이나 역할을 이용해 권한을 얻으려 했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+        ],
+        "refuting_note": "이 이벤트는 서비스가 직접 호출한 것이고 외부 IP나 사용자 에이전트가 없다. 수임 이후 해당 자격 증명을 쓴 행위는 케이스에 없어, 악성을 뒷받침하는 이벤트는 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "EC2 인스턴스가 인스턴스 프로파일 역할의 임시 자격 증명을 정상적으로 받았다.",
+        "supporting_event_ids": [
+          "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "반박하는 이벤트는 찾았으나 없음. 다만 expiration 날짜 불일치는 설명되지 않는 이상 징후다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "발급된 자격 증명(ASIAN4DQRHOROQRNKSE6)이 이후 어떤 IP에서 어떤 API에 쓰였는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "역할 bc2-rysqtvyb-sihg가 실제 인스턴스 프로파일에 연결되어 있고 인스턴스 i-0123456789abcdef0가 존재하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "expiration이 eventTime보다 과거인 이유(로그 가공 여부)는 무엇인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AWSService",
+      "arn": null,
+      "credential_type": null,
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "ec2.amazonaws.com",
+        "user_agent": "ec2.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-06T14:36:55Z",
+        "last_seen": "2025-09-06T14:36:55Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+        "attributed_to_actor": false,
+        "reason": "userIdentity.type이 AWSService이고 invokedBy가 ec2.amazonaws.com이다. 다른 근거가 없어 행위자에게 돌리지 않는다."
+      }
+    ],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음에서 사람 또는 외부 IP 행위자의 호출, 실패한 호출(errorCode)은 보이지 않았다. 수임된 자격 증명을 이후 사용한 이벤트도 없다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-4"
+          ],
+          "time_from": "2025-09-06T14:36:55Z",
+          "time_to": "2025-09-06T14:36:55Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"benign\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-06T14:36:55Z, EC2 서비스(ec2.amazonaws.com)가 ap-southeast-4에서 역할 bc2-rysqtvyb-sihg에 대해 STS AssumeRole을 호출했다. 세션 이름이 인스턴스 ID 형식(i-...)인 EC2 인스턴스 프로파일 자격 증명 발급 패턴이다. 사람·외부 IP 행위자의 호출은 이 묶음에 없다.\",\"event_ids\":[\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AWS 서비스이며 invokedBy가 ec2.amazonaws.com이다. sourceIPAddress와 userAgent도 서비스 이름이다.\",\"fields\":[{\"event_id\":\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\",\"path\":\"userIdentity.type\",\"value\":\"AWSService\"},{\"event_id\":\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\",\"path\":\"userIdentity.invokedBy\",\"value\":\"ec2.amazonaws.com\"},{\"event_id\":\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\",\"path\":\"sourceIPAddress\",\"value\":\"ec2.amazonaws.com\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"요청한 역할과 발급된 세션이 같은 계정 안에 있고, 세션 이름이 인스턴스 ID 형식이다. 이벤트는 쓰기(readOnly=false)로 분류되지만 자격 증명 발급일 뿐이다.\",\"fields\":[{\"event_id\":\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\",\"path\":\"requestParameters.roleSessionName\",\"value\":\"i-0123456789abcdef0\"},{\"event_id\":\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\",\"path\":\"recipientAccountId\",\"value\":\"983518455248\"},{\"event_id\":\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"EC2 서비스가 인스턴스 프로파일용으로 수행한 정상적인 역할 수임으로 해석한다. 세션 이름은 정당성의 근거로 쓰지 않았고, 서비스 호출자 필드와 계정 내 역할 수임 구조를 근거로 했다. 한편 expiration(Oct 8, 2024)이 eventTime(2025-09-06)보다 앞서는 점과 인스턴스 ID가 0123456789abcdef0 같은 자리표시자 형태인 점은 이상하나, 로그 가공이나 합성 데이터의 흔적일 가능성이 높고 행위자 활동의 근거는 아니다.\",\"fields\":[{\"event_id\":\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\",\"path\":\"responseElements.credentials.expiration\",\"value\":\"Oct 8, 2024, 4:15:32 PM\"},{\"event_id\":\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\",\"path\":\"eventTime\",\"value\":\"2025-09-06T14:36:55Z\"}],\"derived_from\":[\"c1\",\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"공격자가 탈취한 EC2 인스턴스 자격 증명이나 역할을 이용해 권한을 얻으려 했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\"],\"refuting_note\":\"이 이벤트는 서비스가 직접 호출한 것이고 외부 IP나 사용자 에이전트가 없다. 수임 이후 해당 자격 증명을 쓴 행위는 케이스에 없어, 악성을 뒷받침하는 이벤트는 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"EC2 인스턴스가 인스턴스 프로파일 역할의 임시 자격 증명을 정상적으로 받았다.\",\"supporting_event_ids\":[\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\"],\"refuting_event_ids\":[],\"refuting_note\":\"반박하는 이벤트는 찾았으나 없음. 다만 expiration 날짜 불일치는 설명되지 않는 이상 징후다.\"}],\"unknowns\":[{\"question\":\"발급된 자격 증명(ASIAN4DQRHOROQRNKSE6)이 이후 어떤 IP에서 어떤 API에 쓰였는가?\",\"would_change_verdict\":true},{\"question\":\"역할 bc2-rysqtvyb-sihg가 실제 인스턴스 프로파일에 연결되어 있고 인스턴스 i-0123456789abcdef0가 존재하는가?\",\"would_change_verdict\":true},{\"question\":\"expiration이 eventTime보다 과거인 이유(로그 가공 여부)는 무엇인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AWSService\",\"arn\":null,\"credential_type\":null,\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"ec2.amazonaws.com\",\"user_agent\":\"ec2.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-06T14:36:55Z\",\"last_seen\":\"2025-09-06T14:36:55Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\"]},\"service_events\":[{\"event_id\":\"cf42e8ea-1d8e-4277-99d9-5f9d34577e82\",\"attributed_to_actor\":false,\"reason\":\"userIdentity.type이 AWSService이고 invokedBy가 ec2.amazonaws.com이다. 다른 근거가 없어 행위자에게 돌리지 않는다.\"}],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음에서 사람 또는 외부 IP 행위자의 호출, 실패한 호출(errorCode)은 보이지 않았다. 수임된 자격 증명을 이후 사용한 이벤트도 없다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\"],\"regions\":[\"ap-southeast-4\"],\"time_from\":\"2025-09-06T14:36:55Z\",\"time_to\":\"2025-09-06T14:36:55Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "ee892b321f1b751d645885897196fdc4ee2ae782b23db52e6dbf901ce3538002",
+    "started_at": "2026-11-09T07:12:06.690+00:00",
+    "ended_at": "2026-11-09T07:12:28.662+00:00",
+    "duration_ms": 19193,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3288,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 15397
+    },
+    "total_cost_usd": 0.034423699999999995,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "benign",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-06T14:36:55Z, EC2 서비스(ec2.amazonaws.com)가 ap-southeast-4에서 역할 bc2-rysqtvyb-sihg에 대해 STS AssumeRole을 호출했다. 세션 이름이 인스턴스 ID 형식(i-...)인 EC2 인스턴스 프로파일 자격 증명 발급 패턴이다. 사람·외부 IP 행위자의 호출은 이 묶음에 없다.",
+          "event_ids": [
+            "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AWS 서비스이며 invokedBy가 ec2.amazonaws.com이다. sourceIPAddress와 userAgent도 서비스 이름이다.",
+          "fields": [
+            {
+              "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+              "path": "userIdentity.type",
+              "value": "AWSService"
+            },
+            {
+              "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+              "path": "userIdentity.invokedBy",
+              "value": "ec2.amazonaws.com"
+            },
+            {
+              "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+              "path": "sourceIPAddress",
+              "value": "ec2.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "요청한 역할과 발급된 세션이 같은 계정 안에 있고, 세션 이름이 인스턴스 ID 형식이다. 이벤트는 쓰기(readOnly=false)로 분류되지만 자격 증명 발급일 뿐이다.",
+          "fields": [
+            {
+              "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+              "path": "requestParameters.roleSessionName",
+              "value": "i-0123456789abcdef0"
+            },
+            {
+              "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+              "path": "recipientAccountId",
+              "value": "983518455248"
+            },
+            {
+              "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "EC2 서비스가 인스턴스 프로파일용으로 수행한 정상적인 역할 수임으로 해석한다. 세션 이름은 정당성의 근거로 쓰지 않았고, 서비스 호출자 필드와 계정 내 역할 수임 구조를 근거로 했다. 한편 expiration(Oct 8, 2024)이 eventTime(2025-09-06)보다 앞서는 점과 인스턴스 ID가 0123456789abcdef0 같은 자리표시자 형태인 점은 이상하나, 로그 가공이나 합성 데이터의 흔적일 가능성이 높고 행위자 활동의 근거는 아니다.",
+          "fields": [
+            {
+              "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+              "path": "responseElements.credentials.expiration",
+              "value": "Oct 8, 2024, 4:15:32 PM"
+            },
+            {
+              "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+              "path": "eventTime",
+              "value": "2025-09-06T14:36:55Z"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "공격자가 탈취한 EC2 인스턴스 자격 증명이나 역할을 이용해 권한을 얻으려 했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+          ],
+          "refuting_note": "이 이벤트는 서비스가 직접 호출한 것이고 외부 IP나 사용자 에이전트가 없다. 수임 이후 해당 자격 증명을 쓴 행위는 케이스에 없어, 악성을 뒷받침하는 이벤트는 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "EC2 인스턴스가 인스턴스 프로파일 역할의 임시 자격 증명을 정상적으로 받았다.",
+          "supporting_event_ids": [
+            "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "반박하는 이벤트는 찾았으나 없음. 다만 expiration 날짜 불일치는 설명되지 않는 이상 징후다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "발급된 자격 증명(ASIAN4DQRHOROQRNKSE6)이 이후 어떤 IP에서 어떤 API에 쓰였는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "역할 bc2-rysqtvyb-sihg가 실제 인스턴스 프로파일에 연결되어 있고 인스턴스 i-0123456789abcdef0가 존재하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "expiration이 eventTime보다 과거인 이유(로그 가공 여부)는 무엇인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AWSService",
+        "arn": null,
+        "credential_type": null,
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "ec2.amazonaws.com",
+          "user_agent": "ec2.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-06T14:36:55Z",
+          "last_seen": "2025-09-06T14:36:55Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "cf42e8ea-1d8e-4277-99d9-5f9d34577e82"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "cf42e8ea-1d8e-4277-99d9-5f9d34577e82",
+          "attributed_to_actor": false,
+          "reason": "userIdentity.type이 AWSService이고 invokedBy가 ec2.amazonaws.com이다. 다른 근거가 없어 행위자에게 돌리지 않는다."
+        }
+      ],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음에서 사람 또는 외부 IP 행위자의 호출, 실패한 호출(errorCode)은 보이지 않았다. 수임된 자격 증명을 이후 사용한 이벤트도 없다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-4"
+            ],
+            "time_from": "2025-09-06T14:36:55Z",
+            "time_to": "2025-09-06T14:36:55Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.15,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.02,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

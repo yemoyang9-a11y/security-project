@@ -1,0 +1,460 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-3be59716a2",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 1건뿐이고, 공유 대상 계정 466366164717이 조직 소유·승인된 계정인지, 스냅샷 bqapkplnbvje의 민감도, morgan.lopez의 평소 행위·접속 IP 기준선, 전후 활동(로그인, 스냅샷 생성, 복원 시도)을 알 수 없어 정상·악성 어느 쪽도 판단할 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1537"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1537",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "5f7df473-04bb-4899-a219-9271163e302b"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-11T23:07:57Z, IAM 사용자 morgan.lopez가 장기 액세스 키(AKIA...)로 ap-southeast-3에서 RDS ModifyDBSnapshotAttribute를 호출해 스냅샷 bqapkplnbvje의 restore 속성에 외부 계정 466366164717을 추가했다. 응답에 해당 계정이 attributeValues로 반영되어 호출은 성공했다. 이 묶음에는 이 호출 외 앞뒤 이벤트가 없다.",
+        "event_ids": [
+          "5f7df473-04bb-4899-a219-9271163e302b"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser morgan.lopez이며 장기 액세스 키로 호출했다. 세션 발급 주체(역할)는 없다.",
+        "fields": [
+          {
+            "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::230871548816:user/morgan.lopez"
+          },
+          {
+            "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA6BBVPLO7X2CNFWS5"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "DB 스냅샷의 restore 속성에 recipientAccountId(230871548816)와 다른 계정 466366164717이 추가되었고 성공했다.",
+        "fields": [
+          {
+            "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+            "path": "requestParameters.valuesToAdd",
+            "value": "[\"466366164717\"]"
+          },
+          {
+            "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+            "path": "responseElements.dBSnapshotAttributes[0].attributeValues",
+            "value": "[\"466366164717\"]"
+          },
+          {
+            "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+            "path": "recipientAccountId",
+            "value": "230871548816"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "외부 계정에 스냅샷 복원 권한을 주는 것은 클라우드 계정으로의 데이터 반출 경로가 될 수 있다(T1537). 다만 대상 계정이 승인된 계정인지 이 묶음으로는 알 수 없다.",
+        "fields": [],
+        "derived_from": [
+          "c2"
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "이 호출은 변경 호출이며 오류 없이 성공했다. 소스 IP는 192.0.2.191, 클라이언트는 Boto3 1.42.5(Linux)다.",
+        "fields": [
+          {
+            "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.191"
+          },
+          {
+            "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+            "path": "userAgent",
+            "value": "Boto3/1.42.5 ... Botocore/1.42.5"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 morgan.lopez 키 또는 내부자가 스냅샷을 공격자 통제 계정 466366164717에 공유해 DB 데이터를 반출하려 했다.",
+        "supporting_event_ids": [
+          "5f7df473-04bb-4899-a219-9271163e302b"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "악성임을 반박하는 이벤트는 찾았으나 없음(본 범위: 이 케이스의 이벤트 1건). 악성임을 확증하는 추가 이벤트도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "조직의 별도 계정(개발/백업/DR 등)으로 스냅샷을 공유하는 정상 운영 작업이다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 이벤트(대상 계정이 조직 소유임을 나타내는 근거 등)를 찾았으나 없음. 이 케이스에는 해당 정보가 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 466366164717은 조직(AWS Organizations) 소속이거나 승인된 계정인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "소스 IP 192.0.2.191과 Boto3 클라이언트는 morgan.lopez의 평소 접속 패턴과 일치하는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "스냅샷 bqapkplnbvje는 어떤 DB의 것이고 민감 데이터를 포함하는가? 암호화(KMS 키 공유 여부)는 어떻게 되어 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후에 해당 키의 다른 활동(스냅샷 생성/복사, 계정 열거, 대상 계정에서의 복원)이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "변경 요청이나 승인된 작업 티켓이 있는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::230871548816:user/morgan.lopez",
+      "credential_type": "장기 IAM 액세스 키 (AKIA6BBVPLO7X2CNFWS5)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.191",
+        "user_agent": "Boto3/1.42.5 md/Botocore#1.42.5 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.5",
+        "count": 1,
+        "first_seen": "2025-09-11T23:07:57Z",
+        "last_seen": "2025-09-11T23:07:57Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "5f7df473-04bb-4899-a219-9271163e302b"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "외부 계정에 DB 스냅샷 복원 권한을 부여하는 단일 행위는 데이터 반출 위험이 크다. 그러나 대상 계정이 승인된 계정인지 알 수 없어 suspicious로 확정하지 않고 undetermined로 둔다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스 범위 안에서 오류(errorCode) 이벤트, invokedBy가 있는 서비스 이벤트, 읽기 전용 이벤트는 찾지 못했다. 다른 이벤트 자체가 없다.",
+        "scope": {
+          "event_sources": [
+            "rds.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-3"
+          ],
+          "time_from": "2025-09-11T23:07:57Z",
+          "time_to": "2025-09-11T23:07:57Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 1건뿐이고, 공유 대상 계정 466366164717이 조직 소유·승인된 계정인지, 스냅샷 bqapkplnbvje의 민감도, morgan.lopez의 평소 행위·접속 IP 기준선, 전후 활동(로그인, 스냅샷 생성, 복원 시도)을 알 수 없어 정상·악성 어느 쪽도 판단할 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1537\"],\"technique_basis\":[{\"id\":\"T1537\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c3\"]}],\"evidence_event_ids\":[\"5f7df473-04bb-4899-a219-9271163e302b\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-11T23:07:57Z, IAM 사용자 morgan.lopez가 장기 액세스 키(AKIA...)로 ap-southeast-3에서 RDS ModifyDBSnapshotAttribute를 호출해 스냅샷 bqapkplnbvje의 restore 속성에 외부 계정 466366164717을 추가했다. 응답에 해당 계정이 attributeValues로 반영되어 호출은 성공했다. 이 묶음에는 이 호출 외 앞뒤 이벤트가 없다.\",\"event_ids\":[\"5f7df473-04bb-4899-a219-9271163e302b\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser morgan.lopez이며 장기 액세스 키로 호출했다. 세션 발급 주체(역할)는 없다.\",\"fields\":[{\"event_id\":\"5f7df473-04bb-4899-a219-9271163e302b\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"5f7df473-04bb-4899-a219-9271163e302b\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::230871548816:user/morgan.lopez\"},{\"event_id\":\"5f7df473-04bb-4899-a219-9271163e302b\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA6BBVPLO7X2CNFWS5\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"DB 스냅샷의 restore 속성에 recipientAccountId(230871548816)와 다른 계정 466366164717이 추가되었고 성공했다.\",\"fields\":[{\"event_id\":\"5f7df473-04bb-4899-a219-9271163e302b\",\"path\":\"requestParameters.valuesToAdd\",\"value\":\"[\\\"466366164717\\\"]\"},{\"event_id\":\"5f7df473-04bb-4899-a219-9271163e302b\",\"path\":\"responseElements.dBSnapshotAttributes[0].attributeValues\",\"value\":\"[\\\"466366164717\\\"]\"},{\"event_id\":\"5f7df473-04bb-4899-a219-9271163e302b\",\"path\":\"recipientAccountId\",\"value\":\"230871548816\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"외부 계정에 스냅샷 복원 권한을 주는 것은 클라우드 계정으로의 데이터 반출 경로가 될 수 있다(T1537). 다만 대상 계정이 승인된 계정인지 이 묶음으로는 알 수 없다.\",\"fields\":[],\"derived_from\":[\"c2\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"이 호출은 변경 호출이며 오류 없이 성공했다. 소스 IP는 192.0.2.191, 클라이언트는 Boto3 1.42.5(Linux)다.\",\"fields\":[{\"event_id\":\"5f7df473-04bb-4899-a219-9271163e302b\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"5f7df473-04bb-4899-a219-9271163e302b\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.191\"},{\"event_id\":\"5f7df473-04bb-4899-a219-9271163e302b\",\"path\":\"userAgent\",\"value\":\"Boto3/1.42.5 ... Botocore/1.42.5\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 morgan.lopez 키 또는 내부자가 스냅샷을 공격자 통제 계정 466366164717에 공유해 DB 데이터를 반출하려 했다.\",\"supporting_event_ids\":[\"5f7df473-04bb-4899-a219-9271163e302b\"],\"refuting_event_ids\":[],\"refuting_note\":\"악성임을 반박하는 이벤트는 찾았으나 없음(본 범위: 이 케이스의 이벤트 1건). 악성임을 확증하는 추가 이벤트도 없다.\"},{\"kind\":\"benign\",\"text\":\"조직의 별도 계정(개발/백업/DR 등)으로 스냅샷을 공유하는 정상 운영 작업이다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 이벤트(대상 계정이 조직 소유임을 나타내는 근거 등)를 찾았으나 없음. 이 케이스에는 해당 정보가 없다.\"}],\"unknowns\":[{\"question\":\"계정 466366164717은 조직(AWS Organizations) 소속이거나 승인된 계정인가?\",\"would_change_verdict\":true},{\"question\":\"소스 IP 192.0.2.191과 Boto3 클라이언트는 morgan.lopez의 평소 접속 패턴과 일치하는가?\",\"would_change_verdict\":true},{\"question\":\"스냅샷 bqapkplnbvje는 어떤 DB의 것이고 민감 데이터를 포함하는가? 암호화(KMS 키 공유 여부)는 어떻게 되어 있는가?\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후에 해당 키의 다른 활동(스냅샷 생성/복사, 계정 열거, 대상 계정에서의 복원)이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"변경 요청이나 승인된 작업 티켓이 있는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::230871548816:user/morgan.lopez\",\"credential_type\":\"장기 IAM 액세스 키 (AKIA6BBVPLO7X2CNFWS5)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.191\",\"user_agent\":\"Boto3/1.42.5 md/Botocore#1.42.5 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.5\",\"count\":1,\"first_seen\":\"2025-09-11T23:07:57Z\",\"last_seen\":\"2025-09-11T23:07:57Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"5f7df473-04bb-4899-a219-9271163e302b\"]},\"service_events\":[],\"high_risk_rationale\":\"외부 계정에 DB 스냅샷 복원 권한을 부여하는 단일 행위는 데이터 반출 위험이 크다. 그러나 대상 계정이 승인된 계정인지 알 수 없어 suspicious로 확정하지 않고 undetermined로 둔다.\",\"negative_statements\":[{\"text\":\"이 케이스 범위 안에서 오류(errorCode) 이벤트, invokedBy가 있는 서비스 이벤트, 읽기 전용 이벤트는 찾지 못했다. 다른 이벤트 자체가 없다.\",\"scope\":{\"event_sources\":[\"rds.amazonaws.com\"],\"regions\":[\"ap-southeast-3\"],\"time_from\":\"2025-09-11T23:07:57Z\",\"time_to\":\"2025-09-11T23:07:57Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "c1ccdcee699f11bb277d2759a3253dd5843d75b9e0cfd33285683427c1c9e1e1",
+    "started_at": "2026-11-10T03:05:40.067+00:00",
+    "ended_at": "2026-11-10T03:06:04.533+00:00",
+    "duration_ms": 21968,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3490,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 10640
+    },
+    "total_cost_usd": 0.035968,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 1건뿐이고, 공유 대상 계정 466366164717이 조직 소유·승인된 계정인지, 스냅샷 bqapkplnbvje의 민감도, morgan.lopez의 평소 행위·접속 IP 기준선, 전후 활동(로그인, 스냅샷 생성, 복원 시도)을 알 수 없어 정상·악성 어느 쪽도 판단할 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1537"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1537",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "5f7df473-04bb-4899-a219-9271163e302b"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-11T23:07:57Z, IAM 사용자 morgan.lopez가 장기 액세스 키(AKIA...)로 ap-southeast-3에서 RDS ModifyDBSnapshotAttribute를 호출해 스냅샷 bqapkplnbvje의 restore 속성에 외부 계정 466366164717을 추가했다. 응답에 해당 계정이 attributeValues로 반영되어 호출은 성공했다. 이 묶음에는 이 호출 외 앞뒤 이벤트가 없다.",
+          "event_ids": [
+            "5f7df473-04bb-4899-a219-9271163e302b"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser morgan.lopez이며 장기 액세스 키로 호출했다. 세션 발급 주체(역할)는 없다.",
+          "fields": [
+            {
+              "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::230871548816:user/morgan.lopez"
+            },
+            {
+              "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA6BBVPLO7X2CNFWS5"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "DB 스냅샷의 restore 속성에 recipientAccountId(230871548816)와 다른 계정 466366164717이 추가되었고 성공했다.",
+          "fields": [
+            {
+              "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+              "path": "requestParameters.valuesToAdd",
+              "value": "[\"466366164717\"]"
+            },
+            {
+              "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+              "path": "responseElements.dBSnapshotAttributes[0].attributeValues",
+              "value": "[\"466366164717\"]"
+            },
+            {
+              "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+              "path": "recipientAccountId",
+              "value": "230871548816"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "외부 계정에 스냅샷 복원 권한을 주는 것은 클라우드 계정으로의 데이터 반출 경로가 될 수 있다(T1537). 다만 대상 계정이 승인된 계정인지 이 묶음으로는 알 수 없다.",
+          "fields": [],
+          "derived_from": [
+            "c2"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "이 호출은 변경 호출이며 오류 없이 성공했다. 소스 IP는 192.0.2.191, 클라이언트는 Boto3 1.42.5(Linux)다.",
+          "fields": [
+            {
+              "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.191"
+            },
+            {
+              "event_id": "5f7df473-04bb-4899-a219-9271163e302b",
+              "path": "userAgent",
+              "value": "Boto3/1.42.5 ... Botocore/1.42.5"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 morgan.lopez 키 또는 내부자가 스냅샷을 공격자 통제 계정 466366164717에 공유해 DB 데이터를 반출하려 했다.",
+          "supporting_event_ids": [
+            "5f7df473-04bb-4899-a219-9271163e302b"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "악성임을 반박하는 이벤트는 찾았으나 없음(본 범위: 이 케이스의 이벤트 1건). 악성임을 확증하는 추가 이벤트도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "조직의 별도 계정(개발/백업/DR 등)으로 스냅샷을 공유하는 정상 운영 작업이다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 이벤트(대상 계정이 조직 소유임을 나타내는 근거 등)를 찾았으나 없음. 이 케이스에는 해당 정보가 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 466366164717은 조직(AWS Organizations) 소속이거나 승인된 계정인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "소스 IP 192.0.2.191과 Boto3 클라이언트는 morgan.lopez의 평소 접속 패턴과 일치하는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "스냅샷 bqapkplnbvje는 어떤 DB의 것이고 민감 데이터를 포함하는가? 암호화(KMS 키 공유 여부)는 어떻게 되어 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후에 해당 키의 다른 활동(스냅샷 생성/복사, 계정 열거, 대상 계정에서의 복원)이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "변경 요청이나 승인된 작업 티켓이 있는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::230871548816:user/morgan.lopez",
+        "credential_type": "장기 IAM 액세스 키 (AKIA6BBVPLO7X2CNFWS5)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.191",
+          "user_agent": "Boto3/1.42.5 md/Botocore#1.42.5 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.10.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.5",
+          "count": 1,
+          "first_seen": "2025-09-11T23:07:57Z",
+          "last_seen": "2025-09-11T23:07:57Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "5f7df473-04bb-4899-a219-9271163e302b"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "외부 계정에 DB 스냅샷 복원 권한을 부여하는 단일 행위는 데이터 반출 위험이 크다. 그러나 대상 계정이 승인된 계정인지 알 수 없어 suspicious로 확정하지 않고 undetermined로 둔다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스 범위 안에서 오류(errorCode) 이벤트, invokedBy가 있는 서비스 이벤트, 읽기 전용 이벤트는 찾지 못했다. 다른 이벤트 자체가 없다.",
+          "scope": {
+            "event_sources": [
+              "rds.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-3"
+            ],
+            "time_from": "2025-09-11T23:07:57Z",
+            "time_to": "2025-09-11T23:07:57Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794293400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.44,
+          "resetsAt": 1794293400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.14,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

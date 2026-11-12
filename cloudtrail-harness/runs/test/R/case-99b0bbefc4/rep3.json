@@ -1,0 +1,454 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-99b0bbefc4",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 이벤트가 CreateAccessKey 하나뿐이다. finley.foster가 대상 사용자 zwlmygzt-b-atkf의 키를 만들 권한과 업무상 사유가 있는지, 이 키가 이후 사용됐는지, 호출 주체의 평소 행동 기준선이 어떤지 알 수 없어 악성과 정상을 가를 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1098.001"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098.001",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "41f621f7-67a4-490c-8d52-a3f3e12e9d2e"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 finley.foster가 장기 액세스 키(AKIA...)로 다른 IAM 사용자 zwlmygzt-b-atkf에 대해 CreateAccessKey를 호출했고, 새 키 AKIAVHQVZVPZKVFBG3HT가 Active 상태로 발급됐다. 이 케이스에는 앞뒤 이벤트가 없어 키 사용 여부나 선행 정찰은 확인할 수 없다.",
+        "event_ids": [
+          "41f621f7-67a4-490c-8d52-a3f3e12e9d2e"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "호출자는 IAM 사용자 finley.foster이며, 대상은 다른 사용자 zwlmygzt-b-atkf이다. 자기 자신이 아닌 타 사용자의 키를 만들었다.",
+        "fields": [
+          {
+            "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+            "path": "userIdentity.userName",
+            "value": "finley.foster"
+          },
+          {
+            "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+            "path": "requestParameters.userName",
+            "value": "zwlmygzt-b-atkf"
+          },
+          {
+            "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+            "path": "eventName",
+            "value": "CreateAccessKey"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "inferred",
+        "text": "타 사용자에게 새 자격 증명을 추가하는 행위는 추가 클라우드 자격 증명 생성(지속성 확보) 패턴과 일치하나, 정상적인 관리자 업무일 수도 있다.",
+        "fields": [],
+        "derived_from": [
+          "c1"
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "응답의 키 createDate(Jul 30, 2024)가 eventTime(2025-10-27)과 약 15개월 어긋난다. 호출 지역은 ap-south-1이다. 데이터 불일치 또는 합성 데이터일 수 있으며 그 원인은 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+            "path": "responseElements.accessKey.createDate",
+            "value": "Jul 30, 2024 9:53:13 PM"
+          },
+          {
+            "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+            "path": "eventTime",
+            "value": "2025-10-27T03:23:30Z"
+          },
+          {
+            "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+            "path": "awsRegion",
+            "value": "ap-south-1"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "호출은 장기 키 자격 증명으로 Boto3(macOS)에서 변경 호출로 이루어졌고 오류는 없다.",
+        "fields": [
+          {
+            "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA6TL5DFICAON3QQHE"
+          },
+          {
+            "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+            "path": "userAgent",
+            "value": "Boto3/1.43.80 ... os/macos#24.6.0"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "finley.foster의 키가 탈취됐거나 내부자가 zwlmygzt-b-atkf에 새 액세스 키를 만들어 지속적 접근을 확보했다.",
+        "supporting_event_ids": [
+          "41f621f7-67a4-490c-8d52-a3f3e12e9d2e"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 케이스 내에 악성을 반박하는 이벤트도, 이를 뒷받침할 추가 이벤트(키 사용, 정찰, 비정상 IP 이력)도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자 또는 담당자 finley.foster가 정상 업무(키 발급·교체)로 대상 사용자에게 키를 만들었다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 정상임을 보이는 근거 이벤트(변경 요청, 이전 정상 키 관리 이력)가 케이스에 없다. 사용자 이름은 정당성 근거로 쓰지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "finley.foster가 평소 다른 사용자의 키를 발급하는 관리자 역할인지, 변경 요청·티켓이 있었는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "새 키 AKIAVHQVZVPZKVFBG3HT가 이후 어떤 IP·API로 사용됐는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.44와 해당 Boto3 에이전트가 finley.foster의 평소 접속 기준선과 일치하는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "responseElements의 createDate가 eventTime과 15개월 차이 나는 이유(로그 변조·합성·기록 오류 여부)",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::772691472693:user/finley.foster",
+      "credential_type": "장기 액세스 키 (AKIA6TL5DFICAON3QQHE)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.44",
+        "user_agent": "Boto3/1.43.80 md/Botocore#1.43.80 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.80",
+        "count": 1,
+        "first_seen": "2025-10-27T03:23:30Z",
+        "last_seen": "2025-10-27T03:23:30Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "41f621f7-67a4-490c-8d52-a3f3e12e9d2e"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "타 IAM 사용자에게 새 장기 액세스 키를 발급하는 것은 지속성 확보에 쓰일 수 있는 고위험 행위다. 다만 단일 이벤트이고 정상 관리 업무와 구별할 맥락이 없어 suspicious로 확정하지 않았다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 CreateAccessKey 외의 이벤트(새 키 사용, 정찰, 권한 변경, 실패 호출)가 없다. 따라서 후속 악용 여부는 확인되지 않았다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-south-1"
+          ],
+          "time_from": "2025-10-27T03:23:30Z",
+          "time_to": "2025-10-27T03:23:30Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 이벤트가 CreateAccessKey 하나뿐이다. finley.foster가 대상 사용자 zwlmygzt-b-atkf의 키를 만들 권한과 업무상 사유가 있는지, 이 키가 이후 사용됐는지, 호출 주체의 평소 행동 기준선이 어떤지 알 수 없어 악성과 정상을 가를 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1098.001\"],\"technique_basis\":[{\"id\":\"T1098.001\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\"]}],\"evidence_event_ids\":[\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 finley.foster가 장기 액세스 키(AKIA...)로 다른 IAM 사용자 zwlmygzt-b-atkf에 대해 CreateAccessKey를 호출했고, 새 키 AKIAVHQVZVPZKVFBG3HT가 Active 상태로 발급됐다. 이 케이스에는 앞뒤 이벤트가 없어 키 사용 여부나 선행 정찰은 확인할 수 없다.\",\"event_ids\":[\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"호출자는 IAM 사용자 finley.foster이며, 대상은 다른 사용자 zwlmygzt-b-atkf이다. 자기 자신이 아닌 타 사용자의 키를 만들었다.\",\"fields\":[{\"event_id\":\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\",\"path\":\"userIdentity.userName\",\"value\":\"finley.foster\"},{\"event_id\":\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\",\"path\":\"requestParameters.userName\",\"value\":\"zwlmygzt-b-atkf\"},{\"event_id\":\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\",\"path\":\"eventName\",\"value\":\"CreateAccessKey\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"inferred\",\"text\":\"타 사용자에게 새 자격 증명을 추가하는 행위는 추가 클라우드 자격 증명 생성(지속성 확보) 패턴과 일치하나, 정상적인 관리자 업무일 수도 있다.\",\"fields\":[],\"derived_from\":[\"c1\"]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"응답의 키 createDate(Jul 30, 2024)가 eventTime(2025-10-27)과 약 15개월 어긋난다. 호출 지역은 ap-south-1이다. 데이터 불일치 또는 합성 데이터일 수 있으며 그 원인은 알 수 없다.\",\"fields\":[{\"event_id\":\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\",\"path\":\"responseElements.accessKey.createDate\",\"value\":\"Jul 30, 2024 9:53:13 PM\"},{\"event_id\":\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\",\"path\":\"eventTime\",\"value\":\"2025-10-27T03:23:30Z\"},{\"event_id\":\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\",\"path\":\"awsRegion\",\"value\":\"ap-south-1\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"호출은 장기 키 자격 증명으로 Boto3(macOS)에서 변경 호출로 이루어졌고 오류는 없다.\",\"fields\":[{\"event_id\":\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA6TL5DFICAON3QQHE\"},{\"event_id\":\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\",\"path\":\"userAgent\",\"value\":\"Boto3/1.43.80 ... os/macos#24.6.0\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"finley.foster의 키가 탈취됐거나 내부자가 zwlmygzt-b-atkf에 새 액세스 키를 만들어 지속적 접근을 확보했다.\",\"supporting_event_ids\":[\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 케이스 내에 악성을 반박하는 이벤트도, 이를 뒷받침할 추가 이벤트(키 사용, 정찰, 비정상 IP 이력)도 없다.\"},{\"kind\":\"benign\",\"text\":\"관리자 또는 담당자 finley.foster가 정상 업무(키 발급·교체)로 대상 사용자에게 키를 만들었다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 정상임을 보이는 근거 이벤트(변경 요청, 이전 정상 키 관리 이력)가 케이스에 없다. 사용자 이름은 정당성 근거로 쓰지 않는다.\"}],\"unknowns\":[{\"question\":\"finley.foster가 평소 다른 사용자의 키를 발급하는 관리자 역할인지, 변경 요청·티켓이 있었는지\",\"would_change_verdict\":true},{\"question\":\"새 키 AKIAVHQVZVPZKVFBG3HT가 이후 어떤 IP·API로 사용됐는지\",\"would_change_verdict\":true},{\"question\":\"198.51.100.44와 해당 Boto3 에이전트가 finley.foster의 평소 접속 기준선과 일치하는지\",\"would_change_verdict\":true},{\"question\":\"responseElements의 createDate가 eventTime과 15개월 차이 나는 이유(로그 변조·합성·기록 오류 여부)\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::772691472693:user/finley.foster\",\"credential_type\":\"장기 액세스 키 (AKIA6TL5DFICAON3QQHE)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.44\",\"user_agent\":\"Boto3/1.43.80 md/Botocore#1.43.80 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.80\",\"count\":1,\"first_seen\":\"2025-10-27T03:23:30Z\",\"last_seen\":\"2025-10-27T03:23:30Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"41f621f7-67a4-490c-8d52-a3f3e12e9d2e\"]},\"service_events\":[],\"high_risk_rationale\":\"타 IAM 사용자에게 새 장기 액세스 키를 발급하는 것은 지속성 확보에 쓰일 수 있는 고위험 행위다. 다만 단일 이벤트이고 정상 관리 업무와 구별할 맥락이 없어 suspicious로 확정하지 않았다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 CreateAccessKey 외의 이벤트(새 키 사용, 정찰, 권한 변경, 실패 호출)가 없다. 따라서 후속 악용 여부는 확인되지 않았다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"ap-south-1\"],\"time_from\":\"2025-10-27T03:23:30Z\",\"time_to\":\"2025-10-27T03:23:30Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "d09266907a087cc4b103c8d25c42b484cb1730c508bdaa16cd7383b4bedecd81",
+    "started_at": "2026-11-12T00:38:19.314+00:00",
+    "ended_at": "2026-11-12T00:38:44.188+00:00",
+    "duration_ms": 23014,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3618,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 6622
+    },
+    "total_cost_usd": 0.0368462,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 이벤트가 CreateAccessKey 하나뿐이다. finley.foster가 대상 사용자 zwlmygzt-b-atkf의 키를 만들 권한과 업무상 사유가 있는지, 이 키가 이후 사용됐는지, 호출 주체의 평소 행동 기준선이 어떤지 알 수 없어 악성과 정상을 가를 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1098.001"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098.001",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "41f621f7-67a4-490c-8d52-a3f3e12e9d2e"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 finley.foster가 장기 액세스 키(AKIA...)로 다른 IAM 사용자 zwlmygzt-b-atkf에 대해 CreateAccessKey를 호출했고, 새 키 AKIAVHQVZVPZKVFBG3HT가 Active 상태로 발급됐다. 이 케이스에는 앞뒤 이벤트가 없어 키 사용 여부나 선행 정찰은 확인할 수 없다.",
+          "event_ids": [
+            "41f621f7-67a4-490c-8d52-a3f3e12e9d2e"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "호출자는 IAM 사용자 finley.foster이며, 대상은 다른 사용자 zwlmygzt-b-atkf이다. 자기 자신이 아닌 타 사용자의 키를 만들었다.",
+          "fields": [
+            {
+              "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+              "path": "userIdentity.userName",
+              "value": "finley.foster"
+            },
+            {
+              "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+              "path": "requestParameters.userName",
+              "value": "zwlmygzt-b-atkf"
+            },
+            {
+              "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+              "path": "eventName",
+              "value": "CreateAccessKey"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "inferred",
+          "text": "타 사용자에게 새 자격 증명을 추가하는 행위는 추가 클라우드 자격 증명 생성(지속성 확보) 패턴과 일치하나, 정상적인 관리자 업무일 수도 있다.",
+          "fields": [],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "응답의 키 createDate(Jul 30, 2024)가 eventTime(2025-10-27)과 약 15개월 어긋난다. 호출 지역은 ap-south-1이다. 데이터 불일치 또는 합성 데이터일 수 있으며 그 원인은 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+              "path": "responseElements.accessKey.createDate",
+              "value": "Jul 30, 2024 9:53:13 PM"
+            },
+            {
+              "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+              "path": "eventTime",
+              "value": "2025-10-27T03:23:30Z"
+            },
+            {
+              "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+              "path": "awsRegion",
+              "value": "ap-south-1"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "호출은 장기 키 자격 증명으로 Boto3(macOS)에서 변경 호출로 이루어졌고 오류는 없다.",
+          "fields": [
+            {
+              "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA6TL5DFICAON3QQHE"
+            },
+            {
+              "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "41f621f7-67a4-490c-8d52-a3f3e12e9d2e",
+              "path": "userAgent",
+              "value": "Boto3/1.43.80 ... os/macos#24.6.0"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "finley.foster의 키가 탈취됐거나 내부자가 zwlmygzt-b-atkf에 새 액세스 키를 만들어 지속적 접근을 확보했다.",
+          "supporting_event_ids": [
+            "41f621f7-67a4-490c-8d52-a3f3e12e9d2e"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 케이스 내에 악성을 반박하는 이벤트도, 이를 뒷받침할 추가 이벤트(키 사용, 정찰, 비정상 IP 이력)도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자 또는 담당자 finley.foster가 정상 업무(키 발급·교체)로 대상 사용자에게 키를 만들었다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 정상임을 보이는 근거 이벤트(변경 요청, 이전 정상 키 관리 이력)가 케이스에 없다. 사용자 이름은 정당성 근거로 쓰지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "finley.foster가 평소 다른 사용자의 키를 발급하는 관리자 역할인지, 변경 요청·티켓이 있었는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "새 키 AKIAVHQVZVPZKVFBG3HT가 이후 어떤 IP·API로 사용됐는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.44와 해당 Boto3 에이전트가 finley.foster의 평소 접속 기준선과 일치하는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "responseElements의 createDate가 eventTime과 15개월 차이 나는 이유(로그 변조·합성·기록 오류 여부)",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::772691472693:user/finley.foster",
+        "credential_type": "장기 액세스 키 (AKIA6TL5DFICAON3QQHE)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.44",
+          "user_agent": "Boto3/1.43.80 md/Botocore#1.43.80 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.80",
+          "count": 1,
+          "first_seen": "2025-10-27T03:23:30Z",
+          "last_seen": "2025-10-27T03:23:30Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "41f621f7-67a4-490c-8d52-a3f3e12e9d2e"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "타 IAM 사용자에게 새 장기 액세스 키를 발급하는 것은 지속성 확보에 쓰일 수 있는 고위험 행위다. 다만 단일 이벤트이고 정상 관리 업무와 구별할 맥락이 없어 suspicious로 확정하지 않았다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 CreateAccessKey 외의 이벤트(새 키 사용, 정찰, 권한 변경, 실패 호출)가 없다. 따라서 후속 악용 여부는 확인되지 않았다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-south-1"
+            ],
+            "time_from": "2025-10-27T03:23:30Z",
+            "time_to": "2025-10-27T03:23:30Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794448200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.17,
+          "resetsAt": 1794448200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.31,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

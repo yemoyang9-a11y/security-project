@@ -1,0 +1,570 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-00c38db363",
+    "rep": 1
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "외부 계정 875384665546이 조직 소유·신뢰 대상인지, noel.foster의 평소 IAM 작업 패턴과 이 작업이 승인된 변경인지 알 수 없다. 케이스에는 이벤트 2건뿐이고 이후 AssumeRole, 권한 경계 제거, 역할 사용 기록이 없다. 또 AWSDenyAll 권한 경계 때문에 AdministratorAccess가 실질적으로 무력화되어 있어, 백도어 구성(악성)인지 격리·테스트 구성(정상)인지 가를 근거가 부족하다.",
+    "confidence": "low",
+    "techniques": [
+      "T1098.003"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1098.003",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "de90cf73-0213-453d-99cf-2fdb21366676",
+      "4e0be95d-662d-4dcc-974a-c200753efc22"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 noel.foster의 장기 액세스 키(AKIA...)로 192.0.2.130에서 AttachRolePolicy를 호출해 역할 qcgjnaduj-teo-uuyj에 AdministratorAccess를 연결했다. 오류 코드는 없다.",
+        "event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676"
+        ],
+        "claim_ids": [
+          "c1"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "5초 뒤 같은 주체가 같은 이름의 역할을 CreateRole로 생성했다. 신뢰 정책은 외부 계정 875384665546의 root에 sts:AssumeRole을 허용하고, 권한 경계는 AWSDenyAll이다. 연결 호출이 생성 호출보다 먼저 기록되어 순서가 비정상이고, 응답의 createDate(2024-08-01)도 eventTime과 맞지 않는다.",
+        "event_ids": [
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "claim_ids": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "외부 계정 신뢰와 관리자 정책 연결은 백도어 역할 패턴과 비슷하다. 반면 AWSDenyAll 권한 경계는 실질 권한을 막으므로 정상 여부를 확정할 수 없다.",
+        "event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676",
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "claim_ids": [
+          "c5"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "noel.foster가 역할 qcgjnaduj-teo-uuyj에 AdministratorAccess 관리형 정책을 연결했다.",
+        "fields": [
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "eventName",
+            "value": "AttachRolePolicy"
+          },
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "requestParameters.policyArn",
+            "value": "arn:aws:iam::aws:policy/AdministratorAccess"
+          },
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "requestParameters.roleName",
+            "value": "qcgjnaduj-teo-uuyj"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "생성된 역할의 신뢰 정책이 외부 계정 875384665546 root에 AssumeRole을 허용한다. 이 계정은 케이스 계정 147616036849와 다르다.",
+        "fields": [
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "requestParameters.assumeRolePolicyDocument",
+            "value": "Principal.AWS=arn:aws:iam::875384665546:root, Action=sts:AssumeRole"
+          },
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "recipientAccountId",
+            "value": "147616036849"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "역할에 AWSDenyAll 권한 경계가 설정되어 있다.",
+        "fields": [
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "requestParameters.permissionsBoundary",
+            "value": "arn:aws:iam::aws:policy/AWSDenyAll"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "AttachRolePolicy(23:09:04)가 CreateRole(23:09:09)보다 먼저 기록되었고, 응답 createDate는 eventTime과 다르다.",
+        "fields": [
+          {
+            "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+            "path": "eventTime",
+            "value": "2025-10-17T23:09:04Z"
+          },
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "eventTime",
+            "value": "2025-10-17T23:09:09Z"
+          },
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "responseElements.role.createDate",
+            "value": "Aug 1, 2024 1:37:41 PM"
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "외부 계정 신뢰와 AdministratorAccess 조합은 지속성 백도어 역할 구성과 유사하지만, AWSDenyAll 경계가 유효 권한을 차단하므로 의도가 불분명하다. 경계가 나중에 제거되면 위험해진다.",
+        "fields": [
+          {
+            "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+            "path": "requestParameters.permissionsBoundary",
+            "value": "arn:aws:iam::aws:policy/AWSDenyAll"
+          }
+        ],
+        "derived_from": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 noel.foster 키로 외부 공격자 계정(875384665546)이 맡을 수 있는 관리자 권한 백도어 역할을 만들었다.",
+        "supporting_event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676",
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "refuting_event_ids": [
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "refuting_note": "AWSDenyAll 권한 경계가 설정되어 있어 공격자 의도라면 이례적이다. 외부 계정이 실제로 역할을 맡은 기록도 케이스에 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자나 테스트 담당자가 알려진 협력·관리 계정용 역할을 만들면서 DenyAll 경계로 안전하게 비활성화해 두었다.",
+        "supporting_event_ids": [
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ],
+        "refuting_event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676"
+        ],
+        "refuting_note": "AdministratorAccess를 굳이 연결한 점, 연결이 생성보다 먼저 기록된 비정상 순서, 임의 문자열 역할명은 정상 근거가 되지 못한다. 875384665546이 승인된 계정이라는 근거 이벤트는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "계정 875384665546이 조직 또는 승인된 파트너 소유인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "noel.foster의 평소 IAM 변경 이력과 접속 IP(192.0.2.130), Windows boto3 클라이언트 사용 여부는 어떠한가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이후 DeletePermissionsBoundary, AssumeRole 등 역할 사용·경계 제거 이벤트가 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "역할이 이미 존재했는가(createDate 2024-08-01 불일치)? 로그 순서 이상의 원인은 무엇인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::147616036849:user/noel.foster",
+      "credential_type": "장기 액세스 키 (AKIA3YWHRHUTQXB477NN)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.130",
+        "user_agent": "Boto3/1.43.58 md/Botocore#1.43.58 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.58",
+        "count": 2,
+        "first_seen": "2025-10-17T23:09:04Z",
+        "last_seen": "2025-10-17T23:09:09Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "de90cf73-0213-453d-99cf-2fdb21366676",
+        "4e0be95d-662d-4dcc-974a-c200753efc22"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "AdministratorAccess 연결과 외부 계정 root 신뢰 정책 조합은 교차 계정 관리자 권한 지속성 구성에 해당하는 고위험 행위다. 다만 AWSDenyAll 경계가 있어 유효 권한이 차단되므로 suspicious로 확정하지 않았다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에서 errorCode가 있는 실패 호출은 없었다. 읽기 전용 호출도 없었다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "us-east-2"
+          ],
+          "time_from": "2025-10-17T23:09:04Z",
+          "time_to": "2025-10-17T23:09:09Z"
+        }
+      },
+      {
+        "text": "케이스 범위 내에서 외부 계정의 AssumeRole 사용이나 권한 경계 제거(DeletePermissionsBoundary) 이벤트는 찾았으나 없었다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "us-east-2"
+          ],
+          "time_from": "2025-10-17T23:09:04Z",
+          "time_to": "2025-10-17T23:09:09Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c5"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"외부 계정 875384665546이 조직 소유·신뢰 대상인지, noel.foster의 평소 IAM 작업 패턴과 이 작업이 승인된 변경인지 알 수 없다. 케이스에는 이벤트 2건뿐이고 이후 AssumeRole, 권한 경계 제거, 역할 사용 기록이 없다. 또 AWSDenyAll 권한 경계 때문에 AdministratorAccess가 실질적으로 무력화되어 있어, 백도어 구성(악성)인지 격리·테스트 구성(정상)인지 가를 근거가 부족하다.\",\"confidence\":\"low\",\"techniques\":[\"T1098.003\"],\"technique_basis\":[{\"id\":\"T1098.003\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"evidence_event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\",\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 noel.foster의 장기 액세스 키(AKIA...)로 192.0.2.130에서 AttachRolePolicy를 호출해 역할 qcgjnaduj-teo-uuyj에 AdministratorAccess를 연결했다. 오류 코드는 없다.\",\"event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\"],\"claim_ids\":[\"c1\"]},{\"order\":2,\"text\":\"5초 뒤 같은 주체가 같은 이름의 역할을 CreateRole로 생성했다. 신뢰 정책은 외부 계정 875384665546의 root에 sts:AssumeRole을 허용하고, 권한 경계는 AWSDenyAll이다. 연결 호출이 생성 호출보다 먼저 기록되어 순서가 비정상이고, 응답의 createDate(2024-08-01)도 eventTime과 맞지 않는다.\",\"event_ids\":[\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"claim_ids\":[\"c2\",\"c3\",\"c4\"]},{\"order\":3,\"text\":\"외부 계정 신뢰와 관리자 정책 연결은 백도어 역할 패턴과 비슷하다. 반면 AWSDenyAll 권한 경계는 실질 권한을 막으므로 정상 여부를 확정할 수 없다.\",\"event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\",\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"claim_ids\":[\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"noel.foster가 역할 qcgjnaduj-teo-uuyj에 AdministratorAccess 관리형 정책을 연결했다.\",\"fields\":[{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"eventName\",\"value\":\"AttachRolePolicy\"},{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"requestParameters.policyArn\",\"value\":\"arn:aws:iam::aws:policy/AdministratorAccess\"},{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"requestParameters.roleName\",\"value\":\"qcgjnaduj-teo-uuyj\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"생성된 역할의 신뢰 정책이 외부 계정 875384665546 root에 AssumeRole을 허용한다. 이 계정은 케이스 계정 147616036849와 다르다.\",\"fields\":[{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"requestParameters.assumeRolePolicyDocument\",\"value\":\"Principal.AWS=arn:aws:iam::875384665546:root, Action=sts:AssumeRole\"},{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"recipientAccountId\",\"value\":\"147616036849\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"역할에 AWSDenyAll 권한 경계가 설정되어 있다.\",\"fields\":[{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"requestParameters.permissionsBoundary\",\"value\":\"arn:aws:iam::aws:policy/AWSDenyAll\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"AttachRolePolicy(23:09:04)가 CreateRole(23:09:09)보다 먼저 기록되었고, 응답 createDate는 eventTime과 다르다.\",\"fields\":[{\"event_id\":\"de90cf73-0213-453d-99cf-2fdb21366676\",\"path\":\"eventTime\",\"value\":\"2025-10-17T23:09:04Z\"},{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"eventTime\",\"value\":\"2025-10-17T23:09:09Z\"},{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"responseElements.role.createDate\",\"value\":\"Aug 1, 2024 1:37:41 PM\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"외부 계정 신뢰와 AdministratorAccess 조합은 지속성 백도어 역할 구성과 유사하지만, AWSDenyAll 경계가 유효 권한을 차단하므로 의도가 불분명하다. 경계가 나중에 제거되면 위험해진다.\",\"fields\":[{\"event_id\":\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"path\":\"requestParameters.permissionsBoundary\",\"value\":\"arn:aws:iam::aws:policy/AWSDenyAll\"}],\"derived_from\":[\"c1\",\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 noel.foster 키로 외부 공격자 계정(875384665546)이 맡을 수 있는 관리자 권한 백도어 역할을 만들었다.\",\"supporting_event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\",\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"refuting_event_ids\":[\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"refuting_note\":\"AWSDenyAll 권한 경계가 설정되어 있어 공격자 의도라면 이례적이다. 외부 계정이 실제로 역할을 맡은 기록도 케이스에 없다.\"},{\"kind\":\"benign\",\"text\":\"관리자나 테스트 담당자가 알려진 협력·관리 계정용 역할을 만들면서 DenyAll 경계로 안전하게 비활성화해 두었다.\",\"supporting_event_ids\":[\"4e0be95d-662d-4dcc-974a-c200753efc22\"],\"refuting_event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\"],\"refuting_note\":\"AdministratorAccess를 굳이 연결한 점, 연결이 생성보다 먼저 기록된 비정상 순서, 임의 문자열 역할명은 정상 근거가 되지 못한다. 875384665546이 승인된 계정이라는 근거 이벤트는 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"계정 875384665546이 조직 또는 승인된 파트너 소유인가?\",\"would_change_verdict\":true},{\"question\":\"noel.foster의 평소 IAM 변경 이력과 접속 IP(192.0.2.130), Windows boto3 클라이언트 사용 여부는 어떠한가?\",\"would_change_verdict\":true},{\"question\":\"이후 DeletePermissionsBoundary, AssumeRole 등 역할 사용·경계 제거 이벤트가 있는가?\",\"would_change_verdict\":true},{\"question\":\"역할이 이미 존재했는가(createDate 2024-08-01 불일치)? 로그 순서 이상의 원인은 무엇인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::147616036849:user/noel.foster\",\"credential_type\":\"장기 액세스 키 (AKIA3YWHRHUTQXB477NN)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.130\",\"user_agent\":\"Boto3/1.43.58 md/Botocore#1.43.58 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.58\",\"count\":2,\"first_seen\":\"2025-10-17T23:09:04Z\",\"last_seen\":\"2025-10-17T23:09:09Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\",\"4e0be95d-662d-4dcc-974a-c200753efc22\"]},\"service_events\":[],\"high_risk_rationale\":\"AdministratorAccess 연결과 외부 계정 root 신뢰 정책 조합은 교차 계정 관리자 권한 지속성 구성에 해당하는 고위험 행위다. 다만 AWSDenyAll 경계가 있어 유효 권한이 차단되므로 suspicious로 확정하지 않았다.\",\"negative_statements\":[{\"text\":\"이 케이스에서 errorCode가 있는 실패 호출은 없었다. 읽기 전용 호출도 없었다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"us-east-2\"],\"time_from\":\"2025-10-17T23:09:04Z\",\"time_to\":\"2025-10-17T23:09:09Z\"}},{\"text\":\"케이스 범위 내에서 외부 계정의 AssumeRole 사용이나 권한 경계 제거(DeletePermissionsBoundary) 이벤트는 찾았으나 없었다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"us-east-2\"],\"time_from\":\"2025-10-17T23:09:04Z\",\"time_to\":\"2025-10-17T23:09:09Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "64d2f3e8dad8f73cec5a4acdc5dbb370c4117d450c200958fb25ef5a79f74ea1",
+    "started_at": "2026-11-09T02:36:56.233+00:00",
+    "ended_at": "2026-11-09T02:37:48.953+00:00",
+    "duration_ms": 50481,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 9156,
+      "cache_creation_input_tokens": 9911,
+      "cache_read_input_tokens": 13119
+    },
+    "total_cost_usd": 0.1325239,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "외부 계정 875384665546이 조직 소유·신뢰 대상인지, noel.foster의 평소 IAM 작업 패턴과 이 작업이 승인된 변경인지 알 수 없다. 케이스에는 이벤트 2건뿐이고 이후 AssumeRole, 권한 경계 제거, 역할 사용 기록이 없다. 또 AWSDenyAll 권한 경계 때문에 AdministratorAccess가 실질적으로 무력화되어 있어, 백도어 구성(악성)인지 격리·테스트 구성(정상)인지 가를 근거가 부족하다.",
+      "confidence": "low",
+      "techniques": [
+        "T1098.003"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1098.003",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "de90cf73-0213-453d-99cf-2fdb21366676",
+        "4e0be95d-662d-4dcc-974a-c200753efc22"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 noel.foster의 장기 액세스 키(AKIA...)로 192.0.2.130에서 AttachRolePolicy를 호출해 역할 qcgjnaduj-teo-uuyj에 AdministratorAccess를 연결했다. 오류 코드는 없다.",
+          "event_ids": [
+            "de90cf73-0213-453d-99cf-2fdb21366676"
+          ],
+          "claim_ids": [
+            "c1"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "5초 뒤 같은 주체가 같은 이름의 역할을 CreateRole로 생성했다. 신뢰 정책은 외부 계정 875384665546의 root에 sts:AssumeRole을 허용하고, 권한 경계는 AWSDenyAll이다. 연결 호출이 생성 호출보다 먼저 기록되어 순서가 비정상이고, 응답의 createDate(2024-08-01)도 eventTime과 맞지 않는다.",
+          "event_ids": [
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "claim_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "외부 계정 신뢰와 관리자 정책 연결은 백도어 역할 패턴과 비슷하다. 반면 AWSDenyAll 권한 경계는 실질 권한을 막으므로 정상 여부를 확정할 수 없다.",
+          "event_ids": [
+            "de90cf73-0213-453d-99cf-2fdb21366676",
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "claim_ids": [
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "noel.foster가 역할 qcgjnaduj-teo-uuyj에 AdministratorAccess 관리형 정책을 연결했다.",
+          "fields": [
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "eventName",
+              "value": "AttachRolePolicy"
+            },
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "requestParameters.policyArn",
+              "value": "arn:aws:iam::aws:policy/AdministratorAccess"
+            },
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "requestParameters.roleName",
+              "value": "qcgjnaduj-teo-uuyj"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "생성된 역할의 신뢰 정책이 외부 계정 875384665546 root에 AssumeRole을 허용한다. 이 계정은 케이스 계정 147616036849와 다르다.",
+          "fields": [
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "requestParameters.assumeRolePolicyDocument",
+              "value": "Principal.AWS=arn:aws:iam::875384665546:root, Action=sts:AssumeRole"
+            },
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "recipientAccountId",
+              "value": "147616036849"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "역할에 AWSDenyAll 권한 경계가 설정되어 있다.",
+          "fields": [
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "requestParameters.permissionsBoundary",
+              "value": "arn:aws:iam::aws:policy/AWSDenyAll"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "AttachRolePolicy(23:09:04)가 CreateRole(23:09:09)보다 먼저 기록되었고, 응답 createDate는 eventTime과 다르다.",
+          "fields": [
+            {
+              "event_id": "de90cf73-0213-453d-99cf-2fdb21366676",
+              "path": "eventTime",
+              "value": "2025-10-17T23:09:04Z"
+            },
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "eventTime",
+              "value": "2025-10-17T23:09:09Z"
+            },
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "responseElements.role.createDate",
+              "value": "Aug 1, 2024 1:37:41 PM"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "외부 계정 신뢰와 AdministratorAccess 조합은 지속성 백도어 역할 구성과 유사하지만, AWSDenyAll 경계가 유효 권한을 차단하므로 의도가 불분명하다. 경계가 나중에 제거되면 위험해진다.",
+          "fields": [
+            {
+              "event_id": "4e0be95d-662d-4dcc-974a-c200753efc22",
+              "path": "requestParameters.permissionsBoundary",
+              "value": "arn:aws:iam::aws:policy/AWSDenyAll"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 noel.foster 키로 외부 공격자 계정(875384665546)이 맡을 수 있는 관리자 권한 백도어 역할을 만들었다.",
+          "supporting_event_ids": [
+            "de90cf73-0213-453d-99cf-2fdb21366676",
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "refuting_event_ids": [
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "refuting_note": "AWSDenyAll 권한 경계가 설정되어 있어 공격자 의도라면 이례적이다. 외부 계정이 실제로 역할을 맡은 기록도 케이스에 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자나 테스트 담당자가 알려진 협력·관리 계정용 역할을 만들면서 DenyAll 경계로 안전하게 비활성화해 두었다.",
+          "supporting_event_ids": [
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ],
+          "refuting_event_ids": [
+            "de90cf73-0213-453d-99cf-2fdb21366676"
+          ],
+          "refuting_note": "AdministratorAccess를 굳이 연결한 점, 연결이 생성보다 먼저 기록된 비정상 순서, 임의 문자열 역할명은 정상 근거가 되지 못한다. 875384665546이 승인된 계정이라는 근거 이벤트는 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "계정 875384665546이 조직 또는 승인된 파트너 소유인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "noel.foster의 평소 IAM 변경 이력과 접속 IP(192.0.2.130), Windows boto3 클라이언트 사용 여부는 어떠한가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이후 DeletePermissionsBoundary, AssumeRole 등 역할 사용·경계 제거 이벤트가 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "역할이 이미 존재했는가(createDate 2024-08-01 불일치)? 로그 순서 이상의 원인은 무엇인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::147616036849:user/noel.foster",
+        "credential_type": "장기 액세스 키 (AKIA3YWHRHUTQXB477NN)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.130",
+          "user_agent": "Boto3/1.43.58 md/Botocore#1.43.58 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.58",
+          "count": 2,
+          "first_seen": "2025-10-17T23:09:04Z",
+          "last_seen": "2025-10-17T23:09:09Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676",
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "AdministratorAccess 연결과 외부 계정 root 신뢰 정책 조합은 교차 계정 관리자 권한 지속성 구성에 해당하는 고위험 행위다. 다만 AWSDenyAll 경계가 있어 유효 권한이 차단되므로 suspicious로 확정하지 않았다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에서 errorCode가 있는 실패 호출은 없었다. 읽기 전용 호출도 없었다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "us-east-2"
+            ],
+            "time_from": "2025-10-17T23:09:04Z",
+            "time_to": "2025-10-17T23:09:09Z"
+          }
+        },
+        {
+          "text": "케이스 범위 내에서 외부 계정의 AssumeRole 사용이나 권한 경계 제거(DeletePermissionsBoundary) 이벤트는 찾았으나 없었다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "us-east-2"
+            ],
+            "time_from": "2025-10-17T23:09:04Z",
+            "time_to": "2025-10-17T23:09:09Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.08,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.56,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

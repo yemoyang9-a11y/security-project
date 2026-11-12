@@ -1,0 +1,458 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-dcea0a9c1c",
+    "rep": 2
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1562.008"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 casey.foster가 장기 액세스 키(AKIA...)로 외부 IP 203.0.113.201에서 Boto3 클라이언트를 통해 me-central-1의 CloudTrail 트레일에 PutEventSelectors를 호출했다. 호출은 성공했고 오류 코드는 없다.",
+        "event_ids": [
+          "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "새 이벤트 셀렉터는 includeManagementEvents=false, readWriteType=ReadOnly이며 데이터 리소스 값은 비어 있다. 이 트레일은 쓰기성 관리 이벤트를 더 이상 기록하지 않게 되어 이후 변경 행위의 가시성이 사라진다.",
+        "event_ids": [
+          "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser casey.foster이며 장기 액세스 키를 사용했다. 세션 발급 주체(역할)는 없다.",
+        "fields": [
+          {
+            "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAUXVVPNKQ5MF2T6G5"
+          },
+          {
+            "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::805649504869:user/casey.foster"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "CloudTrail PutEventSelectors가 오류 없이 성공했고 변경 호출(readOnly=false)이다.",
+        "fields": [
+          {
+            "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+            "path": "eventName",
+            "value": "PutEventSelectors"
+          },
+          {
+            "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+            "path": "responseElements.eventSelectors[0].readWriteType",
+            "value": "ReadOnly"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "셀렉터가 관리 이벤트를 제외하고 ReadOnly만 남기며 데이터 리소스 값이 비어 있다.",
+        "fields": [
+          {
+            "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+            "path": "requestParameters.eventSelectors[0].includeManagementEvents",
+            "value": "false"
+          },
+          {
+            "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+            "path": "requestParameters.eventSelectors[0].dataResources[0].values",
+            "value": "[]"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "단일 이벤트지만 감사 로그 범위를 축소해 쓰기 활동 기록을 없애는 고위험 방어 회피 행위로 해석한다.",
+        "fields": [],
+        "derived_from": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "계정을 장악한 공격자(또는 내부자)가 후속 활동을 숨기기 위해 CloudTrail 로깅 범위를 축소했다.",
+        "supporting_event_ids": [
+          "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "반박하는 이벤트를 찾았으나 없음. 다만 케이스에 이벤트가 하나뿐이다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 비용 절감이나 로그 정책 정리를 위해 트레일 셀렉터를 정상적으로 조정했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [
+          "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+        ],
+        "refuting_note": "관리 이벤트를 끄고 ReadOnly만 남기며 데이터 리소스까지 비운 설정은 통상적 정책 조정으로 보기 어렵다. 정상 변경 근거(변경 티켓 등)는 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "casey.foster가 이 변경을 승인받았는지(변경 요청·티켓), 203.0.113.201이 조직의 알려진 IP인지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 호출 전후 같은 키로 수행된 다른 활동(콘솔 로그인, 권한 상승, 데이터 접근 등)",
+        "would_change_verdict": true
+      },
+      {
+        "question": "변경 전 트레일의 원래 셀렉터 설정",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::805649504869:user/casey.foster",
+      "credential_type": "장기 액세스 키 (AKIA)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.201",
+        "user_agent": "Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36",
+        "count": 1,
+        "first_seen": "2025-10-20T19:56:13Z",
+        "last_seen": "2025-10-20T19:56:13Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "CloudTrail 이벤트 셀렉터를 관리 이벤트 제외·ReadOnly로 바꾸는 호출은 쓰기성 API 기록을 중단시켜 이후 모든 변경 활동의 감사 가시성을 없애므로, 단일 이벤트만으로도 고위험 방어 회피 행위로 본다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 해당 호출 외의 이벤트가 없어, 같은 키의 전후 행위(권한 상승, 데이터 접근 등)는 확인하지 못했다. 정상 변경을 뒷받침하는 이벤트도 없었다.",
+        "scope": {
+          "event_sources": [
+            "cloudtrail.amazonaws.com"
+          ],
+          "regions": [
+            "me-central-1"
+          ],
+          "time_from": "2025-10-20T19:56:13Z",
+          "time_to": "2025-10-20T19:56:13Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1562.008\"],\"technique_basis\":[{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c3\"]}],\"evidence_event_ids\":[\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 casey.foster가 장기 액세스 키(AKIA...)로 외부 IP 203.0.113.201에서 Boto3 클라이언트를 통해 me-central-1의 CloudTrail 트레일에 PutEventSelectors를 호출했다. 호출은 성공했고 오류 코드는 없다.\",\"event_ids\":[\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"새 이벤트 셀렉터는 includeManagementEvents=false, readWriteType=ReadOnly이며 데이터 리소스 값은 비어 있다. 이 트레일은 쓰기성 관리 이벤트를 더 이상 기록하지 않게 되어 이후 변경 행위의 가시성이 사라진다.\",\"event_ids\":[\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\"],\"claim_ids\":[\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser casey.foster이며 장기 액세스 키를 사용했다. 세션 발급 주체(역할)는 없다.\",\"fields\":[{\"event_id\":\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAUXVVPNKQ5MF2T6G5\"},{\"event_id\":\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::805649504869:user/casey.foster\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"CloudTrail PutEventSelectors가 오류 없이 성공했고 변경 호출(readOnly=false)이다.\",\"fields\":[{\"event_id\":\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\",\"path\":\"eventName\",\"value\":\"PutEventSelectors\"},{\"event_id\":\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\",\"path\":\"responseElements.eventSelectors[0].readWriteType\",\"value\":\"ReadOnly\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"셀렉터가 관리 이벤트를 제외하고 ReadOnly만 남기며 데이터 리소스 값이 비어 있다.\",\"fields\":[{\"event_id\":\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\",\"path\":\"requestParameters.eventSelectors[0].includeManagementEvents\",\"value\":\"false\"},{\"event_id\":\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\",\"path\":\"requestParameters.eventSelectors[0].dataResources[0].values\",\"value\":\"[]\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"단일 이벤트지만 감사 로그 범위를 축소해 쓰기 활동 기록을 없애는 고위험 방어 회피 행위로 해석한다.\",\"fields\":[],\"derived_from\":[\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"계정을 장악한 공격자(또는 내부자)가 후속 활동을 숨기기 위해 CloudTrail 로깅 범위를 축소했다.\",\"supporting_event_ids\":[\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 다만 케이스에 이벤트가 하나뿐이다.\"},{\"kind\":\"benign\",\"text\":\"관리자가 비용 절감이나 로그 정책 정리를 위해 트레일 셀렉터를 정상적으로 조정했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\"],\"refuting_note\":\"관리 이벤트를 끄고 ReadOnly만 남기며 데이터 리소스까지 비운 설정은 통상적 정책 조정으로 보기 어렵다. 정상 변경 근거(변경 티켓 등)는 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"casey.foster가 이 변경을 승인받았는지(변경 요청·티켓), 203.0.113.201이 조직의 알려진 IP인지\",\"would_change_verdict\":true},{\"question\":\"이 호출 전후 같은 키로 수행된 다른 활동(콘솔 로그인, 권한 상승, 데이터 접근 등)\",\"would_change_verdict\":true},{\"question\":\"변경 전 트레일의 원래 셀렉터 설정\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::805649504869:user/casey.foster\",\"credential_type\":\"장기 액세스 키 (AKIA)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.201\",\"user_agent\":\"Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36\",\"count\":1,\"first_seen\":\"2025-10-20T19:56:13Z\",\"last_seen\":\"2025-10-20T19:56:13Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"bc5355dd-8bd2-476e-a6c2-4b17020c5026\"]},\"service_events\":[],\"high_risk_rationale\":\"CloudTrail 이벤트 셀렉터를 관리 이벤트 제외·ReadOnly로 바꾸는 호출은 쓰기성 API 기록을 중단시켜 이후 모든 변경 활동의 감사 가시성을 없애므로, 단일 이벤트만으로도 고위험 방어 회피 행위로 본다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 해당 호출 외의 이벤트가 없어 같은 키의 전후 행위(권한 상승, 데이터 접근 등)는 확인하지 못했다. 정상 변경을 뒷받침하는 이벤트도 찾지 못했다.\",\"scope\":{\"event_sources\":[\"cloudtrail.amazonaws.com\"],\"regions\":[\"me-central-1\"],\"time_from\":\"2025-10-20T19:56:13Z\",\"time_to\":\"2025-10-20T19:56:13Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "9d6c95dc138a1de3216b4dbf2edca400f592d59676cc594716b679273dca3e1c",
+    "started_at": "2026-11-09T08:47:40.905+00:00",
+    "ended_at": "2026-11-09T08:48:25.501+00:00",
+    "duration_ms": 42077,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6217,
+      "cache_creation_input_tokens": 5238,
+      "cache_read_input_tokens": 31052
+    },
+    "total_cost_usd": 0.0862352,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1562.008"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 casey.foster가 장기 액세스 키(AKIA...)로 외부 IP 203.0.113.201에서 Boto3 클라이언트를 통해 me-central-1의 CloudTrail 트레일에 PutEventSelectors를 호출했다. 호출은 성공했고 오류 코드는 없다.",
+          "event_ids": [
+            "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "새 이벤트 셀렉터는 includeManagementEvents=false, readWriteType=ReadOnly이며 데이터 리소스 값은 비어 있다. 이 트레일은 쓰기성 관리 이벤트를 더 이상 기록하지 않게 되어 이후 변경 행위의 가시성이 사라진다.",
+          "event_ids": [
+            "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+          ],
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser casey.foster이며 장기 액세스 키를 사용했다. 세션 발급 주체(역할)는 없다.",
+          "fields": [
+            {
+              "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAUXVVPNKQ5MF2T6G5"
+            },
+            {
+              "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::805649504869:user/casey.foster"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "CloudTrail PutEventSelectors가 오류 없이 성공했고 변경 호출(readOnly=false)이다.",
+          "fields": [
+            {
+              "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+              "path": "eventName",
+              "value": "PutEventSelectors"
+            },
+            {
+              "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+              "path": "responseElements.eventSelectors[0].readWriteType",
+              "value": "ReadOnly"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "셀렉터가 관리 이벤트를 제외하고 ReadOnly만 남기며 데이터 리소스 값이 비어 있다.",
+          "fields": [
+            {
+              "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+              "path": "requestParameters.eventSelectors[0].includeManagementEvents",
+              "value": "false"
+            },
+            {
+              "event_id": "bc5355dd-8bd2-476e-a6c2-4b17020c5026",
+              "path": "requestParameters.eventSelectors[0].dataResources[0].values",
+              "value": "[]"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "단일 이벤트지만 감사 로그 범위를 축소해 쓰기 활동 기록을 없애는 고위험 방어 회피 행위로 해석한다.",
+          "fields": [],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "계정을 장악한 공격자(또는 내부자)가 후속 활동을 숨기기 위해 CloudTrail 로깅 범위를 축소했다.",
+          "supporting_event_ids": [
+            "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 다만 케이스에 이벤트가 하나뿐이다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 비용 절감이나 로그 정책 정리를 위해 트레일 셀렉터를 정상적으로 조정했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [
+            "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+          ],
+          "refuting_note": "관리 이벤트를 끄고 ReadOnly만 남기며 데이터 리소스까지 비운 설정은 통상적 정책 조정으로 보기 어렵다. 정상 변경 근거(변경 티켓 등)는 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "casey.foster가 이 변경을 승인받았는지(변경 요청·티켓), 203.0.113.201이 조직의 알려진 IP인지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 호출 전후 같은 키로 수행된 다른 활동(콘솔 로그인, 권한 상승, 데이터 접근 등)",
+          "would_change_verdict": true
+        },
+        {
+          "question": "변경 전 트레일의 원래 셀렉터 설정",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::805649504869:user/casey.foster",
+        "credential_type": "장기 액세스 키 (AKIA)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.201",
+          "user_agent": "Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36",
+          "count": 1,
+          "first_seen": "2025-10-20T19:56:13Z",
+          "last_seen": "2025-10-20T19:56:13Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "bc5355dd-8bd2-476e-a6c2-4b17020c5026"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "CloudTrail 이벤트 셀렉터를 관리 이벤트 제외·ReadOnly로 바꾸는 호출은 쓰기성 API 기록을 중단시켜 이후 모든 변경 활동의 감사 가시성을 없애므로, 단일 이벤트만으로도 고위험 방어 회피 행위로 본다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 해당 호출 외의 이벤트가 없어 같은 키의 전후 행위(권한 상승, 데이터 접근 등)는 확인하지 못했다. 정상 변경을 뒷받침하는 이벤트도 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "cloudtrail.amazonaws.com"
+            ],
+            "regions": [
+              "me-central-1"
+            ],
+            "time_from": "2025-10-20T19:56:13Z",
+            "time_to": "2025-10-20T19:56:13Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.54,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.05,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

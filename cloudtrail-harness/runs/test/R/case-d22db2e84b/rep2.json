@@ -1,0 +1,420 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-d22db2e84b",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 DisableKey 한 건뿐이라 앞뒤 행위(로그인, 키 정책·삭제 예약, 다른 변경 호출)가 없다. 이 호출이 승인된 키 교체·폐기 작업인지 권한 없는 행위자의 파괴 시도인지 가르는 근거가 없다. 정상 활동을 보여 주는 이벤트도 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "bb0e3912-0343-484d-81b1-fc7e6d7f2c72"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-12T10:11:10Z에 IAM 사용자 noel.brooks가 장기 액세스 키(AKIA...)로 203.0.113.77에서 aws-cli를 써 eu-west-2의 KMS 키 65479477-...을 DisableKey로 비활성화했다. 호출은 성공했고(errorCode 없음) 상태를 바꾸는 호출이다. 이 케이스에는 이 호출 외의 이벤트가 없다.",
+        "event_ids": [
+          "bb0e3912-0343-484d-81b1-fc7e6d7f2c72"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser noel.brooks이며 장기 액세스 키(AKIA 접두)를 사용했다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::112971449602:user/noel.brooks"
+          },
+          {
+            "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA3RI4WUQNDBFT4RWX"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "KMS DisableKey가 성공했고 readOnly=false인 변경 호출이다.",
+        "fields": [
+          {
+            "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+            "path": "eventName",
+            "value": "DisableKey"
+          },
+          {
+            "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+            "path": "responseElements.keyId",
+            "value": "arn:aws:kms:eu-west-2:112971449602:key/65479477-67d5-4b84-b71c-d540f7a8f31f"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "호출은 외부 IP에서 Linux의 aws-cli로 이루어졌고 invokedBy 필드는 없다.",
+        "fields": [
+          {
+            "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+            "path": "sourceIPAddress",
+            "value": "203.0.113.77"
+          },
+          {
+            "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+            "path": "userAgent",
+            "value": "aws-cli/2.31.28 ... os/linux#5.15.0-1084-aws"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "키 비활성화는 해당 키로 암호화된 데이터 접근을 막을 수 있어 영향이 크다. 그러나 정당한 키 수명주기 관리에서도 흔한 작업이라, 단일 이벤트만으로는 악의로 볼 근거가 부족하다.",
+        "fields": [],
+        "derived_from": [
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취한 noel.brooks 액세스 키로 공격자가 KMS 키를 비활성화해 데이터 접근을 막으려 했다(영향 목적).",
+        "supporting_event_ids": [
+          "bb0e3912-0343-484d-81b1-fc7e6d7f2c72"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "이 가설을 반박하는 이벤트를 찾았으나 없음. 지지하는 근거도 DisableKey 한 건뿐이다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자 noel.brooks가 키 교체·폐기 같은 정상 작업으로 키를 비활성화했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 이벤트를 찾았으나 없음. 이 가설을 반박하는 이벤트도 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "이 사용자의 평소 접속 IP와 사용 패턴, 203.0.113.77이 사내·승인된 출처인지 여부",
+        "would_change_verdict": true
+      },
+      {
+        "question": "해당 KMS 키가 폐기·교체 대상으로 승인된 변경 건이 있는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "전후 이벤트(ScheduleKeyDeletion, PutKeyPolicy, 다른 키 변경, 콘솔 로그인, 액세스 키 생성 등)가 있는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "비활성화 이후 해당 키 사용 실패(Decrypt 등 DisabledException) 여부",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::112971449602:user/noel.brooks",
+      "credential_type": "장기 액세스 키 (AKIA3RI4WUQNDBFT4RWX)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.77",
+        "user_agent": "aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-10-12T10:11:10Z",
+        "last_seen": "2025-10-12T10:11:10Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "bb0e3912-0343-484d-81b1-fc7e6d7f2c72"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "DisableKey는 KMS 키로 보호되는 데이터의 복호화를 막을 수 있어 고위험 변경 호출이다. 다만 이 케이스에는 정상·악의 어느 쪽도 가르는 맥락이 없어 suspicious 판정에는 쓰지 않았다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스(이벤트 1건)에는 DisableKey 외에 로그인, 권한 변경, 키 삭제 예약, 실패 호출(errorCode)이 없었다. 정상 활동을 보여 주는 이벤트도 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "kms.amazonaws.com"
+          ],
+          "regions": [
+            "eu-west-2"
+          ],
+          "time_from": "2025-10-12T10:11:10Z",
+          "time_to": "2025-10-12T10:11:10Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 DisableKey 한 건뿐이라 앞뒤 행위(로그인, 키 정책·삭제 예약, 다른 변경 호출)가 없다. 이 호출이 승인된 키 교체·폐기 작업인지 권한 없는 행위자의 파괴 시도인지 가르는 근거가 없다. 정상 활동을 보여 주는 이벤트도 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-12T10:11:10Z에 IAM 사용자 noel.brooks가 장기 액세스 키(AKIA...)로 203.0.113.77에서 aws-cli를 써 eu-west-2의 KMS 키 65479477-...을 DisableKey로 비활성화했다. 호출은 성공했고(errorCode 없음) 상태를 바꾸는 호출이다. 이 케이스에는 이 호출 외의 이벤트가 없다.\",\"event_ids\":[\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser noel.brooks이며 장기 액세스 키(AKIA 접두)를 사용했다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::112971449602:user/noel.brooks\"},{\"event_id\":\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA3RI4WUQNDBFT4RWX\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"KMS DisableKey가 성공했고 readOnly=false인 변경 호출이다.\",\"fields\":[{\"event_id\":\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\",\"path\":\"eventName\",\"value\":\"DisableKey\"},{\"event_id\":\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\",\"path\":\"responseElements.keyId\",\"value\":\"arn:aws:kms:eu-west-2:112971449602:key/65479477-67d5-4b84-b71c-d540f7a8f31f\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"호출은 외부 IP에서 Linux의 aws-cli로 이루어졌고 invokedBy 필드는 없다.\",\"fields\":[{\"event_id\":\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\",\"path\":\"sourceIPAddress\",\"value\":\"203.0.113.77\"},{\"event_id\":\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.31.28 ... os/linux#5.15.0-1084-aws\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"키 비활성화는 해당 키로 암호화된 데이터 접근을 막을 수 있어 영향이 크다. 그러나 정당한 키 수명주기 관리에서도 흔한 작업이라, 단일 이벤트만으로는 악의로 볼 근거가 부족하다.\",\"fields\":[],\"derived_from\":[\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취한 noel.brooks 액세스 키로 공격자가 KMS 키를 비활성화해 데이터 접근을 막으려 했다(영향 목적).\",\"supporting_event_ids\":[\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\"],\"refuting_event_ids\":[],\"refuting_note\":\"이 가설을 반박하는 이벤트를 찾았으나 없음. 지지하는 근거도 DisableKey 한 건뿐이다.\"},{\"kind\":\"benign\",\"text\":\"관리자 noel.brooks가 키 교체·폐기 같은 정상 작업으로 키를 비활성화했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 이벤트를 찾았으나 없음. 이 가설을 반박하는 이벤트도 없다.\"}],\"unknowns\":[{\"question\":\"이 사용자의 평소 접속 IP와 사용 패턴, 203.0.113.77이 사내·승인된 출처인지 여부\",\"would_change_verdict\":true},{\"question\":\"해당 KMS 키가 폐기·교체 대상으로 승인된 변경 건이 있는지\",\"would_change_verdict\":true},{\"question\":\"전후 이벤트(ScheduleKeyDeletion, PutKeyPolicy, 다른 키 변경, 콘솔 로그인, 액세스 키 생성 등)가 있는지\",\"would_change_verdict\":true},{\"question\":\"비활성화 이후 해당 키 사용 실패(Decrypt 등 DisabledException) 여부\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::112971449602:user/noel.brooks\",\"credential_type\":\"장기 액세스 키 (AKIA3RI4WUQNDBFT4RWX)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.77\",\"user_agent\":\"aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off\",\"count\":1,\"first_seen\":\"2025-10-12T10:11:10Z\",\"last_seen\":\"2025-10-12T10:11:10Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"bb0e3912-0343-484d-81b1-fc7e6d7f2c72\"]},\"service_events\":[],\"high_risk_rationale\":\"DisableKey는 KMS 키로 보호되는 데이터의 복호화를 막을 수 있어 고위험 변경 호출이다. 다만 이 케이스에는 정상·악의 어느 쪽도 가르는 맥락이 없어 suspicious 판정에는 쓰지 않았다.\",\"negative_statements\":[{\"text\":\"이 케이스(이벤트 1건)에는 DisableKey 외에 로그인, 권한 변경, 키 삭제 예약, 실패 호출(errorCode)이 없었다. 정상 활동을 보여 주는 이벤트도 찾지 못했다.\",\"scope\":{\"event_sources\":[\"kms.amazonaws.com\"],\"regions\":[\"eu-west-2\"],\"time_from\":\"2025-10-12T10:11:10Z\",\"time_to\":\"2025-10-12T10:11:10Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "84bd96c9934f0f13f3a2e66904cfc8229d29d8915fb8684f0a197f2cb86c4562",
+    "started_at": "2026-11-09T07:09:35.115+00:00",
+    "ended_at": "2026-11-09T07:10:00.196+00:00",
+    "duration_ms": 23982,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3276,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 6738
+    },
+    "total_cost_usd": 0.0334378,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 DisableKey 한 건뿐이라 앞뒤 행위(로그인, 키 정책·삭제 예약, 다른 변경 호출)가 없다. 이 호출이 승인된 키 교체·폐기 작업인지 권한 없는 행위자의 파괴 시도인지 가르는 근거가 없다. 정상 활동을 보여 주는 이벤트도 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "bb0e3912-0343-484d-81b1-fc7e6d7f2c72"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-12T10:11:10Z에 IAM 사용자 noel.brooks가 장기 액세스 키(AKIA...)로 203.0.113.77에서 aws-cli를 써 eu-west-2의 KMS 키 65479477-...을 DisableKey로 비활성화했다. 호출은 성공했고(errorCode 없음) 상태를 바꾸는 호출이다. 이 케이스에는 이 호출 외의 이벤트가 없다.",
+          "event_ids": [
+            "bb0e3912-0343-484d-81b1-fc7e6d7f2c72"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser noel.brooks이며 장기 액세스 키(AKIA 접두)를 사용했다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::112971449602:user/noel.brooks"
+            },
+            {
+              "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA3RI4WUQNDBFT4RWX"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "KMS DisableKey가 성공했고 readOnly=false인 변경 호출이다.",
+          "fields": [
+            {
+              "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+              "path": "eventName",
+              "value": "DisableKey"
+            },
+            {
+              "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+              "path": "responseElements.keyId",
+              "value": "arn:aws:kms:eu-west-2:112971449602:key/65479477-67d5-4b84-b71c-d540f7a8f31f"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "호출은 외부 IP에서 Linux의 aws-cli로 이루어졌고 invokedBy 필드는 없다.",
+          "fields": [
+            {
+              "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+              "path": "sourceIPAddress",
+              "value": "203.0.113.77"
+            },
+            {
+              "event_id": "bb0e3912-0343-484d-81b1-fc7e6d7f2c72",
+              "path": "userAgent",
+              "value": "aws-cli/2.31.28 ... os/linux#5.15.0-1084-aws"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "키 비활성화는 해당 키로 암호화된 데이터 접근을 막을 수 있어 영향이 크다. 그러나 정당한 키 수명주기 관리에서도 흔한 작업이라, 단일 이벤트만으로는 악의로 볼 근거가 부족하다.",
+          "fields": [],
+          "derived_from": [
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취한 noel.brooks 액세스 키로 공격자가 KMS 키를 비활성화해 데이터 접근을 막으려 했다(영향 목적).",
+          "supporting_event_ids": [
+            "bb0e3912-0343-484d-81b1-fc7e6d7f2c72"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "이 가설을 반박하는 이벤트를 찾았으나 없음. 지지하는 근거도 DisableKey 한 건뿐이다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자 noel.brooks가 키 교체·폐기 같은 정상 작업으로 키를 비활성화했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 이벤트를 찾았으나 없음. 이 가설을 반박하는 이벤트도 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "이 사용자의 평소 접속 IP와 사용 패턴, 203.0.113.77이 사내·승인된 출처인지 여부",
+          "would_change_verdict": true
+        },
+        {
+          "question": "해당 KMS 키가 폐기·교체 대상으로 승인된 변경 건이 있는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "전후 이벤트(ScheduleKeyDeletion, PutKeyPolicy, 다른 키 변경, 콘솔 로그인, 액세스 키 생성 등)가 있는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "비활성화 이후 해당 키 사용 실패(Decrypt 등 DisabledException) 여부",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::112971449602:user/noel.brooks",
+        "credential_type": "장기 액세스 키 (AKIA3RI4WUQNDBFT4RWX)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.77",
+          "user_agent": "aws-cli/2.31.28 md/awscrt#0.27.6 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.7 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-10-12T10:11:10Z",
+          "last_seen": "2025-10-12T10:11:10Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "bb0e3912-0343-484d-81b1-fc7e6d7f2c72"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "DisableKey는 KMS 키로 보호되는 데이터의 복호화를 막을 수 있어 고위험 변경 호출이다. 다만 이 케이스에는 정상·악의 어느 쪽도 가르는 맥락이 없어 suspicious 판정에는 쓰지 않았다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스(이벤트 1건)에는 DisableKey 외에 로그인, 권한 변경, 키 삭제 예약, 실패 호출(errorCode)이 없었다. 정상 활동을 보여 주는 이벤트도 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "kms.amazonaws.com"
+            ],
+            "regions": [
+              "eu-west-2"
+            ],
+            "time_from": "2025-10-12T10:11:10Z",
+            "time_to": "2025-10-12T10:11:10Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.14,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.01,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

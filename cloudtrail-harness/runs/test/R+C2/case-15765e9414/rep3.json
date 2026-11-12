@@ -1,0 +1,461 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-15765e9414",
+    "rep": 3
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 IAM CreateGroup 1건뿐이다. 그룹에 정책이나 사용자를 붙이는 후속 행위, 이 사용자의 평소 활동 기준선, 변경 승인 기록이 없다. 그래서 정상 관리 작업인지 권한 상승 준비인지 가를 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 jordan.meyer가 MFA 인증 상태의 임시 자격 증명(ASIA 키)으로 콘솔 로그인 경로(signin.amazonaws.com)를 거쳐 ap-southeast-1에서 IAM 그룹 JQJD-YQKEG를 생성했다. 호출은 성공했고 errorCode는 없다. 이 그룹에 권한이나 구성원을 붙이는 후속 호출은 케이스에 없다.",
+        "event_ids": [
+          "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser jordan.meyer이고, 임시 자격 증명(ASIA 접두 키)을 썼으며 MFA 인증 상태다. sessionContext에 sessionIssuer는 없다.",
+        "fields": [
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::888199016857:user/jordan.meyer"
+          },
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIATECOAZ4TONAFF7D5"
+          },
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "변경 호출(readOnly=false)인 CreateGroup이 성공했다.",
+        "fields": [
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "eventName",
+            "value": "CreateGroup"
+          },
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "requestParameters.groupName",
+            "value": "JQJD-YQKEG"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "시각 필드가 서로 맞지 않는다. 세션 생성 시각과 응답의 그룹 createDate는 2020년인데 eventTime은 2025-09-10이다. 그룹 이름은 무작위 문자열처럼 보인다.",
+        "fields": [
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2020-01-08T15:12:16Z"
+          },
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "responseElements.group.createDate",
+            "value": "Jan 9, 2020 1:48:44 AM"
+          },
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "eventTime",
+            "value": "2025-09-10T05:25:39Z"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "inferred",
+        "text": "invokedBy와 userAgent가 signin.amazonaws.com이므로 콘솔 경유 호출로 보인다. 이것만으로 행위자의 정당성을 판단할 수 없고, 시각 불일치는 데이터 가공이나 로그 특성일 수 있어 악성의 근거로도 약하다.",
+        "fields": [
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "userIdentity.invokedBy",
+            "value": "signin.amazonaws.com"
+          },
+          {
+            "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+            "path": "userAgent",
+            "value": "signin.amazonaws.com"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 자격 증명으로 공격자가 지속성이나 권한 상승 발판으로 쓸 IAM 그룹을 만들었다.",
+        "supporting_event_ids": [
+          "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "MFA 인증 상태이고 단일 이벤트이며 후속 정책 부착이나 구성원 추가가 없다. 반박하는 이벤트를 찾았으나 없음. 확정할 근거도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 콘솔에서 MFA로 인증한 뒤 정상 업무로 그룹을 만들었다.",
+        "supporting_event_ids": [
+          "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+        ],
+        "refuting_event_ids": [
+          "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+        ],
+        "refuting_note": "세션 생성 시각과 그룹 createDate(2020년)가 eventTime(2025년)과 어긋나고 그룹 이름이 무작위처럼 보인다. 정상이라고 볼 적극적 근거는 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "JQJD-YQKEG 그룹에 정책 부착이나 사용자 추가 등 후속 호출이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "jordan.meyer가 평소 IAM 변경을 하는지, 203.0.113.120이 평소 접속 IP인지 알 수 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 생성 시각(2020)과 eventTime(2025)의 불일치는 로그 가공 때문인가, 실제 이상인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::888199016857:user/jordan.meyer",
+      "credential_type": "임시 자격 증명(ASIA 접두 액세스 키, MFA 인증)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.120",
+        "user_agent": "signin.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-09-10T05:25:39Z",
+        "last_seen": "2025-09-10T05:25:39Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+        "attributed_to_actor": false,
+        "reason": "invokedBy가 signin.amazonaws.com이라 콘솔 경유 서비스 행위로 분류한다. 주체는 IAMUser로 기록돼 있지만, 이 필드만으로 행위자의 정당성이나 악의를 판단하지 않는다."
+      }
+    ],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스의 이벤트 1건 안에서는 errorCode, 정책 부착, 구성원 추가, 액세스 키 생성 같은 후속 권한 변경 호출을 찾지 못했다. 다른 이벤트는 본 범위에 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-1"
+          ],
+          "time_from": "2025-09-10T05:25:39Z",
+          "time_to": "2025-09-10T05:25:39Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 IAM CreateGroup 1건뿐이다. 그룹에 정책이나 사용자를 붙이는 후속 행위, 이 사용자의 평소 활동 기준선, 변경 승인 기록이 없다. 그래서 정상 관리 작업인지 권한 상승 준비인지 가를 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 jordan.meyer가 MFA 인증 상태의 임시 자격 증명(ASIA 키)으로 콘솔 로그인 경로(signin.amazonaws.com)를 거쳐 ap-southeast-1에서 IAM 그룹 JQJD-YQKEG를 생성했다. 호출은 성공했고 errorCode는 없다. 이 그룹에 권한이나 구성원을 붙이는 후속 호출은 케이스에 없다.\",\"event_ids\":[\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser jordan.meyer이고, 임시 자격 증명(ASIA 접두 키)을 썼으며 MFA 인증 상태다. sessionContext에 sessionIssuer는 없다.\",\"fields\":[{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::888199016857:user/jordan.meyer\"},{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIATECOAZ4TONAFF7D5\"},{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"변경 호출(readOnly=false)인 CreateGroup이 성공했다.\",\"fields\":[{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"eventName\",\"value\":\"CreateGroup\"},{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"requestParameters.groupName\",\"value\":\"JQJD-YQKEG\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"시각 필드가 서로 맞지 않는다. 세션 생성 시각과 응답의 그룹 createDate는 2020년인데 eventTime은 2025-09-10이다. 그룹 이름은 무작위 문자열처럼 보인다.\",\"fields\":[{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2020-01-08T15:12:16Z\"},{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"responseElements.group.createDate\",\"value\":\"Jan 9, 2020 1:48:44 AM\"},{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"eventTime\",\"value\":\"2025-09-10T05:25:39Z\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"inferred\",\"text\":\"invokedBy와 userAgent가 signin.amazonaws.com이므로 콘솔 경유 호출로 보인다. 이것만으로 행위자의 정당성을 판단할 수 없고, 시각 불일치는 데이터 가공이나 로그 특성일 수 있어 악성의 근거로도 약하다.\",\"fields\":[{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"userIdentity.invokedBy\",\"value\":\"signin.amazonaws.com\"},{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"path\":\"userAgent\",\"value\":\"signin.amazonaws.com\"}],\"derived_from\":[\"c1\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 자격 증명으로 공격자가 지속성이나 권한 상승 발판으로 쓸 IAM 그룹을 만들었다.\",\"supporting_event_ids\":[\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\"],\"refuting_event_ids\":[],\"refuting_note\":\"MFA 인증 상태이고 단일 이벤트이며 후속 정책 부착이나 구성원 추가가 없다. 반박하는 이벤트를 찾았으나 없음. 확정할 근거도 없다.\"},{\"kind\":\"benign\",\"text\":\"관리자가 콘솔에서 MFA로 인증한 뒤 정상 업무로 그룹을 만들었다.\",\"supporting_event_ids\":[\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\"],\"refuting_event_ids\":[\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\"],\"refuting_note\":\"세션 생성 시각과 그룹 createDate(2020년)가 eventTime(2025년)과 어긋나고 그룹 이름이 무작위처럼 보인다. 정상이라고 볼 적극적 근거는 없다.\"}],\"unknowns\":[{\"question\":\"JQJD-YQKEG 그룹에 정책 부착이나 사용자 추가 등 후속 호출이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"jordan.meyer가 평소 IAM 변경을 하는지, 203.0.113.120이 평소 접속 IP인지 알 수 있는가?\",\"would_change_verdict\":true},{\"question\":\"세션 생성 시각(2020)과 eventTime(2025)의 불일치는 로그 가공 때문인가, 실제 이상인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::888199016857:user/jordan.meyer\",\"credential_type\":\"임시 자격 증명(ASIA 접두 액세스 키, MFA 인증)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.120\",\"user_agent\":\"signin.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-09-10T05:25:39Z\",\"last_seen\":\"2025-09-10T05:25:39Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\"]},\"service_events\":[{\"event_id\":\"8013b3bc-0906-4f95-b1c4-ba5b0a0146af\",\"attributed_to_actor\":false,\"reason\":\"invokedBy가 signin.amazonaws.com이라 콘솔 경유 서비스 행위로 분류한다. 주체는 IAMUser로 기록돼 있지만, 이 필드만으로 행위자의 정당성이나 악의를 판단하지 않는다.\"}],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스의 이벤트 1건 안에서는 errorCode, 정책 부착, 구성원 추가, 액세스 키 생성 같은 후속 권한 변경 호출을 찾지 못했다. 다른 이벤트는 본 범위에 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"ap-southeast-1\"],\"time_from\":\"2025-09-10T05:25:39Z\",\"time_to\":\"2025-09-10T05:25:39Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "fedc44e9b71c4c3202db967ff61635b8c84fe5e3e984a59a214d55a768b0288c",
+    "started_at": "2026-11-09T03:49:11.287+00:00",
+    "ended_at": "2026-11-09T03:49:49.885+00:00",
+    "duration_ms": 35864,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6790,
+      "cache_creation_input_tokens": 5704,
+      "cache_read_input_tokens": 30654
+    },
+    "total_cost_usd": 0.0937894,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 IAM CreateGroup 1건뿐이다. 그룹에 정책이나 사용자를 붙이는 후속 행위, 이 사용자의 평소 활동 기준선, 변경 승인 기록이 없다. 그래서 정상 관리 작업인지 권한 상승 준비인지 가를 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 jordan.meyer가 MFA 인증 상태의 임시 자격 증명(ASIA 키)으로 콘솔 로그인 경로(signin.amazonaws.com)를 거쳐 ap-southeast-1에서 IAM 그룹 JQJD-YQKEG를 생성했다. 호출은 성공했고 errorCode는 없다. 이 그룹에 권한이나 구성원을 붙이는 후속 호출은 케이스에 없다.",
+          "event_ids": [
+            "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser jordan.meyer이고, 임시 자격 증명(ASIA 접두 키)을 썼으며 MFA 인증 상태다. sessionContext에 sessionIssuer는 없다.",
+          "fields": [
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::888199016857:user/jordan.meyer"
+            },
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIATECOAZ4TONAFF7D5"
+            },
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "변경 호출(readOnly=false)인 CreateGroup이 성공했다.",
+          "fields": [
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "eventName",
+              "value": "CreateGroup"
+            },
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "requestParameters.groupName",
+              "value": "JQJD-YQKEG"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "시각 필드가 서로 맞지 않는다. 세션 생성 시각과 응답의 그룹 createDate는 2020년인데 eventTime은 2025-09-10이다. 그룹 이름은 무작위 문자열처럼 보인다.",
+          "fields": [
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2020-01-08T15:12:16Z"
+            },
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "responseElements.group.createDate",
+              "value": "Jan 9, 2020 1:48:44 AM"
+            },
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "eventTime",
+              "value": "2025-09-10T05:25:39Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "inferred",
+          "text": "invokedBy와 userAgent가 signin.amazonaws.com이므로 콘솔 경유 호출로 보인다. 이것만으로 행위자의 정당성을 판단할 수 없고, 시각 불일치는 데이터 가공이나 로그 특성일 수 있어 악성의 근거로도 약하다.",
+          "fields": [
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "userIdentity.invokedBy",
+              "value": "signin.amazonaws.com"
+            },
+            {
+              "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+              "path": "userAgent",
+              "value": "signin.amazonaws.com"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 자격 증명으로 공격자가 지속성이나 권한 상승 발판으로 쓸 IAM 그룹을 만들었다.",
+          "supporting_event_ids": [
+            "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "MFA 인증 상태이고 단일 이벤트이며 후속 정책 부착이나 구성원 추가가 없다. 반박하는 이벤트를 찾았으나 없음. 확정할 근거도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 콘솔에서 MFA로 인증한 뒤 정상 업무로 그룹을 만들었다.",
+          "supporting_event_ids": [
+            "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+          ],
+          "refuting_event_ids": [
+            "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+          ],
+          "refuting_note": "세션 생성 시각과 그룹 createDate(2020년)가 eventTime(2025년)과 어긋나고 그룹 이름이 무작위처럼 보인다. 정상이라고 볼 적극적 근거는 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "JQJD-YQKEG 그룹에 정책 부착이나 사용자 추가 등 후속 호출이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "jordan.meyer가 평소 IAM 변경을 하는지, 203.0.113.120이 평소 접속 IP인지 알 수 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 생성 시각(2020)과 eventTime(2025)의 불일치는 로그 가공 때문인가, 실제 이상인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::888199016857:user/jordan.meyer",
+        "credential_type": "임시 자격 증명(ASIA 접두 액세스 키, MFA 인증)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.120",
+          "user_agent": "signin.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-09-10T05:25:39Z",
+          "last_seen": "2025-09-10T05:25:39Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "8013b3bc-0906-4f95-b1c4-ba5b0a0146af"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "8013b3bc-0906-4f95-b1c4-ba5b0a0146af",
+          "attributed_to_actor": false,
+          "reason": "invokedBy가 signin.amazonaws.com이라 콘솔 경유 서비스 행위로 분류한다. 주체는 IAMUser로 기록돼 있지만, 이 필드만으로 행위자의 정당성이나 악의를 판단하지 않는다."
+        }
+      ],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스의 이벤트 1건 안에서는 errorCode, 정책 부착, 구성원 추가, 액세스 키 생성 같은 후속 권한 변경 호출을 찾지 못했다. 다른 이벤트는 본 범위에 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-1"
+            ],
+            "time_from": "2025-09-10T05:25:39Z",
+            "time_to": "2025-09-10T05:25:39Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.46,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.59,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

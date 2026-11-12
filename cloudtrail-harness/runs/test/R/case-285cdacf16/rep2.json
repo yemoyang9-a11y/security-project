@@ -1,0 +1,464 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-285cdacf16",
+    "rep": 2
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "케이스에 DeleteFlowLogs 이벤트 1건뿐이라 앞뒤 행위(접근 키 사용 이력, 다른 로깅·보안 설정 변경, 변경 요청 여부)와 해당 사용자의 평소 활동 기준이 없다. 로그 삭제가 승인된 정리 작업인지 탐지 회피인지 구분할 근거가 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1562.008"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-17T01:10:34Z, IAM 사용자 morgan.garcia의 장기 액세스 키(AKIA...)로 sa-east-1에서 EC2 DeleteFlowLogs를 호출해 flow log fl-0e17aa62a21d4bbfe 삭제를 요청했다. 응답의 unsuccessful이 비어 있어 삭제가 성공한 것으로 보인다. 이 이벤트 앞뒤의 다른 활동은 케이스에 없다.",
+        "event_ids": [
+          "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "IAM 사용자가 EC2 DeleteFlowLogs로 flow log 하나를 삭제 요청했다.",
+        "fields": [
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "eventName",
+            "value": "DeleteFlowLogs"
+          },
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "requestParameters.DeleteFlowLogsRequest.FlowLogId.content",
+            "value": "fl-0e17aa62a21d4bbfe"
+          },
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "호출은 오류 없이 처리되었고 unsuccessful 목록이 비어 있다.",
+        "fields": [
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "responseElements.DeleteFlowLogsResponse.unsuccessful",
+            "value": ""
+          },
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "errorCode",
+            "value": "(없음)"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "flow log 삭제는 네트워크 가시성을 줄이므로 클라우드 로그 비활성화(방어 회피)에 해당할 수 있다. 다만 단독 이벤트라 의도는 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "eventName",
+            "value": "DeleteFlowLogs"
+          }
+        ],
+        "derived_from": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "주체는 IAM 사용자 morgan.garcia이고 장기 액세스 키를 사용했다. 호출은 Boto3(Python, Linux) 클라이언트에서 왔다. 세션 발급 주체나 invokedBy는 없다.",
+        "fields": [
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::562014626701:user/morgan.garcia"
+          },
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAB4VHTEFK7HSCCZML"
+          },
+          {
+            "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.225"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 morgan.garcia 액세스 키로 공격자가 후속 활동을 숨기려고 VPC flow log를 삭제했다.",
+        "supporting_event_ids": [
+          "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 이 가설을 반박할 이벤트는 케이스에 없다. 다만 지지할 추가 이벤트(비정상 IP 이력, 다른 로깅 변경, 후속 침해 행위)도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자가 불필요한 flow log를 비용 절감이나 구성 정리 목적으로 정상 삭제했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 정상 작업임을 보여 주는 이벤트(변경 티켓, 대체 flow log 생성, 평소 사용 패턴)가 케이스에 없고, 이를 반박하는 이벤트도 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "morgan.garcia와 이 액세스 키의 평소 접속 IP·사용자 에이전트·활동 패턴은 어떠한가? 198.51.100.225가 평소 출처인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "삭제 전후에 같은 키로 다른 로깅·보안 설정 변경(CloudTrail, GuardDuty, 보안 그룹 등)이나 정찰·권한 상승 호출이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "fl-0e17aa62a21d4bbfe 삭제가 승인된 변경 작업이었는가? 대체 flow log가 생성되었는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::562014626701:user/morgan.garcia",
+      "credential_type": "장기 액세스 키 (AKIA..., accessKeyId=AKIAB4VHTEFK7HSCCZML)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.225",
+        "user_agent": "Boto3/1.43.123 md/Botocore#1.43.123 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.123",
+        "count": 1,
+        "first_seen": "2025-09-17T01:10:34Z",
+        "last_seen": "2025-09-17T01:10:34Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "flow log 삭제는 방어 회피로 쓰일 수 있는 행위이지만, 단일 이벤트이고 정상 정리 작업과 구분할 맥락이 없어 suspicious로 확정하지 않았다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 DeleteFlowLogs 외에 다른 이벤트가 없어, 같은 주체의 선행·후행 행위, 오류 호출, 서비스(invokedBy) 이벤트는 확인하지 못했다.",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "sa-east-1"
+          ],
+          "time_from": "2025-09-17T01:10:34Z",
+          "time_to": "2025-09-17T01:10:34Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3",
+      "c4"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"케이스에 DeleteFlowLogs 이벤트 1건뿐이라 앞뒤 행위(접근 키 사용 이력, 다른 로깅·보안 설정 변경, 변경 요청 여부)와 해당 사용자의 평소 활동 기준이 없다. 로그 삭제가 승인된 정리 작업인지 탐지 회피인지 구분할 근거가 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1562.008\"],\"technique_basis\":[{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"evidence_event_ids\":[\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-17T01:10:34Z, IAM 사용자 morgan.garcia의 장기 액세스 키(AKIA...)로 sa-east-1에서 EC2 DeleteFlowLogs를 호출해 flow log fl-0e17aa62a21d4bbfe 삭제를 요청했다. 응답의 unsuccessful이 비어 있어 삭제가 성공한 것으로 보인다. 이 이벤트 앞뒤의 다른 활동은 케이스에 없다.\",\"event_ids\":[\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"IAM 사용자가 EC2 DeleteFlowLogs로 flow log 하나를 삭제 요청했다.\",\"fields\":[{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"eventName\",\"value\":\"DeleteFlowLogs\"},{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"requestParameters.DeleteFlowLogsRequest.FlowLogId.content\",\"value\":\"fl-0e17aa62a21d4bbfe\"},{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"호출은 오류 없이 처리되었고 unsuccessful 목록이 비어 있다.\",\"fields\":[{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"responseElements.DeleteFlowLogsResponse.unsuccessful\",\"value\":\"\"},{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"errorCode\",\"value\":\"(없음)\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"flow log 삭제는 네트워크 가시성을 줄이므로 클라우드 로그 비활성화(방어 회피)에 해당할 수 있다. 다만 단독 이벤트라 의도는 알 수 없다.\",\"fields\":[{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"eventName\",\"value\":\"DeleteFlowLogs\"}],\"derived_from\":[\"c1\",\"c2\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"주체는 IAM 사용자 morgan.garcia이고 장기 액세스 키를 사용했다. 호출은 Boto3(Python, Linux) 클라이언트에서 왔다. 세션 발급 주체나 invokedBy는 없다.\",\"fields\":[{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::562014626701:user/morgan.garcia\"},{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAB4VHTEFK7HSCCZML\"},{\"event_id\":\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.225\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 morgan.garcia 액세스 키로 공격자가 후속 활동을 숨기려고 VPC flow log를 삭제했다.\",\"supporting_event_ids\":[\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 이 가설을 반박할 이벤트는 케이스에 없다. 다만 지지할 추가 이벤트(비정상 IP 이력, 다른 로깅 변경, 후속 침해 행위)도 없다.\"},{\"kind\":\"benign\",\"text\":\"담당자가 불필요한 flow log를 비용 절감이나 구성 정리 목적으로 정상 삭제했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 정상 작업임을 보여 주는 이벤트(변경 티켓, 대체 flow log 생성, 평소 사용 패턴)가 케이스에 없고, 이를 반박하는 이벤트도 없다.\"}],\"unknowns\":[{\"question\":\"morgan.garcia와 이 액세스 키의 평소 접속 IP·사용자 에이전트·활동 패턴은 어떠한가? 198.51.100.225가 평소 출처인가?\",\"would_change_verdict\":true},{\"question\":\"삭제 전후에 같은 키로 다른 로깅·보안 설정 변경(CloudTrail, GuardDuty, 보안 그룹 등)이나 정찰·권한 상승 호출이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"fl-0e17aa62a21d4bbfe 삭제가 승인된 변경 작업이었는가? 대체 flow log가 생성되었는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::562014626701:user/morgan.garcia\",\"credential_type\":\"장기 액세스 키 (AKIA..., accessKeyId=AKIAB4VHTEFK7HSCCZML)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.225\",\"user_agent\":\"Boto3/1.43.123 md/Botocore#1.43.123 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.123\",\"count\":1,\"first_seen\":\"2025-09-17T01:10:34Z\",\"last_seen\":\"2025-09-17T01:10:34Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"ddbbb72d-9ae7-4941-b8fa-7a949e1522c9\"]},\"service_events\":[],\"high_risk_rationale\":\"flow log 삭제는 방어 회피로 쓰일 수 있는 행위이지만, 단일 이벤트이고 정상 정리 작업과 구분할 맥락이 없어 suspicious로 확정하지 않았다.\",\"negative_statements\":[{\"text\":\"이 케이스에는 DeleteFlowLogs 외에 다른 이벤트가 없어, 같은 주체의 선행·후행 행위, 오류 호출, 서비스(invokedBy) 이벤트는 확인하지 못했다.\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\"],\"regions\":[\"sa-east-1\"],\"time_from\":\"2025-09-17T01:10:34Z\",\"time_to\":\"2025-09-17T01:10:34Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "6bce3210aca7358ed2aa594b69ad1207c183e244d234f94b9bf44ea52439eb30",
+    "started_at": "2026-11-09T07:01:31.400+00:00",
+    "ended_at": "2026-11-09T07:01:55.135+00:00",
+    "duration_ms": 22293,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 3529,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 6674
+    },
+    "total_cost_usd": 0.0359614,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "케이스에 DeleteFlowLogs 이벤트 1건뿐이라 앞뒤 행위(접근 키 사용 이력, 다른 로깅·보안 설정 변경, 변경 요청 여부)와 해당 사용자의 평소 활동 기준이 없다. 로그 삭제가 승인된 정리 작업인지 탐지 회피인지 구분할 근거가 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1562.008"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-17T01:10:34Z, IAM 사용자 morgan.garcia의 장기 액세스 키(AKIA...)로 sa-east-1에서 EC2 DeleteFlowLogs를 호출해 flow log fl-0e17aa62a21d4bbfe 삭제를 요청했다. 응답의 unsuccessful이 비어 있어 삭제가 성공한 것으로 보인다. 이 이벤트 앞뒤의 다른 활동은 케이스에 없다.",
+          "event_ids": [
+            "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "IAM 사용자가 EC2 DeleteFlowLogs로 flow log 하나를 삭제 요청했다.",
+          "fields": [
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "eventName",
+              "value": "DeleteFlowLogs"
+            },
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "requestParameters.DeleteFlowLogsRequest.FlowLogId.content",
+              "value": "fl-0e17aa62a21d4bbfe"
+            },
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "호출은 오류 없이 처리되었고 unsuccessful 목록이 비어 있다.",
+          "fields": [
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "responseElements.DeleteFlowLogsResponse.unsuccessful",
+              "value": ""
+            },
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "errorCode",
+              "value": "(없음)"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "flow log 삭제는 네트워크 가시성을 줄이므로 클라우드 로그 비활성화(방어 회피)에 해당할 수 있다. 다만 단독 이벤트라 의도는 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "eventName",
+              "value": "DeleteFlowLogs"
+            }
+          ],
+          "derived_from": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "주체는 IAM 사용자 morgan.garcia이고 장기 액세스 키를 사용했다. 호출은 Boto3(Python, Linux) 클라이언트에서 왔다. 세션 발급 주체나 invokedBy는 없다.",
+          "fields": [
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::562014626701:user/morgan.garcia"
+            },
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAB4VHTEFK7HSCCZML"
+            },
+            {
+              "event_id": "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.225"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 morgan.garcia 액세스 키로 공격자가 후속 활동을 숨기려고 VPC flow log를 삭제했다.",
+          "supporting_event_ids": [
+            "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 이 가설을 반박할 이벤트는 케이스에 없다. 다만 지지할 추가 이벤트(비정상 IP 이력, 다른 로깅 변경, 후속 침해 행위)도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자가 불필요한 flow log를 비용 절감이나 구성 정리 목적으로 정상 삭제했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 정상 작업임을 보여 주는 이벤트(변경 티켓, 대체 flow log 생성, 평소 사용 패턴)가 케이스에 없고, 이를 반박하는 이벤트도 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "morgan.garcia와 이 액세스 키의 평소 접속 IP·사용자 에이전트·활동 패턴은 어떠한가? 198.51.100.225가 평소 출처인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "삭제 전후에 같은 키로 다른 로깅·보안 설정 변경(CloudTrail, GuardDuty, 보안 그룹 등)이나 정찰·권한 상승 호출이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "fl-0e17aa62a21d4bbfe 삭제가 승인된 변경 작업이었는가? 대체 flow log가 생성되었는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::562014626701:user/morgan.garcia",
+        "credential_type": "장기 액세스 키 (AKIA..., accessKeyId=AKIAB4VHTEFK7HSCCZML)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.225",
+          "user_agent": "Boto3/1.43.123 md/Botocore#1.43.123 ua/2.1 os/linux#6.1.0-37-cloud-amd64 md/arch#x86_64 lang/python#3.11.2 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.123",
+          "count": 1,
+          "first_seen": "2025-09-17T01:10:34Z",
+          "last_seen": "2025-09-17T01:10:34Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "ddbbb72d-9ae7-4941-b8fa-7a949e1522c9"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "flow log 삭제는 방어 회피로 쓰일 수 있는 행위이지만, 단일 이벤트이고 정상 정리 작업과 구분할 맥락이 없어 suspicious로 확정하지 않았다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 DeleteFlowLogs 외에 다른 이벤트가 없어, 같은 주체의 선행·후행 행위, 오류 호출, 서비스(invokedBy) 이벤트는 확인하지 못했다.",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "sa-east-1"
+            ],
+            "time_from": "2025-09-17T01:10:34Z",
+            "time_to": "2025-09-17T01:10:34Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.09,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.01,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,718 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-6e27a24e6e",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "SendCommand의 실제 실행 명령(requestParameters.parameters가 HIDDEN_DUE_TO_SECURITY_REASONS)과 명령 결과(GetCommandInvocation 응답은 null)가 케이스에 없다. 이 사용자·IP·키가 평소 SSM으로 3개 인스턴스에 명령을 보내는지 알 수 있는 기준선(baseline)도 없다. 그래서 정상 운영 자동화인지 탈취된 자격 증명의 원격 명령 실행인지 가를 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1651"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1651",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "8628af13-201e-4da1-966e-2642957f2613",
+      "0f0ce5d8-3926-42b1-8044-cdefd8478f3f",
+      "33a3bb0a-9147-4225-be2a-28752af9ef8f",
+      "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938",
+      "77cfa206-3d8b-4f73-a7ae-02157b8938bd",
+      "401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7",
+      "801a024e-f9e6-4faf-b014-87ca859347f8",
+      "1304659b-36b7-4c61-90ea-bb2ad7b6f868"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "03:21:30부터 03:25:06까지 IAM 사용자 noel.meyer의 장기 액세스 키가 동일한 인스턴스 3개(i-00456a8d163f546ff, i-cfe23b1a7ceba6f86, i-9d40ccfc0ae91cfa5)를 대상으로 SSM DescribeInstanceInformation을 약 50회 반복 호출했다. 인스턴스가 SSM에 등록되거나 온라인이 되기를 기다리는 폴링으로 보이며, 이는 해석이다.",
+        "event_ids": [
+          "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+          "6daa7fcc-c873-4977-a38b-99893f05cfd3",
+          "748f84c0-b640-409e-b028-77c0a69739b1",
+          "0f0ce5d8-3926-42b1-8044-cdefd8478f3f"
+        ],
+        "claim_ids": [
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "03:25:06에 같은 주체가 AWS-RunShellScript 문서로 SendCommand를 호출해 폴링하던 3개 인스턴스에 셸 명령을 보냈다. 명령 본문은 가려져 있다. 이 호출이 이 묶음에서 유일하게 상태를 바꾸는 호출이다.",
+        "event_ids": [
+          "8628af13-201e-4da1-966e-2642957f2613"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "03:25:08에 DescribeInstanceInformation이 한 번 더 호출됐다. 03:25:11부터 03:25:28까지 GetCommandInvocation으로 commandId 4e973221-443e-4a56-a0b4-1cb3c7923fc3의 결과를 인스턴스별로 조회했다. i-00456a8d163f546ff는 두 번, 나머지 두 인스턴스는 한 번씩 조회했다. 응답 본문이 없어 명령 성공 여부와 출력은 알 수 없다.",
+        "event_ids": [
+          "33a3bb0a-9147-4225-be2a-28752af9ef8f",
+          "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938",
+          "77cfa206-3d8b-4f73-a7ae-02157b8938bd",
+          "401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7",
+          "801a024e-f9e6-4faf-b014-87ca859347f8"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "모든 이벤트의 주체는 IAMUser noel.meyer이고 장기 액세스 키(AKIA...)를 쓴다. 세션 발급 주체는 없고 invokedBy도 없다.",
+        "fields": [
+          {
+            "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::273541999212:user/noel.meyer"
+          },
+          {
+            "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAKMLPLZRN3RYCDCCW"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "SendCommand 전까지 같은 3개 인스턴스에 대한 DescribeInstanceInformation 읽기 호출이 짧은 간격으로 반복됐다. 모두 readOnly=true이고 errorCode는 없다.",
+        "fields": [
+          {
+            "event_id": "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+            "path": "eventName",
+            "value": "DescribeInstanceInformation"
+          },
+          {
+            "event_id": "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "0f0ce5d8-3926-42b1-8044-cdefd8478f3f",
+            "path": "eventTime",
+            "value": "2025-10-20T03:25:06Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "SendCommand가 AWS-RunShellScript로 3개 인스턴스를 대상으로 호출됐다. 명령 본문은 숨겨져 있고 readOnly=false이다. 응답의 requestedDateTime(Aug 2, 2024)과 expiresAfter가 eventTime(2025-10-20)과 맞지 않아 데이터 불일치가 있다.",
+        "fields": [
+          {
+            "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+            "path": "requestParameters.documentName",
+            "value": "AWS-RunShellScript"
+          },
+          {
+            "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+            "path": "requestParameters.parameters",
+            "value": "HIDDEN_DUE_TO_SECURITY_REASONS"
+          },
+          {
+            "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+            "path": "responseElements.command.requestedDateTime",
+            "value": "Aug 2, 2024, 9:08:56 AM"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "SendCommand 직후 같은 commandId로 3개 인스턴스의 GetCommandInvocation이 호출됐다. 명령을 보낸 주체가 결과를 확인한 것이다.",
+        "fields": [
+          {
+            "event_id": "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938",
+            "path": "requestParameters.commandId",
+            "value": "4e973221-443e-4a56-a0b4-1cb3c7923fc3"
+          },
+          {
+            "event_id": "77cfa206-3d8b-4f73-a7ae-02157b8938bd",
+            "path": "requestParameters.instanceId",
+            "value": "i-00456a8d163f546ff"
+          },
+          {
+            "event_id": "401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7",
+            "path": "requestParameters.instanceId",
+            "value": "i-cfe23b1a7ceba6f86"
+          },
+          {
+            "event_id": "801a024e-f9e6-4faf-b014-87ca859347f8",
+            "path": "requestParameters.instanceId",
+            "value": "i-9d40ccfc0ae91cfa5"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "폴링 후 명령 전송, 결과 조회로 이어지는 흐름은 배포나 운영 자동화 스크립트와 일치한다. 같은 흐름이 탈취된 키로 대상 인스턴스에 명령을 실행하는 경우와도 구별되지 않는다. 명령 내용이 없어 어느 쪽으로도 확정할 수 없다.",
+        "fields": [],
+        "derived_from": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 noel.meyer 액세스 키로 공격자가 SSM 에이전트가 온라인인 인스턴스 3개를 확인한 뒤 AWS-RunShellScript로 원격 명령을 실행하고 결과를 회수했다.",
+        "supporting_event_ids": [
+          "8628af13-201e-4da1-966e-2642957f2613",
+          "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 명령 본문이 가려져 있어 악성 내용을 확인할 수 없다. 오류나 접근 거부, 이상한 IP·UA 전환, 자격 증명 탈취 정황도 이 범위에는 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "담당자나 자동화 스크립트가 인스턴스 SSM 등록을 기다린 뒤 정상 구성·점검 명령을 보내고 결과를 확인했다.",
+        "supporting_event_ids": [
+          "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+          "0f0ce5d8-3926-42b1-8044-cdefd8478f3f",
+          "8628af13-201e-4da1-966e-2642957f2613",
+          "77cfa206-3d8b-4f73-a7ae-02157b8938bd"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 정상 업무임을 직접 보여 주는 증거(변경 티켓, 알려진 자동화 주체, 명령 내용)가 이 케이스에 없다. 사용자 이름은 정당성의 근거로 쓰지 않았다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "SendCommand로 실행된 셸 명령의 실제 내용은 무엇인가? (CloudTrail에서 가려짐. SSM 명령 기록이나 인스턴스 로그 필요)",
+        "would_change_verdict": true
+      },
+      {
+        "question": "GetCommandInvocation으로 확인한 명령의 성공 여부와 출력은 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "noel.meyer 키와 소스 IP 203.0.113.197이 평소 SSM 명령 실행에 쓰이는가? 이 사용자의 과거 활동 기준선은 어떤가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 시각에 승인된 배포나 변경 작업이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "responseElements의 requestedDateTime(2024-08-02)이 eventTime(2025-10-20)과 다른 이유는 무엇인가? 로그 가공이나 재생 때문인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::273541999212:user/noel.meyer",
+      "credential_type": "장기 IAM 액세스 키 (AKIAKMLPLZRN3RYCDCCW)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "203.0.113.197",
+        "user_agent": "aws-cli/2.33.20 md/awscrt#0.31.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+        "count": 56,
+        "first_seen": "2025-10-20T03:21:30Z",
+        "last_seen": "2025-10-20T03:25:28Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+        "6daa7fcc-c873-4977-a38b-99893f05cfd3",
+        "748f84c0-b640-409e-b028-77c0a69739b1",
+        "b460c6a7-ea81-4cae-b0ef-e0a98ad15728",
+        "49c9f8a0-4a2f-451c-9067-cc5f91159e82",
+        "1dcbad95-7316-4286-b6d0-ca0b082a744e",
+        "e0fa7ba9-0f53-4c16-b5e5-a2a34a97ce97",
+        "3ca7b021-04eb-49ec-9f8f-c18f8c3e15d0",
+        "2a80e1dc-4f3d-49d1-a2e1-8011735b20fd",
+        "05fb01df-dbca-4de4-a210-746c8273061a",
+        "8bc24b82-01f7-48ed-bedf-9dfdc96dbe9c",
+        "6de94216-b108-4d67-875a-003ae52b8ad7",
+        "656df6d6-9cd7-4931-a412-614169368f56",
+        "750b3193-b95a-4318-8ce5-058250f7035d",
+        "4212b4fd-8116-4203-a888-88a5274da105",
+        "5711714e-d179-4271-a7c7-9dfe6d5549a0",
+        "f789ac44-be6c-4f50-a496-03338d766555",
+        "1f091c78-9e13-41d1-b62c-f1a5a4b196ca",
+        "21219b64-9014-47a9-a8e1-eec757aa25fb",
+        "c062030c-439a-494f-a324-c16b4e50317a",
+        "bd1e2aa4-ac32-4615-98d3-626a6a8cb7c9",
+        "98c64428-a167-44f2-9a9d-3dc419ac97d8",
+        "3d8ea985-6dfd-4aa6-807a-cfbb524e4b37",
+        "58802dfc-abbc-47a0-8f37-e376965fb75b",
+        "83cb8f8b-a0dc-4ad4-b0c7-267cdd3ed83b",
+        "fd2b8ec5-86bc-4f04-87ea-391377464455",
+        "8f1cb5cd-b5ca-4760-9fc0-8cd2ea0e1907",
+        "599df6cc-1e87-44d1-a3dd-db441c825ec0",
+        "f162ecdb-9e60-4f3c-8893-ea113ac979d6",
+        "773c9068-dcaf-458f-8dc6-023b592681ff",
+        "c08ab246-0620-4e1a-99df-257431c22895",
+        "85cb1432-2513-436d-8bff-4b4c3b34f681",
+        "08a7cdb0-4fe5-49e4-a901-3d3e2ca4784e",
+        "1b9dce2d-026e-4777-811c-c4c80f52e28d",
+        "c3f386af-c6be-448b-9bd7-df6db7e7728e",
+        "0a897fd1-b02d-4044-afc5-8afacb3338a6",
+        "2e01e809-dce5-499f-a800-492952e7cf8a",
+        "5a5b4756-9074-4eda-b3e6-a5d53a188299",
+        "3a83198b-361a-400b-98ec-47316bfd7fba",
+        "2f62da8a-ebab-4c35-9a02-93d8169f7a8d",
+        "40d664b4-ad62-486b-bbfa-9098688b3c4b",
+        "5291a8bc-89e0-402f-8bfd-2d5936af3d5b",
+        "d88a2be6-451a-4fd6-bc21-e68552f050b9",
+        "ebcdd221-67ea-47fc-9f57-58301099ce99",
+        "d53cf1d1-68d6-4dc4-a049-e7517541e8ac",
+        "ccf8cf4a-accd-45e9-98da-7bc2661f0ef0",
+        "4cfefad2-fafd-4409-8f74-ca7157caa675",
+        "4b6c1206-a957-49f8-aa18-ef1b75f163e1",
+        "79945a57-2419-4f60-8657-e3eff00468e8",
+        "0f0ce5d8-3926-42b1-8044-cdefd8478f3f",
+        "33a3bb0a-9147-4225-be2a-28752af9ef8f",
+        "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938",
+        "77cfa206-3d8b-4f73-a7ae-02157b8938bd",
+        "401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7",
+        "801a024e-f9e6-4faf-b014-87ca859347f8"
+      ],
+      "mutating_event_ids": [
+        "8628af13-201e-4da1-966e-2642957f2613"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스의 CloudTrail 이벤트 56건에는 errorCode가 달린 실패 호출, invokedBy가 있는 서비스 행위, 다른 IP나 UA로의 전환이 없었다. IAM 변경, 자격 증명 생성, 데이터 반출 호출도 없었다.",
+        "scope": {
+          "event_sources": [
+            "ssm.amazonaws.com"
+          ],
+          "regions": [
+            "eu-west-2"
+          ],
+          "time_from": "2025-10-20T03:21:30Z",
+          "time_to": "2025-10-20T03:25:28Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"SendCommand의 실제 실행 명령(requestParameters.parameters가 HIDDEN_DUE_TO_SECURITY_REASONS)과 명령 결과(GetCommandInvocation 응답은 null)가 케이스에 없다. 이 사용자·IP·키가 평소 SSM으로 3개 인스턴스에 명령을 보내는지 알 수 있는 기준선(baseline)도 없다. 그래서 정상 운영 자동화인지 탈취된 자격 증명의 원격 명령 실행인지 가를 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1651\"],\"technique_basis\":[{\"id\":\"T1651\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\",\"c4\"]}],\"evidence_event_ids\":[\"8628af13-201e-4da1-966e-2642957f2613\",\"0f0ce5d8-3926-42b1-8044-cdefd8478f3f\",\"33a3bb0a-9147-4225-be2a-28752af9ef8f\",\"5eedb7ef-870f-4c72-90a3-ad0b2ab3f938\",\"77cfa206-3d8b-4f73-a7ae-02157b8938bd\",\"401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7\",\"801a024e-f9e6-4faf-b014-87ca859347f8\",\"1304659b-36b7-4c61-90ea-bb2ad7b6f868\"],\"narrative_steps\":[{\"order\":1,\"text\":\"03:21:30부터 03:25:06까지 IAM 사용자 noel.meyer의 장기 액세스 키가 동일한 인스턴스 3개(i-00456a8d163f546ff, i-cfe23b1a7ceba6f86, i-9d40ccfc0ae91cfa5)를 대상으로 SSM DescribeInstanceInformation을 약 50회 반복 호출했다. 인스턴스가 SSM에 등록되거나 온라인이 되기를 기다리는 폴링으로 보이며, 이는 해석이다.\",\"event_ids\":[\"1304659b-36b7-4c61-90ea-bb2ad7b6f868\",\"6daa7fcc-c873-4977-a38b-99893f05cfd3\",\"748f84c0-b640-409e-b028-77c0a69739b1\",\"0f0ce5d8-3926-42b1-8044-cdefd8478f3f\"],\"claim_ids\":[\"c2\"]},{\"order\":2,\"text\":\"03:25:06에 같은 주체가 AWS-RunShellScript 문서로 SendCommand를 호출해 폴링하던 3개 인스턴스에 셸 명령을 보냈다. 명령 본문은 가려져 있다. 이 호출이 이 묶음에서 유일하게 상태를 바꾸는 호출이다.\",\"event_ids\":[\"8628af13-201e-4da1-966e-2642957f2613\"],\"claim_ids\":[\"c3\"]},{\"order\":3,\"text\":\"03:25:08에 DescribeInstanceInformation이 한 번 더 호출됐다. 03:25:11부터 03:25:28까지 GetCommandInvocation으로 commandId 4e973221-443e-4a56-a0b4-1cb3c7923fc3의 결과를 인스턴스별로 조회했다. i-00456a8d163f546ff는 두 번, 나머지 두 인스턴스는 한 번씩 조회했다. 응답 본문이 없어 명령 성공 여부와 출력은 알 수 없다.\",\"event_ids\":[\"33a3bb0a-9147-4225-be2a-28752af9ef8f\",\"5eedb7ef-870f-4c72-90a3-ad0b2ab3f938\",\"77cfa206-3d8b-4f73-a7ae-02157b8938bd\",\"401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7\",\"801a024e-f9e6-4faf-b014-87ca859347f8\"],\"claim_ids\":[\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"모든 이벤트의 주체는 IAMUser noel.meyer이고 장기 액세스 키(AKIA...)를 쓴다. 세션 발급 주체는 없고 invokedBy도 없다.\",\"fields\":[{\"event_id\":\"8628af13-201e-4da1-966e-2642957f2613\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"8628af13-201e-4da1-966e-2642957f2613\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::273541999212:user/noel.meyer\"},{\"event_id\":\"8628af13-201e-4da1-966e-2642957f2613\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAKMLPLZRN3RYCDCCW\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"SendCommand 전까지 같은 3개 인스턴스에 대한 DescribeInstanceInformation 읽기 호출이 짧은 간격으로 반복됐다. 모두 readOnly=true이고 errorCode는 없다.\",\"fields\":[{\"event_id\":\"1304659b-36b7-4c61-90ea-bb2ad7b6f868\",\"path\":\"eventName\",\"value\":\"DescribeInstanceInformation\"},{\"event_id\":\"1304659b-36b7-4c61-90ea-bb2ad7b6f868\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"0f0ce5d8-3926-42b1-8044-cdefd8478f3f\",\"path\":\"eventTime\",\"value\":\"2025-10-20T03:25:06Z\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"SendCommand가 AWS-RunShellScript로 3개 인스턴스를 대상으로 호출됐다. 명령 본문은 숨겨져 있고 readOnly=false이다. 응답의 requestedDateTime(Aug 2, 2024)과 expiresAfter가 eventTime(2025-10-20)과 맞지 않아 데이터 불일치가 있다.\",\"fields\":[{\"event_id\":\"8628af13-201e-4da1-966e-2642957f2613\",\"path\":\"requestParameters.documentName\",\"value\":\"AWS-RunShellScript\"},{\"event_id\":\"8628af13-201e-4da1-966e-2642957f2613\",\"path\":\"requestParameters.parameters\",\"value\":\"HIDDEN_DUE_TO_SECURITY_REASONS\"},{\"event_id\":\"8628af13-201e-4da1-966e-2642957f2613\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"8628af13-201e-4da1-966e-2642957f2613\",\"path\":\"responseElements.command.requestedDateTime\",\"value\":\"Aug 2, 2024, 9:08:56 AM\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"SendCommand 직후 같은 commandId로 3개 인스턴스의 GetCommandInvocation이 호출됐다. 명령을 보낸 주체가 결과를 확인한 것이다.\",\"fields\":[{\"event_id\":\"5eedb7ef-870f-4c72-90a3-ad0b2ab3f938\",\"path\":\"requestParameters.commandId\",\"value\":\"4e973221-443e-4a56-a0b4-1cb3c7923fc3\"},{\"event_id\":\"77cfa206-3d8b-4f73-a7ae-02157b8938bd\",\"path\":\"requestParameters.instanceId\",\"value\":\"i-00456a8d163f546ff\"},{\"event_id\":\"401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7\",\"path\":\"requestParameters.instanceId\",\"value\":\"i-cfe23b1a7ceba6f86\"},{\"event_id\":\"801a024e-f9e6-4faf-b014-87ca859347f8\",\"path\":\"requestParameters.instanceId\",\"value\":\"i-9d40ccfc0ae91cfa5\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"폴링 후 명령 전송, 결과 조회로 이어지는 흐름은 배포나 운영 자동화 스크립트와 일치한다. 같은 흐름이 탈취된 키로 대상 인스턴스에 명령을 실행하는 경우와도 구별되지 않는다. 명령 내용이 없어 어느 쪽으로도 확정할 수 없다.\",\"fields\":[],\"derived_from\":[\"c2\",\"c3\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 noel.meyer 액세스 키로 공격자가 SSM 에이전트가 온라인인 인스턴스 3개를 확인한 뒤 AWS-RunShellScript로 원격 명령을 실행하고 결과를 회수했다.\",\"supporting_event_ids\":[\"8628af13-201e-4da1-966e-2642957f2613\",\"5eedb7ef-870f-4c72-90a3-ad0b2ab3f938\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 명령 본문이 가려져 있어 악성 내용을 확인할 수 없다. 오류나 접근 거부, 이상한 IP·UA 전환, 자격 증명 탈취 정황도 이 범위에는 없다.\"},{\"kind\":\"benign\",\"text\":\"담당자나 자동화 스크립트가 인스턴스 SSM 등록을 기다린 뒤 정상 구성·점검 명령을 보내고 결과를 확인했다.\",\"supporting_event_ids\":[\"1304659b-36b7-4c61-90ea-bb2ad7b6f868\",\"0f0ce5d8-3926-42b1-8044-cdefd8478f3f\",\"8628af13-201e-4da1-966e-2642957f2613\",\"77cfa206-3d8b-4f73-a7ae-02157b8938bd\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 정상 업무임을 직접 보여 주는 증거(변경 티켓, 알려진 자동화 주체, 명령 내용)가 이 케이스에 없다. 사용자 이름은 정당성의 근거로 쓰지 않았다.\"}],\"unknowns\":[{\"question\":\"SendCommand로 실행된 셸 명령의 실제 내용은 무엇인가? (CloudTrail에서 가려짐. SSM 명령 기록이나 인스턴스 로그 필요)\",\"would_change_verdict\":true},{\"question\":\"GetCommandInvocation으로 확인한 명령의 성공 여부와 출력은 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"noel.meyer 키와 소스 IP 203.0.113.197이 평소 SSM 명령 실행에 쓰이는가? 이 사용자의 과거 활동 기준선은 어떤가?\",\"would_change_verdict\":true},{\"question\":\"이 시각에 승인된 배포나 변경 작업이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"responseElements의 requestedDateTime(2024-08-02)이 eventTime(2025-10-20)과 다른 이유는 무엇인가? 로그 가공이나 재생 때문인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::273541999212:user/noel.meyer\",\"credential_type\":\"장기 IAM 액세스 키 (AKIAKMLPLZRN3RYCDCCW)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"203.0.113.197\",\"user_agent\":\"aws-cli/2.33.20 md/awscrt#0.31.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off\",\"count\":56,\"first_seen\":\"2025-10-20T03:21:30Z\",\"last_seen\":\"2025-10-20T03:25:28Z\"}],\"call_split\":{\"read_only_event_ids\":[\"1304659b-36b7-4c61-90ea-bb2ad7b6f868\",\"6daa7fcc-c873-4977-a38b-99893f05cfd3\",\"748f84c0-b640-409e-b028-77c0a69739b1\",\"b460c6a7-ea81-4cae-b0ef-e0a98ad15728\",\"49c9f8a0-4a2f-451c-9067-cc5f91159e82\",\"1dcbad95-7316-4286-b6d0-ca0b082a744e\",\"e0fa7ba9-0f53-4c16-b5e5-a2a34a97ce97\",\"3ca7b021-04eb-49ec-9f8f-c18f8c3e15d0\",\"2a80e1dc-4f3d-49d1-a2e1-8011735b20fd\",\"05fb01df-dbca-4de4-a210-746c8273061a\",\"8bc24b82-01f7-48ed-bedf-9dfdc96dbe9c\",\"6de94216-b108-4d67-875a-003ae52b8ad7\",\"656df6d6-9cd7-4931-a412-614169368f56\",\"750b3193-b95a-4318-8ce5-058250f7035d\",\"4212b4fd-8116-4203-a888-88a5274da105\",\"5711714e-d179-4271-a7c7-9dfe6d5549a0\",\"f789ac44-be6c-4f50-a496-03338d766555\",\"1f091c78-9e13-41d1-b62c-f1a5a4b196ca\",\"21219b64-9014-47a9-a8e1-eec757aa25fb\",\"c062030c-439a-494f-a324-c16b4e50317a\",\"bd1e2aa4-ac32-4615-98d3-626a6a8cb7c9\",\"98c64428-a167-44f2-9a9d-3dc419ac97d8\",\"3d8ea985-6dfd-4aa6-807a-cfbb524e4b37\",\"58802dfc-abbc-47a0-8f37-e376965fb75b\",\"83cb8f8b-a0dc-4ad4-b0c7-267cdd3ed83b\",\"fd2b8ec5-86bc-4f04-87ea-391377464455\",\"8f1cb5cd-b5ca-4760-9fc0-8cd2ea0e1907\",\"599df6cc-1e87-44d1-a3dd-db441c825ec0\",\"f162ecdb-9e60-4f3c-8893-ea113ac979d6\",\"773c9068-dcaf-458f-8dc6-023b592681ff\",\"c08ab246-0620-4e1a-99df-257431c22895\",\"85cb1432-2513-436d-8bff-4b4c3b34f681\",\"08a7cdb0-4fe5-49e4-a901-3d3e2ca4784e\",\"1b9dce2d-026e-4777-811c-c4c80f52e28d\",\"c3f386af-c6be-448b-9bd7-df6db7e7728e\",\"0a897fd1-b02d-4044-afc5-8afacb3338a6\",\"2e01e809-dce5-499f-a800-492952e7cf8a\",\"5a5b4756-9074-4eda-b3e6-a5d53a188299\",\"3a83198b-361a-400b-98ec-47316bfd7fba\",\"2f62da8a-ebab-4c35-9a02-93d8169f7a8d\",\"40d664b4-ad62-486b-bbfa-9098688b3c4b\",\"5291a8bc-89e0-402f-8bfd-2d5936af3d5b\",\"d88a2be6-451a-4fd6-bc21-e68552f050b9\",\"ebcdd221-67ea-47fc-9f57-58301099ce99\",\"d53cf1d1-68d6-4dc4-a049-e7517541e8ac\",\"ccf8cf4a-accd-45e9-98da-7bc2661f0ef0\",\"4cfefad2-fafd-4409-8f74-ca7157caa675\",\"4b6c1206-a957-49f8-aa18-ef1b75f163e1\",\"79945a57-2419-4f60-8657-e3eff00468e8\",\"0f0ce5d8-3926-42b1-8044-cdefd8478f3f\",\"33a3bb0a-9147-4225-be2a-28752af9ef8f\",\"5eedb7ef-870f-4c72-90a3-ad0b2ab3f938\",\"77cfa206-3d8b-4f73-a7ae-02157b8938bd\",\"401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7\",\"801a024e-f9e6-4faf-b014-87ca859347f8\"],\"mutating_event_ids\":[\"8628af13-201e-4da1-966e-2642957f2613\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스의 CloudTrail 이벤트 56건에는 errorCode가 달린 실패 호출, invokedBy가 있는 서비스 행위, 다른 IP나 UA로의 전환이 없었다. IAM 변경, 자격 증명 생성, 데이터 반출 호출도 없었다.\",\"scope\":{\"event_sources\":[\"ssm.amazonaws.com\"],\"regions\":[\"eu-west-2\"],\"time_from\":\"2025-10-20T03:21:30Z\",\"time_to\":\"2025-10-20T03:25:28Z\"}}],\"verdict_basis_claim_ids\":[\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "30516f587f5453cf7ecddc88014df124f58821c0f781a83ae8bc1eb6961781a9",
+    "started_at": "2026-11-09T07:28:07.420+00:00",
+    "ended_at": "2026-11-09T07:29:25.751+00:00",
+    "duration_ms": 76315,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 10320,
+      "cache_creation_input_tokens": 32944,
+      "cache_read_input_tokens": 9422
+    },
+    "total_cost_usd": 0.2359222,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "SendCommand의 실제 실행 명령(requestParameters.parameters가 HIDDEN_DUE_TO_SECURITY_REASONS)과 명령 결과(GetCommandInvocation 응답은 null)가 케이스에 없다. 이 사용자·IP·키가 평소 SSM으로 3개 인스턴스에 명령을 보내는지 알 수 있는 기준선(baseline)도 없다. 그래서 정상 운영 자동화인지 탈취된 자격 증명의 원격 명령 실행인지 가를 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1651"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1651",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "8628af13-201e-4da1-966e-2642957f2613",
+        "0f0ce5d8-3926-42b1-8044-cdefd8478f3f",
+        "33a3bb0a-9147-4225-be2a-28752af9ef8f",
+        "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938",
+        "77cfa206-3d8b-4f73-a7ae-02157b8938bd",
+        "401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7",
+        "801a024e-f9e6-4faf-b014-87ca859347f8",
+        "1304659b-36b7-4c61-90ea-bb2ad7b6f868"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "03:21:30부터 03:25:06까지 IAM 사용자 noel.meyer의 장기 액세스 키가 동일한 인스턴스 3개(i-00456a8d163f546ff, i-cfe23b1a7ceba6f86, i-9d40ccfc0ae91cfa5)를 대상으로 SSM DescribeInstanceInformation을 약 50회 반복 호출했다. 인스턴스가 SSM에 등록되거나 온라인이 되기를 기다리는 폴링으로 보이며, 이는 해석이다.",
+          "event_ids": [
+            "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+            "6daa7fcc-c873-4977-a38b-99893f05cfd3",
+            "748f84c0-b640-409e-b028-77c0a69739b1",
+            "0f0ce5d8-3926-42b1-8044-cdefd8478f3f"
+          ],
+          "claim_ids": [
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "03:25:06에 같은 주체가 AWS-RunShellScript 문서로 SendCommand를 호출해 폴링하던 3개 인스턴스에 셸 명령을 보냈다. 명령 본문은 가려져 있다. 이 호출이 이 묶음에서 유일하게 상태를 바꾸는 호출이다.",
+          "event_ids": [
+            "8628af13-201e-4da1-966e-2642957f2613"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "03:25:08에 DescribeInstanceInformation이 한 번 더 호출됐다. 03:25:11부터 03:25:28까지 GetCommandInvocation으로 commandId 4e973221-443e-4a56-a0b4-1cb3c7923fc3의 결과를 인스턴스별로 조회했다. i-00456a8d163f546ff는 두 번, 나머지 두 인스턴스는 한 번씩 조회했다. 응답 본문이 없어 명령 성공 여부와 출력은 알 수 없다.",
+          "event_ids": [
+            "33a3bb0a-9147-4225-be2a-28752af9ef8f",
+            "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938",
+            "77cfa206-3d8b-4f73-a7ae-02157b8938bd",
+            "401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7",
+            "801a024e-f9e6-4faf-b014-87ca859347f8"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "모든 이벤트의 주체는 IAMUser noel.meyer이고 장기 액세스 키(AKIA...)를 쓴다. 세션 발급 주체는 없고 invokedBy도 없다.",
+          "fields": [
+            {
+              "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::273541999212:user/noel.meyer"
+            },
+            {
+              "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAKMLPLZRN3RYCDCCW"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "SendCommand 전까지 같은 3개 인스턴스에 대한 DescribeInstanceInformation 읽기 호출이 짧은 간격으로 반복됐다. 모두 readOnly=true이고 errorCode는 없다.",
+          "fields": [
+            {
+              "event_id": "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+              "path": "eventName",
+              "value": "DescribeInstanceInformation"
+            },
+            {
+              "event_id": "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "0f0ce5d8-3926-42b1-8044-cdefd8478f3f",
+              "path": "eventTime",
+              "value": "2025-10-20T03:25:06Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "SendCommand가 AWS-RunShellScript로 3개 인스턴스를 대상으로 호출됐다. 명령 본문은 숨겨져 있고 readOnly=false이다. 응답의 requestedDateTime(Aug 2, 2024)과 expiresAfter가 eventTime(2025-10-20)과 맞지 않아 데이터 불일치가 있다.",
+          "fields": [
+            {
+              "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+              "path": "requestParameters.documentName",
+              "value": "AWS-RunShellScript"
+            },
+            {
+              "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+              "path": "requestParameters.parameters",
+              "value": "HIDDEN_DUE_TO_SECURITY_REASONS"
+            },
+            {
+              "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "8628af13-201e-4da1-966e-2642957f2613",
+              "path": "responseElements.command.requestedDateTime",
+              "value": "Aug 2, 2024, 9:08:56 AM"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "SendCommand 직후 같은 commandId로 3개 인스턴스의 GetCommandInvocation이 호출됐다. 명령을 보낸 주체가 결과를 확인한 것이다.",
+          "fields": [
+            {
+              "event_id": "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938",
+              "path": "requestParameters.commandId",
+              "value": "4e973221-443e-4a56-a0b4-1cb3c7923fc3"
+            },
+            {
+              "event_id": "77cfa206-3d8b-4f73-a7ae-02157b8938bd",
+              "path": "requestParameters.instanceId",
+              "value": "i-00456a8d163f546ff"
+            },
+            {
+              "event_id": "401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7",
+              "path": "requestParameters.instanceId",
+              "value": "i-cfe23b1a7ceba6f86"
+            },
+            {
+              "event_id": "801a024e-f9e6-4faf-b014-87ca859347f8",
+              "path": "requestParameters.instanceId",
+              "value": "i-9d40ccfc0ae91cfa5"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "폴링 후 명령 전송, 결과 조회로 이어지는 흐름은 배포나 운영 자동화 스크립트와 일치한다. 같은 흐름이 탈취된 키로 대상 인스턴스에 명령을 실행하는 경우와도 구별되지 않는다. 명령 내용이 없어 어느 쪽으로도 확정할 수 없다.",
+          "fields": [],
+          "derived_from": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 noel.meyer 액세스 키로 공격자가 SSM 에이전트가 온라인인 인스턴스 3개를 확인한 뒤 AWS-RunShellScript로 원격 명령을 실행하고 결과를 회수했다.",
+          "supporting_event_ids": [
+            "8628af13-201e-4da1-966e-2642957f2613",
+            "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 명령 본문이 가려져 있어 악성 내용을 확인할 수 없다. 오류나 접근 거부, 이상한 IP·UA 전환, 자격 증명 탈취 정황도 이 범위에는 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "담당자나 자동화 스크립트가 인스턴스 SSM 등록을 기다린 뒤 정상 구성·점검 명령을 보내고 결과를 확인했다.",
+          "supporting_event_ids": [
+            "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+            "0f0ce5d8-3926-42b1-8044-cdefd8478f3f",
+            "8628af13-201e-4da1-966e-2642957f2613",
+            "77cfa206-3d8b-4f73-a7ae-02157b8938bd"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 정상 업무임을 직접 보여 주는 증거(변경 티켓, 알려진 자동화 주체, 명령 내용)가 이 케이스에 없다. 사용자 이름은 정당성의 근거로 쓰지 않았다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "SendCommand로 실행된 셸 명령의 실제 내용은 무엇인가? (CloudTrail에서 가려짐. SSM 명령 기록이나 인스턴스 로그 필요)",
+          "would_change_verdict": true
+        },
+        {
+          "question": "GetCommandInvocation으로 확인한 명령의 성공 여부와 출력은 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "noel.meyer 키와 소스 IP 203.0.113.197이 평소 SSM 명령 실행에 쓰이는가? 이 사용자의 과거 활동 기준선은 어떤가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 시각에 승인된 배포나 변경 작업이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "responseElements의 requestedDateTime(2024-08-02)이 eventTime(2025-10-20)과 다른 이유는 무엇인가? 로그 가공이나 재생 때문인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::273541999212:user/noel.meyer",
+        "credential_type": "장기 IAM 액세스 키 (AKIAKMLPLZRN3RYCDCCW)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "203.0.113.197",
+          "user_agent": "aws-cli/2.33.20 md/awscrt#0.31.1 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+          "count": 56,
+          "first_seen": "2025-10-20T03:21:30Z",
+          "last_seen": "2025-10-20T03:25:28Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "1304659b-36b7-4c61-90ea-bb2ad7b6f868",
+          "6daa7fcc-c873-4977-a38b-99893f05cfd3",
+          "748f84c0-b640-409e-b028-77c0a69739b1",
+          "b460c6a7-ea81-4cae-b0ef-e0a98ad15728",
+          "49c9f8a0-4a2f-451c-9067-cc5f91159e82",
+          "1dcbad95-7316-4286-b6d0-ca0b082a744e",
+          "e0fa7ba9-0f53-4c16-b5e5-a2a34a97ce97",
+          "3ca7b021-04eb-49ec-9f8f-c18f8c3e15d0",
+          "2a80e1dc-4f3d-49d1-a2e1-8011735b20fd",
+          "05fb01df-dbca-4de4-a210-746c8273061a",
+          "8bc24b82-01f7-48ed-bedf-9dfdc96dbe9c",
+          "6de94216-b108-4d67-875a-003ae52b8ad7",
+          "656df6d6-9cd7-4931-a412-614169368f56",
+          "750b3193-b95a-4318-8ce5-058250f7035d",
+          "4212b4fd-8116-4203-a888-88a5274da105",
+          "5711714e-d179-4271-a7c7-9dfe6d5549a0",
+          "f789ac44-be6c-4f50-a496-03338d766555",
+          "1f091c78-9e13-41d1-b62c-f1a5a4b196ca",
+          "21219b64-9014-47a9-a8e1-eec757aa25fb",
+          "c062030c-439a-494f-a324-c16b4e50317a",
+          "bd1e2aa4-ac32-4615-98d3-626a6a8cb7c9",
+          "98c64428-a167-44f2-9a9d-3dc419ac97d8",
+          "3d8ea985-6dfd-4aa6-807a-cfbb524e4b37",
+          "58802dfc-abbc-47a0-8f37-e376965fb75b",
+          "83cb8f8b-a0dc-4ad4-b0c7-267cdd3ed83b",
+          "fd2b8ec5-86bc-4f04-87ea-391377464455",
+          "8f1cb5cd-b5ca-4760-9fc0-8cd2ea0e1907",
+          "599df6cc-1e87-44d1-a3dd-db441c825ec0",
+          "f162ecdb-9e60-4f3c-8893-ea113ac979d6",
+          "773c9068-dcaf-458f-8dc6-023b592681ff",
+          "c08ab246-0620-4e1a-99df-257431c22895",
+          "85cb1432-2513-436d-8bff-4b4c3b34f681",
+          "08a7cdb0-4fe5-49e4-a901-3d3e2ca4784e",
+          "1b9dce2d-026e-4777-811c-c4c80f52e28d",
+          "c3f386af-c6be-448b-9bd7-df6db7e7728e",
+          "0a897fd1-b02d-4044-afc5-8afacb3338a6",
+          "2e01e809-dce5-499f-a800-492952e7cf8a",
+          "5a5b4756-9074-4eda-b3e6-a5d53a188299",
+          "3a83198b-361a-400b-98ec-47316bfd7fba",
+          "2f62da8a-ebab-4c35-9a02-93d8169f7a8d",
+          "40d664b4-ad62-486b-bbfa-9098688b3c4b",
+          "5291a8bc-89e0-402f-8bfd-2d5936af3d5b",
+          "d88a2be6-451a-4fd6-bc21-e68552f050b9",
+          "ebcdd221-67ea-47fc-9f57-58301099ce99",
+          "d53cf1d1-68d6-4dc4-a049-e7517541e8ac",
+          "ccf8cf4a-accd-45e9-98da-7bc2661f0ef0",
+          "4cfefad2-fafd-4409-8f74-ca7157caa675",
+          "4b6c1206-a957-49f8-aa18-ef1b75f163e1",
+          "79945a57-2419-4f60-8657-e3eff00468e8",
+          "0f0ce5d8-3926-42b1-8044-cdefd8478f3f",
+          "33a3bb0a-9147-4225-be2a-28752af9ef8f",
+          "5eedb7ef-870f-4c72-90a3-ad0b2ab3f938",
+          "77cfa206-3d8b-4f73-a7ae-02157b8938bd",
+          "401f01f0-1a1c-45c4-96c7-1ebd05b3bbe7",
+          "801a024e-f9e6-4faf-b014-87ca859347f8"
+        ],
+        "mutating_event_ids": [
+          "8628af13-201e-4da1-966e-2642957f2613"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스의 CloudTrail 이벤트 56건에는 errorCode가 달린 실패 호출, invokedBy가 있는 서비스 행위, 다른 IP나 UA로의 전환이 없었다. IAM 변경, 자격 증명 생성, 데이터 반출 호출도 없었다.",
+          "scope": {
+            "event_sources": [
+              "ssm.amazonaws.com"
+            ],
+            "regions": [
+              "eu-west-2"
+            ],
+            "time_from": "2025-10-20T03:21:30Z",
+            "time_to": "2025-10-20T03:25:28Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.27,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.02,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

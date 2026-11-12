@@ -1,0 +1,453 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-bc5542df6c",
+    "rep": 1
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 DeleteTrail 하나뿐이다. 이 사용자의 평소 활동, 해당 IP·CLI 환경의 이전 사용 이력, 삭제된 트레일의 용도(예: 대체 트레일 존재, 승인된 변경 건)와 전후 행위(콘솔 로그인, 다른 방어 회피·권한 상승 호출)가 케이스에 없어 정상 정리 작업인지 로그 은닉 시도인지 구분할 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1562.008"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "930013ee-0ba1-49a8-b11e-ff4de27d9235"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-25T20:28:12Z, IAM 사용자 casey.foster가 장기 액세스 키(AKIA...)로 ap-southeast-4 리전에서 CloudTrail DeleteTrail을 호출해 트레일 'kaoxhjksjbt-lpnjp-ljhyezxcgz'를 삭제했다. 오류 코드는 없고 호출은 aws-cli(Linux, Amazon Linux 2023)에서 198.51.100.61로 들어왔다. 앞뒤 이벤트가 없어 맥락은 확인되지 않는다.",
+        "event_ids": [
+          "930013ee-0ba1-49a8-b11e-ff4de27d9235"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "IAM 사용자 casey.foster가 DeleteTrail을 호출해 트레일 삭제를 요청했다.",
+        "fields": [
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "eventName",
+            "value": "DeleteTrail"
+          },
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "requestParameters.name",
+            "value": "kaoxhjksjbt-lpnjp-ljhyezxcgz"
+          },
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::732432611890:user/casey.foster"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "장기 액세스 키를 사용한 IAMUser이며 세션 발급 주체(역할)는 없고 서비스 행위가 아니다. 호출에 오류 코드가 없다.",
+        "fields": [
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAG62CMRRDXV3QOU7J"
+          },
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "errorCode",
+            "value": "(없음)"
+          },
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "inferred",
+        "text": "감사 로그 트레일 삭제는 로그 수집을 끊을 수 있어 방어 회피(클라우드 로그 비활성화·수정)에 해당할 수 있는 고위험 행위다. 다만 단독으로는 의도를 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "eventSource",
+            "value": "cloudtrail.amazonaws.com"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "요청은 aws-cli 2.36.31(Linux)에서 198.51.100.61로 들어왔고 리전은 ap-southeast-4다.",
+        "fields": [
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.61"
+          },
+          {
+            "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+            "path": "awsRegion",
+            "value": "ap-southeast-4"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취되었거나 권한 없는 자격 증명으로 CloudTrail 트레일을 삭제해 이후 활동의 기록을 막으려는 방어 회피 시도다.",
+        "supporting_event_ids": [
+          "930013ee-0ba1-49a8-b11e-ff4de27d9235"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "이 가설을 반박하는 이벤트는 찾았으나 없음. 다만 이 가설을 뒷받침할 추가 이벤트(비정상 IP 이력, 선행 정찰, 후속 변경)도 케이스에 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자나 담당자가 불필요하거나 중복된 트레일(예: 테스트용, 대체 트레일로 이전)을 정리한 정상 작업이다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 반박 이벤트도 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "casey.foster와 이 액세스 키의 평소 사용 IP·리전·도구 이력은 어떠한가? 198.51.100.61은 평소 출처인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "삭제된 트레일이 유일한 트레일이었는지, 다른 리전·조직 트레일이 로그를 계속 수집하는지?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 삭제가 승인된 변경 요청이나 정리 작업과 연결되는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 키·IP로 이 전후에 다른 호출(StopLogging, 권한 변경, 데이터 접근 등)이 있었는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::732432611890:user/casey.foster",
+      "credential_type": "장기 액세스 키 (AKIAG62CMRRDXV3QOU7J)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.61",
+        "user_agent": "aws-cli/2.36.31 md/awscrt#0.36.2 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-09-25T20:28:12Z",
+        "last_seen": "2025-09-25T20:28:12Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "930013ee-0ba1-49a8-b11e-ff4de27d9235"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "DeleteTrail은 감사 로그 수집 자체를 제거하는 호출이라 이후 활동의 가시성을 잃게 한다. 다만 이 묶음에는 이 호출 하나뿐이고 악의를 뒷받침하는 두 번째 근거가 없어 suspicious로 확정하지 않고 undetermined로 둔다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스(이벤트 1건)에는 DeleteTrail 외의 호출, 즉 로그인, 권한 변경, 데이터 접근, 다른 방어 회피 호출이 없다. 오류 코드가 있는 실패 호출도 없다.",
+        "scope": {
+          "event_sources": [
+            "cloudtrail.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-4"
+          ],
+          "time_from": "2025-09-25T20:28:12Z",
+          "time_to": "2025-09-25T20:28:12Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c3"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 DeleteTrail 하나뿐이다. 이 사용자의 평소 활동, 해당 IP·CLI 환경의 이전 사용 이력, 삭제된 트레일의 용도(대체 트레일 존재 여부, 승인된 변경 건)와 전후 행위(다른 방어 회피·권한 상승 호출)가 케이스에 없어 정상 정리 작업인지 로그 은닉 시도인지 구분할 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1562.008\"],\"technique_basis\":[{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\",\"c3\"]}],\"evidence_event_ids\":[\"930013ee-0ba1-49a8-b11e-ff4de27d9235\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-25T20:28:12Z, IAM 사용자 casey.foster가 장기 액세스 키(AKIA...)로 ap-southeast-4 리전에서 CloudTrail DeleteTrail을 호출해 트레일 'kaoxhjksjbt-lpnjp-ljhyezxcgz'를 삭제했다. 오류 코드는 없고 호출은 aws-cli(Linux, Amazon Linux 2023)에서 198.51.100.61로 들어왔다. 앞뒤 이벤트가 없어 맥락은 확인되지 않는다.\",\"event_ids\":[\"930013ee-0ba1-49a8-b11e-ff4de27d9235\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"IAM 사용자 casey.foster가 DeleteTrail을 호출해 트레일 삭제를 요청했다.\",\"fields\":[{\"event_id\":\"930013ee-0ba1-49a8-b11e-ff4de27d9235\",\"path\":\"eventName\",\"value\":\"DeleteTrail\"},{\"event_id\":\"930013ee-0ba1-49a8-b11e-ff4de27d9235\",\"path\":\"requestParameters.name\",\"value\":\"kaoxhjksjbt-lpnjp-ljhyezxcgz\"},{\"event_id\":\"930013ee-0ba1-49a8-b11e-ff4de27d9235\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::732432611890:user/casey.foster\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"장기 액세스 키를 사용한 IAMUser이며 세션 발급 주체(역할)는 없고 서비스 행위가 아니다. 변경 호출이며 오류 코드가 없다.\",\"fields\":[{\"event_id\":\"930013ee-0ba1-49a8-b11e-ff4de27d9235\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"930013ee-0ba1-49a8-b11e-ff4de27d9235\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAG62CMRRDXV3QOU7J\"},{\"event_id\":\"930013ee-0ba1-49a8-b11e-ff4de27d9235\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"inferred\",\"text\":\"감사 로그 트레일 삭제는 로그 수집을 끊을 수 있어 방어 회피(클라우드 로그 비활성화·수정)에 해당할 수 있는 고위험 행위다. 다만 단독으로는 의도를 알 수 없다.\",\"fields\":[{\"event_id\":\"930013ee-0ba1-49a8-b11e-ff4de27d9235\",\"path\":\"eventSource\",\"value\":\"cloudtrail.amazonaws.com\"}],\"derived_from\":[\"c1\"]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"요청은 aws-cli 2.36.31(Linux)에서 198.51.100.61로 들어왔고 리전은 ap-southeast-4다.\",\"fields\":[{\"event_id\":\"930013ee-0ba1-49a8-b11e-ff4de27d9235\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.61\"},{\"event_id\":\"930013ee-0ba1-49a8-b11e-ff4de27d9235\",\"path\":\"awsRegion\",\"value\":\"ap-southeast-4\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취되었거나 권한 없는 자격 증명으로 CloudTrail 트레일을 삭제해 이후 활동의 기록을 막으려는 방어 회피 시도다.\",\"supporting_event_ids\":[\"930013ee-0ba1-49a8-b11e-ff4de27d9235\"],\"refuting_event_ids\":[],\"refuting_note\":\"이 가설을 반박하는 이벤트를 찾았으나 없음. 다만 이 가설을 뒷받침할 추가 이벤트(비정상 IP 이력, 선행 정찰, 후속 변경)도 케이스에 없다.\"},{\"kind\":\"benign\",\"text\":\"관리자나 담당자가 불필요하거나 중복된 트레일(테스트용, 대체 트레일로 이전)을 정리한 정상 작업이다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 반박 이벤트도 없다.\"}],\"unknowns\":[{\"question\":\"casey.foster와 이 액세스 키의 평소 사용 IP·리전·도구 이력은 어떠한가? 198.51.100.61은 평소 출처인가?\",\"would_change_verdict\":true},{\"question\":\"삭제된 트레일이 유일한 트레일이었는지, 다른 리전·조직 트레일이 로그를 계속 수집하는지?\",\"would_change_verdict\":true},{\"question\":\"이 삭제가 승인된 변경 요청이나 정리 작업과 연결되는가?\",\"would_change_verdict\":true},{\"question\":\"같은 키·IP로 이 전후에 다른 호출(StopLogging, 권한 변경, 데이터 접근 등)이 있었는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::732432611890:user/casey.foster\",\"credential_type\":\"장기 액세스 키 (AKIAG62CMRRDXV3QOU7J)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.61\",\"user_agent\":\"aws-cli/2.36.31 md/awscrt#0.36.2 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off\",\"count\":1,\"first_seen\":\"2025-09-25T20:28:12Z\",\"last_seen\":\"2025-09-25T20:28:12Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"930013ee-0ba1-49a8-b11e-ff4de27d9235\"]},\"service_events\":[],\"high_risk_rationale\":\"DeleteTrail은 감사 로그 수집 자체를 제거하는 호출이라 이후 활동의 가시성을 잃게 한다. 다만 이 묶음에는 이 호출 하나뿐이고 악의를 뒷받침하는 두 번째 근거가 없어 suspicious로 확정하지 않고 undetermined로 둔다.\",\"negative_statements\":[{\"text\":\"이 케이스(이벤트 1건)에는 DeleteTrail 외의 호출, 즉 로그인, 권한 변경, 데이터 접근, 다른 방어 회피 호출이 없다. 오류 코드가 있는 실패 호출도 없다.\",\"scope\":{\"event_sources\":[\"cloudtrail.amazonaws.com\"],\"regions\":[\"ap-southeast-4\"],\"time_from\":\"2025-09-25T20:28:12Z\",\"time_to\":\"2025-09-25T20:28:12Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "e3d93b9203fd24f6680f2083984a4df5fae1c0de94e08a257303835b26247728",
+    "started_at": "2026-11-09T04:16:01.015+00:00",
+    "ended_at": "2026-11-09T04:16:42.012+00:00",
+    "duration_ms": 39688,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6876,
+      "cache_creation_input_tokens": 6941,
+      "cache_read_input_tokens": 12005
+    },
+    "total_cost_usd": 0.0977325,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 DeleteTrail 하나뿐이다. 이 사용자의 평소 활동, 해당 IP·CLI 환경의 이전 사용 이력, 삭제된 트레일의 용도(대체 트레일 존재 여부, 승인된 변경 건)와 전후 행위(다른 방어 회피·권한 상승 호출)가 케이스에 없어 정상 정리 작업인지 로그 은닉 시도인지 구분할 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1562.008"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "930013ee-0ba1-49a8-b11e-ff4de27d9235"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-25T20:28:12Z, IAM 사용자 casey.foster가 장기 액세스 키(AKIA...)로 ap-southeast-4 리전에서 CloudTrail DeleteTrail을 호출해 트레일 'kaoxhjksjbt-lpnjp-ljhyezxcgz'를 삭제했다. 오류 코드는 없고 호출은 aws-cli(Linux, Amazon Linux 2023)에서 198.51.100.61로 들어왔다. 앞뒤 이벤트가 없어 맥락은 확인되지 않는다.",
+          "event_ids": [
+            "930013ee-0ba1-49a8-b11e-ff4de27d9235"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "IAM 사용자 casey.foster가 DeleteTrail을 호출해 트레일 삭제를 요청했다.",
+          "fields": [
+            {
+              "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+              "path": "eventName",
+              "value": "DeleteTrail"
+            },
+            {
+              "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+              "path": "requestParameters.name",
+              "value": "kaoxhjksjbt-lpnjp-ljhyezxcgz"
+            },
+            {
+              "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::732432611890:user/casey.foster"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "장기 액세스 키를 사용한 IAMUser이며 세션 발급 주체(역할)는 없고 서비스 행위가 아니다. 변경 호출이며 오류 코드가 없다.",
+          "fields": [
+            {
+              "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAG62CMRRDXV3QOU7J"
+            },
+            {
+              "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "inferred",
+          "text": "감사 로그 트레일 삭제는 로그 수집을 끊을 수 있어 방어 회피(클라우드 로그 비활성화·수정)에 해당할 수 있는 고위험 행위다. 다만 단독으로는 의도를 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+              "path": "eventSource",
+              "value": "cloudtrail.amazonaws.com"
+            }
+          ],
+          "derived_from": [
+            "c1"
+          ]
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "요청은 aws-cli 2.36.31(Linux)에서 198.51.100.61로 들어왔고 리전은 ap-southeast-4다.",
+          "fields": [
+            {
+              "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.61"
+            },
+            {
+              "event_id": "930013ee-0ba1-49a8-b11e-ff4de27d9235",
+              "path": "awsRegion",
+              "value": "ap-southeast-4"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취되었거나 권한 없는 자격 증명으로 CloudTrail 트레일을 삭제해 이후 활동의 기록을 막으려는 방어 회피 시도다.",
+          "supporting_event_ids": [
+            "930013ee-0ba1-49a8-b11e-ff4de27d9235"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "이 가설을 반박하는 이벤트를 찾았으나 없음. 다만 이 가설을 뒷받침할 추가 이벤트(비정상 IP 이력, 선행 정찰, 후속 변경)도 케이스에 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자나 담당자가 불필요하거나 중복된 트레일(테스트용, 대체 트레일로 이전)을 정리한 정상 작업이다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 근거 이벤트를 찾았으나 없음. 반박 이벤트도 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "casey.foster와 이 액세스 키의 평소 사용 IP·리전·도구 이력은 어떠한가? 198.51.100.61은 평소 출처인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "삭제된 트레일이 유일한 트레일이었는지, 다른 리전·조직 트레일이 로그를 계속 수집하는지?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 삭제가 승인된 변경 요청이나 정리 작업과 연결되는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 키·IP로 이 전후에 다른 호출(StopLogging, 권한 변경, 데이터 접근 등)이 있었는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::732432611890:user/casey.foster",
+        "credential_type": "장기 액세스 키 (AKIAG62CMRRDXV3QOU7J)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.61",
+          "user_agent": "aws-cli/2.36.31 md/awscrt#0.36.2 ua/2.1 os/linux#6.1.141-165.249.amzn2023.x86_64 md/arch#x86_64 lang/python#3.13.14 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#amzn.2023 md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-09-25T20:28:12Z",
+          "last_seen": "2025-09-25T20:28:12Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "930013ee-0ba1-49a8-b11e-ff4de27d9235"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "DeleteTrail은 감사 로그 수집 자체를 제거하는 호출이라 이후 활동의 가시성을 잃게 한다. 다만 이 묶음에는 이 호출 하나뿐이고 악의를 뒷받침하는 두 번째 근거가 없어 suspicious로 확정하지 않고 undetermined로 둔다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스(이벤트 1건)에는 DeleteTrail 외의 호출, 즉 로그인, 권한 변경, 데이터 접근, 다른 방어 회피 호출이 없다. 오류 코드가 있는 실패 호출도 없다.",
+          "scope": {
+            "event_sources": [
+              "cloudtrail.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-4"
+            ],
+            "time_from": "2025-09-25T20:28:12Z",
+            "time_to": "2025-09-25T20:28:12Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.62,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.61,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

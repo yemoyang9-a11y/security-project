@@ -1,0 +1,504 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-9bf11a6cca",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "묶음에 이벤트가 하나뿐이고 그마저 AccessDenied로 실패했다. 앞뒤 행위(다른 SSM 호출, 인스턴스 내부 활동)가 없다. 이 호출이 인스턴스의 SSM 에이전트가 정책 없이 자동으로 시도한 것인지, 자격 증명을 가진 행위자가 aws-cli로 직접 호출한 것인지 가릴 근거가 없다. 악성이나 정상을 가리킬 보조 이벤트가 케이스에 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-21T21:32:42Z, EC2 인스턴스 i-05e14c76fdb335957에 연결된 web-audit-role 세션이 eu-west-2에서 ssmmessages CreateControlChannel을 호출했다. 호출은 AccessDenied로 실패했다. 신원 기반 정책에 ssmmessages:CreateControlChannel 허용이 없다는 이유다. 이 케이스에는 이 이벤트 하나만 있어 앞뒤 행위를 확인할 수 없다.",
+        "event_ids": [
+          "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 EC2 인스턴스 프로파일로 받은 web-audit-role의 AssumedRole 세션이다. MFA는 쓰지 않았다.",
+        "fields": [
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "userIdentity.type",
+            "value": "AssumedRole"
+          },
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::896200313707:assumed-role/web-audit-role/i-05e14c76fdb335957"
+          },
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "userIdentity.sessionContext.ec2RoleDelivery",
+            "value": "2.0"
+          },
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::896200313707:role/web-audit-role"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "CreateControlChannel 호출이 AccessDenied로 실패했다. 대상 리소스는 호출 주체 자신의 인스턴스다.",
+        "fields": [
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          },
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "eventName",
+            "value": "CreateControlChannel"
+          },
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "resources[0].ARN",
+            "value": "arn:aws:ssmmessages:eu-west-2:896200313707:control-channel/i-05e14c76fdb335957"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "userAgent는 aws-cli이고 출발 IP는 192.0.2.16이다. SSM 에이전트가 쓰는 전형적 에이전트 문자열과 다르다. 다만 CLI 문자열만으로 수동 호출이라고 단정할 수 없다.",
+        "fields": [
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "userAgent",
+            "value": "aws-cli/2.33.20 ... os/linux#6.8.0-1033-aws ... md/distrib#ubuntu.24"
+          },
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.16"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "세션 creationDate는 2024-11-01T13:35:39Z로 이벤트 시각(2025-09-21)보다 약 10개월 앞선다. 일반적인 EC2 역할 자격 증명 수명과 맞지 않아 이상하지만, 로그 필드 값일 뿐이라 원인을 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2024-11-01T13:35:39Z"
+          },
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "eventTime",
+            "value": "2025-09-21T21:32:42Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "readOnly=false로 분류되지만 호출이 거부되어 실제 변경은 없었을 것이다. 단일 실패 호출이라 악성·정상 어느 쪽 근거도 못 된다.",
+        "fields": [
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+            "path": "errorCode",
+            "value": "AccessDenied"
+          }
+        ],
+        "derived_from": [
+          "c2"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "인스턴스의 역할 자격 증명을 얻은 공격자가 aws-cli로 SSM Session Manager 제어 채널을 열어 인스턴스 접근이나 횡적 이동을 시도했다.",
+        "supporting_event_ids": [
+          "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "이 가설을 반박하는 이벤트는 찾았으나 없음. 지지하는 근거도 aws-cli UA와 비정상적인 세션 생성 시각뿐이다. 후속 시도나 다른 열거 활동이 케이스에 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "인스턴스의 SSM 에이전트나 관리자가 Session Manager를 설정하는 중에 역할에 ssmmessages 권한이 없어 정상 시도가 실패했다.",
+        "supporting_event_ids": [
+          "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "정상임을 보여 주는 이벤트(에이전트 등록, 관리자 작업 등)가 케이스에 없다. 대상이 자기 인스턴스라는 점만 부합한다. 반박 이벤트는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "이 인스턴스에서 같은 시간대에 SSM 에이전트의 다른 호출(UpdateInstanceInformation, ssmmessages 등)이 있었는지, 그리고 이 호출이 에이전트 UA로 나타난 적이 있는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "web-audit-role에 ssmmessages 권한을 부여할 계획이나 Session Manager 설정 작업이 있었는지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "192.0.2.16이 인스턴스 자체 주소인지, 외부 주소인지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "2024-11-01 세션 creationDate가 로그 특성인지, 자격 증명이 장기간 재사용됐다는 뜻인지",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 자격 증명(accessKeyId ASIAXVK7T6S356YF6PGE)으로 다른 리전·서비스에서 이어진 활동이 있었는지",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::896200313707:assumed-role/web-audit-role/i-05e14c76fdb335957",
+      "credential_type": "EC2 인스턴스 프로파일 임시 자격 증명 (ASIA, ec2RoleDelivery 2.0, MFA 미사용)",
+      "session_issuer_arn": "arn:aws:iam::896200313707:role/web-audit-role"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.16",
+        "user_agent": "aws-cli/2.33.20 md/awscrt#0.31.1 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off",
+        "count": 1,
+        "first_seen": "2025-09-21T21:32:42Z",
+        "last_seen": "2025-09-21T21:32:42Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 invokedBy 필드가 있거나 AWS 서비스 주체인 이벤트가 없다. 이벤트가 하나뿐이므로 성공한 호출, 자격 증명 추가 사용, 열거·유출 활동도 확인되지 않았다.",
+        "scope": {
+          "event_sources": [
+            "ssm.amazonaws.com"
+          ],
+          "regions": [
+            "eu-west-2"
+          ],
+          "time_from": "2025-09-21T21:32:42Z",
+          "time_to": "2025-09-21T21:32:42Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"묶음에 이벤트가 하나뿐이고 그마저 AccessDenied로 실패했다. 앞뒤 행위(다른 SSM 호출, 인스턴스 내부 활동)가 없다. 이 호출이 인스턴스의 SSM 에이전트가 정책 없이 자동으로 시도한 것인지, 자격 증명을 가진 행위자가 aws-cli로 직접 호출한 것인지 가릴 근거가 없다. 악성이나 정상을 가리킬 보조 이벤트가 케이스에 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-21T21:32:42Z, EC2 인스턴스 i-05e14c76fdb335957에 연결된 web-audit-role 세션이 eu-west-2에서 ssmmessages CreateControlChannel을 호출했다. 호출은 AccessDenied로 실패했다. 신원 기반 정책에 ssmmessages:CreateControlChannel 허용이 없다는 이유다. 이 케이스에는 이 이벤트 하나만 있어 앞뒤 행위를 확인할 수 없다.\",\"event_ids\":[\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 EC2 인스턴스 프로파일로 받은 web-audit-role의 AssumedRole 세션이다. MFA는 쓰지 않았다.\",\"fields\":[{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"userIdentity.type\",\"value\":\"AssumedRole\"},{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::896200313707:assumed-role/web-audit-role/i-05e14c76fdb335957\"},{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"userIdentity.sessionContext.ec2RoleDelivery\",\"value\":\"2.0\"},{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::896200313707:role/web-audit-role\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"CreateControlChannel 호출이 AccessDenied로 실패했다. 대상 리소스는 호출 주체 자신의 인스턴스다.\",\"fields\":[{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"},{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"eventName\",\"value\":\"CreateControlChannel\"},{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"resources[0].ARN\",\"value\":\"arn:aws:ssmmessages:eu-west-2:896200313707:control-channel/i-05e14c76fdb335957\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"userAgent는 aws-cli이고 출발 IP는 192.0.2.16이다. SSM 에이전트가 쓰는 전형적 에이전트 문자열과 다르다. 다만 CLI 문자열만으로 수동 호출이라고 단정할 수 없다.\",\"fields\":[{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"userAgent\",\"value\":\"aws-cli/2.33.20 ... os/linux#6.8.0-1033-aws ... md/distrib#ubuntu.24\"},{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.16\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"세션 creationDate는 2024-11-01T13:35:39Z로 이벤트 시각(2025-09-21)보다 약 10개월 앞선다. 일반적인 EC2 역할 자격 증명 수명과 맞지 않아 이상하지만, 로그 필드 값일 뿐이라 원인을 알 수 없다.\",\"fields\":[{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2024-11-01T13:35:39Z\"},{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"eventTime\",\"value\":\"2025-09-21T21:32:42Z\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"readOnly=false로 분류되지만 호출이 거부되어 실제 변경은 없었을 것이다. 단일 실패 호출이라 악성·정상 어느 쪽 근거도 못 된다.\",\"fields\":[{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\",\"path\":\"errorCode\",\"value\":\"AccessDenied\"}],\"derived_from\":[\"c2\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"인스턴스의 역할 자격 증명을 얻은 공격자가 aws-cli로 SSM Session Manager 제어 채널을 열어 인스턴스 접근이나 횡적 이동을 시도했다.\",\"supporting_event_ids\":[\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\"],\"refuting_event_ids\":[],\"refuting_note\":\"이 가설을 반박하는 이벤트는 찾았으나 없음. 지지하는 근거도 aws-cli UA와 비정상적인 세션 생성 시각뿐이다. 후속 시도나 다른 열거 활동이 케이스에 없다.\"},{\"kind\":\"benign\",\"text\":\"인스턴스의 SSM 에이전트나 관리자가 Session Manager를 설정하는 중에 역할에 ssmmessages 권한이 없어 정상 시도가 실패했다.\",\"supporting_event_ids\":[\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\"],\"refuting_event_ids\":[],\"refuting_note\":\"정상임을 보여 주는 이벤트(에이전트 등록, 관리자 작업 등)가 케이스에 없다. 대상이 자기 인스턴스라는 점만 부합한다. 반박 이벤트는 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"이 인스턴스에서 같은 시간대에 SSM 에이전트의 다른 호출(UpdateInstanceInformation, ssmmessages 등)이 있었는지, 그리고 이 호출이 에이전트 UA로 나타난 적이 있는지\",\"would_change_verdict\":true},{\"question\":\"web-audit-role에 ssmmessages 권한을 부여할 계획이나 Session Manager 설정 작업이 있었는지\",\"would_change_verdict\":true},{\"question\":\"192.0.2.16이 인스턴스 자체 주소인지, 외부 주소인지\",\"would_change_verdict\":true},{\"question\":\"2024-11-01 세션 creationDate가 로그 특성인지, 자격 증명이 장기간 재사용됐다는 뜻인지\",\"would_change_verdict\":true},{\"question\":\"같은 자격 증명(accessKeyId ASIAXVK7T6S356YF6PGE)으로 다른 리전·서비스에서 이어진 활동이 있었는지\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::896200313707:assumed-role/web-audit-role/i-05e14c76fdb335957\",\"credential_type\":\"EC2 인스턴스 프로파일 임시 자격 증명 (ASIA, ec2RoleDelivery 2.0, MFA 미사용)\",\"session_issuer_arn\":\"arn:aws:iam::896200313707:role/web-audit-role\"},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.16\",\"user_agent\":\"aws-cli/2.33.20 md/awscrt#0.31.1 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off\",\"count\":1,\"first_seen\":\"2025-09-21T21:32:42Z\",\"last_seen\":\"2025-09-21T21:32:42Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 invokedBy 필드가 있거나 AWS 서비스 주체인 이벤트가 없다. 이벤트가 하나뿐이므로 성공한 호출, 자격 증명 추가 사용, 열거·유출 활동도 확인되지 않았다.\",\"scope\":{\"event_sources\":[\"ssm.amazonaws.com\"],\"regions\":[\"eu-west-2\"],\"time_from\":\"2025-09-21T21:32:42Z\",\"time_to\":\"2025-09-21T21:32:42Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "2165b80cffff9cec3f7b644ba4c9a663d685208e8d03017737143c454bf5ce0c",
+    "started_at": "2026-11-09T02:44:09.981+00:00",
+    "ended_at": "2026-11-09T02:44:42.306+00:00",
+    "duration_ms": 28540,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 4280,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 10961
+    },
+    "total_cost_usd": 0.0439001,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "묶음에 이벤트가 하나뿐이고 그마저 AccessDenied로 실패했다. 앞뒤 행위(다른 SSM 호출, 인스턴스 내부 활동)가 없다. 이 호출이 인스턴스의 SSM 에이전트가 정책 없이 자동으로 시도한 것인지, 자격 증명을 가진 행위자가 aws-cli로 직접 호출한 것인지 가릴 근거가 없다. 악성이나 정상을 가리킬 보조 이벤트가 케이스에 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-21T21:32:42Z, EC2 인스턴스 i-05e14c76fdb335957에 연결된 web-audit-role 세션이 eu-west-2에서 ssmmessages CreateControlChannel을 호출했다. 호출은 AccessDenied로 실패했다. 신원 기반 정책에 ssmmessages:CreateControlChannel 허용이 없다는 이유다. 이 케이스에는 이 이벤트 하나만 있어 앞뒤 행위를 확인할 수 없다.",
+          "event_ids": [
+            "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 EC2 인스턴스 프로파일로 받은 web-audit-role의 AssumedRole 세션이다. MFA는 쓰지 않았다.",
+          "fields": [
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "userIdentity.type",
+              "value": "AssumedRole"
+            },
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::896200313707:assumed-role/web-audit-role/i-05e14c76fdb335957"
+            },
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "userIdentity.sessionContext.ec2RoleDelivery",
+              "value": "2.0"
+            },
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::896200313707:role/web-audit-role"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "CreateControlChannel 호출이 AccessDenied로 실패했다. 대상 리소스는 호출 주체 자신의 인스턴스다.",
+          "fields": [
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            },
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "eventName",
+              "value": "CreateControlChannel"
+            },
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "resources[0].ARN",
+              "value": "arn:aws:ssmmessages:eu-west-2:896200313707:control-channel/i-05e14c76fdb335957"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "userAgent는 aws-cli이고 출발 IP는 192.0.2.16이다. SSM 에이전트가 쓰는 전형적 에이전트 문자열과 다르다. 다만 CLI 문자열만으로 수동 호출이라고 단정할 수 없다.",
+          "fields": [
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "userAgent",
+              "value": "aws-cli/2.33.20 ... os/linux#6.8.0-1033-aws ... md/distrib#ubuntu.24"
+            },
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.16"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "세션 creationDate는 2024-11-01T13:35:39Z로 이벤트 시각(2025-09-21)보다 약 10개월 앞선다. 일반적인 EC2 역할 자격 증명 수명과 맞지 않아 이상하지만, 로그 필드 값일 뿐이라 원인을 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2024-11-01T13:35:39Z"
+            },
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "eventTime",
+              "value": "2025-09-21T21:32:42Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "readOnly=false로 분류되지만 호출이 거부되어 실제 변경은 없었을 것이다. 단일 실패 호출이라 악성·정상 어느 쪽 근거도 못 된다.",
+          "fields": [
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d",
+              "path": "errorCode",
+              "value": "AccessDenied"
+            }
+          ],
+          "derived_from": [
+            "c2"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "인스턴스의 역할 자격 증명을 얻은 공격자가 aws-cli로 SSM Session Manager 제어 채널을 열어 인스턴스 접근이나 횡적 이동을 시도했다.",
+          "supporting_event_ids": [
+            "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "이 가설을 반박하는 이벤트는 찾았으나 없음. 지지하는 근거도 aws-cli UA와 비정상적인 세션 생성 시각뿐이다. 후속 시도나 다른 열거 활동이 케이스에 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "인스턴스의 SSM 에이전트나 관리자가 Session Manager를 설정하는 중에 역할에 ssmmessages 권한이 없어 정상 시도가 실패했다.",
+          "supporting_event_ids": [
+            "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "정상임을 보여 주는 이벤트(에이전트 등록, 관리자 작업 등)가 케이스에 없다. 대상이 자기 인스턴스라는 점만 부합한다. 반박 이벤트는 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "이 인스턴스에서 같은 시간대에 SSM 에이전트의 다른 호출(UpdateInstanceInformation, ssmmessages 등)이 있었는지, 그리고 이 호출이 에이전트 UA로 나타난 적이 있는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "web-audit-role에 ssmmessages 권한을 부여할 계획이나 Session Manager 설정 작업이 있었는지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "192.0.2.16이 인스턴스 자체 주소인지, 외부 주소인지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "2024-11-01 세션 creationDate가 로그 특성인지, 자격 증명이 장기간 재사용됐다는 뜻인지",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 자격 증명(accessKeyId ASIAXVK7T6S356YF6PGE)으로 다른 리전·서비스에서 이어진 활동이 있었는지",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::896200313707:assumed-role/web-audit-role/i-05e14c76fdb335957",
+        "credential_type": "EC2 인스턴스 프로파일 임시 자격 증명 (ASIA, ec2RoleDelivery 2.0, MFA 미사용)",
+        "session_issuer_arn": "arn:aws:iam::896200313707:role/web-audit-role"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.16",
+          "user_agent": "aws-cli/2.33.20 md/awscrt#0.31.1 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.13.11 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off",
+          "count": 1,
+          "first_seen": "2025-09-21T21:32:42Z",
+          "last_seen": "2025-09-21T21:32:42Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "c6a1560a-c4b0-4c4b-b6cf-bd3b96fac82d"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 invokedBy 필드가 있거나 AWS 서비스 주체인 이벤트가 없다. 이벤트가 하나뿐이므로 성공한 호출, 자격 증명 추가 사용, 열거·유출 활동도 확인되지 않았다.",
+          "scope": {
+            "event_sources": [
+              "ssm.amazonaws.com"
+            ],
+            "regions": [
+              "eu-west-2"
+            ],
+            "time_from": "2025-09-21T21:32:42Z",
+            "time_to": "2025-09-21T21:32:42Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.13,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.56,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

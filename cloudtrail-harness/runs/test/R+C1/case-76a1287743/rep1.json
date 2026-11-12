@@ -1,0 +1,436 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-76a1287743",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "단일 읽기 전용 GetSecretValue 호출 하나뿐이며, 정상 여부를 보여 줄 근거(해당 사용자의 평소 IP·리전·시크릿 접근 이력)와 악성 여부를 보여 줄 앞뒤 행위(열거, 다른 시크릿 접근, 인증 이상)가 케이스에 없어 어느 쪽도 판단할 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1555"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1555",
+        "provenance": "memory",
+        "claim_ids": [
+          "c1"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-09-15T06:21:18Z, IAM 사용자 quinn.iyer가 장기 액세스 키(AKIA...)로 198.51.100.70에서 ap-east-1의 Secrets Manager 시크릿에 대해 GetSecretValue를 호출했다. 오류 코드는 없으며, 이 묶음에는 이 이벤트 하나뿐이다.",
+        "event_ids": [
+          "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "GetSecretValue로 특정 시크릿 한 건을 조회했다. 읽기 전용 호출이다.",
+        "fields": [
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "eventName",
+            "value": "GetSecretValue"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "requestParameters.secretId",
+            "value": "arn:aws:secretsmanager:ap-east-1:897493341396:secret:GoPromMbcqgi-lrPQan"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "주체는 장기 액세스 키를 쓰는 IAM 사용자다. invokedBy는 없고 AWS 서비스 행위가 아니다.",
+        "fields": [
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::897493341396:user/quinn.iyer"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA2LSRTJVE5ISS4LT6"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "Boto3 클라이언트(macOS arm64)에서 198.51.100.70으로 호출했고 errorCode는 없다.",
+        "fields": [
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.70"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "userAgent",
+            "value": "Boto3/1.43.36 ... os/macos#24.6.0 md/arch#arm64"
+          },
+          {
+            "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+            "path": "awsRegion",
+            "value": "ap-east-1"
+          }
+        ],
+        "derived_from": []
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "유출된 액세스 키로 공격자가 시크릿 값을 수집했다(자격 증명 탈취).",
+        "supporting_event_ids": [
+          "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 이 케이스(Secrets Manager 이벤트 1건)에는 악성 가설을 반박하는 이벤트도, 열거나 다중 시크릿 접근 같은 지지 이벤트도 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "사용자 본인이 개발 환경(macOS, Boto3)에서 애플리케이션이나 작업을 위해 시크릿을 정상 조회했다.",
+        "supporting_event_ids": [
+          "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 정상 가설을 반박하는 이벤트는 없지만, 평소 접속 패턴을 보여 주는 이벤트도 케이스에 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "quinn.iyer의 평소 접속 IP, 리전(ap-east-1 사용 여부), 사용자 에이전트와 비교하면 이번 호출이 이례적인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 시크릿에 대한 과거 접근 이력과 quinn.iyer가 접근할 업무상 이유가 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "같은 액세스 키로 전후에 열거(ListSecrets 등)나 다른 시크릿 접근, 실패한 호출이 있었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.70의 소유자(사내 VPN/오피스 여부)는 누구인가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::897493341396:user/quinn.iyer",
+      "credential_type": "장기 액세스 키 (AKIA...)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.70",
+        "user_agent": "Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36",
+        "count": 1,
+        "first_seen": "2025-09-15T06:21:18Z",
+        "last_seen": "2025-09-15T06:21:18Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+      ],
+      "mutating_event_ids": []
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스에는 GetSecretValue 외에 열거, 권한 변경, 변경성 호출, 실패한 호출(errorCode)이 없다. 본 범위는 케이스에 주어진 이벤트 1건뿐이므로 다른 시점·리전·소스의 활동 부재를 뜻하지는 않는다.",
+        "scope": {
+          "event_sources": [
+            "secretsmanager.amazonaws.com"
+          ],
+          "regions": [
+            "ap-east-1"
+          ],
+          "time_from": "2025-09-15T06:21:18Z",
+          "time_to": "2025-09-15T06:21:18Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c3"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"단일 읽기 전용 GetSecretValue 호출 하나뿐이며, 정상 여부를 보여 줄 근거(해당 사용자의 평소 IP·리전·시크릿 접근 이력)와 악성 여부를 보여 줄 앞뒤 행위(열거, 다른 시크릿 접근, 인증 이상)가 케이스에 없어 어느 쪽도 판단할 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1555\"],\"technique_basis\":[{\"id\":\"T1555\",\"provenance\":\"memory\",\"claim_ids\":[\"c1\"]}],\"evidence_event_ids\":[\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-09-15T06:21:18Z, IAM 사용자 quinn.iyer가 장기 액세스 키(AKIA...)로 198.51.100.70에서 ap-east-1의 Secrets Manager 시크릿에 대해 GetSecretValue를 호출했다. 오류 코드는 없으며, 이 묶음에는 이 이벤트 하나뿐이다.\",\"event_ids\":[\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"GetSecretValue로 특정 시크릿 한 건을 조회했다. 읽기 전용 호출이다.\",\"fields\":[{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"eventName\",\"value\":\"GetSecretValue\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"requestParameters.secretId\",\"value\":\"arn:aws:secretsmanager:ap-east-1:897493341396:secret:GoPromMbcqgi-lrPQan\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"주체는 장기 액세스 키를 쓰는 IAM 사용자다. invokedBy는 없고 AWS 서비스 행위가 아니다.\",\"fields\":[{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::897493341396:user/quinn.iyer\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA2LSRTJVE5ISS4LT6\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"Boto3 클라이언트(macOS arm64)에서 198.51.100.70으로 호출했고 errorCode는 없다.\",\"fields\":[{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.70\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"userAgent\",\"value\":\"Boto3/1.43.36 ... os/macos#24.6.0 md/arch#arm64\"},{\"event_id\":\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\",\"path\":\"awsRegion\",\"value\":\"ap-east-1\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"유출된 액세스 키로 공격자가 시크릿 값을 수집했다(자격 증명 탈취).\",\"supporting_event_ids\":[\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 이 케이스(Secrets Manager 이벤트 1건)에는 악성 가설을 반박하는 이벤트도, 열거나 다중 시크릿 접근 같은 지지 이벤트도 없다.\"},{\"kind\":\"benign\",\"text\":\"사용자 본인이 개발 환경(macOS, Boto3)에서 애플리케이션이나 작업을 위해 시크릿을 정상 조회했다.\",\"supporting_event_ids\":[\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 정상 가설을 반박하는 이벤트는 없지만, 평소 접속 패턴을 보여 주는 이벤트도 케이스에 없다.\"}],\"unknowns\":[{\"question\":\"quinn.iyer의 평소 접속 IP, 리전(ap-east-1 사용 여부), 사용자 에이전트와 비교하면 이번 호출이 이례적인가?\",\"would_change_verdict\":true},{\"question\":\"이 시크릿에 대한 과거 접근 이력과 quinn.iyer가 접근할 업무상 이유가 있는가?\",\"would_change_verdict\":true},{\"question\":\"같은 액세스 키로 전후에 열거(ListSecrets 등)나 다른 시크릿 접근, 실패한 호출이 있었는가?\",\"would_change_verdict\":true},{\"question\":\"198.51.100.70의 소유자(사내 VPN/오피스 여부)는 누구인가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::897493341396:user/quinn.iyer\",\"credential_type\":\"장기 액세스 키 (AKIA...)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.70\",\"user_agent\":\"Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36\",\"count\":1,\"first_seen\":\"2025-09-15T06:21:18Z\",\"last_seen\":\"2025-09-15T06:21:18Z\"}],\"call_split\":{\"read_only_event_ids\":[\"b096bfae-6cf3-459a-b59b-7019c4c59b2b\"],\"mutating_event_ids\":[]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스에는 GetSecretValue 외에 열거, 권한 변경, 변경성 호출, 실패한 호출(errorCode)이 없다. 본 범위는 케이스에 주어진 이벤트 1건뿐이므로 다른 시점·리전·소스의 활동 부재를 뜻하지는 않는다.\",\"scope\":{\"event_sources\":[\"secretsmanager.amazonaws.com\"],\"regions\":[\"ap-east-1\"],\"time_from\":\"2025-09-15T06:21:18Z\",\"time_to\":\"2025-09-15T06:21:18Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c3\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "234f3be3735419987d34e67fda6447539cc5293b663a8be80bcc28ea3c99a7f0",
+    "started_at": "2026-11-09T08:48:14.850+00:00",
+    "ended_at": "2026-11-09T08:48:42.504+00:00",
+    "duration_ms": 24900,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 2900,
+      "cache_creation_input_tokens": 1144,
+      "cache_read_input_tokens": 9422
+    },
+    "total_cost_usd": 0.0345222,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "단일 읽기 전용 GetSecretValue 호출 하나뿐이며, 정상 여부를 보여 줄 근거(해당 사용자의 평소 IP·리전·시크릿 접근 이력)와 악성 여부를 보여 줄 앞뒤 행위(열거, 다른 시크릿 접근, 인증 이상)가 케이스에 없어 어느 쪽도 판단할 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1555"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1555",
+          "provenance": "memory",
+          "claim_ids": [
+            "c1"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-09-15T06:21:18Z, IAM 사용자 quinn.iyer가 장기 액세스 키(AKIA...)로 198.51.100.70에서 ap-east-1의 Secrets Manager 시크릿에 대해 GetSecretValue를 호출했다. 오류 코드는 없으며, 이 묶음에는 이 이벤트 하나뿐이다.",
+          "event_ids": [
+            "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "GetSecretValue로 특정 시크릿 한 건을 조회했다. 읽기 전용 호출이다.",
+          "fields": [
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "eventName",
+              "value": "GetSecretValue"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "requestParameters.secretId",
+              "value": "arn:aws:secretsmanager:ap-east-1:897493341396:secret:GoPromMbcqgi-lrPQan"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "주체는 장기 액세스 키를 쓰는 IAM 사용자다. invokedBy는 없고 AWS 서비스 행위가 아니다.",
+          "fields": [
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::897493341396:user/quinn.iyer"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA2LSRTJVE5ISS4LT6"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "Boto3 클라이언트(macOS arm64)에서 198.51.100.70으로 호출했고 errorCode는 없다.",
+          "fields": [
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.70"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "userAgent",
+              "value": "Boto3/1.43.36 ... os/macos#24.6.0 md/arch#arm64"
+            },
+            {
+              "event_id": "b096bfae-6cf3-459a-b59b-7019c4c59b2b",
+              "path": "awsRegion",
+              "value": "ap-east-1"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "유출된 액세스 키로 공격자가 시크릿 값을 수집했다(자격 증명 탈취).",
+          "supporting_event_ids": [
+            "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 이 케이스(Secrets Manager 이벤트 1건)에는 악성 가설을 반박하는 이벤트도, 열거나 다중 시크릿 접근 같은 지지 이벤트도 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "사용자 본인이 개발 환경(macOS, Boto3)에서 애플리케이션이나 작업을 위해 시크릿을 정상 조회했다.",
+          "supporting_event_ids": [
+            "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 정상 가설을 반박하는 이벤트는 없지만, 평소 접속 패턴을 보여 주는 이벤트도 케이스에 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "quinn.iyer의 평소 접속 IP, 리전(ap-east-1 사용 여부), 사용자 에이전트와 비교하면 이번 호출이 이례적인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 시크릿에 대한 과거 접근 이력과 quinn.iyer가 접근할 업무상 이유가 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "같은 액세스 키로 전후에 열거(ListSecrets 등)나 다른 시크릿 접근, 실패한 호출이 있었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.70의 소유자(사내 VPN/오피스 여부)는 누구인가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::897493341396:user/quinn.iyer",
+        "credential_type": "장기 액세스 키 (AKIA...)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.70",
+          "user_agent": "Boto3/1.43.36 md/Botocore#1.43.36 ua/2.1 os/macos#24.6.0 md/arch#arm64 lang/python#3.13.13 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.43.36",
+          "count": 1,
+          "first_seen": "2025-09-15T06:21:18Z",
+          "last_seen": "2025-09-15T06:21:18Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "b096bfae-6cf3-459a-b59b-7019c4c59b2b"
+        ],
+        "mutating_event_ids": []
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스에는 GetSecretValue 외에 열거, 권한 변경, 변경성 호출, 실패한 호출(errorCode)이 없다. 본 범위는 케이스에 주어진 이벤트 1건뿐이므로 다른 시점·리전·소스의 활동 부재를 뜻하지는 않는다.",
+          "scope": {
+            "event_sources": [
+              "secretsmanager.amazonaws.com"
+            ],
+            "regions": [
+              "ap-east-1"
+            ],
+            "time_from": "2025-09-15T06:21:18Z",
+            "time_to": "2025-09-15T06:21:18Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c3"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.54,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.05,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

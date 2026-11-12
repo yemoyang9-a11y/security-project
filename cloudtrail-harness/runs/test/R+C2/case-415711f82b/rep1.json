@@ -1,0 +1,640 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-415711f82b",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "두 IAM 변경 호출이 모두 invokedBy=signin.amazonaws.com인 콘솔 경유 호출이라 서비스 행위로 분류되고, 행위자 귀속을 뒷받침할 다른 근거가 없다. 호출자 계정(114641476639)과 수신 계정(201401260484)이 다르고, 세션 creationDate(2020-01-10)가 이벤트 시각(2025-10-22)과 5년 가까이 차이 나며, IAM 호출 IP(192.0.2.146)가 같은 시각 Identity Center 로그인 IP(192.0.2.3)와 다르다. 이런 불일치는 있으나, 이를 악성으로 확정할 후속 행위(키 생성, 권한 상승 등)도 정상으로 확정할 근거(변경 승인, Qun 계정 소유 확인, 신원 간 연결)도 이 묶음에 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+      "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+      "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "23:25:56Z, IAMUser jordan.foster(임시 자격 증명 ASIA..., MFA true)가 콘솔(signin.amazonaws.com)을 통해 IP 192.0.2.146에서 계정 패스워드 정책을 변경했다(최소 길이 12, 대소문자·숫자·기호 필수). 정책을 강화하는 방향의 설정이다.",
+        "event_ids": [
+          "4d58157d-89d7-45f3-b44a-9e6784fe7561"
+        ],
+        "claim_ids": [
+          "c1",
+          "c4"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "같은 초(23:25:56Z)에 수신 계정 201401260484에서 IdentityCenterUser의 콘솔 UserAuthentication이 성공했다. IP는 192.0.2.3, UA는 Firefox/Linux로 IAM 호출과 다르며, 두 신원의 연결 근거는 이벤트에 없다.",
+        "event_ids": [
+          "ff4c2f77-2586-463c-98ca-4ef351d1f6d7"
+        ],
+        "claim_ids": [
+          "c3",
+          "c5"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "23:25:57Z, 같은 jordan.foster 세션이 사용자 'Qun'의 로그인 프로필(콘솔 비밀번호)을 변경했다(UpdateLoginProfile). 대상 사용자의 비밀번호 재설정 가능성이 있으나 요청 파라미터에 비밀번호는 나타나지 않고 성공 여부는 errorCode 없음으로만 보인다.",
+        "event_ids": [
+          "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4"
+        ],
+        "claim_ids": [
+          "c2",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "jordan.foster가 계정 패스워드 정책을 UpdateAccountPasswordPolicy로 변경했다(최소 길이 12, 복잡성 요건 모두 true).",
+        "fields": [
+          {
+            "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+            "path": "eventName",
+            "value": "UpdateAccountPasswordPolicy"
+          },
+          {
+            "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+            "path": "requestParameters.minimumPasswordLength",
+            "value": "12"
+          },
+          {
+            "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "같은 세션이 사용자 Qun의 UpdateLoginProfile을 호출했다.",
+        "fields": [
+          {
+            "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+            "path": "eventName",
+            "value": "UpdateLoginProfile"
+          },
+          {
+            "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+            "path": "requestParameters.userName",
+            "value": "Qun"
+          },
+          {
+            "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIA3N7VWQ3MTV5EUUA4"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "Identity Center 사용자의 콘솔 로그인 성공 이벤트는 AwsServiceEvent이며, IAM 호출과 다른 IP·UA에서 발생했다.",
+        "fields": [
+          {
+            "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+            "path": "eventType",
+            "value": "AwsServiceEvent"
+          },
+          {
+            "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.3"
+          },
+          {
+            "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+            "path": "serviceEventDetails.UserAuthentication",
+            "value": "Success"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "두 IAM 호출은 invokedBy=signin.amazonaws.com이며 userAgent도 signin.amazonaws.com이다. 호출자 계정 ID(114641476639)와 recipientAccountId(201401260484)가 다르고, 세션 creationDate는 2020-01-10T14:38:30Z, mfaAuthenticated는 true다.",
+        "fields": [
+          {
+            "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+            "path": "userIdentity.invokedBy",
+            "value": "signin.amazonaws.com"
+          },
+          {
+            "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+            "path": "userIdentity.accountId",
+            "value": "114641476639"
+          },
+          {
+            "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+            "path": "recipientAccountId",
+            "value": "201401260484"
+          },
+          {
+            "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2020-01-10T14:38:30Z"
+          },
+          {
+            "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+            "path": "userIdentity.invokedBy",
+            "value": "signin.amazonaws.com"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "계정 불일치, 5년 전 세션 생성 시각, IP 불일치는 비정상적이지만 단독으로 공격자 활동을 확정하지 못한다. 로그 변환·합성 아티팩트나 크로스 계정 구성 가능성도 배제되지 않는다.",
+        "fields": [
+          {
+            "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.146"
+          },
+          {
+            "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.3"
+          }
+        ],
+        "derived_from": [
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 jordan.foster 콘솔 세션으로 공격자가 패스워드 정책을 바꾸고 Qun의 비밀번호를 재설정해 계정을 장악하려 했다.",
+        "supporting_event_ids": [
+          "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+          "4d58157d-89d7-45f3-b44a-9e6784fe7561"
+        ],
+        "refuting_event_ids": [
+          "4d58157d-89d7-45f3-b44a-9e6784fe7561"
+        ],
+        "refuting_note": "패스워드 정책 변경은 요건을 강화하는 방향이고 MFA 인증 세션이다. 키 생성·권한 부여 같은 후속 악성 행위는 찾았으나 없음(본 3개 이벤트 범위)."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자가 콘솔에서 패스워드 정책을 강화하고 사용자 Qun의 비밀번호를 정상 절차로 재설정했다.",
+        "supporting_event_ids": [
+          "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+          "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4"
+        ],
+        "refuting_event_ids": [
+          "ff4c2f77-2586-463c-98ca-4ef351d1f6d7"
+        ],
+        "refuting_note": "호출자 계정과 수신 계정 불일치, 2020년 세션 생성 시각, 로그인 이벤트와의 IP 불일치가 정상 가설과 맞지 않는다. 변경 승인이나 티켓 근거는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "jordan.foster(계정 114641476639)가 수신 계정 201401260484에 대해 정당한 크로스 계정 관리 권한을 갖는가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "Qun 비밀번호 재설정이 승인된 요청이었는가, 대상 사용자가 실제 존재하며 이후 로그인했는가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "IdentityCenterUser(192.0.2.3)와 jordan.foster(192.0.2.146)가 같은 사람인가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이전 패스워드 정책 값은 무엇이었는가(약화/강화 여부)",
+        "would_change_verdict": false
+      },
+      {
+        "question": "이 시각 전후 jordan.foster 세션의 다른 활동(AccessKey 생성, 정책 부착, Qun 로그인)이 있는가",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::114641476639:user/jordan.foster",
+      "credential_type": "임시 자격 증명(ASIA 액세스 키, 콘솔 세션, MFA 인증)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.146",
+        "user_agent": "signin.amazonaws.com",
+        "count": 2,
+        "first_seen": "2025-10-22T23:25:56Z",
+        "last_seen": "2025-10-22T23:25:57Z"
+      },
+      {
+        "source_ip": "192.0.2.3",
+        "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0",
+        "count": 1,
+        "first_seen": "2025-10-22T23:25:56Z",
+        "last_seen": "2025-10-22T23:25:56Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+        "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+        "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=signin.amazonaws.com인 콘솔 경유 호출이라 서비스 행위로 분류한다. 행위자 귀속을 뒷받침하는 다른 근거가 없다."
+      },
+      {
+        "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+        "attributed_to_actor": false,
+        "reason": "eventType=AwsServiceEvent인 signin 서비스 이벤트이며 IAM 호출과의 연결 근거가 없다."
+      },
+      {
+        "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+        "attributed_to_actor": false,
+        "reason": "invokedBy=signin.amazonaws.com인 콘솔 경유 호출이라 서비스 행위로 분류하며 다른 귀속 근거가 없다."
+      }
+    ],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 읽기 전용 호출이 없고, 액세스 키 생성·정책 부착·역할 수임 등 후속 권한 상승이나 지속성 행위도 찾았으나 없다. errorCode가 있는 실패 호출도 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com",
+            "signin.amazonaws.com"
+          ],
+          "regions": [
+            "ap-southeast-3"
+          ],
+          "time_from": "2025-10-22T23:25:56Z",
+          "time_to": "2025-10-22T23:25:57Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"두 IAM 변경 호출이 모두 invokedBy=signin.amazonaws.com인 콘솔 경유 호출이라 서비스 행위로 분류되고, 행위자 귀속을 뒷받침할 다른 근거가 없다. 호출자 계정(114641476639)과 수신 계정(201401260484)이 다르고, 세션 creationDate(2020-01-10)가 이벤트 시각(2025-10-22)과 5년 가까이 차이 나며, IAM 호출 IP(192.0.2.146)가 같은 시각 Identity Center 로그인 IP(192.0.2.3)와 다르다. 이런 불일치는 있으나, 이를 악성으로 확정할 후속 행위(키 생성, 권한 상승 등)도 정상으로 확정할 근거(변경 승인, Qun 계정 소유 확인, 신원 간 연결)도 이 묶음에 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"ff4c2f77-2586-463c-98ca-4ef351d1f6d7\",\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\"],\"narrative_steps\":[{\"order\":1,\"text\":\"23:25:56Z, IAMUser jordan.foster(임시 자격 증명 ASIA..., MFA true)가 콘솔(signin.amazonaws.com)을 통해 IP 192.0.2.146에서 계정 패스워드 정책을 변경했다(최소 길이 12, 대소문자·숫자·기호 필수). 정책을 강화하는 방향의 설정이다.\",\"event_ids\":[\"4d58157d-89d7-45f3-b44a-9e6784fe7561\"],\"claim_ids\":[\"c1\",\"c4\"]},{\"order\":2,\"text\":\"같은 초(23:25:56Z)에 수신 계정 201401260484에서 IdentityCenterUser의 콘솔 UserAuthentication이 성공했다. IP는 192.0.2.3, UA는 Firefox/Linux로 IAM 호출과 다르며, 두 신원의 연결 근거는 이벤트에 없다.\",\"event_ids\":[\"ff4c2f77-2586-463c-98ca-4ef351d1f6d7\"],\"claim_ids\":[\"c3\",\"c5\"]},{\"order\":3,\"text\":\"23:25:57Z, 같은 jordan.foster 세션이 사용자 'Qun'의 로그인 프로필(콘솔 비밀번호)을 변경했다(UpdateLoginProfile). 대상 사용자의 비밀번호 재설정 가능성이 있으나 요청 파라미터에 비밀번호는 나타나지 않고 성공 여부는 errorCode 없음으로만 보인다.\",\"event_ids\":[\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\"],\"claim_ids\":[\"c2\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"jordan.foster가 계정 패스워드 정책을 UpdateAccountPasswordPolicy로 변경했다(최소 길이 12, 복잡성 요건 모두 true).\",\"fields\":[{\"event_id\":\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"path\":\"eventName\",\"value\":\"UpdateAccountPasswordPolicy\"},{\"event_id\":\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"path\":\"requestParameters.minimumPasswordLength\",\"value\":\"12\"},{\"event_id\":\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"같은 세션이 사용자 Qun의 UpdateLoginProfile을 호출했다.\",\"fields\":[{\"event_id\":\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\",\"path\":\"eventName\",\"value\":\"UpdateLoginProfile\"},{\"event_id\":\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\",\"path\":\"requestParameters.userName\",\"value\":\"Qun\"},{\"event_id\":\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIA3N7VWQ3MTV5EUUA4\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"Identity Center 사용자의 콘솔 로그인 성공 이벤트는 AwsServiceEvent이며, IAM 호출과 다른 IP·UA에서 발생했다.\",\"fields\":[{\"event_id\":\"ff4c2f77-2586-463c-98ca-4ef351d1f6d7\",\"path\":\"eventType\",\"value\":\"AwsServiceEvent\"},{\"event_id\":\"ff4c2f77-2586-463c-98ca-4ef351d1f6d7\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.3\"},{\"event_id\":\"ff4c2f77-2586-463c-98ca-4ef351d1f6d7\",\"path\":\"serviceEventDetails.UserAuthentication\",\"value\":\"Success\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"두 IAM 호출은 invokedBy=signin.amazonaws.com이며 userAgent도 signin.amazonaws.com이다. 호출자 계정 ID(114641476639)와 recipientAccountId(201401260484)가 다르고, 세션 creationDate는 2020-01-10T14:38:30Z, mfaAuthenticated는 true다.\",\"fields\":[{\"event_id\":\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"path\":\"userIdentity.invokedBy\",\"value\":\"signin.amazonaws.com\"},{\"event_id\":\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"path\":\"userIdentity.accountId\",\"value\":\"114641476639\"},{\"event_id\":\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"path\":\"recipientAccountId\",\"value\":\"201401260484\"},{\"event_id\":\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2020-01-10T14:38:30Z\"},{\"event_id\":\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\",\"path\":\"userIdentity.invokedBy\",\"value\":\"signin.amazonaws.com\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"계정 불일치, 5년 전 세션 생성 시각, IP 불일치는 비정상적이지만 단독으로 공격자 활동을 확정하지 못한다. 로그 변환·합성 아티팩트나 크로스 계정 구성 가능성도 배제되지 않는다.\",\"fields\":[{\"event_id\":\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.146\"},{\"event_id\":\"ff4c2f77-2586-463c-98ca-4ef351d1f6d7\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.3\"}],\"derived_from\":[\"c3\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 jordan.foster 콘솔 세션으로 공격자가 패스워드 정책을 바꾸고 Qun의 비밀번호를 재설정해 계정을 장악하려 했다.\",\"supporting_event_ids\":[\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\",\"4d58157d-89d7-45f3-b44a-9e6784fe7561\"],\"refuting_event_ids\":[\"4d58157d-89d7-45f3-b44a-9e6784fe7561\"],\"refuting_note\":\"패스워드 정책 변경은 요건을 강화하는 방향이고 MFA 인증 세션이다. 키 생성·권한 부여 같은 후속 악성 행위는 찾았으나 없음(본 3개 이벤트 범위).\"},{\"kind\":\"benign\",\"text\":\"관리자가 콘솔에서 패스워드 정책을 강화하고 사용자 Qun의 비밀번호를 정상 절차로 재설정했다.\",\"supporting_event_ids\":[\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\"],\"refuting_event_ids\":[\"ff4c2f77-2586-463c-98ca-4ef351d1f6d7\"],\"refuting_note\":\"호출자 계정과 수신 계정 불일치, 2020년 세션 생성 시각, 로그인 이벤트와의 IP 불일치가 정상 가설과 맞지 않는다. 변경 승인이나 티켓 근거는 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"jordan.foster(계정 114641476639)가 수신 계정 201401260484에 대해 정당한 크로스 계정 관리 권한을 갖는가\",\"would_change_verdict\":true},{\"question\":\"Qun 비밀번호 재설정이 승인된 요청이었는가, 대상 사용자가 실제 존재하며 이후 로그인했는가\",\"would_change_verdict\":true},{\"question\":\"IdentityCenterUser(192.0.2.3)와 jordan.foster(192.0.2.146)가 같은 사람인가\",\"would_change_verdict\":true},{\"question\":\"이전 패스워드 정책 값은 무엇이었는가(약화/강화 여부)\",\"would_change_verdict\":false},{\"question\":\"이 시각 전후 jordan.foster 세션의 다른 활동(AccessKey 생성, 정책 부착, Qun 로그인)이 있는가\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::114641476639:user/jordan.foster\",\"credential_type\":\"임시 자격 증명(ASIA 액세스 키, 콘솔 세션, MFA 인증)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.146\",\"user_agent\":\"signin.amazonaws.com\",\"count\":2,\"first_seen\":\"2025-10-22T23:25:56Z\",\"last_seen\":\"2025-10-22T23:25:57Z\"},{\"source_ip\":\"192.0.2.3\",\"user_agent\":\"Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0\",\"count\":1,\"first_seen\":\"2025-10-22T23:25:56Z\",\"last_seen\":\"2025-10-22T23:25:56Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"ff4c2f77-2586-463c-98ca-4ef351d1f6d7\",\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\"]},\"service_events\":[{\"event_id\":\"4d58157d-89d7-45f3-b44a-9e6784fe7561\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=signin.amazonaws.com인 콘솔 경유 호출이라 서비스 행위로 분류한다. 행위자 귀속을 뒷받침하는 다른 근거가 없다.\"},{\"event_id\":\"ff4c2f77-2586-463c-98ca-4ef351d1f6d7\",\"attributed_to_actor\":false,\"reason\":\"eventType=AwsServiceEvent인 signin 서비스 이벤트이며 IAM 호출과의 연결 근거가 없다.\"},{\"event_id\":\"f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4\",\"attributed_to_actor\":false,\"reason\":\"invokedBy=signin.amazonaws.com인 콘솔 경유 호출이라 서비스 행위로 분류하며 다른 귀속 근거가 없다.\"}],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 묶음에는 읽기 전용 호출이 없고, 액세스 키 생성·정책 부착·역할 수임 등 후속 권한 상승이나 지속성 행위도 찾았으나 없다. errorCode가 있는 실패 호출도 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\",\"signin.amazonaws.com\"],\"regions\":[\"ap-southeast-3\"],\"time_from\":\"2025-10-22T23:25:56Z\",\"time_to\":\"2025-10-22T23:25:57Z\"}}],\"verdict_basis_claim_ids\":[\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "ea75625e89716f701d9572b9e9312845f48135f769639f513649b9fa7e63bb0d",
+    "started_at": "2026-11-12T00:20:31.182+00:00",
+    "ended_at": "2026-11-12T00:21:15.805+00:00",
+    "duration_ms": 40464,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5980,
+      "cache_creation_input_tokens": 2277,
+      "cache_read_input_tokens": 13910
+    },
+    "total_cost_usd": 0.070303,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "두 IAM 변경 호출이 모두 invokedBy=signin.amazonaws.com인 콘솔 경유 호출이라 서비스 행위로 분류되고, 행위자 귀속을 뒷받침할 다른 근거가 없다. 호출자 계정(114641476639)과 수신 계정(201401260484)이 다르고, 세션 creationDate(2020-01-10)가 이벤트 시각(2025-10-22)과 5년 가까이 차이 나며, IAM 호출 IP(192.0.2.146)가 같은 시각 Identity Center 로그인 IP(192.0.2.3)와 다르다. 이런 불일치는 있으나, 이를 악성으로 확정할 후속 행위(키 생성, 권한 상승 등)도 정상으로 확정할 근거(변경 승인, Qun 계정 소유 확인, 신원 간 연결)도 이 묶음에 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+        "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+        "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "23:25:56Z, IAMUser jordan.foster(임시 자격 증명 ASIA..., MFA true)가 콘솔(signin.amazonaws.com)을 통해 IP 192.0.2.146에서 계정 패스워드 정책을 변경했다(최소 길이 12, 대소문자·숫자·기호 필수). 정책을 강화하는 방향의 설정이다.",
+          "event_ids": [
+            "4d58157d-89d7-45f3-b44a-9e6784fe7561"
+          ],
+          "claim_ids": [
+            "c1",
+            "c4"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "같은 초(23:25:56Z)에 수신 계정 201401260484에서 IdentityCenterUser의 콘솔 UserAuthentication이 성공했다. IP는 192.0.2.3, UA는 Firefox/Linux로 IAM 호출과 다르며, 두 신원의 연결 근거는 이벤트에 없다.",
+          "event_ids": [
+            "ff4c2f77-2586-463c-98ca-4ef351d1f6d7"
+          ],
+          "claim_ids": [
+            "c3",
+            "c5"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "23:25:57Z, 같은 jordan.foster 세션이 사용자 'Qun'의 로그인 프로필(콘솔 비밀번호)을 변경했다(UpdateLoginProfile). 대상 사용자의 비밀번호 재설정 가능성이 있으나 요청 파라미터에 비밀번호는 나타나지 않고 성공 여부는 errorCode 없음으로만 보인다.",
+          "event_ids": [
+            "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4"
+          ],
+          "claim_ids": [
+            "c2",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "jordan.foster가 계정 패스워드 정책을 UpdateAccountPasswordPolicy로 변경했다(최소 길이 12, 복잡성 요건 모두 true).",
+          "fields": [
+            {
+              "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+              "path": "eventName",
+              "value": "UpdateAccountPasswordPolicy"
+            },
+            {
+              "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+              "path": "requestParameters.minimumPasswordLength",
+              "value": "12"
+            },
+            {
+              "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "같은 세션이 사용자 Qun의 UpdateLoginProfile을 호출했다.",
+          "fields": [
+            {
+              "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+              "path": "eventName",
+              "value": "UpdateLoginProfile"
+            },
+            {
+              "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+              "path": "requestParameters.userName",
+              "value": "Qun"
+            },
+            {
+              "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIA3N7VWQ3MTV5EUUA4"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "Identity Center 사용자의 콘솔 로그인 성공 이벤트는 AwsServiceEvent이며, IAM 호출과 다른 IP·UA에서 발생했다.",
+          "fields": [
+            {
+              "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+              "path": "eventType",
+              "value": "AwsServiceEvent"
+            },
+            {
+              "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.3"
+            },
+            {
+              "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+              "path": "serviceEventDetails.UserAuthentication",
+              "value": "Success"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "두 IAM 호출은 invokedBy=signin.amazonaws.com이며 userAgent도 signin.amazonaws.com이다. 호출자 계정 ID(114641476639)와 recipientAccountId(201401260484)가 다르고, 세션 creationDate는 2020-01-10T14:38:30Z, mfaAuthenticated는 true다.",
+          "fields": [
+            {
+              "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+              "path": "userIdentity.invokedBy",
+              "value": "signin.amazonaws.com"
+            },
+            {
+              "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+              "path": "userIdentity.accountId",
+              "value": "114641476639"
+            },
+            {
+              "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+              "path": "recipientAccountId",
+              "value": "201401260484"
+            },
+            {
+              "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2020-01-10T14:38:30Z"
+            },
+            {
+              "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+              "path": "userIdentity.invokedBy",
+              "value": "signin.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "계정 불일치, 5년 전 세션 생성 시각, IP 불일치는 비정상적이지만 단독으로 공격자 활동을 확정하지 못한다. 로그 변환·합성 아티팩트나 크로스 계정 구성 가능성도 배제되지 않는다.",
+          "fields": [
+            {
+              "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.146"
+            },
+            {
+              "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.3"
+            }
+          ],
+          "derived_from": [
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 jordan.foster 콘솔 세션으로 공격자가 패스워드 정책을 바꾸고 Qun의 비밀번호를 재설정해 계정을 장악하려 했다.",
+          "supporting_event_ids": [
+            "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+            "4d58157d-89d7-45f3-b44a-9e6784fe7561"
+          ],
+          "refuting_event_ids": [
+            "4d58157d-89d7-45f3-b44a-9e6784fe7561"
+          ],
+          "refuting_note": "패스워드 정책 변경은 요건을 강화하는 방향이고 MFA 인증 세션이다. 키 생성·권한 부여 같은 후속 악성 행위는 찾았으나 없음(본 3개 이벤트 범위)."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자가 콘솔에서 패스워드 정책을 강화하고 사용자 Qun의 비밀번호를 정상 절차로 재설정했다.",
+          "supporting_event_ids": [
+            "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+            "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4"
+          ],
+          "refuting_event_ids": [
+            "ff4c2f77-2586-463c-98ca-4ef351d1f6d7"
+          ],
+          "refuting_note": "호출자 계정과 수신 계정 불일치, 2020년 세션 생성 시각, 로그인 이벤트와의 IP 불일치가 정상 가설과 맞지 않는다. 변경 승인이나 티켓 근거는 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "jordan.foster(계정 114641476639)가 수신 계정 201401260484에 대해 정당한 크로스 계정 관리 권한을 갖는가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "Qun 비밀번호 재설정이 승인된 요청이었는가, 대상 사용자가 실제 존재하며 이후 로그인했는가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "IdentityCenterUser(192.0.2.3)와 jordan.foster(192.0.2.146)가 같은 사람인가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이전 패스워드 정책 값은 무엇이었는가(약화/강화 여부)",
+          "would_change_verdict": false
+        },
+        {
+          "question": "이 시각 전후 jordan.foster 세션의 다른 활동(AccessKey 생성, 정책 부착, Qun 로그인)이 있는가",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::114641476639:user/jordan.foster",
+        "credential_type": "임시 자격 증명(ASIA 액세스 키, 콘솔 세션, MFA 인증)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.146",
+          "user_agent": "signin.amazonaws.com",
+          "count": 2,
+          "first_seen": "2025-10-22T23:25:56Z",
+          "last_seen": "2025-10-22T23:25:57Z"
+        },
+        {
+          "source_ip": "192.0.2.3",
+          "user_agent": "Mozilla/5.0 (X11; Linux x86_64; rv:159.0) Gecko/20100101 Firefox/159.0",
+          "count": 1,
+          "first_seen": "2025-10-22T23:25:56Z",
+          "last_seen": "2025-10-22T23:25:56Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+          "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+          "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "4d58157d-89d7-45f3-b44a-9e6784fe7561",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=signin.amazonaws.com인 콘솔 경유 호출이라 서비스 행위로 분류한다. 행위자 귀속을 뒷받침하는 다른 근거가 없다."
+        },
+        {
+          "event_id": "ff4c2f77-2586-463c-98ca-4ef351d1f6d7",
+          "attributed_to_actor": false,
+          "reason": "eventType=AwsServiceEvent인 signin 서비스 이벤트이며 IAM 호출과의 연결 근거가 없다."
+        },
+        {
+          "event_id": "f96f6c8b-229e-4b81-b8d2-dc8f98cb20f4",
+          "attributed_to_actor": false,
+          "reason": "invokedBy=signin.amazonaws.com인 콘솔 경유 호출이라 서비스 행위로 분류하며 다른 귀속 근거가 없다."
+        }
+      ],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 읽기 전용 호출이 없고, 액세스 키 생성·정책 부착·역할 수임 등 후속 권한 상승이나 지속성 행위도 찾았으나 없다. errorCode가 있는 실패 호출도 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com",
+              "signin.amazonaws.com"
+            ],
+            "regions": [
+              "ap-southeast-3"
+            ],
+            "time_from": "2025-10-22T23:25:56Z",
+            "time_to": "2025-10-22T23:25:57Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794448200,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.09,
+          "resetsAt": 1794448200,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.3,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

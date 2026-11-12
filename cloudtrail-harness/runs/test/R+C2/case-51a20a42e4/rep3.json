@@ -1,0 +1,674 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-51a20a42e4",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이 계정·역할의 평소 행동 기준선과 변경 승인(정리 작업·IaC 배포 여부) 정보가 없다. 또한 이 역할이 DNS 쿼리 로깅 삭제·IAM 그룹 이름 변경을 평소에 하는지, AssumeRole 대상 역할이 어떤 것인지(응답의 역할은 idnw-role인데 요청은 DawrAcjj2) 확인할 수 없어 정상 운영과 공격자 활동을 가를 근거가 부족하다.",
+    "confidence": "low",
+    "techniques": [
+      "T1562.008"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1562.008",
+        "provenance": "memory",
+        "claim_ids": [
+          "c4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+      "e768bae9-63eb-403e-9314-25bab3a5c218",
+      "bd64ba90-9881-4ad7-86cf-20d7c94127b4",
+      "019cccdb-3303-4910-972f-70f85300fe21"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "주체가 sts AssumeRole을 성공시켜 DawrAcjj2 역할을 요청했고 임시 자격 증명이 발급됐다. 요청 역할명과 응답 역할명(idnw-role)이 다르고, resources에 다른 계정(801162409826)의 EC2/S3가 나열돼 있다.",
+        "event_ids": [
+          "e768bae9-63eb-403e-9314-25bab3a5c218"
+        ],
+        "claim_ids": [
+          "c1",
+          "c5"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "1초 뒤 IAM UpdateGroup으로 그룹 이름을 OALM-SQSPM2에서 OALM-SQSPM으로 바꾸려 했으나 같은 이름이 이미 있어 EntityAlreadyExistsException으로 실패했다.",
+        "event_ids": [
+          "bd64ba90-9881-4ad7-86cf-20d7c94127b4"
+        ],
+        "claim_ids": [
+          "c2"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "SSM GetParameters로 파라미터 1건을 읽었다(읽기 전용). 오류 코드는 없고 responseElements는 null이다.",
+        "event_ids": [
+          "019cccdb-3303-4910-972f-70f85300fe21"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "Route 53 Resolver 쿼리 로그 설정 rqlc-10e716304cee4d36을 DeleteResolverQueryLogConfig로 삭제했다(status=DELETING). associationCount는 0이다.",
+        "event_ids": [
+          "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 AssumedRole 세션이며 accessKeyId가 AKIA(장기 키 형식)이다. 세션 생성 시각은 2019-10-02인데 이벤트는 2025-09-07이고, sessionIssuer ARN의 역할명(harper.khan)과 userName(analytics-batch-role)이 서로 다르며 MFA는 false이다. 일관되지 않은 필드다.",
+        "fields": [
+          {
+            "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::449716708182:assumed-role/analytics-batch-role/harper.khan"
+          },
+          {
+            "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2019-10-02T21:50:54Z"
+          },
+          {
+            "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+            "path": "userIdentity.sessionContext.sessionIssuer.arn",
+            "value": "arn:aws:iam::449716708182:role/harper.khan"
+          },
+          {
+            "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA7MCLYTNZDK5OEQ7T"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "IAM 그룹 이름 변경 시도가 이미 존재하는 이름 때문에 실패했다. 변경 호출이지만 결과는 적용되지 않았다.",
+        "fields": [
+          {
+            "event_id": "bd64ba90-9881-4ad7-86cf-20d7c94127b4",
+            "path": "errorCode",
+            "value": "EntityAlreadyExistsException"
+          },
+          {
+            "event_id": "bd64ba90-9881-4ad7-86cf-20d7c94127b4",
+            "path": "requestParameters.newGroupName",
+            "value": "OALM-SQSPM"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "SSM 파라미터를 읽는 읽기 전용 호출이 있었다. 파라미터 값이 비밀인지는 이벤트에 없다.",
+        "fields": [
+          {
+            "event_id": "019cccdb-3303-4910-972f-70f85300fe21",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "019cccdb-3303-4910-972f-70f85300fe21",
+            "path": "requestParameters.names[0]",
+            "value": "/mkhesguve-tfo/eoknexz/mkhesguve-xomkn-zomdfeazbxs-yvmod"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "Resolver 쿼리 로그 설정이 삭제됐다. DNS 로깅을 끄는 행위로 로그 변경·삭제 유형이지만, 연결된 VPC가 0개라 영향 범위는 제한적이고 정리 작업일 수도 있다.",
+        "fields": [
+          {
+            "event_id": "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+            "path": "eventName",
+            "value": "DeleteResolverQueryLogConfig"
+          },
+          {
+            "event_id": "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+            "path": "responseElements.resolverQueryLogConfig.status",
+            "value": "DELETING"
+          },
+          {
+            "event_id": "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+            "path": "responseElements.resolverQueryLogConfig.associationCount",
+            "value": "0"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "AssumeRole 요청 역할(DawrAcjj2)과 응답 assumedRoleUser(idnw-role)가 다르고 resources에 타 계정 리소스가 있어 필드가 서로 맞지 않는다. 합성·난독화된 로그일 수 있다.",
+        "fields": [
+          {
+            "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+            "path": "requestParameters.roleArn",
+            "value": "arn:aws:iam::449716708182:role/DawrAcjj2"
+          },
+          {
+            "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+            "path": "responseElements.assumedRoleUser.arn",
+            "value": "arn:aws:sts::449716708182:assumed-role/idnw-role/Acjj2DvktUxml"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c6",
+        "basis": "inferred",
+        "text": "단일 IP·동일 boto3 클라이언트에서 7초 안에 역할 전환, IAM 변경 시도, 파라미터 읽기, 로깅 삭제가 이어진 것은 자동화 스크립트 패턴이다. 정리·배포 자동화와 공격자 스크립트 모두와 부합해 이것만으로 구분되지 않는다.",
+        "fields": [
+          {
+            "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+            "path": "eventTime",
+            "value": "2025-09-07T06:25:16Z"
+          },
+          {
+            "event_id": "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+            "path": "eventTime",
+            "value": "2025-09-07T06:25:23Z"
+          }
+        ],
+        "derived_from": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "유출됐거나 오래된 자격 증명을 가진 공격자가 역할을 전환하고 IAM 변경과 파라미터 열람을 시도한 뒤 DNS 쿼리 로깅을 삭제해 흔적을 줄였다.",
+        "supporting_event_ids": [
+          "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+          "e768bae9-63eb-403e-9314-25bab3a5c218",
+          "019cccdb-3303-4910-972f-70f85300fe21"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "악성임을 확정할 직접 반박 이벤트는 없으나, 로그 삭제 대상의 연결 VPC가 0개(7c79d29c)이고 IAM 변경은 실패해 실제 피해가 확인되지 않는다."
+      },
+      {
+        "kind": "benign",
+        "text": "배치·인프라 자동화가 미사용 리소스(연결 0개인 쿼리 로그 설정)를 정리하고 IAM 그룹 이름을 정비하는 정상 작업을 수행했다.",
+        "supporting_event_ids": [
+          "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+          "bd64ba90-9881-4ad7-86cf-20d7c94127b4"
+        ],
+        "refuting_event_ids": [
+          "e768bae9-63eb-403e-9314-25bab3a5c218"
+        ],
+        "refuting_note": "정상 작업임을 직접 보여 주는 이벤트(변경 티켓, IaC 도구 UA 등)는 없고, 세션 생성일(2019)·발급자 불일치 등 자격 증명 이상(e768bae9)이 정상 가설과 맞지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "이 주체(analytics-batch-role/harper.khan)와 AKIA 키의 평소 호출 패턴, 출발 IP 198.51.100.101의 정상 여부는 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "Resolver 쿼리 로그 설정 삭제와 IAM 그룹 이름 변경이 승인된 변경이나 정리 작업이었는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "AssumeRole로 받은 자격 증명(ASIA...)이 이후 어디서 무엇에 쓰였는가? 케이스에는 후속 이벤트가 없다.",
+        "would_change_verdict": true
+      },
+      {
+        "question": "읽은 SSM 파라미터가 SecureString 같은 비밀 값인가?",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "AssumedRole",
+      "arn": "arn:aws:sts::449716708182:assumed-role/analytics-batch-role/harper.khan",
+      "credential_type": "accessKeyId AKIA7MCLYTNZDK5OEQ7T(장기 키 형식, 세션 컨텍스트 있음), MFA 미사용",
+      "session_issuer_arn": "arn:aws:iam::449716708182:role/harper.khan"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.101",
+        "user_agent": "Boto3/1.40.65 md/Botocore#1.40.65 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.40.65",
+        "count": 4,
+        "first_seen": "2025-09-07T06:25:16Z",
+        "last_seen": "2025-09-07T06:25:23Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "019cccdb-3303-4910-972f-70f85300fe21"
+      ],
+      "mutating_event_ids": [
+        "e768bae9-63eb-403e-9314-25bab3a5c218",
+        "bd64ba90-9881-4ad7-86cf-20d7c94127b4",
+        "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "로깅 설정 삭제(7c79d29c)는 방어 회피로 이어질 수 있는 고위험 행위다. 다만 연결 VPC가 0개이고 정상 정리 가능성을 배제할 근거가 없어 단독으로 suspicious 판정하지 않았다.",
+    "negative_statements": [
+      {
+        "text": "4개 이벤트 모두 invokedBy 필드가 없고 주체 종류가 AWS 서비스인 이벤트도 없어 서비스 행위로 분류한 이벤트는 없다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "iam.amazonaws.com",
+            "ssm.amazonaws.com",
+            "route53resolver.amazonaws.com"
+          ],
+          "regions": [
+            "eu-north-1"
+          ],
+          "time_from": "2025-09-07T06:25:16Z",
+          "time_to": "2025-09-07T06:25:23Z"
+        }
+      },
+      {
+        "text": "이 케이스 범위에서는 AssumeRole로 발급된 임시 자격 증명을 사용한 후속 호출이 보이지 않는다.",
+        "scope": {
+          "event_sources": [
+            "sts.amazonaws.com",
+            "iam.amazonaws.com",
+            "ssm.amazonaws.com",
+            "route53resolver.amazonaws.com"
+          ],
+          "regions": [
+            "eu-north-1"
+          ],
+          "time_from": "2025-09-07T06:25:16Z",
+          "time_to": "2025-09-07T06:25:23Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c1",
+      "c2",
+      "c4",
+      "c6"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이 계정·역할의 평소 행동 기준선과 변경 승인(정리 작업·IaC 배포 여부) 정보가 없다. 또한 이 역할이 DNS 쿼리 로깅 삭제·IAM 그룹 이름 변경을 평소에 하는지, AssumeRole 대상 역할이 어떤 것인지(응답의 역할은 idnw-role인데 요청은 DawrAcjj2) 확인할 수 없어 정상 운영과 공격자 활동을 가를 근거가 부족하다.\",\"confidence\":\"low\",\"techniques\":[\"T1562.008\"],\"technique_basis\":[{\"id\":\"T1562.008\",\"provenance\":\"memory\",\"claim_ids\":[\"c4\"]}],\"evidence_event_ids\":[\"7c79d29c-3ed0-48ec-b0a4-b35cc17d3515\",\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"bd64ba90-9881-4ad7-86cf-20d7c94127b4\",\"019cccdb-3303-4910-972f-70f85300fe21\"],\"narrative_steps\":[{\"order\":1,\"text\":\"주체가 sts AssumeRole을 성공시켜 DawrAcjj2 역할을 요청했고 임시 자격 증명이 발급됐다. 요청 역할명과 응답 역할명(idnw-role)이 다르고, resources에 다른 계정(801162409826)의 EC2/S3가 나열돼 있다.\",\"event_ids\":[\"e768bae9-63eb-403e-9314-25bab3a5c218\"],\"claim_ids\":[\"c1\",\"c5\"]},{\"order\":2,\"text\":\"1초 뒤 IAM UpdateGroup으로 그룹 이름을 OALM-SQSPM2에서 OALM-SQSPM으로 바꾸려 했으나 같은 이름이 이미 있어 EntityAlreadyExistsException으로 실패했다.\",\"event_ids\":[\"bd64ba90-9881-4ad7-86cf-20d7c94127b4\"],\"claim_ids\":[\"c2\"]},{\"order\":3,\"text\":\"SSM GetParameters로 파라미터 1건을 읽었다(읽기 전용). 오류 코드는 없고 responseElements는 null이다.\",\"event_ids\":[\"019cccdb-3303-4910-972f-70f85300fe21\"],\"claim_ids\":[\"c3\"]},{\"order\":4,\"text\":\"Route 53 Resolver 쿼리 로그 설정 rqlc-10e716304cee4d36을 DeleteResolverQueryLogConfig로 삭제했다(status=DELETING). associationCount는 0이다.\",\"event_ids\":[\"7c79d29c-3ed0-48ec-b0a4-b35cc17d3515\"],\"claim_ids\":[\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 AssumedRole 세션이며 accessKeyId가 AKIA(장기 키 형식)이다. 세션 생성 시각은 2019-10-02인데 이벤트는 2025-09-07이고, sessionIssuer ARN의 역할명(harper.khan)과 userName(analytics-batch-role)이 서로 다르며 MFA는 false이다. 일관되지 않은 필드다.\",\"fields\":[{\"event_id\":\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::449716708182:assumed-role/analytics-batch-role/harper.khan\"},{\"event_id\":\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2019-10-02T21:50:54Z\"},{\"event_id\":\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"path\":\"userIdentity.sessionContext.sessionIssuer.arn\",\"value\":\"arn:aws:iam::449716708182:role/harper.khan\"},{\"event_id\":\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA7MCLYTNZDK5OEQ7T\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"IAM 그룹 이름 변경 시도가 이미 존재하는 이름 때문에 실패했다. 변경 호출이지만 결과는 적용되지 않았다.\",\"fields\":[{\"event_id\":\"bd64ba90-9881-4ad7-86cf-20d7c94127b4\",\"path\":\"errorCode\",\"value\":\"EntityAlreadyExistsException\"},{\"event_id\":\"bd64ba90-9881-4ad7-86cf-20d7c94127b4\",\"path\":\"requestParameters.newGroupName\",\"value\":\"OALM-SQSPM\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"SSM 파라미터를 읽는 읽기 전용 호출이 있었다. 파라미터 값이 비밀인지는 이벤트에 없다.\",\"fields\":[{\"event_id\":\"019cccdb-3303-4910-972f-70f85300fe21\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"019cccdb-3303-4910-972f-70f85300fe21\",\"path\":\"requestParameters.names[0]\",\"value\":\"/mkhesguve-tfo/eoknexz/mkhesguve-xomkn-zomdfeazbxs-yvmod\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"Resolver 쿼리 로그 설정이 삭제됐다. DNS 로깅을 끄는 행위로 로그 변경·삭제 유형이지만, 연결된 VPC가 0개라 영향 범위는 제한적이고 정리 작업일 수도 있다.\",\"fields\":[{\"event_id\":\"7c79d29c-3ed0-48ec-b0a4-b35cc17d3515\",\"path\":\"eventName\",\"value\":\"DeleteResolverQueryLogConfig\"},{\"event_id\":\"7c79d29c-3ed0-48ec-b0a4-b35cc17d3515\",\"path\":\"responseElements.resolverQueryLogConfig.status\",\"value\":\"DELETING\"},{\"event_id\":\"7c79d29c-3ed0-48ec-b0a4-b35cc17d3515\",\"path\":\"responseElements.resolverQueryLogConfig.associationCount\",\"value\":\"0\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"AssumeRole 요청 역할(DawrAcjj2)과 응답 assumedRoleUser(idnw-role)가 다르고 resources에 타 계정 리소스가 있어 필드가 서로 맞지 않는다. 합성·난독화된 로그일 수 있다.\",\"fields\":[{\"event_id\":\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"path\":\"requestParameters.roleArn\",\"value\":\"arn:aws:iam::449716708182:role/DawrAcjj2\"},{\"event_id\":\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"path\":\"responseElements.assumedRoleUser.arn\",\"value\":\"arn:aws:sts::449716708182:assumed-role/idnw-role/Acjj2DvktUxml\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"inferred\",\"text\":\"단일 IP·동일 boto3 클라이언트에서 7초 안에 역할 전환, IAM 변경 시도, 파라미터 읽기, 로깅 삭제가 이어진 것은 자동화 스크립트 패턴이다. 정리·배포 자동화와 공격자 스크립트 모두와 부합해 이것만으로 구분되지 않는다.\",\"fields\":[{\"event_id\":\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"path\":\"eventTime\",\"value\":\"2025-09-07T06:25:16Z\"},{\"event_id\":\"7c79d29c-3ed0-48ec-b0a4-b35cc17d3515\",\"path\":\"eventTime\",\"value\":\"2025-09-07T06:25:23Z\"}],\"derived_from\":[\"c2\",\"c3\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"유출됐거나 오래된 자격 증명을 가진 공격자가 역할을 전환하고 IAM 변경과 파라미터 열람을 시도한 뒤 DNS 쿼리 로깅을 삭제해 흔적을 줄였다.\",\"supporting_event_ids\":[\"7c79d29c-3ed0-48ec-b0a4-b35cc17d3515\",\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"019cccdb-3303-4910-972f-70f85300fe21\"],\"refuting_event_ids\":[],\"refuting_note\":\"악성임을 확정할 직접 반박 이벤트는 없으나, 로그 삭제 대상의 연결 VPC가 0개(7c79d29c)이고 IAM 변경은 실패해 실제 피해가 확인되지 않는다.\"},{\"kind\":\"benign\",\"text\":\"배치·인프라 자동화가 미사용 리소스(연결 0개인 쿼리 로그 설정)를 정리하고 IAM 그룹 이름을 정비하는 정상 작업을 수행했다.\",\"supporting_event_ids\":[\"7c79d29c-3ed0-48ec-b0a4-b35cc17d3515\",\"bd64ba90-9881-4ad7-86cf-20d7c94127b4\"],\"refuting_event_ids\":[\"e768bae9-63eb-403e-9314-25bab3a5c218\"],\"refuting_note\":\"정상 작업임을 직접 보여 주는 이벤트(변경 티켓, IaC 도구 UA 등)는 없고, 세션 생성일(2019)·발급자 불일치 등 자격 증명 이상(e768bae9)이 정상 가설과 맞지 않는다.\"}],\"unknowns\":[{\"question\":\"이 주체(analytics-batch-role/harper.khan)와 AKIA 키의 평소 호출 패턴, 출발 IP 198.51.100.101의 정상 여부는 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"Resolver 쿼리 로그 설정 삭제와 IAM 그룹 이름 변경이 승인된 변경이나 정리 작업이었는가?\",\"would_change_verdict\":true},{\"question\":\"AssumeRole로 받은 자격 증명(ASIA...)이 이후 어디서 무엇에 쓰였는가? 케이스에는 후속 이벤트가 없다.\",\"would_change_verdict\":true},{\"question\":\"읽은 SSM 파라미터가 SecureString 같은 비밀 값인가?\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"AssumedRole\",\"arn\":\"arn:aws:sts::449716708182:assumed-role/analytics-batch-role/harper.khan\",\"credential_type\":\"accessKeyId AKIA7MCLYTNZDK5OEQ7T(장기 키 형식, 세션 컨텍스트 있음), MFA 미사용\",\"session_issuer_arn\":\"arn:aws:iam::449716708182:role/harper.khan\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.101\",\"user_agent\":\"Boto3/1.40.65 md/Botocore#1.40.65 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.40.65\",\"count\":4,\"first_seen\":\"2025-09-07T06:25:16Z\",\"last_seen\":\"2025-09-07T06:25:23Z\"}],\"call_split\":{\"read_only_event_ids\":[\"019cccdb-3303-4910-972f-70f85300fe21\"],\"mutating_event_ids\":[\"e768bae9-63eb-403e-9314-25bab3a5c218\",\"bd64ba90-9881-4ad7-86cf-20d7c94127b4\",\"7c79d29c-3ed0-48ec-b0a4-b35cc17d3515\"]},\"service_events\":[],\"high_risk_rationale\":\"로깅 설정 삭제(7c79d29c)는 방어 회피로 이어질 수 있는 고위험 행위다. 다만 연결 VPC가 0개이고 정상 정리 가능성을 배제할 근거가 없어 단독으로 suspicious 판정하지 않았다.\",\"negative_statements\":[{\"text\":\"4개 이벤트 모두 invokedBy 필드가 없고 주체 종류가 AWS 서비스인 이벤트도 없어 서비스 행위로 분류한 이벤트는 없다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"iam.amazonaws.com\",\"ssm.amazonaws.com\",\"route53resolver.amazonaws.com\"],\"regions\":[\"eu-north-1\"],\"time_from\":\"2025-09-07T06:25:16Z\",\"time_to\":\"2025-09-07T06:25:23Z\"}},{\"text\":\"이 케이스 범위에서는 AssumeRole로 발급된 임시 자격 증명을 사용한 후속 호출이 보이지 않는다.\",\"scope\":{\"event_sources\":[\"sts.amazonaws.com\",\"iam.amazonaws.com\",\"ssm.amazonaws.com\",\"route53resolver.amazonaws.com\"],\"regions\":[\"eu-north-1\"],\"time_from\":\"2025-09-07T06:25:16Z\",\"time_to\":\"2025-09-07T06:25:23Z\"}}],\"verdict_basis_claim_ids\":[\"c1\",\"c2\",\"c4\",\"c6\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "a9bf4762a1c12df968107a4cfd9e6d955ca7b1c7a416ddb044de2700d964f6f2",
+    "started_at": "2026-11-09T03:44:16.273+00:00",
+    "ended_at": "2026-11-09T03:44:58.783+00:00",
+    "duration_ms": 39954,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 6239,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 19074
+    },
+    "total_cost_usd": 0.0643014,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이 계정·역할의 평소 행동 기준선과 변경 승인(정리 작업·IaC 배포 여부) 정보가 없다. 또한 이 역할이 DNS 쿼리 로깅 삭제·IAM 그룹 이름 변경을 평소에 하는지, AssumeRole 대상 역할이 어떤 것인지(응답의 역할은 idnw-role인데 요청은 DawrAcjj2) 확인할 수 없어 정상 운영과 공격자 활동을 가를 근거가 부족하다.",
+      "confidence": "low",
+      "techniques": [
+        "T1562.008"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1562.008",
+          "provenance": "memory",
+          "claim_ids": [
+            "c4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+        "e768bae9-63eb-403e-9314-25bab3a5c218",
+        "bd64ba90-9881-4ad7-86cf-20d7c94127b4",
+        "019cccdb-3303-4910-972f-70f85300fe21"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "주체가 sts AssumeRole을 성공시켜 DawrAcjj2 역할을 요청했고 임시 자격 증명이 발급됐다. 요청 역할명과 응답 역할명(idnw-role)이 다르고, resources에 다른 계정(801162409826)의 EC2/S3가 나열돼 있다.",
+          "event_ids": [
+            "e768bae9-63eb-403e-9314-25bab3a5c218"
+          ],
+          "claim_ids": [
+            "c1",
+            "c5"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "1초 뒤 IAM UpdateGroup으로 그룹 이름을 OALM-SQSPM2에서 OALM-SQSPM으로 바꾸려 했으나 같은 이름이 이미 있어 EntityAlreadyExistsException으로 실패했다.",
+          "event_ids": [
+            "bd64ba90-9881-4ad7-86cf-20d7c94127b4"
+          ],
+          "claim_ids": [
+            "c2"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "SSM GetParameters로 파라미터 1건을 읽었다(읽기 전용). 오류 코드는 없고 responseElements는 null이다.",
+          "event_ids": [
+            "019cccdb-3303-4910-972f-70f85300fe21"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "Route 53 Resolver 쿼리 로그 설정 rqlc-10e716304cee4d36을 DeleteResolverQueryLogConfig로 삭제했다(status=DELETING). associationCount는 0이다.",
+          "event_ids": [
+            "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 AssumedRole 세션이며 accessKeyId가 AKIA(장기 키 형식)이다. 세션 생성 시각은 2019-10-02인데 이벤트는 2025-09-07이고, sessionIssuer ARN의 역할명(harper.khan)과 userName(analytics-batch-role)이 서로 다르며 MFA는 false이다. 일관되지 않은 필드다.",
+          "fields": [
+            {
+              "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::449716708182:assumed-role/analytics-batch-role/harper.khan"
+            },
+            {
+              "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2019-10-02T21:50:54Z"
+            },
+            {
+              "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+              "path": "userIdentity.sessionContext.sessionIssuer.arn",
+              "value": "arn:aws:iam::449716708182:role/harper.khan"
+            },
+            {
+              "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA7MCLYTNZDK5OEQ7T"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "IAM 그룹 이름 변경 시도가 이미 존재하는 이름 때문에 실패했다. 변경 호출이지만 결과는 적용되지 않았다.",
+          "fields": [
+            {
+              "event_id": "bd64ba90-9881-4ad7-86cf-20d7c94127b4",
+              "path": "errorCode",
+              "value": "EntityAlreadyExistsException"
+            },
+            {
+              "event_id": "bd64ba90-9881-4ad7-86cf-20d7c94127b4",
+              "path": "requestParameters.newGroupName",
+              "value": "OALM-SQSPM"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "SSM 파라미터를 읽는 읽기 전용 호출이 있었다. 파라미터 값이 비밀인지는 이벤트에 없다.",
+          "fields": [
+            {
+              "event_id": "019cccdb-3303-4910-972f-70f85300fe21",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "019cccdb-3303-4910-972f-70f85300fe21",
+              "path": "requestParameters.names[0]",
+              "value": "/mkhesguve-tfo/eoknexz/mkhesguve-xomkn-zomdfeazbxs-yvmod"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "Resolver 쿼리 로그 설정이 삭제됐다. DNS 로깅을 끄는 행위로 로그 변경·삭제 유형이지만, 연결된 VPC가 0개라 영향 범위는 제한적이고 정리 작업일 수도 있다.",
+          "fields": [
+            {
+              "event_id": "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+              "path": "eventName",
+              "value": "DeleteResolverQueryLogConfig"
+            },
+            {
+              "event_id": "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+              "path": "responseElements.resolverQueryLogConfig.status",
+              "value": "DELETING"
+            },
+            {
+              "event_id": "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+              "path": "responseElements.resolverQueryLogConfig.associationCount",
+              "value": "0"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "AssumeRole 요청 역할(DawrAcjj2)과 응답 assumedRoleUser(idnw-role)가 다르고 resources에 타 계정 리소스가 있어 필드가 서로 맞지 않는다. 합성·난독화된 로그일 수 있다.",
+          "fields": [
+            {
+              "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+              "path": "requestParameters.roleArn",
+              "value": "arn:aws:iam::449716708182:role/DawrAcjj2"
+            },
+            {
+              "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+              "path": "responseElements.assumedRoleUser.arn",
+              "value": "arn:aws:sts::449716708182:assumed-role/idnw-role/Acjj2DvktUxml"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "inferred",
+          "text": "단일 IP·동일 boto3 클라이언트에서 7초 안에 역할 전환, IAM 변경 시도, 파라미터 읽기, 로깅 삭제가 이어진 것은 자동화 스크립트 패턴이다. 정리·배포 자동화와 공격자 스크립트 모두와 부합해 이것만으로 구분되지 않는다.",
+          "fields": [
+            {
+              "event_id": "e768bae9-63eb-403e-9314-25bab3a5c218",
+              "path": "eventTime",
+              "value": "2025-09-07T06:25:16Z"
+            },
+            {
+              "event_id": "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+              "path": "eventTime",
+              "value": "2025-09-07T06:25:23Z"
+            }
+          ],
+          "derived_from": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "유출됐거나 오래된 자격 증명을 가진 공격자가 역할을 전환하고 IAM 변경과 파라미터 열람을 시도한 뒤 DNS 쿼리 로깅을 삭제해 흔적을 줄였다.",
+          "supporting_event_ids": [
+            "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+            "e768bae9-63eb-403e-9314-25bab3a5c218",
+            "019cccdb-3303-4910-972f-70f85300fe21"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "악성임을 확정할 직접 반박 이벤트는 없으나, 로그 삭제 대상의 연결 VPC가 0개(7c79d29c)이고 IAM 변경은 실패해 실제 피해가 확인되지 않는다."
+        },
+        {
+          "kind": "benign",
+          "text": "배치·인프라 자동화가 미사용 리소스(연결 0개인 쿼리 로그 설정)를 정리하고 IAM 그룹 이름을 정비하는 정상 작업을 수행했다.",
+          "supporting_event_ids": [
+            "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515",
+            "bd64ba90-9881-4ad7-86cf-20d7c94127b4"
+          ],
+          "refuting_event_ids": [
+            "e768bae9-63eb-403e-9314-25bab3a5c218"
+          ],
+          "refuting_note": "정상 작업임을 직접 보여 주는 이벤트(변경 티켓, IaC 도구 UA 등)는 없고, 세션 생성일(2019)·발급자 불일치 등 자격 증명 이상(e768bae9)이 정상 가설과 맞지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "이 주체(analytics-batch-role/harper.khan)와 AKIA 키의 평소 호출 패턴, 출발 IP 198.51.100.101의 정상 여부는 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "Resolver 쿼리 로그 설정 삭제와 IAM 그룹 이름 변경이 승인된 변경이나 정리 작업이었는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "AssumeRole로 받은 자격 증명(ASIA...)이 이후 어디서 무엇에 쓰였는가? 케이스에는 후속 이벤트가 없다.",
+          "would_change_verdict": true
+        },
+        {
+          "question": "읽은 SSM 파라미터가 SecureString 같은 비밀 값인가?",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "AssumedRole",
+        "arn": "arn:aws:sts::449716708182:assumed-role/analytics-batch-role/harper.khan",
+        "credential_type": "accessKeyId AKIA7MCLYTNZDK5OEQ7T(장기 키 형식, 세션 컨텍스트 있음), MFA 미사용",
+        "session_issuer_arn": "arn:aws:iam::449716708182:role/harper.khan"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.101",
+          "user_agent": "Boto3/1.40.65 md/Botocore#1.40.65 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.12.3 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.40.65",
+          "count": 4,
+          "first_seen": "2025-09-07T06:25:16Z",
+          "last_seen": "2025-09-07T06:25:23Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "019cccdb-3303-4910-972f-70f85300fe21"
+        ],
+        "mutating_event_ids": [
+          "e768bae9-63eb-403e-9314-25bab3a5c218",
+          "bd64ba90-9881-4ad7-86cf-20d7c94127b4",
+          "7c79d29c-3ed0-48ec-b0a4-b35cc17d3515"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "로깅 설정 삭제(7c79d29c)는 방어 회피로 이어질 수 있는 고위험 행위다. 다만 연결 VPC가 0개이고 정상 정리 가능성을 배제할 근거가 없어 단독으로 suspicious 판정하지 않았다.",
+      "negative_statements": [
+        {
+          "text": "4개 이벤트 모두 invokedBy 필드가 없고 주체 종류가 AWS 서비스인 이벤트도 없어 서비스 행위로 분류한 이벤트는 없다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "iam.amazonaws.com",
+              "ssm.amazonaws.com",
+              "route53resolver.amazonaws.com"
+            ],
+            "regions": [
+              "eu-north-1"
+            ],
+            "time_from": "2025-09-07T06:25:16Z",
+            "time_to": "2025-09-07T06:25:23Z"
+          }
+        },
+        {
+          "text": "이 케이스 범위에서는 AssumeRole로 발급된 임시 자격 증명을 사용한 후속 호출이 보이지 않는다.",
+          "scope": {
+            "event_sources": [
+              "sts.amazonaws.com",
+              "iam.amazonaws.com",
+              "ssm.amazonaws.com",
+              "route53resolver.amazonaws.com"
+            ],
+            "regions": [
+              "eu-north-1"
+            ],
+            "time_from": "2025-09-07T06:25:16Z",
+            "time_to": "2025-09-07T06:25:23Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c1",
+        "c2",
+        "c4",
+        "c6"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.42,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.59,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

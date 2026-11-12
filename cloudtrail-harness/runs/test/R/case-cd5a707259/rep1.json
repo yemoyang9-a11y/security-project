@@ -1,0 +1,568 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R",
+    "case_id": "case-cd5a707259",
+    "rep": 1
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 2건뿐이고 이 사용자의 평소 행위(과거 API 호출, 접속 IP, 업무상 Secrets Manager·Traffic Mirroring 사용 여부)와 비교할 기준이 없다. BatchGetSecretValue의 성공·실패 여부(errorCode 없음, responseElements는 null)와 조회 대상 시크릿의 민감도도 확인할 수 없다. 생성된 Traffic Mirror 필터가 이후 세션·대상과 연결됐는지 보여 주는 이벤트도 없다. 정상 업무임을 보여 주는 근거도, 공격자 활동임을 확정할 근거도 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1555.006"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1555.006",
+        "provenance": "memory",
+        "claim_ids": [
+          "C4"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "abc9d429-059b-4e03-afe9-78e739165ab2",
+      "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 casey.meyer가 장기 액세스 키로 eu-west-2에서 빈 규칙의 Traffic Mirror 필터(tmf-01bee5a4ef310ec1b)를 생성했다. 설명은 무의미한 문자열이다. 변경 호출이다.",
+        "event_ids": [
+          "abc9d429-059b-4e03-afe9-78e739165ab2"
+        ],
+        "claim_ids": [
+          "C1",
+          "C2",
+          "C3"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "2초 뒤 같은 주체, IP, UA로 Secrets Manager BatchGetSecretValue를 호출해 시크릿 2개를 일괄 조회했다. 읽기 호출이다. errorCode는 없고 responseElements는 null이다. 시크릿 값 반환 여부는 이 이벤트만으로 확인되지 않는다.",
+        "event_ids": [
+          "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+        ],
+        "claim_ids": [
+          "C4",
+          "C5"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "두 호출만으로는 정상 업무와 자격 증명 오용을 가를 수 없다. 이후 미러 세션 생성이나 시크릿 사용 이벤트는 이 케이스에 없다.",
+        "event_ids": [
+          "abc9d429-059b-4e03-afe9-78e739165ab2",
+          "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+        ],
+        "claim_ids": [
+          "C6"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "C1",
+        "basis": "observed",
+        "text": "주체는 IAMUser casey.meyer이고 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::838114792860:user/casey.meyer"
+          },
+          {
+            "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA4VDCIFCIVIXB4BO3"
+          }
+        ]
+      },
+      {
+        "id": "C2",
+        "basis": "observed",
+        "text": "CreateTrafficMirrorFilter가 성공했다. 규칙 집합은 비어 있고 설명은 무의미한 문자열이다.",
+        "fields": [
+          {
+            "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+            "path": "eventName",
+            "value": "CreateTrafficMirrorFilter"
+          },
+          {
+            "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+            "path": "readOnly",
+            "value": "false"
+          },
+          {
+            "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+            "path": "responseElements.CreateTrafficMirrorFilterResponse.trafficMirrorFilter.trafficMirrorFilterId",
+            "value": "tmf-01bee5a4ef310ec1b"
+          }
+        ]
+      },
+      {
+        "id": "C3",
+        "basis": "observed",
+        "text": "두 이벤트는 같은 IP와 aws-cli UA를 쓰며 2초 간격이다. IP는 192.0.2.1이다.",
+        "fields": [
+          {
+            "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.1"
+          },
+          {
+            "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+            "path": "sourceIPAddress",
+            "value": "192.0.2.1"
+          },
+          {
+            "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+            "path": "eventTime",
+            "value": "2025-10-14T09:11:12Z"
+          }
+        ]
+      },
+      {
+        "id": "C4",
+        "basis": "observed",
+        "text": "BatchGetSecretValue로 시크릿 2개를 조회 요청했다. errorCode는 없고 responseElements는 null이다.",
+        "fields": [
+          {
+            "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+            "path": "eventName",
+            "value": "BatchGetSecretValue"
+          },
+          {
+            "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+            "path": "responseElements",
+            "value": "null"
+          }
+        ]
+      },
+      {
+        "id": "C5",
+        "basis": "inferred",
+        "text": "시크릿 일괄 조회는 자격 증명 수집 가능성이 있으나, 호출 하나만으로는 악성 판정 근거가 되지 않는다. 대상 시크릿의 민감도를 알 수 없다.",
+        "fields": [],
+        "derived_from": [
+          "C4"
+        ]
+      },
+      {
+        "id": "C6",
+        "basis": "inferred",
+        "text": "필터 생성 직후 시크릿 조회가 이어진 점은 이상 징후일 수 있으나, 두 호출의 연관성을 입증하는 근거는 없다. 비교 기준이 없어 판정을 유보한다.",
+        "fields": [],
+        "derived_from": [
+          "C2",
+          "C3",
+          "C4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 casey.meyer의 장기 키로 공격자가 트래픽 미러링 준비(빈 필터 생성)와 시크릿 일괄 수집을 시도했다.",
+        "supporting_event_ids": [
+          "abc9d429-059b-4e03-afe9-78e739165ab2",
+          "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 이 두 이벤트 범위에서 악성을 반박하는 이벤트도 없다. 미러 세션 생성이나 외부 유출 정황도 케이스에 없다."
+      },
+      {
+        "kind": "benign",
+        "text": "casey.meyer 본인이 CLI로 테스트·자동화 작업(필터 생성과 시크릿 조회)을 수행했다.",
+        "supporting_event_ids": [],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 정상 업무임을 보여 주는 이벤트가 케이스에 없다. 무의미한 설명 문자열과 필터 생성 직후 시크릿 일괄 조회는 정상 가설과 맞지 않을 수 있다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "casey.meyer의 평소 접속 IP, UA, 사용 서비스(Secrets Manager, Traffic Mirroring) 이력은 어떠한가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "BatchGetSecretValue가 실제로 값을 반환했는가, 조회된 두 시크릿은 무엇이며 얼마나 민감한가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "해당 액세스 키가 이후 다른 IP나 서비스에서 사용됐는가? 키 탈취나 최근 생성 정황이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "생성된 필터 tmf-01bee5a4ef310ec1b로 미러 세션·대상이 이어서 만들어졌는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::838114792860:user/casey.meyer",
+      "credential_type": "장기 액세스 키 (AKIA4VDCIFCIVIXB4BO3)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "192.0.2.1",
+        "user_agent": "aws-cli/2.37.2 md/awscrt#0.37.0 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off",
+        "count": 2,
+        "first_seen": "2025-10-14T09:11:10Z",
+        "last_seen": "2025-10-14T09:11:12Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+      ],
+      "mutating_event_ids": [
+        "abc9d429-059b-4e03-afe9-78e739165ab2"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스의 두 이벤트 범위에서 errorCode가 있는 실패 호출, invokedBy가 있는 서비스 행위, 그리고 Traffic Mirror 세션·대상 생성 이벤트는 찾지 못했다.",
+        "scope": {
+          "event_sources": [
+            "ec2.amazonaws.com",
+            "secretsmanager.amazonaws.com"
+          ],
+          "regions": [
+            "eu-west-2"
+          ],
+          "time_from": "2025-10-14T09:11:10Z",
+          "time_to": "2025-10-14T09:11:12Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "C2",
+      "C4",
+      "C6"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 2건뿐이고 이 사용자의 평소 행위(과거 API 호출, 접속 IP, 업무상 Secrets Manager·Traffic Mirroring 사용 여부)와 비교할 기준이 없다. BatchGetSecretValue의 성공·실패 여부(errorCode 없음, responseElements는 null)와 조회 대상 시크릿의 민감도도 확인할 수 없다. 생성된 Traffic Mirror 필터가 이후 세션·대상과 연결됐는지 보여 주는 이벤트도 없다. 정상 업무임을 보여 주는 근거도, 공격자 활동임을 확정할 근거도 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1555.006\"],\"technique_basis\":[{\"id\":\"T1555.006\",\"provenance\":\"memory\",\"claim_ids\":[\"C4\"]}],\"evidence_event_ids\":[\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 casey.meyer가 장기 액세스 키로 eu-west-2에서 빈 규칙의 Traffic Mirror 필터(tmf-01bee5a4ef310ec1b)를 생성했다. 설명은 무의미한 문자열이다. 변경 호출이다.\",\"event_ids\":[\"abc9d429-059b-4e03-afe9-78e739165ab2\"],\"claim_ids\":[\"C1\",\"C2\",\"C3\"]},{\"order\":2,\"text\":\"2초 뒤 같은 주체, IP, UA로 Secrets Manager BatchGetSecretValue를 호출해 시크릿 2개를 일괄 조회했다. 읽기 호출이다. errorCode는 없고 responseElements는 null이다. 시크릿 값 반환 여부는 이 이벤트만으로 확인되지 않는다.\",\"event_ids\":[\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\"],\"claim_ids\":[\"C4\",\"C5\"]},{\"order\":3,\"text\":\"두 호출만으로는 정상 업무와 자격 증명 오용을 가를 수 없다. 이후 미러 세션 생성이나 시크릿 사용 이벤트는 이 케이스에 없다.\",\"event_ids\":[\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\"],\"claim_ids\":[\"C6\"]}],\"claims\":[{\"id\":\"C1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser casey.meyer이고 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::838114792860:user/casey.meyer\"},{\"event_id\":\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA4VDCIFCIVIXB4BO3\"}],\"derived_from\":[]},{\"id\":\"C2\",\"basis\":\"observed\",\"text\":\"CreateTrafficMirrorFilter가 성공했다. 규칙 집합은 비어 있고 설명은 무의미한 문자열이다.\",\"fields\":[{\"event_id\":\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"path\":\"eventName\",\"value\":\"CreateTrafficMirrorFilter\"},{\"event_id\":\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"path\":\"readOnly\",\"value\":\"false\"},{\"event_id\":\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"path\":\"responseElements.CreateTrafficMirrorFilterResponse.trafficMirrorFilter.trafficMirrorFilterId\",\"value\":\"tmf-01bee5a4ef310ec1b\"}],\"derived_from\":[]},{\"id\":\"C3\",\"basis\":\"observed\",\"text\":\"두 이벤트는 같은 IP와 aws-cli UA를 쓰며 2초 간격이다. IP는 192.0.2.1이다.\",\"fields\":[{\"event_id\":\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.1\"},{\"event_id\":\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\",\"path\":\"sourceIPAddress\",\"value\":\"192.0.2.1\"},{\"event_id\":\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\",\"path\":\"eventTime\",\"value\":\"2025-10-14T09:11:12Z\"}],\"derived_from\":[]},{\"id\":\"C4\",\"basis\":\"observed\",\"text\":\"BatchGetSecretValue로 시크릿 2개를 조회 요청했다. errorCode는 없고 responseElements는 null이다.\",\"fields\":[{\"event_id\":\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\",\"path\":\"eventName\",\"value\":\"BatchGetSecretValue\"},{\"event_id\":\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\",\"path\":\"responseElements\",\"value\":\"null\"}],\"derived_from\":[]},{\"id\":\"C5\",\"basis\":\"inferred\",\"text\":\"시크릿 일괄 조회는 자격 증명 수집 가능성이 있으나, 호출 하나만으로는 악성 판정 근거가 되지 않는다. 대상 시크릿의 민감도를 알 수 없다.\",\"fields\":[],\"derived_from\":[\"C4\"]},{\"id\":\"C6\",\"basis\":\"inferred\",\"text\":\"필터 생성 직후 시크릿 조회가 이어진 점은 이상 징후일 수 있으나, 두 호출의 연관성을 입증하는 근거는 없다. 비교 기준이 없어 판정을 유보한다.\",\"fields\":[],\"derived_from\":[\"C2\",\"C3\",\"C4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 casey.meyer의 장기 키로 공격자가 트래픽 미러링 준비(빈 필터 생성)와 시크릿 일괄 수집을 시도했다.\",\"supporting_event_ids\":[\"abc9d429-059b-4e03-afe9-78e739165ab2\",\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 이 두 이벤트 범위에서 악성을 반박하는 이벤트도 없다. 미러 세션 생성이나 외부 유출 정황도 케이스에 없다.\"},{\"kind\":\"benign\",\"text\":\"casey.meyer 본인이 CLI로 테스트·자동화 작업(필터 생성과 시크릿 조회)을 수행했다.\",\"supporting_event_ids\":[],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 정상 업무임을 보여 주는 이벤트가 케이스에 없다. 무의미한 설명 문자열과 필터 생성 직후 시크릿 일괄 조회는 정상 가설과 맞지 않을 수 있다.\"}],\"unknowns\":[{\"question\":\"casey.meyer의 평소 접속 IP, UA, 사용 서비스(Secrets Manager, Traffic Mirroring) 이력은 어떠한가?\",\"would_change_verdict\":true},{\"question\":\"BatchGetSecretValue가 실제로 값을 반환했는가, 조회된 두 시크릿은 무엇이며 얼마나 민감한가?\",\"would_change_verdict\":true},{\"question\":\"해당 액세스 키가 이후 다른 IP나 서비스에서 사용됐는가? 키 탈취나 최근 생성 정황이 있는가?\",\"would_change_verdict\":true},{\"question\":\"생성된 필터 tmf-01bee5a4ef310ec1b로 미러 세션·대상이 이어서 만들어졌는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::838114792860:user/casey.meyer\",\"credential_type\":\"장기 액세스 키 (AKIA4VDCIFCIVIXB4BO3)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"192.0.2.1\",\"user_agent\":\"aws-cli/2.37.2 md/awscrt#0.37.0 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off\",\"count\":2,\"first_seen\":\"2025-10-14T09:11:10Z\",\"last_seen\":\"2025-10-14T09:11:12Z\"}],\"call_split\":{\"read_only_event_ids\":[\"518a1501-b1a5-4c8c-b087-1998d0ffc1a5\"],\"mutating_event_ids\":[\"abc9d429-059b-4e03-afe9-78e739165ab2\"]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스의 두 이벤트 범위에서 errorCode가 있는 실패 호출, invokedBy가 있는 서비스 행위, 그리고 Traffic Mirror 세션·대상 생성 이벤트는 찾지 못했다.\",\"scope\":{\"event_sources\":[\"ec2.amazonaws.com\",\"secretsmanager.amazonaws.com\"],\"regions\":[\"eu-west-2\"],\"time_from\":\"2025-10-14T09:11:10Z\",\"time_to\":\"2025-10-14T09:11:12Z\"}}],\"verdict_basis_claim_ids\":[\"C2\",\"C4\",\"C6\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "c2d283c5a8b1b83537d1ed6a28ca06c7f6f8ccb19d7e42cc28e89fab790bd9e6",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": null,
+      "tools_digest": null,
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "dcd36783b9e3bd1448560caf82e21b2d3277c31809fc8e1c04fe3a7fa38e770d",
+    "started_at": "2026-11-09T06:58:32.880+00:00",
+    "ended_at": "2026-11-09T06:59:20.099+00:00",
+    "duration_ms": 45871,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 8347,
+      "cache_creation_input_tokens": 9089,
+      "cache_read_input_tokens": 12894
+    },
+    "total_cost_usd": 0.1211234,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 2건뿐이고 이 사용자의 평소 행위(과거 API 호출, 접속 IP, 업무상 Secrets Manager·Traffic Mirroring 사용 여부)와 비교할 기준이 없다. BatchGetSecretValue의 성공·실패 여부(errorCode 없음, responseElements는 null)와 조회 대상 시크릿의 민감도도 확인할 수 없다. 생성된 Traffic Mirror 필터가 이후 세션·대상과 연결됐는지 보여 주는 이벤트도 없다. 정상 업무임을 보여 주는 근거도, 공격자 활동임을 확정할 근거도 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1555.006"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1555.006",
+          "provenance": "memory",
+          "claim_ids": [
+            "C4"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "abc9d429-059b-4e03-afe9-78e739165ab2",
+        "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 casey.meyer가 장기 액세스 키로 eu-west-2에서 빈 규칙의 Traffic Mirror 필터(tmf-01bee5a4ef310ec1b)를 생성했다. 설명은 무의미한 문자열이다. 변경 호출이다.",
+          "event_ids": [
+            "abc9d429-059b-4e03-afe9-78e739165ab2"
+          ],
+          "claim_ids": [
+            "C1",
+            "C2",
+            "C3"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "2초 뒤 같은 주체, IP, UA로 Secrets Manager BatchGetSecretValue를 호출해 시크릿 2개를 일괄 조회했다. 읽기 호출이다. errorCode는 없고 responseElements는 null이다. 시크릿 값 반환 여부는 이 이벤트만으로 확인되지 않는다.",
+          "event_ids": [
+            "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+          ],
+          "claim_ids": [
+            "C4",
+            "C5"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "두 호출만으로는 정상 업무와 자격 증명 오용을 가를 수 없다. 이후 미러 세션 생성이나 시크릿 사용 이벤트는 이 케이스에 없다.",
+          "event_ids": [
+            "abc9d429-059b-4e03-afe9-78e739165ab2",
+            "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+          ],
+          "claim_ids": [
+            "C6"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "C1",
+          "basis": "observed",
+          "text": "주체는 IAMUser casey.meyer이고 장기 액세스 키(AKIA)를 사용했다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::838114792860:user/casey.meyer"
+            },
+            {
+              "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA4VDCIFCIVIXB4BO3"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "C2",
+          "basis": "observed",
+          "text": "CreateTrafficMirrorFilter가 성공했다. 규칙 집합은 비어 있고 설명은 무의미한 문자열이다.",
+          "fields": [
+            {
+              "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+              "path": "eventName",
+              "value": "CreateTrafficMirrorFilter"
+            },
+            {
+              "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+              "path": "readOnly",
+              "value": "false"
+            },
+            {
+              "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+              "path": "responseElements.CreateTrafficMirrorFilterResponse.trafficMirrorFilter.trafficMirrorFilterId",
+              "value": "tmf-01bee5a4ef310ec1b"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "C3",
+          "basis": "observed",
+          "text": "두 이벤트는 같은 IP와 aws-cli UA를 쓰며 2초 간격이다. IP는 192.0.2.1이다.",
+          "fields": [
+            {
+              "event_id": "abc9d429-059b-4e03-afe9-78e739165ab2",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.1"
+            },
+            {
+              "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+              "path": "sourceIPAddress",
+              "value": "192.0.2.1"
+            },
+            {
+              "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+              "path": "eventTime",
+              "value": "2025-10-14T09:11:12Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "C4",
+          "basis": "observed",
+          "text": "BatchGetSecretValue로 시크릿 2개를 조회 요청했다. errorCode는 없고 responseElements는 null이다.",
+          "fields": [
+            {
+              "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+              "path": "eventName",
+              "value": "BatchGetSecretValue"
+            },
+            {
+              "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "518a1501-b1a5-4c8c-b087-1998d0ffc1a5",
+              "path": "responseElements",
+              "value": "null"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "C5",
+          "basis": "inferred",
+          "text": "시크릿 일괄 조회는 자격 증명 수집 가능성이 있으나, 호출 하나만으로는 악성 판정 근거가 되지 않는다. 대상 시크릿의 민감도를 알 수 없다.",
+          "fields": [],
+          "derived_from": [
+            "C4"
+          ]
+        },
+        {
+          "id": "C6",
+          "basis": "inferred",
+          "text": "필터 생성 직후 시크릿 조회가 이어진 점은 이상 징후일 수 있으나, 두 호출의 연관성을 입증하는 근거는 없다. 비교 기준이 없어 판정을 유보한다.",
+          "fields": [],
+          "derived_from": [
+            "C2",
+            "C3",
+            "C4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 casey.meyer의 장기 키로 공격자가 트래픽 미러링 준비(빈 필터 생성)와 시크릿 일괄 수집을 시도했다.",
+          "supporting_event_ids": [
+            "abc9d429-059b-4e03-afe9-78e739165ab2",
+            "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 이 두 이벤트 범위에서 악성을 반박하는 이벤트도 없다. 미러 세션 생성이나 외부 유출 정황도 케이스에 없다."
+        },
+        {
+          "kind": "benign",
+          "text": "casey.meyer 본인이 CLI로 테스트·자동화 작업(필터 생성과 시크릿 조회)을 수행했다.",
+          "supporting_event_ids": [],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 정상 업무임을 보여 주는 이벤트가 케이스에 없다. 무의미한 설명 문자열과 필터 생성 직후 시크릿 일괄 조회는 정상 가설과 맞지 않을 수 있다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "casey.meyer의 평소 접속 IP, UA, 사용 서비스(Secrets Manager, Traffic Mirroring) 이력은 어떠한가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "BatchGetSecretValue가 실제로 값을 반환했는가, 조회된 두 시크릿은 무엇이며 얼마나 민감한가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "해당 액세스 키가 이후 다른 IP나 서비스에서 사용됐는가? 키 탈취나 최근 생성 정황이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "생성된 필터 tmf-01bee5a4ef310ec1b로 미러 세션·대상이 이어서 만들어졌는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::838114792860:user/casey.meyer",
+        "credential_type": "장기 액세스 키 (AKIA4VDCIFCIVIXB4BO3)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "192.0.2.1",
+          "user_agent": "aws-cli/2.37.2 md/awscrt#0.37.0 ua/2.1 os/linux#6.8.0-1033-aws md/arch#x86_64 lang/python#3.13.15 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.24 md/prompt#off",
+          "count": 2,
+          "first_seen": "2025-10-14T09:11:10Z",
+          "last_seen": "2025-10-14T09:11:12Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "518a1501-b1a5-4c8c-b087-1998d0ffc1a5"
+        ],
+        "mutating_event_ids": [
+          "abc9d429-059b-4e03-afe9-78e739165ab2"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스의 두 이벤트 범위에서 errorCode가 있는 실패 호출, invokedBy가 있는 서비스 행위, 그리고 Traffic Mirror 세션·대상 생성 이벤트는 찾지 못했다.",
+          "scope": {
+            "event_sources": [
+              "ec2.amazonaws.com",
+              "secretsmanager.amazonaws.com"
+            ],
+            "regions": [
+              "eu-west-2"
+            ],
+            "time_from": "2025-10-14T09:11:10Z",
+            "time_to": "2025-10-14T09:11:12Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "C2",
+        "C4",
+        "C6"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794225000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.07,
+          "resetsAt": 1794225000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.01,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,465 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C2",
+    "case_id": "case-163dc0d6c6",
+    "rep": 1
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이벤트가 DeleteUser 1건뿐이라 앞뒤 행위(로그인, 권한 조회, 대상 사용자 \"Jak\"의 정리 절차)와 변경 승인 이력이 없다. 세션 creationDate(2020-01-03)가 eventTime(2025-10-03)과 약 5년 차이 나는 이유도 알 수 없어 정상 관리 작업인지 계정 오용인지 가를 수 없다.",
+    "confidence": "low",
+    "techniques": [],
+    "technique_basis": [],
+    "evidence_event_ids": [
+      "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "2025-10-03T06:58:50Z에 IAM 사용자 blake.jensen이 MFA 인증 상태로 콘솔(signin.amazonaws.com)을 통해 eu-central-1에서 IAM 사용자 \"Jak\"을 삭제하는 DeleteUser를 호출했다. errorCode가 없고 responseElements는 null이다. 이 호출 전후의 다른 이벤트는 케이스에 없다.",
+        "event_ids": [
+          "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser blake.jensen이고 임시 자격 증명(ASIA 접두 액세스 키)을 사용했으며 MFA 인증 상태다.",
+        "fields": [
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::230595544803:user/blake.jensen"
+          },
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "userIdentity.accessKeyId",
+            "value": "ASIADTUCF3EKUJHI5XX2"
+          },
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "변경 호출(readOnly=false)로 IAM 사용자 Jak을 삭제했고 오류 코드는 없다.",
+        "fields": [
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "eventName",
+            "value": "DeleteUser"
+          },
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "requestParameters.userName",
+            "value": "Jak"
+          },
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "세션 생성일이 이벤트 시각보다 약 5년 앞선다.",
+        "fields": [
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2020-01-03T15:26:38Z"
+          },
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "eventTime",
+            "value": "2025-10-03T06:58:50Z"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "invokedBy와 userAgent가 모두 signin.amazonaws.com으로 콘솔 경유 호출이다.",
+        "fields": [
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "userIdentity.invokedBy",
+            "value": "signin.amazonaws.com"
+          },
+          {
+            "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+            "path": "userAgent",
+            "value": "signin.amazonaws.com"
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "단일 DeleteUser와 비정상 세션 생성일만으로는 악성도 정상도 입증되지 않는다.",
+        "fields": [],
+        "derived_from": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "탈취된 blake.jensen 세션으로 공격자가 사용자 Jak을 삭제해 계정/접근을 제거했다.",
+        "supporting_event_ids": [
+          "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "MFA 인증 상태이고 콘솔 경유이므로 탈취를 뒷받침하지 않지만 탈취 배제 근거도 아니다. 반박 이벤트는 찾았으나 없음."
+      },
+      {
+        "kind": "benign",
+        "text": "관리자 blake.jensen이 불필요해진 IAM 사용자 Jak을 정상 절차로 정리했다.",
+        "supporting_event_ids": [
+          "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "정상 절차(변경 요청, 선행 키·정책 정리 호출)를 보여 주는 이벤트가 케이스에 없고, 세션 생성일 불일치도 설명되지 않는다. 직접 반박 이벤트는 찾았으나 없음."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "blake.jensen의 삭제 권한과 Jak 삭제에 대한 변경 요청·승인 기록이 있는가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "세션 creationDate가 2020-01-03인 이유(로그 필드 오류인지 장기 세션인지)는 무엇인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.184가 blake.jensen의 평소 접속 IP인가? 같은 세션의 앞뒤 활동(ConsoleLogin, 키·정책 삭제 등)은?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::230595544803:user/blake.jensen",
+      "credential_type": "임시 자격 증명(ASIA 액세스 키, MFA 인증)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.184",
+        "user_agent": "signin.amazonaws.com",
+        "count": 1,
+        "first_seen": "2025-10-03T06:58:50Z",
+        "last_seen": "2025-10-03T06:58:50Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [],
+      "mutating_event_ids": [
+        "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+      ]
+    },
+    "service_events": [
+      {
+        "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+        "attributed_to_actor": false,
+        "reason": "invokedBy가 signin.amazonaws.com이라 서비스 경유 행위로 분류했다. 주체는 IAMUser로 기록되어 있으나 다른 근거가 없어 행위자 의도로 단정하지 않는다."
+      }
+    ],
+    "high_risk_rationale": "DeleteUser는 계정 접근을 제거하는 파괴적 IAM 변경이지만, 단일 이벤트이고 정상 관리 작업과 구분할 맥락이 없어 suspicious로 판정하지 않았다.",
+    "negative_statements": [
+      {
+        "text": "이 케이스(CloudTrail 이벤트 1건)에는 DeleteUser 외에 다른 호출, 오류 이벤트, 다른 IP·UserAgent가 없다.",
+        "scope": {
+          "event_sources": [
+            "iam.amazonaws.com"
+          ],
+          "regions": [
+            "eu-central-1"
+          ],
+          "time_from": "2025-10-03T06:58:50Z",
+          "time_to": "2025-10-03T06:58:50Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c5"
+    ]
+  },
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이벤트가 DeleteUser 1건뿐이라 앞뒤 행위(로그인, 권한 조회, 대상 사용자 \\\"Jak\\\"의 정리 절차)와 변경 승인 이력이 없다. 세션 creationDate(2020-01-03)가 eventTime(2025-10-03)과 약 5년 차이 나는 이유도 알 수 없어 정상 관리 작업인지 계정 오용인지 가를 수 없다.\",\"confidence\":\"low\",\"techniques\":[],\"technique_basis\":[],\"evidence_event_ids\":[\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\"],\"narrative_steps\":[{\"order\":1,\"text\":\"2025-10-03T06:58:50Z에 IAM 사용자 blake.jensen이 MFA 인증 상태로 콘솔(signin.amazonaws.com)을 통해 eu-central-1에서 IAM 사용자 \\\"Jak\\\"을 삭제하는 DeleteUser를 호출했다. errorCode가 없고 responseElements는 null이다. 이 호출 전후의 다른 이벤트는 케이스에 없다.\",\"event_ids\":[\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\"],\"claim_ids\":[\"c1\",\"c2\",\"c3\",\"c4\",\"c5\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser blake.jensen이고 임시 자격 증명(ASIA 접두 액세스 키)을 사용했으며 MFA 인증 상태다.\",\"fields\":[{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::230595544803:user/blake.jensen\"},{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"ASIADTUCF3EKUJHI5XX2\"},{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"userIdentity.sessionContext.attributes.mfaAuthenticated\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"변경 호출(readOnly=false)로 IAM 사용자 Jak을 삭제했고 오류 코드는 없다.\",\"fields\":[{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"eventName\",\"value\":\"DeleteUser\"},{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"requestParameters.userName\",\"value\":\"Jak\"},{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"세션 생성일이 이벤트 시각보다 약 5년 앞선다.\",\"fields\":[{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2020-01-03T15:26:38Z\"},{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"eventTime\",\"value\":\"2025-10-03T06:58:50Z\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"invokedBy와 userAgent가 모두 signin.amazonaws.com으로 콘솔 경유 호출이다.\",\"fields\":[{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"userIdentity.invokedBy\",\"value\":\"signin.amazonaws.com\"},{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"path\":\"userAgent\",\"value\":\"signin.amazonaws.com\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"단일 DeleteUser와 비정상 세션 생성일만으로는 악성도 정상도 입증되지 않는다.\",\"fields\":[],\"derived_from\":[\"c2\",\"c3\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"탈취된 blake.jensen 세션으로 공격자가 사용자 Jak을 삭제해 계정/접근을 제거했다.\",\"supporting_event_ids\":[\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\"],\"refuting_event_ids\":[],\"refuting_note\":\"MFA 인증 상태이고 콘솔 경유이므로 탈취를 뒷받침하지 않지만 탈취 배제 근거도 아니다. 반박 이벤트는 찾았으나 없음.\"},{\"kind\":\"benign\",\"text\":\"관리자 blake.jensen이 불필요해진 IAM 사용자 Jak을 정상 절차로 정리했다.\",\"supporting_event_ids\":[\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\"],\"refuting_event_ids\":[],\"refuting_note\":\"정상 절차(변경 요청, 선행 키·정책 정리 호출)를 보여 주는 이벤트가 케이스에 없고, 세션 생성일 불일치도 설명되지 않는다. 직접 반박 이벤트는 찾았으나 없음.\"}],\"unknowns\":[{\"question\":\"blake.jensen의 삭제 권한과 Jak 삭제에 대한 변경 요청·승인 기록이 있는가?\",\"would_change_verdict\":true},{\"question\":\"세션 creationDate가 2020-01-03인 이유(로그 필드 오류인지 장기 세션인지)는 무엇인가?\",\"would_change_verdict\":true},{\"question\":\"198.51.100.184가 blake.jensen의 평소 접속 IP인가? 같은 세션의 앞뒤 활동(ConsoleLogin, 키·정책 삭제 등)은?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::230595544803:user/blake.jensen\",\"credential_type\":\"임시 자격 증명(ASIA 액세스 키, MFA 인증)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.184\",\"user_agent\":\"signin.amazonaws.com\",\"count\":1,\"first_seen\":\"2025-10-03T06:58:50Z\",\"last_seen\":\"2025-10-03T06:58:50Z\"}],\"call_split\":{\"read_only_event_ids\":[],\"mutating_event_ids\":[\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\"]},\"service_events\":[{\"event_id\":\"5b9ea38f-7206-41a3-b2ff-837d43c8e0a4\",\"attributed_to_actor\":false,\"reason\":\"invokedBy가 signin.amazonaws.com이라 서비스 경유 행위로 분류했다. 주체는 IAMUser로 기록되어 있으나 다른 근거가 없어 행위자 의도로 단정하지 않는다.\"}],\"high_risk_rationale\":\"DeleteUser는 계정 접근을 제거하는 파괴적 IAM 변경이지만, 단일 이벤트이고 정상 관리 작업과 구분할 맥락이 없어 suspicious로 판정하지 않았다.\",\"negative_statements\":[{\"text\":\"이 케이스(CloudTrail 이벤트 1건)에는 DeleteUser 외에 다른 호출, 오류 이벤트, 다른 IP·UserAgent가 없다.\",\"scope\":{\"event_sources\":[\"iam.amazonaws.com\"],\"regions\":[\"eu-central-1\"],\"time_from\":\"2025-10-03T06:58:50Z\",\"time_to\":\"2025-10-03T06:58:50Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "de7b9e94261bf121f24fe4ffff393b0a674ca422b3527b87aa0669e1d2397d24",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "f13b8dab63ac6c4cedce31c3d8280ea0d83fb8f9802bc6c01d3e960f0daf5a8f",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "f09b3e4518765c4d4a836703eb5e0bc4d29852e3475608576e0a3e5f2c003841",
+    "started_at": "2026-11-09T03:51:56.933+00:00",
+    "ended_at": "2026-11-09T03:52:39.148+00:00",
+    "duration_ms": 39365,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 6905,
+      "cache_creation_input_tokens": 6886,
+      "cache_read_input_tokens": 29137
+    },
+    "total_cost_usd": 0.0995157,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이벤트가 DeleteUser 1건뿐이라 앞뒤 행위(로그인, 권한 조회, 대상 사용자 \"Jak\"의 정리 절차)와 변경 승인 이력이 없다. 세션 creationDate(2020-01-03)가 eventTime(2025-10-03)과 약 5년 차이 나는 이유도 알 수 없어 정상 관리 작업인지 계정 오용인지 가를 수 없다.",
+      "confidence": "low",
+      "techniques": [],
+      "technique_basis": [],
+      "evidence_event_ids": [
+        "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "2025-10-03T06:58:50Z에 IAM 사용자 blake.jensen이 MFA 인증 상태로 콘솔(signin.amazonaws.com)을 통해 eu-central-1에서 IAM 사용자 \"Jak\"을 삭제하는 DeleteUser를 호출했다. errorCode가 없고 responseElements는 null이다. 이 호출 전후의 다른 이벤트는 케이스에 없다.",
+          "event_ids": [
+            "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2",
+            "c3",
+            "c4",
+            "c5"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser blake.jensen이고 임시 자격 증명(ASIA 접두 액세스 키)을 사용했으며 MFA 인증 상태다.",
+          "fields": [
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::230595544803:user/blake.jensen"
+            },
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "userIdentity.accessKeyId",
+              "value": "ASIADTUCF3EKUJHI5XX2"
+            },
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "userIdentity.sessionContext.attributes.mfaAuthenticated",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "변경 호출(readOnly=false)로 IAM 사용자 Jak을 삭제했고 오류 코드는 없다.",
+          "fields": [
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "eventName",
+              "value": "DeleteUser"
+            },
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "requestParameters.userName",
+              "value": "Jak"
+            },
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "세션 생성일이 이벤트 시각보다 약 5년 앞선다.",
+          "fields": [
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2020-01-03T15:26:38Z"
+            },
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "eventTime",
+              "value": "2025-10-03T06:58:50Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "invokedBy와 userAgent가 모두 signin.amazonaws.com으로 콘솔 경유 호출이다.",
+          "fields": [
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "userIdentity.invokedBy",
+              "value": "signin.amazonaws.com"
+            },
+            {
+              "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+              "path": "userAgent",
+              "value": "signin.amazonaws.com"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "단일 DeleteUser와 비정상 세션 생성일만으로는 악성도 정상도 입증되지 않는다.",
+          "fields": [],
+          "derived_from": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "탈취된 blake.jensen 세션으로 공격자가 사용자 Jak을 삭제해 계정/접근을 제거했다.",
+          "supporting_event_ids": [
+            "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "MFA 인증 상태이고 콘솔 경유이므로 탈취를 뒷받침하지 않지만 탈취 배제 근거도 아니다. 반박 이벤트는 찾았으나 없음."
+        },
+        {
+          "kind": "benign",
+          "text": "관리자 blake.jensen이 불필요해진 IAM 사용자 Jak을 정상 절차로 정리했다.",
+          "supporting_event_ids": [
+            "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "정상 절차(변경 요청, 선행 키·정책 정리 호출)를 보여 주는 이벤트가 케이스에 없고, 세션 생성일 불일치도 설명되지 않는다. 직접 반박 이벤트는 찾았으나 없음."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "blake.jensen의 삭제 권한과 Jak 삭제에 대한 변경 요청·승인 기록이 있는가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "세션 creationDate가 2020-01-03인 이유(로그 필드 오류인지 장기 세션인지)는 무엇인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.184가 blake.jensen의 평소 접속 IP인가? 같은 세션의 앞뒤 활동(ConsoleLogin, 키·정책 삭제 등)은?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::230595544803:user/blake.jensen",
+        "credential_type": "임시 자격 증명(ASIA 액세스 키, MFA 인증)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.184",
+          "user_agent": "signin.amazonaws.com",
+          "count": 1,
+          "first_seen": "2025-10-03T06:58:50Z",
+          "last_seen": "2025-10-03T06:58:50Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [],
+        "mutating_event_ids": [
+          "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4"
+        ]
+      },
+      "service_events": [
+        {
+          "event_id": "5b9ea38f-7206-41a3-b2ff-837d43c8e0a4",
+          "attributed_to_actor": false,
+          "reason": "invokedBy가 signin.amazonaws.com이라 서비스 경유 행위로 분류했다. 주체는 IAMUser로 기록되어 있으나 다른 근거가 없어 행위자 의도로 단정하지 않는다."
+        }
+      ],
+      "high_risk_rationale": "DeleteUser는 계정 접근을 제거하는 파괴적 IAM 변경이지만, 단일 이벤트이고 정상 관리 작업과 구분할 맥락이 없어 suspicious로 판정하지 않았다.",
+      "negative_statements": [
+        {
+          "text": "이 케이스(CloudTrail 이벤트 1건)에는 DeleteUser 외에 다른 호출, 오류 이벤트, 다른 IP·UserAgent가 없다.",
+          "scope": {
+            "event_sources": [
+              "iam.amazonaws.com"
+            ],
+            "regions": [
+              "eu-central-1"
+            ],
+            "time_from": "2025-10-03T06:58:50Z",
+            "time_to": "2025-10-03T06:58:50Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794207000,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.47,
+          "resetsAt": 1794207000,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.59,
+          "resetsAt": 1794204000,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,606 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-8714f35766",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "undetermined",
+    "undetermined_reason": "이 묶음에는 devon.adler 계정의 평소 Secrets Manager 사용 패턴(정상 접속 IP, 평소 호출 빈도), 태그 'vgydi'가 붙은 시크릿의 소유·용도, 198.51.100.44의 소유 관계가 없다. 호출 결과(반환된 시크릿 수, 접근 대상)와 이후 행위도 없어 정상 자동화인지 탈취된 키의 시크릿 수집인지 가릴 수 없다.",
+    "confidence": "low",
+    "techniques": [
+      "T1555.006"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1555.006",
+        "provenance": "memory",
+        "claim_ids": [
+          "c2",
+          "c3"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+      "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+      "613e9f67-47ef-4d7b-a27a-a401977a8111",
+      "e9ac7f67-c010-410e-aa08-c2e5ac1a8bad",
+      "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 devon.adler의 장기 액세스 키(AKIA...)로 198.51.100.44에서 eu-north-1 Secrets Manager BatchGetSecretValue를 처음 호출했다. 필터는 tag-key=vgydi이다.",
+        "event_ids": [
+          "4d3a30a7-85ee-4025-9fdc-4db23fe69520"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "1초 뒤 같은 주체, 같은 IP, 같은 필터로 두 번째 호출이 이어졌다.",
+        "event_ids": [
+          "87abe10f-816d-4ce7-ae12-d2bc3e2aef04"
+        ],
+        "claim_ids": [
+          "c2"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "13:07:32, 13:07:39, 13:07:44에 같은 호출이 3회 더 반복됐다. 총 5회, 약 17초 동안 필터 값은 변하지 않았다. errorCode는 없다.",
+        "event_ids": [
+          "613e9f67-47ef-4d7b-a27a-a401977a8111",
+          "e9ac7f67-c010-410e-aa08-c2e5ac1a8bad",
+          "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+        ],
+        "claim_ids": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser devon.adler이며 장기 액세스 키(AKIA 접두)를 사용했다. 세션 발급 주체는 없다.",
+        "fields": [
+          {
+            "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::658373064763:user/devon.adler"
+          },
+          {
+            "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIAWEFXLK7N5BVDLTZG"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "5개 이벤트 모두 동일 IP·UA에서 같은 tag-key 필터(vgydi)로 BatchGetSecretValue를 호출했다.",
+        "fields": [
+          {
+            "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+            "path": "requestParameters.filters[0].values[0]",
+            "value": "vgydi"
+          },
+          {
+            "event_id": "c942df1c-81ea-4d6c-839f-adfabe34ed48",
+            "path": "requestParameters.filters[0].values[0]",
+            "value": "vgydi"
+          },
+          {
+            "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.44"
+          },
+          {
+            "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+            "path": "eventName",
+            "value": "BatchGetSecretValue"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "모든 호출은 readOnly=true이고 errorCode가 없으며 responseElements는 null이다. 반환된 시크릿 수나 대상은 로그에서 알 수 없다.",
+        "fields": [
+          {
+            "event_id": "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+            "path": "readOnly",
+            "value": "true"
+          },
+          {
+            "event_id": "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+            "path": "responseElements",
+            "value": "null"
+          },
+          {
+            "event_id": "613e9f67-47ef-4d7b-a27a-a401977a8111",
+            "path": "errorCode",
+            "value": "(필드 없음)"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "호출은 13:07:27부터 13:07:44까지 약 17초 사이에 5회 일어났다. 간격은 1초, 4초, 7초, 5초이다.",
+        "fields": [
+          {
+            "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+            "path": "eventTime",
+            "value": "2025-10-28T13:07:27Z"
+          },
+          {
+            "event_id": "c942df1c-81ea-4d6c-839f-adfabe34ed48",
+            "path": "eventTime",
+            "value": "2025-10-28T13:07:44Z"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "c5",
+        "basis": "inferred",
+        "text": "짧은 시간의 반복 일괄 시크릿 조회와 무작위로 보이는 태그 키는 시크릿 탐색·수집 가능성을 시사한다. 그러나 정상 기준선과 호출 결과가 없어 정상 자동화나 스크립트 재시도일 가능성을 배제할 수 없다.",
+        "fields": [],
+        "derived_from": [
+          "c2",
+          "c3",
+          "c4"
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "유출된 devon.adler 장기 액세스 키로 외부 IP에서 태그 필터를 이용해 시크릿을 일괄 수집했다.",
+        "supporting_event_ids": [
+          "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+          "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+          "613e9f67-47ef-4d7b-a27a-a401977a8111",
+          "e9ac7f67-c010-410e-aa08-c2e5ac1a8bad",
+          "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 이 5개 이벤트 안에 악성 가설을 반박하는 증거가 없고, 지지하는 증거(IP 이상 여부 등)도 기준선이 없어 확정되지 않는다."
+      },
+      {
+        "kind": "benign",
+        "text": "devon.adler가 본인 워크스테이션에서 AWS CLI로 태그가 붙은 시크릿을 조회하거나 스크립트가 재시도했다.",
+        "supporting_event_ids": [
+          "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+          "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "찾았으나 없음. 정상 업무임을 보여 주는 이벤트(승인된 IP, 과거 동일 패턴 등)가 이 케이스에 없다. 단순한 aws-cli UA와 오류 없음은 정상의 근거가 되지 않는다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "198.51.100.44가 devon.adler의 평소 접속 IP나 조직 소유 대역인가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "devon.adler가 과거에도 BatchGetSecretValue를 호출했는가, 그리고 이 Secrets Manager 권한은 정상 업무에 필요한가?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "태그 키 'vgydi'에 해당하는 시크릿이 실제 있는가, 호출이 몇 개를 반환했는가(responseElements가 null이다)?",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 액세스 키의 다른 API 호출이나 이후 행위(다른 서비스 접근, 키 생성 등)가 있는가?",
+        "would_change_verdict": true
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::658373064763:user/devon.adler",
+      "credential_type": "장기 액세스 키 (AKIAWEFXLK7N5BVDLTZG)",
+      "session_issuer_arn": null
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.44",
+        "user_agent": "aws-cli/2.32.10 md/awscrt#0.29.1 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.9 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+        "count": 5,
+        "first_seen": "2025-10-28T13:07:27Z",
+        "last_seen": "2025-10-28T13:07:44Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+        "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+        "613e9f67-47ef-4d7b-a27a-a401977a8111",
+        "e9ac7f67-c010-410e-aa08-c2e5ac1a8bad",
+        "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+      ],
+      "mutating_event_ids": []
+    },
+    "service_events": [],
+    "high_risk_rationale": null,
+    "negative_statements": [
+      {
+        "text": "이 케이스의 5개 이벤트에는 errorCode가 있는 실패 호출이 없고, invokedBy나 AWS 서비스 주체 이벤트도 없다. 상태를 변경하는 호출(readOnly=false)도 없다.",
+        "scope": {
+          "event_sources": [
+            "secretsmanager.amazonaws.com"
+          ],
+          "regions": [
+            "eu-north-1"
+          ],
+          "time_from": "2025-10-28T13:07:27Z",
+          "time_to": "2025-10-28T13:07:44Z"
+        }
+      },
+      {
+        "text": "이 케이스 안에는 정상 업무임을 보여 주는 이벤트(승인된 IP, 과거 동일 패턴 등)나 유출 이후의 추가 행위(권한 상승, 지속성, 유출) 이벤트가 없다. 케이스 밖의 로그는 보지 않았다.",
+        "scope": {
+          "event_sources": [
+            "secretsmanager.amazonaws.com"
+          ],
+          "regions": [
+            "eu-north-1"
+          ],
+          "time_from": "2025-10-28T13:07:27Z",
+          "time_to": "2025-10-28T13:07:44Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c2",
+      "c3",
+      "c4",
+      "c5"
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"undetermined\",\"undetermined_reason\":\"이 묶음에는 devon.adler 계정의 평소 Secrets Manager 사용 패턴(정상 접속 IP, 평소 호출 빈도), 태그 'vgydi'가 붙은 시크릿의 소유·용도, 198.51.100.44의 소유 관계가 없다. 호출 결과(반환된 시크릿 수, 접근 대상)와 이후 행위도 없어 정상 자동화인지 탈취된 키의 시크릿 수집인지 가릴 수 없다.\",\"confidence\":\"low\",\"techniques\":[\"T1555.006\"],\"technique_basis\":[{\"id\":\"T1555.006\",\"provenance\":\"memory\",\"claim_ids\":[\"c2\",\"c3\"]}],\"evidence_event_ids\":[\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"87abe10f-816d-4ce7-ae12-d2bc3e2aef04\",\"613e9f67-47ef-4d7b-a27a-a401977a8111\",\"e9ac7f67-c010-410e-aa08-c2e5ac1a8bad\",\"c942df1c-81ea-4d6c-839f-adfabe34ed48\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 devon.adler의 장기 액세스 키(AKIA...)로 198.51.100.44에서 eu-north-1 Secrets Manager BatchGetSecretValue를 처음 호출했다. 필터는 tag-key=vgydi이다.\",\"event_ids\":[\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"1초 뒤 같은 주체, 같은 IP, 같은 필터로 두 번째 호출이 이어졌다.\",\"event_ids\":[\"87abe10f-816d-4ce7-ae12-d2bc3e2aef04\"],\"claim_ids\":[\"c2\"]},{\"order\":3,\"text\":\"13:07:32, 13:07:39, 13:07:44에 같은 호출이 3회 더 반복됐다. 총 5회, 약 17초 동안 필터 값은 변하지 않았다. errorCode는 없다.\",\"event_ids\":[\"613e9f67-47ef-4d7b-a27a-a401977a8111\",\"e9ac7f67-c010-410e-aa08-c2e5ac1a8bad\",\"c942df1c-81ea-4d6c-839f-adfabe34ed48\"],\"claim_ids\":[\"c2\",\"c3\",\"c4\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser devon.adler이며 장기 액세스 키(AKIA 접두)를 사용했다. 세션 발급 주체는 없다.\",\"fields\":[{\"event_id\":\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::658373064763:user/devon.adler\"},{\"event_id\":\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIAWEFXLK7N5BVDLTZG\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"5개 이벤트 모두 동일 IP·UA에서 같은 tag-key 필터(vgydi)로 BatchGetSecretValue를 호출했다.\",\"fields\":[{\"event_id\":\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"path\":\"requestParameters.filters[0].values[0]\",\"value\":\"vgydi\"},{\"event_id\":\"c942df1c-81ea-4d6c-839f-adfabe34ed48\",\"path\":\"requestParameters.filters[0].values[0]\",\"value\":\"vgydi\"},{\"event_id\":\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.44\"},{\"event_id\":\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"path\":\"eventName\",\"value\":\"BatchGetSecretValue\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"모든 호출은 readOnly=true이고 errorCode가 없으며 responseElements는 null이다. 반환된 시크릿 수나 대상은 로그에서 알 수 없다.\",\"fields\":[{\"event_id\":\"87abe10f-816d-4ce7-ae12-d2bc3e2aef04\",\"path\":\"readOnly\",\"value\":\"true\"},{\"event_id\":\"87abe10f-816d-4ce7-ae12-d2bc3e2aef04\",\"path\":\"responseElements\",\"value\":\"null\"},{\"event_id\":\"613e9f67-47ef-4d7b-a27a-a401977a8111\",\"path\":\"errorCode\",\"value\":\"(필드 없음)\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"호출은 13:07:27부터 13:07:44까지 약 17초 사이에 5회 일어났다. 간격은 1초, 4초, 7초, 5초이다.\",\"fields\":[{\"event_id\":\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"path\":\"eventTime\",\"value\":\"2025-10-28T13:07:27Z\"},{\"event_id\":\"c942df1c-81ea-4d6c-839f-adfabe34ed48\",\"path\":\"eventTime\",\"value\":\"2025-10-28T13:07:44Z\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"inferred\",\"text\":\"짧은 시간의 반복 일괄 시크릿 조회와 무작위로 보이는 태그 키는 시크릿 탐색·수집 가능성을 시사한다. 그러나 정상 기준선과 호출 결과가 없어 정상 자동화나 스크립트 재시도일 가능성을 배제할 수 없다.\",\"fields\":[],\"derived_from\":[\"c2\",\"c3\",\"c4\"]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"유출된 devon.adler 장기 액세스 키로 외부 IP에서 태그 필터를 이용해 시크릿을 일괄 수집했다.\",\"supporting_event_ids\":[\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"87abe10f-816d-4ce7-ae12-d2bc3e2aef04\",\"613e9f67-47ef-4d7b-a27a-a401977a8111\",\"e9ac7f67-c010-410e-aa08-c2e5ac1a8bad\",\"c942df1c-81ea-4d6c-839f-adfabe34ed48\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 이 5개 이벤트 안에 악성 가설을 반박하는 증거가 없고, 지지하는 증거(IP 이상 여부 등)도 기준선이 없어 확정되지 않는다.\"},{\"kind\":\"benign\",\"text\":\"devon.adler가 본인 워크스테이션에서 AWS CLI로 태그가 붙은 시크릿을 조회하거나 스크립트가 재시도했다.\",\"supporting_event_ids\":[\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"c942df1c-81ea-4d6c-839f-adfabe34ed48\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 정상 업무임을 보여 주는 이벤트(승인된 IP, 과거 동일 패턴 등)가 이 케이스에 없다. 단순한 aws-cli UA와 오류 없음은 정상의 근거가 되지 않는다.\"}],\"unknowns\":[{\"question\":\"198.51.100.44가 devon.adler의 평소 접속 IP나 조직 소유 대역인가?\",\"would_change_verdict\":true},{\"question\":\"devon.adler가 과거에도 BatchGetSecretValue를 호출했는가, 그리고 이 Secrets Manager 권한은 정상 업무에 필요한가?\",\"would_change_verdict\":true},{\"question\":\"태그 키 'vgydi'에 해당하는 시크릿이 실제 있는가, 호출이 몇 개를 반환했는가(responseElements가 null이다)?\",\"would_change_verdict\":true},{\"question\":\"이 액세스 키의 다른 API 호출이나 이후 행위(다른 서비스 접근, 키 생성 등)가 있는가?\",\"would_change_verdict\":true}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::658373064763:user/devon.adler\",\"credential_type\":\"장기 액세스 키 (AKIAWEFXLK7N5BVDLTZG)\",\"session_issuer_arn\":null},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.44\",\"user_agent\":\"aws-cli/2.32.10 md/awscrt#0.29.1 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.9 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off\",\"count\":5,\"first_seen\":\"2025-10-28T13:07:27Z\",\"last_seen\":\"2025-10-28T13:07:44Z\"}],\"call_split\":{\"read_only_event_ids\":[\"4d3a30a7-85ee-4025-9fdc-4db23fe69520\",\"87abe10f-816d-4ce7-ae12-d2bc3e2aef04\",\"613e9f67-47ef-4d7b-a27a-a401977a8111\",\"e9ac7f67-c010-410e-aa08-c2e5ac1a8bad\",\"c942df1c-81ea-4d6c-839f-adfabe34ed48\"],\"mutating_event_ids\":[]},\"service_events\":[],\"high_risk_rationale\":null,\"negative_statements\":[{\"text\":\"이 케이스의 5개 이벤트에는 errorCode가 있는 실패 호출이 없고, invokedBy나 AWS 서비스 주체 이벤트도 없다. 상태를 변경하는 호출(readOnly=false)도 없다.\",\"scope\":{\"event_sources\":[\"secretsmanager.amazonaws.com\"],\"regions\":[\"eu-north-1\"],\"time_from\":\"2025-10-28T13:07:27Z\",\"time_to\":\"2025-10-28T13:07:44Z\"}},{\"text\":\"이 케이스 안에는 정상 업무임을 보여 주는 이벤트(승인된 IP, 과거 동일 패턴 등)나 유출 이후의 추가 행위(권한 상승, 지속성, 유출) 이벤트가 없다. 케이스 밖의 로그는 보지 않았다.\",\"scope\":{\"event_sources\":[\"secretsmanager.amazonaws.com\"],\"regions\":[\"eu-north-1\"],\"time_from\":\"2025-10-28T13:07:27Z\",\"time_to\":\"2025-10-28T13:07:44Z\"}}],\"verdict_basis_claim_ids\":[\"c2\",\"c3\",\"c4\",\"c5\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "d7a9a51891a373b0d6a079b6db776bff903767b8a1a81c3f7dedba74709b6be6",
+    "started_at": "2026-11-10T02:53:12.542+00:00",
+    "ended_at": "2026-11-10T02:53:48.662+00:00",
+    "duration_ms": 33499,
+    "num_turns": 2,
+    "usage": {
+      "input_tokens": 2,
+      "output_tokens": 5040,
+      "cache_creation_input_tokens": 3190,
+      "cache_read_input_tokens": 9422
+    },
+    "total_cost_usd": 0.0641062,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "undetermined",
+      "undetermined_reason": "이 묶음에는 devon.adler 계정의 평소 Secrets Manager 사용 패턴(정상 접속 IP, 평소 호출 빈도), 태그 'vgydi'가 붙은 시크릿의 소유·용도, 198.51.100.44의 소유 관계가 없다. 호출 결과(반환된 시크릿 수, 접근 대상)와 이후 행위도 없어 정상 자동화인지 탈취된 키의 시크릿 수집인지 가릴 수 없다.",
+      "confidence": "low",
+      "techniques": [
+        "T1555.006"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1555.006",
+          "provenance": "memory",
+          "claim_ids": [
+            "c2",
+            "c3"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+        "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+        "613e9f67-47ef-4d7b-a27a-a401977a8111",
+        "e9ac7f67-c010-410e-aa08-c2e5ac1a8bad",
+        "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 devon.adler의 장기 액세스 키(AKIA...)로 198.51.100.44에서 eu-north-1 Secrets Manager BatchGetSecretValue를 처음 호출했다. 필터는 tag-key=vgydi이다.",
+          "event_ids": [
+            "4d3a30a7-85ee-4025-9fdc-4db23fe69520"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "1초 뒤 같은 주체, 같은 IP, 같은 필터로 두 번째 호출이 이어졌다.",
+          "event_ids": [
+            "87abe10f-816d-4ce7-ae12-d2bc3e2aef04"
+          ],
+          "claim_ids": [
+            "c2"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "13:07:32, 13:07:39, 13:07:44에 같은 호출이 3회 더 반복됐다. 총 5회, 약 17초 동안 필터 값은 변하지 않았다. errorCode는 없다.",
+          "event_ids": [
+            "613e9f67-47ef-4d7b-a27a-a401977a8111",
+            "e9ac7f67-c010-410e-aa08-c2e5ac1a8bad",
+            "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+          ],
+          "claim_ids": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser devon.adler이며 장기 액세스 키(AKIA 접두)를 사용했다. 세션 발급 주체는 없다.",
+          "fields": [
+            {
+              "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::658373064763:user/devon.adler"
+            },
+            {
+              "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIAWEFXLK7N5BVDLTZG"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "5개 이벤트 모두 동일 IP·UA에서 같은 tag-key 필터(vgydi)로 BatchGetSecretValue를 호출했다.",
+          "fields": [
+            {
+              "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+              "path": "requestParameters.filters[0].values[0]",
+              "value": "vgydi"
+            },
+            {
+              "event_id": "c942df1c-81ea-4d6c-839f-adfabe34ed48",
+              "path": "requestParameters.filters[0].values[0]",
+              "value": "vgydi"
+            },
+            {
+              "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.44"
+            },
+            {
+              "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+              "path": "eventName",
+              "value": "BatchGetSecretValue"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "모든 호출은 readOnly=true이고 errorCode가 없으며 responseElements는 null이다. 반환된 시크릿 수나 대상은 로그에서 알 수 없다.",
+          "fields": [
+            {
+              "event_id": "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+              "path": "readOnly",
+              "value": "true"
+            },
+            {
+              "event_id": "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+              "path": "responseElements",
+              "value": "null"
+            },
+            {
+              "event_id": "613e9f67-47ef-4d7b-a27a-a401977a8111",
+              "path": "errorCode",
+              "value": "(필드 없음)"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "호출은 13:07:27부터 13:07:44까지 약 17초 사이에 5회 일어났다. 간격은 1초, 4초, 7초, 5초이다.",
+          "fields": [
+            {
+              "event_id": "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+              "path": "eventTime",
+              "value": "2025-10-28T13:07:27Z"
+            },
+            {
+              "event_id": "c942df1c-81ea-4d6c-839f-adfabe34ed48",
+              "path": "eventTime",
+              "value": "2025-10-28T13:07:44Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "inferred",
+          "text": "짧은 시간의 반복 일괄 시크릿 조회와 무작위로 보이는 태그 키는 시크릿 탐색·수집 가능성을 시사한다. 그러나 정상 기준선과 호출 결과가 없어 정상 자동화나 스크립트 재시도일 가능성을 배제할 수 없다.",
+          "fields": [],
+          "derived_from": [
+            "c2",
+            "c3",
+            "c4"
+          ]
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "유출된 devon.adler 장기 액세스 키로 외부 IP에서 태그 필터를 이용해 시크릿을 일괄 수집했다.",
+          "supporting_event_ids": [
+            "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+            "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+            "613e9f67-47ef-4d7b-a27a-a401977a8111",
+            "e9ac7f67-c010-410e-aa08-c2e5ac1a8bad",
+            "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 이 5개 이벤트 안에 악성 가설을 반박하는 증거가 없고, 지지하는 증거(IP 이상 여부 등)도 기준선이 없어 확정되지 않는다."
+        },
+        {
+          "kind": "benign",
+          "text": "devon.adler가 본인 워크스테이션에서 AWS CLI로 태그가 붙은 시크릿을 조회하거나 스크립트가 재시도했다.",
+          "supporting_event_ids": [
+            "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+            "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 정상 업무임을 보여 주는 이벤트(승인된 IP, 과거 동일 패턴 등)가 이 케이스에 없다. 단순한 aws-cli UA와 오류 없음은 정상의 근거가 되지 않는다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "198.51.100.44가 devon.adler의 평소 접속 IP나 조직 소유 대역인가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "devon.adler가 과거에도 BatchGetSecretValue를 호출했는가, 그리고 이 Secrets Manager 권한은 정상 업무에 필요한가?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "태그 키 'vgydi'에 해당하는 시크릿이 실제 있는가, 호출이 몇 개를 반환했는가(responseElements가 null이다)?",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 액세스 키의 다른 API 호출이나 이후 행위(다른 서비스 접근, 키 생성 등)가 있는가?",
+          "would_change_verdict": true
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::658373064763:user/devon.adler",
+        "credential_type": "장기 액세스 키 (AKIAWEFXLK7N5BVDLTZG)",
+        "session_issuer_arn": null
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.44",
+          "user_agent": "aws-cli/2.32.10 md/awscrt#0.29.1 ua/2.1 os/linux#5.15.0-1084-aws md/arch#x86_64 lang/python#3.13.9 md/pyimpl#CPython cfg/retry-mode#standard md/installer#exe md/distrib#ubuntu.22 md/prompt#off",
+          "count": 5,
+          "first_seen": "2025-10-28T13:07:27Z",
+          "last_seen": "2025-10-28T13:07:44Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "4d3a30a7-85ee-4025-9fdc-4db23fe69520",
+          "87abe10f-816d-4ce7-ae12-d2bc3e2aef04",
+          "613e9f67-47ef-4d7b-a27a-a401977a8111",
+          "e9ac7f67-c010-410e-aa08-c2e5ac1a8bad",
+          "c942df1c-81ea-4d6c-839f-adfabe34ed48"
+        ],
+        "mutating_event_ids": []
+      },
+      "service_events": [],
+      "high_risk_rationale": null,
+      "negative_statements": [
+        {
+          "text": "이 케이스의 5개 이벤트에는 errorCode가 있는 실패 호출이 없고, invokedBy나 AWS 서비스 주체 이벤트도 없다. 상태를 변경하는 호출(readOnly=false)도 없다.",
+          "scope": {
+            "event_sources": [
+              "secretsmanager.amazonaws.com"
+            ],
+            "regions": [
+              "eu-north-1"
+            ],
+            "time_from": "2025-10-28T13:07:27Z",
+            "time_to": "2025-10-28T13:07:44Z"
+          }
+        },
+        {
+          "text": "이 케이스 안에는 정상 업무임을 보여 주는 이벤트(승인된 IP, 과거 동일 패턴 등)나 유출 이후의 추가 행위(권한 상승, 지속성, 유출) 이벤트가 없다. 케이스 밖의 로그는 보지 않았다.",
+          "scope": {
+            "event_sources": [
+              "secretsmanager.amazonaws.com"
+            ],
+            "regions": [
+              "eu-north-1"
+            ],
+            "time_from": "2025-10-28T13:07:27Z",
+            "time_to": "2025-10-28T13:07:44Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c2",
+        "c3",
+        "c4",
+        "c5"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794293400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.33,
+          "resetsAt": 1794293400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.13,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

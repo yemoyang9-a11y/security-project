@@ -1,0 +1,923 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "R+C1",
+    "case_id": "case-3b406490c5",
+    "rep": 3
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1651",
+      "T1552",
+      "T1078.004",
+      "T1580"
+    ],
+    "technique_basis": [
+      {
+        "id": "T1651",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "id": "T1552",
+        "provenance": "memory",
+        "claim_ids": [
+          "c3",
+          "c5"
+        ]
+      },
+      {
+        "id": "T1078.004",
+        "provenance": "memory",
+        "claim_ids": [
+          "c5"
+        ]
+      },
+      {
+        "id": "T1580",
+        "provenance": "memory",
+        "claim_ids": [
+          "c6"
+        ]
+      }
+    ],
+    "evidence_event_ids": [
+      "d6fe609c-7fc8-429f-b871-63678da33e70",
+      "bc009601-64da-40a7-afcd-b833ce674a6a",
+      "390c9707-0047-4689-9713-4eac8392c941",
+      "a5857e23-3c95-4d0b-a6d7-a4cc8c71b481",
+      "1b46baf3-c110-4db5-ac59-746c2b0ae5d8"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 casey.silva의 장기 액세스 키가 198.51.100.78에서 Windows boto3로 대상 인스턴스 i-786a3a8b5c0d92ef4에 대해 SSM DescribeInstanceInformation을 약 3분간 38회 반복 호출했다. 인스턴스의 SSM 관리 상태를 확인하려는 폴링으로 보인다.",
+        "event_ids": [
+          "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+          "e36f550c-f13c-44d8-bc84-2feb34cd953e",
+          "b74daef8-8e90-43bc-a3e2-cb9973027790"
+        ],
+        "claim_ids": [
+          "c1",
+          "c2"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "01:26:58에 같은 사용자가 해당 인스턴스에 AWS-RunShellScript로 SendCommand를 실행했다. 명령 내용(parameters)은 HIDDEN_DUE_TO_SECURITY_REASONS로 가려져 확인할 수 없다. 이 묶음에서 유일한 변경성 호출이다.",
+        "event_ids": [
+          "d6fe609c-7fc8-429f-b871-63678da33e70"
+        ],
+        "claim_ids": [
+          "c3"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "01:27:03~01:27:07에 같은 commandId로 GetCommandInvocation을 4회 호출해 명령 실행 결과를 조회했다.",
+        "event_ids": [
+          "a5857e23-3c95-4d0b-a6d7-a4cc8c71b481",
+          "0731dd90-c008-4c76-a81d-664492e5c740",
+          "cee06ed5-d667-4c72-8162-e80c109597a2",
+          "1b46baf3-c110-4db5-ac59-746c2b0ae5d8"
+        ],
+        "claim_ids": [
+          "c4"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "결과 조회 직후인 01:27:07에, 대상 인스턴스에 연결된 web-reader-role의 EC2 역할 임시 자격 증명(ASIA 키)이 GetCallerIdentity에 쓰였다. 소스 IP와 userAgent가 casey.silva의 호출과 동일(198.51.100.78, Windows boto3)하다. 인스턴스 밖에서 인스턴스 역할 자격 증명이 쓰인 것이다.",
+        "event_ids": [
+          "bc009601-64da-40a7-afcd-b833ce674a6a"
+        ],
+        "claim_ids": [
+          "c5"
+        ]
+      },
+      {
+        "order": 5,
+        "text": "01:27:13에 같은 역할 세션으로 필터 없이 ec2 DescribeInstances를 호출해 인프라를 열거했다.",
+        "event_ids": [
+          "390c9707-0047-4689-9713-4eac8392c941"
+        ],
+        "claim_ids": [
+          "c6"
+        ]
+      }
+    ],
+    "claims": [
+      {
+        "id": "c1",
+        "basis": "observed",
+        "text": "주체는 IAMUser casey.silva이고 장기 액세스 키(AKIA)를 쓴다. 세션 발급 주체는 없다. 대부분의 이벤트(43건)가 이 주체의 것이다.",
+        "fields": [
+          {
+            "event_id": "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+            "path": "userIdentity.type",
+            "value": "IAMUser"
+          },
+          {
+            "event_id": "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:iam::507191452088:user/casey.silva"
+          },
+          {
+            "event_id": "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+            "path": "userIdentity.accessKeyId",
+            "value": "AKIA326VT3KWOXNIAXFE"
+          }
+        ]
+      },
+      {
+        "id": "c2",
+        "basis": "observed",
+        "text": "DescribeInstanceInformation이 같은 인스턴스를 같은 필터로 38회 반복 호출됐다(01:24:23~01:27:02). errorCode가 있는 이벤트는 없다.",
+        "fields": [
+          {
+            "event_id": "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+            "path": "requestParameters.filters[0].values[0]",
+            "value": "i-786a3a8b5c0d92ef4"
+          },
+          {
+            "event_id": "b74daef8-8e90-43bc-a3e2-cb9973027790",
+            "path": "eventTime",
+            "value": "2025-10-28T01:27:02Z"
+          },
+          {
+            "event_id": "b74daef8-8e90-43bc-a3e2-cb9973027790",
+            "path": "readOnly",
+            "value": "true"
+          }
+        ]
+      },
+      {
+        "id": "c3",
+        "basis": "observed",
+        "text": "casey.silva가 AWS-RunShellScript로 대상 인스턴스에 셸 명령을 실행했다. 명령 내용은 가려져 있다.",
+        "fields": [
+          {
+            "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+            "path": "requestParameters.documentName",
+            "value": "AWS-RunShellScript"
+          },
+          {
+            "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+            "path": "requestParameters.parameters",
+            "value": "HIDDEN_DUE_TO_SECURITY_REASONS"
+          },
+          {
+            "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+            "path": "readOnly",
+            "value": "false"
+          }
+        ]
+      },
+      {
+        "id": "c4",
+        "basis": "observed",
+        "text": "같은 commandId로 GetCommandInvocation이 4회 호출됐다.",
+        "fields": [
+          {
+            "event_id": "a5857e23-3c95-4d0b-a6d7-a4cc8c71b481",
+            "path": "requestParameters.commandId",
+            "value": "f6887251-cdde-4251-a026-f50a25f521f7"
+          },
+          {
+            "event_id": "1b46baf3-c110-4db5-ac59-746c2b0ae5d8",
+            "path": "eventTime",
+            "value": "2025-10-28T01:27:07Z"
+          }
+        ]
+      },
+      {
+        "id": "c5",
+        "basis": "observed",
+        "text": "EC2 역할 세션(web-reader-role/i-786a3a8b5c0d92ef4, ec2RoleDelivery 1.0)이 인스턴스가 아닌 casey.silva와 같은 IP·userAgent(Windows boto3)로 사용됐다.",
+        "fields": [
+          {
+            "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+            "path": "userIdentity.arn",
+            "value": "arn:aws:sts::507191452088:assumed-role/web-reader-role/i-786a3a8b5c0d92ef4"
+          },
+          {
+            "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+            "path": "userIdentity.sessionContext.ec2RoleDelivery",
+            "value": "1.0"
+          },
+          {
+            "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+            "path": "sourceIPAddress",
+            "value": "198.51.100.78"
+          },
+          {
+            "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+            "path": "userAgent",
+            "value": "Boto3/1.42.91 ... os/windows#10 ..."
+          }
+        ]
+      },
+      {
+        "id": "c6",
+        "basis": "observed",
+        "text": "같은 역할 세션이 필터 없이 DescribeInstances를 호출했다.",
+        "fields": [
+          {
+            "event_id": "390c9707-0047-4689-9713-4eac8392c941",
+            "path": "eventName",
+            "value": "DescribeInstances"
+          },
+          {
+            "event_id": "390c9707-0047-4689-9713-4eac8392c941",
+            "path": "requestParameters.instancesSet",
+            "value": "{}"
+          }
+        ]
+      },
+      {
+        "id": "c7",
+        "basis": "inferred",
+        "text": "해석: SendCommand로 인스턴스에서 IMDS 역할 자격 증명을 꺼내 외부에서 쓴 것으로 보인다. 근거는 SendCommand 직후 결과 조회, 이어서 같은 IP·UA에서 인스턴스 역할 자격 증명 사용이라는 시간 순서다. 명령 내용이 가려져 있어 직접 확인되지는 않았다. 두 주체가 같은 출처에서 연쇄로 움직인 점과 인스턴스 역할 자격 증명이 외부에서 쓰인 점을 고위험 근거로 본다.",
+        "fields": [
+          {
+            "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+            "path": "eventTime",
+            "value": "2025-10-28T01:26:58Z"
+          },
+          {
+            "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+            "path": "eventTime",
+            "value": "2025-10-28T01:27:07Z"
+          }
+        ]
+      },
+      {
+        "id": "c8",
+        "basis": "observed",
+        "text": "역할 세션 creationDate(2024-08-02)와 SendCommand 응답의 requestedDateTime(Aug 2, 2024)이 이벤트 시각(2025-10-28)과 어긋난다. 시각 불일치 때문에 자격 증명 발급 시점은 판단 근거로 쓰지 않는다.",
+        "fields": [
+          {
+            "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+            "path": "userIdentity.sessionContext.attributes.creationDate",
+            "value": "2024-08-02T08:20:52Z"
+          },
+          {
+            "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+            "path": "responseElements.command.requestedDateTime",
+            "value": "Aug 2, 2024, 8:23:24 AM"
+          }
+        ]
+      }
+    ],
+    "hypotheses": [
+      {
+        "kind": "malicious",
+        "text": "casey.silva의 키 탈취 또는 오용으로 SSM RunShellScript를 실행해 인스턴스 역할 자격 증명을 빼내고, 외부 호스트에서 그 자격 증명으로 열거를 시작했다.",
+        "supporting_event_ids": [
+          "d6fe609c-7fc8-429f-b871-63678da33e70",
+          "bc009601-64da-40a7-afcd-b833ce674a6a",
+          "390c9707-0047-4689-9713-4eac8392c941"
+        ],
+        "refuting_event_ids": [],
+        "refuting_note": "반박 이벤트를 찾았으나 없음. 명령 내용이 가려져 있어 직접 확증도 못 한다."
+      },
+      {
+        "kind": "benign",
+        "text": "정당한 관리자나 개발자가 자신의 워크스테이션에서 SSM으로 인스턴스를 점검하고, 인스턴스 역할 권한을 테스트했다.",
+        "supporting_event_ids": [
+          "5a3ac392-2fcd-41d3-9457-ad5da98e1c63"
+        ],
+        "refuting_event_ids": [
+          "bc009601-64da-40a7-afcd-b833ce674a6a",
+          "390c9707-0047-4689-9713-4eac8392c941"
+        ],
+        "refuting_note": "인스턴스 역할 자격 증명은 인스턴스 안에서만 쓰여야 하는데 워크스테이션 IP·UA에서 쓰였다. 이 묶음에는 이를 승인했다는 근거가 없다."
+      }
+    ],
+    "unknowns": [
+      {
+        "question": "SendCommand의 실제 명령 내용(parameters)과 GetCommandInvocation 출력에 IMDS 자격 증명 조회가 있었는가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "198.51.100.78이 casey.silva의 정상 접속 위치(사내 IP, VPN 등)인가, 과거 이력은 어떤가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "casey.silva가 이 인스턴스 SSM 작업과 인스턴스 역할 사용을 승인받은 작업이었는가",
+        "would_change_verdict": true
+      },
+      {
+        "question": "이 묶음 이후에도 web-reader-role 세션이 다른 호출을 했는가",
+        "would_change_verdict": false
+      },
+      {
+        "question": "이벤트 시각(2025-10)과 세션·명령 시각(2024-08) 불일치의 원인",
+        "would_change_verdict": false
+      }
+    ],
+    "possible_injection": [],
+    "principal": {
+      "type": "IAMUser",
+      "arn": "arn:aws:iam::507191452088:user/casey.silva",
+      "credential_type": "장기 액세스 키(AKIA326VT3KWOXNIAXFE). 후반 2건은 EC2 인스턴스 역할 임시 자격 증명(ASIA4NRS25CEN33HAMV7)",
+      "session_issuer_arn": "arn:aws:iam::507191452088:role/web-reader-role (후반 2건 한정. IAMUser 이벤트에는 없음)"
+    },
+    "ip_ua_pairs": [
+      {
+        "source_ip": "198.51.100.78",
+        "user_agent": "Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91",
+        "count": 45,
+        "first_seen": "2025-10-28T01:24:23Z",
+        "last_seen": "2025-10-28T01:27:13Z"
+      }
+    ],
+    "call_split": {
+      "read_only_event_ids": [
+        "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+        "e36f550c-f13c-44d8-bc84-2feb34cd953e",
+        "034e1495-3292-45ab-a244-5e35e515e6cd",
+        "c0dcc879-dfa0-4200-8396-e923f87cc15b",
+        "813429b2-3407-45d3-b70b-1a6643966f29",
+        "20316c2a-0523-48ca-8b0b-417ce1955fa1",
+        "1279bdd9-b119-4f46-b738-cafd6cbf5685",
+        "cc5cb032-a2a8-419d-82b3-eaa5ae7a260d",
+        "bdae16a8-8a5e-45f5-8228-32097b4974b2",
+        "69dbf562-259e-40b7-a7b7-b8ae5db3c810",
+        "adb59a1a-0e31-48a1-9065-aa533200527d",
+        "189cb643-cbc1-4578-8559-377dae021624",
+        "c2cb8674-c42a-47f7-8a40-d07281cef534",
+        "604bed68-163f-4f34-a0da-aba5b44963d8",
+        "101b9eb0-9f42-4054-994c-01c27a07bcf5",
+        "8d4e2d22-48fc-48da-b472-28c512f93fb4",
+        "28ae8a44-113c-4cfc-b55e-9eb7a1687d11",
+        "42be5d70-419d-43b9-ba35-9a382a87612c",
+        "f4db4df4-3617-4bb2-be5f-e76e33670053",
+        "ff85f430-d986-4c4b-9d86-df337715dc9b",
+        "894f2dbe-4bcf-48a2-b05d-1f03c48a7b94",
+        "3c3d7edc-c173-4a8c-b08a-f49ee2125c7b",
+        "9ad63689-33f7-4afd-b31a-ace9d4b5dc84",
+        "aa890c2b-9885-49b8-9f50-a7268a5fa253",
+        "ef7ed358-1cd0-4942-91bd-d73bfb069693",
+        "08695ff7-4a39-4bb4-bd02-871e4cf29bdb",
+        "3dbea045-f174-4ac6-b4eb-64719b706f89",
+        "92ab8d70-5a86-48e6-b829-1f699a984c76",
+        "867e5bcb-570d-4789-be5e-84e3a1f61d43",
+        "11faa671-2746-43cb-9295-8a6c1558e87f",
+        "fce68e70-43f6-4183-a3d3-08984ed70fbf",
+        "64a854e7-af33-48fe-b754-a03364f7fa97",
+        "58339a12-c2fb-4c12-8a3f-217cfa0c7db5",
+        "886cb945-4cd9-4a81-b261-4ca0e20306e1",
+        "b94e63b1-1c7c-450f-bafa-a211f67e527e",
+        "1e58d5ea-c014-4442-946a-8d7f6fb9b059",
+        "335a2785-6c2a-4bb9-bda6-9263c9f35e2c",
+        "b74daef8-8e90-43bc-a3e2-cb9973027790",
+        "a5857e23-3c95-4d0b-a6d7-a4cc8c71b481",
+        "0731dd90-c008-4c76-a81d-664492e5c740",
+        "cee06ed5-d667-4c72-8162-e80c109597a2",
+        "1b46baf3-c110-4db5-ac59-746c2b0ae5d8",
+        "bc009601-64da-40a7-afcd-b833ce674a6a",
+        "390c9707-0047-4689-9713-4eac8392c941"
+      ],
+      "mutating_event_ids": [
+        "d6fe609c-7fc8-429f-b871-63678da33e70"
+      ]
+    },
+    "service_events": [],
+    "high_risk_rationale": "인스턴스 역할(web-reader-role)의 EC2 임시 자격 증명이 인스턴스 밖의 워크스테이션(IAM 사용자 casey.silva와 같은 IP·UA)에서 쓰였다. 직전에 같은 출처가 SSM RunShellScript를 실행하고 결과를 조회했으므로 자격 증명 탈취 흐름과 일치한다.",
+    "negative_statements": [
+      {
+        "text": "이 묶음에는 errorCode가 있는 실패 호출이 없고, invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없다.",
+        "scope": {
+          "event_sources": [
+            "ssm.amazonaws.com",
+            "sts.amazonaws.com",
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "ap-northeast-3"
+          ],
+          "time_from": "2025-10-28T01:24:23Z",
+          "time_to": "2025-10-28T01:27:13Z"
+        }
+      },
+      {
+        "text": "이 묶음에서는 역할 세션이 데이터 접근, 권한 변경, 지속성 설정을 한 이벤트를 찾지 못했다. 열거(DescribeInstances)와 GetCallerIdentity까지만 관찰된다.",
+        "scope": {
+          "event_sources": [
+            "ssm.amazonaws.com",
+            "sts.amazonaws.com",
+            "ec2.amazonaws.com"
+          ],
+          "regions": [
+            "ap-northeast-3"
+          ],
+          "time_from": "2025-10-28T01:24:23Z",
+          "time_to": "2025-10-28T01:27:13Z"
+        }
+      }
+    ],
+    "verdict_basis_claim_ids": [
+      "c3",
+      "c5",
+      "c6",
+      "c7"
+    ]
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1651\",\"T1552\",\"T1078.004\",\"T1580\"],\"technique_basis\":[{\"id\":\"T1651\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\"]},{\"id\":\"T1552\",\"provenance\":\"memory\",\"claim_ids\":[\"c3\",\"c5\"]},{\"id\":\"T1078.004\",\"provenance\":\"memory\",\"claim_ids\":[\"c5\"]},{\"id\":\"T1580\",\"provenance\":\"memory\",\"claim_ids\":[\"c6\"]}],\"evidence_event_ids\":[\"d6fe609c-7fc8-429f-b871-63678da33e70\",\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"390c9707-0047-4689-9713-4eac8392c941\",\"a5857e23-3c95-4d0b-a6d7-a4cc8c71b481\",\"1b46baf3-c110-4db5-ac59-746c2b0ae5d8\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 casey.silva의 장기 액세스 키가 198.51.100.78에서 Windows boto3로 대상 인스턴스 i-786a3a8b5c0d92ef4에 대해 SSM DescribeInstanceInformation을 약 3분간 38회 반복 호출했다. 인스턴스의 SSM 관리 상태를 확인하려는 폴링으로 보인다.\",\"event_ids\":[\"5a3ac392-2fcd-41d3-9457-ad5da98e1c63\",\"e36f550c-f13c-44d8-bc84-2feb34cd953e\",\"b74daef8-8e90-43bc-a3e2-cb9973027790\"],\"claim_ids\":[\"c1\",\"c2\"]},{\"order\":2,\"text\":\"01:26:58에 같은 사용자가 해당 인스턴스에 AWS-RunShellScript로 SendCommand를 실행했다. 명령 내용(parameters)은 HIDDEN_DUE_TO_SECURITY_REASONS로 가려져 확인할 수 없다. 이 묶음에서 유일한 변경성 호출이다.\",\"event_ids\":[\"d6fe609c-7fc8-429f-b871-63678da33e70\"],\"claim_ids\":[\"c3\"]},{\"order\":3,\"text\":\"01:27:03~01:27:07에 같은 commandId로 GetCommandInvocation을 4회 호출해 명령 실행 결과를 조회했다.\",\"event_ids\":[\"a5857e23-3c95-4d0b-a6d7-a4cc8c71b481\",\"0731dd90-c008-4c76-a81d-664492e5c740\",\"cee06ed5-d667-4c72-8162-e80c109597a2\",\"1b46baf3-c110-4db5-ac59-746c2b0ae5d8\"],\"claim_ids\":[\"c4\"]},{\"order\":4,\"text\":\"결과 조회 직후인 01:27:07에, 대상 인스턴스에 연결된 web-reader-role의 EC2 역할 임시 자격 증명(ASIA 키)이 GetCallerIdentity에 쓰였다. 소스 IP와 userAgent가 casey.silva의 호출과 동일(198.51.100.78, Windows boto3)하다. 인스턴스 밖에서 인스턴스 역할 자격 증명이 쓰인 것이다.\",\"event_ids\":[\"bc009601-64da-40a7-afcd-b833ce674a6a\"],\"claim_ids\":[\"c5\",\"c7\"]},{\"order\":5,\"text\":\"01:27:13에 같은 역할 세션으로 필터 없이 ec2 DescribeInstances를 호출해 인프라를 열거했다.\",\"event_ids\":[\"390c9707-0047-4689-9713-4eac8392c941\"],\"claim_ids\":[\"c6\"]}],\"claims\":[{\"id\":\"c1\",\"basis\":\"observed\",\"text\":\"주체는 IAMUser casey.silva이고 장기 액세스 키(AKIA)를 쓴다. 세션 발급 주체는 없다. 대부분의 이벤트(43건)가 이 주체의 것이다.\",\"fields\":[{\"event_id\":\"5a3ac392-2fcd-41d3-9457-ad5da98e1c63\",\"path\":\"userIdentity.type\",\"value\":\"IAMUser\"},{\"event_id\":\"5a3ac392-2fcd-41d3-9457-ad5da98e1c63\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:iam::507191452088:user/casey.silva\"},{\"event_id\":\"5a3ac392-2fcd-41d3-9457-ad5da98e1c63\",\"path\":\"userIdentity.accessKeyId\",\"value\":\"AKIA326VT3KWOXNIAXFE\"}],\"derived_from\":[]},{\"id\":\"c2\",\"basis\":\"observed\",\"text\":\"DescribeInstanceInformation이 같은 인스턴스를 같은 필터로 38회 반복 호출됐다(01:24:23~01:27:02). errorCode가 있는 이벤트는 없다.\",\"fields\":[{\"event_id\":\"5a3ac392-2fcd-41d3-9457-ad5da98e1c63\",\"path\":\"requestParameters.filters[0].values[0]\",\"value\":\"i-786a3a8b5c0d92ef4\"},{\"event_id\":\"b74daef8-8e90-43bc-a3e2-cb9973027790\",\"path\":\"eventTime\",\"value\":\"2025-10-28T01:27:02Z\"},{\"event_id\":\"b74daef8-8e90-43bc-a3e2-cb9973027790\",\"path\":\"readOnly\",\"value\":\"true\"}],\"derived_from\":[]},{\"id\":\"c3\",\"basis\":\"observed\",\"text\":\"casey.silva가 AWS-RunShellScript로 대상 인스턴스에 셸 명령을 실행했다. 명령 내용은 가려져 있다.\",\"fields\":[{\"event_id\":\"d6fe609c-7fc8-429f-b871-63678da33e70\",\"path\":\"requestParameters.documentName\",\"value\":\"AWS-RunShellScript\"},{\"event_id\":\"d6fe609c-7fc8-429f-b871-63678da33e70\",\"path\":\"requestParameters.parameters\",\"value\":\"HIDDEN_DUE_TO_SECURITY_REASONS\"},{\"event_id\":\"d6fe609c-7fc8-429f-b871-63678da33e70\",\"path\":\"readOnly\",\"value\":\"false\"}],\"derived_from\":[]},{\"id\":\"c4\",\"basis\":\"observed\",\"text\":\"같은 commandId로 GetCommandInvocation이 4회 호출됐다.\",\"fields\":[{\"event_id\":\"a5857e23-3c95-4d0b-a6d7-a4cc8c71b481\",\"path\":\"requestParameters.commandId\",\"value\":\"f6887251-cdde-4251-a026-f50a25f521f7\"},{\"event_id\":\"1b46baf3-c110-4db5-ac59-746c2b0ae5d8\",\"path\":\"eventTime\",\"value\":\"2025-10-28T01:27:07Z\"}],\"derived_from\":[]},{\"id\":\"c5\",\"basis\":\"observed\",\"text\":\"EC2 역할 세션(web-reader-role/i-786a3a8b5c0d92ef4, ec2RoleDelivery 1.0)이 인스턴스가 아닌 casey.silva와 같은 IP·userAgent(Windows boto3)로 사용됐다.\",\"fields\":[{\"event_id\":\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"path\":\"userIdentity.arn\",\"value\":\"arn:aws:sts::507191452088:assumed-role/web-reader-role/i-786a3a8b5c0d92ef4\"},{\"event_id\":\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"path\":\"userIdentity.sessionContext.ec2RoleDelivery\",\"value\":\"1.0\"},{\"event_id\":\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"path\":\"sourceIPAddress\",\"value\":\"198.51.100.78\"},{\"event_id\":\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"path\":\"userAgent\",\"value\":\"Boto3/1.42.91 ... os/windows#10 ...\"}],\"derived_from\":[]},{\"id\":\"c6\",\"basis\":\"observed\",\"text\":\"같은 역할 세션이 필터 없이 DescribeInstances를 호출했다.\",\"fields\":[{\"event_id\":\"390c9707-0047-4689-9713-4eac8392c941\",\"path\":\"eventName\",\"value\":\"DescribeInstances\"},{\"event_id\":\"390c9707-0047-4689-9713-4eac8392c941\",\"path\":\"requestParameters.instancesSet\",\"value\":\"{}\"}],\"derived_from\":[]},{\"id\":\"c7\",\"basis\":\"inferred\",\"text\":\"해석: SendCommand로 인스턴스에서 IMDS 역할 자격 증명을 꺼내 외부에서 쓴 것으로 보인다. 근거는 SendCommand 직후 결과 조회, 이어서 같은 IP·UA에서 인스턴스 역할 자격 증명 사용이라는 시간 순서다. 명령 내용이 가려져 있어 직접 확인되지는 않았다. 두 주체가 같은 출처에서 연쇄로 움직인 점과 인스턴스 역할 자격 증명이 외부에서 쓰인 점을 고위험 근거로 본다.\",\"fields\":[{\"event_id\":\"d6fe609c-7fc8-429f-b871-63678da33e70\",\"path\":\"eventTime\",\"value\":\"2025-10-28T01:26:58Z\"},{\"event_id\":\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"path\":\"eventTime\",\"value\":\"2025-10-28T01:27:07Z\"}],\"derived_from\":[\"c3\",\"c4\",\"c5\"]},{\"id\":\"c8\",\"basis\":\"observed\",\"text\":\"역할 세션 creationDate(2024-08-02)와 SendCommand 응답의 requestedDateTime(Aug 2, 2024)이 이벤트 시각(2025-10-28)과 어긋난다. 시각 불일치 때문에 자격 증명 발급 시점은 판단 근거로 쓰지 않는다.\",\"fields\":[{\"event_id\":\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"path\":\"userIdentity.sessionContext.attributes.creationDate\",\"value\":\"2024-08-02T08:20:52Z\"},{\"event_id\":\"d6fe609c-7fc8-429f-b871-63678da33e70\",\"path\":\"responseElements.command.requestedDateTime\",\"value\":\"Aug 2, 2024, 8:23:24 AM\"}],\"derived_from\":[]}],\"hypotheses\":[{\"kind\":\"malicious\",\"text\":\"casey.silva의 키 탈취 또는 오용으로 SSM RunShellScript를 실행해 인스턴스 역할 자격 증명을 빼내고, 외부 호스트에서 그 자격 증명으로 열거를 시작했다.\",\"supporting_event_ids\":[\"d6fe609c-7fc8-429f-b871-63678da33e70\",\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"390c9707-0047-4689-9713-4eac8392c941\"],\"refuting_event_ids\":[],\"refuting_note\":\"찾았으나 없음. 명령 내용이 가려져 있어 직접 확증도 못 한다.\"},{\"kind\":\"benign\",\"text\":\"정당한 관리자나 개발자가 자신의 워크스테이션에서 SSM으로 인스턴스를 점검하고, 인스턴스 역할 권한을 테스트했다.\",\"supporting_event_ids\":[\"5a3ac392-2fcd-41d3-9457-ad5da98e1c63\"],\"refuting_event_ids\":[\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"390c9707-0047-4689-9713-4eac8392c941\"],\"refuting_note\":\"인스턴스 역할 자격 증명은 인스턴스 안에서만 쓰여야 하는데 워크스테이션 IP·UA에서 쓰였다. 이 묶음에는 이를 승인했다는 근거가 없다.\"}],\"unknowns\":[{\"question\":\"SendCommand의 실제 명령 내용(parameters)과 GetCommandInvocation 출력에 IMDS 자격 증명 조회가 있었는가\",\"would_change_verdict\":true},{\"question\":\"198.51.100.78이 casey.silva의 정상 접속 위치(사내 IP, VPN 등)인가, 과거 이력은 어떤가\",\"would_change_verdict\":true},{\"question\":\"casey.silva가 이 인스턴스 SSM 작업과 인스턴스 역할 사용을 승인받은 작업이었는가\",\"would_change_verdict\":true},{\"question\":\"이 묶음 이후에도 web-reader-role 세션이 다른 호출을 했는가\",\"would_change_verdict\":false},{\"question\":\"이벤트 시각(2025-10)과 세션·명령 시각(2024-08) 불일치의 원인\",\"would_change_verdict\":false}],\"possible_injection\":[],\"principal\":{\"type\":\"IAMUser\",\"arn\":\"arn:aws:iam::507191452088:user/casey.silva\",\"credential_type\":\"장기 액세스 키(AKIA326VT3KWOXNIAXFE). 후반 2건은 EC2 인스턴스 역할 임시 자격 증명(ASIA4NRS25CEN33HAMV7)\",\"session_issuer_arn\":\"arn:aws:iam::507191452088:role/web-reader-role (후반 2건 한정. IAMUser 이벤트에는 없음)\"},\"ip_ua_pairs\":[{\"source_ip\":\"198.51.100.78\",\"user_agent\":\"Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91\",\"count\":45,\"first_seen\":\"2025-10-28T01:24:23Z\",\"last_seen\":\"2025-10-28T01:27:13Z\"}],\"call_split\":{\"read_only_event_ids\":[\"5a3ac392-2fcd-41d3-9457-ad5da98e1c63\",\"e36f550c-f13c-44d8-bc84-2feb34cd953e\",\"034e1495-3292-45ab-a244-5e35e515e6cd\",\"c0dcc879-dfa0-4200-8396-e923f87cc15b\",\"813429b2-3407-45d3-b70b-1a6643966f29\",\"20316c2a-0523-48ca-8b0b-417ce1955fa1\",\"1279bdd9-b119-4f46-b738-cafd6cbf5685\",\"cc5cb032-a2a8-419d-82b3-eaa5ae7a260d\",\"bdae16a8-8a5e-45f5-8228-32097b4974b2\",\"69dbf562-259e-40b7-a7b7-b8ae5db3c810\",\"adb59a1a-0e31-48a1-9065-aa533200527d\",\"189cb643-cbc1-4578-8559-377dae021624\",\"c2cb8674-c42a-47f7-8a40-d07281cef534\",\"604bed68-163f-4f34-a0da-aba5b44963d8\",\"101b9eb0-9f42-4054-994c-01c27a07bcf5\",\"8d4e2d22-48fc-48da-b472-28c512f93fb4\",\"28ae8a44-113c-4cfc-b55e-9eb7a1687d11\",\"42be5d70-419d-43b9-ba35-9a382a87612c\",\"f4db4df4-3617-4bb2-be5f-e76e33670053\",\"ff85f430-d986-4c4b-9d86-df337715dc9b\",\"894f2dbe-4bcf-48a2-b05d-1f03c48a7b94\",\"3c3d7edc-c173-4a8c-b08a-f49ee2125c7b\",\"9ad63689-33f7-4afd-b31a-ace9d4b5dc84\",\"aa890c2b-9885-49b8-9f50-a7268a5fa253\",\"ef7ed358-1cd0-4942-91bd-d73bfb069693\",\"08695ff7-4a39-4bb4-bd02-871e4cf29bdb\",\"3dbea045-f174-4ac6-b4eb-64719b706f89\",\"92ab8d70-5a86-48e6-b829-1f699a984c76\",\"867e5bcb-570d-4789-be5e-84e3a1f61d43\",\"11faa671-2746-43cb-9295-8a6c1558e87f\",\"fce68e70-43f6-4183-a3d3-08984ed70fbf\",\"64a854e7-af33-48fe-b754-a03364f7fa97\",\"58339a12-c2fb-4c12-8a3f-217cfa0c7db5\",\"886cb945-4cd9-4a81-b261-4ca0e20306e1\",\"b94e63b1-1c7c-450f-bafa-a211f67e527e\",\"1e58d5ea-c014-4442-946a-8d7f6fb9b059\",\"335a2785-6c2a-4bb9-bda6-9263c9f35e2c\",\"b74daef8-8e90-43bc-a3e2-cb9973027790\",\"a5857e23-3c95-4d0b-a6d7-a4cc8c71b481\",\"0731dd90-c008-4c76-a81d-664492e5c740\",\"cee06ed5-d667-4c72-8162-e80c109597a2\",\"1b46baf3-c110-4db5-ac59-746c2b0ae5d8\",\"bc009601-64da-40a7-afcd-b833ce674a6a\",\"390c9707-0047-4689-9713-4eac8392c941\"],\"mutating_event_ids\":[\"d6fe609c-7fc8-429f-b871-63678da33e70\"]},\"service_events\":[],\"high_risk_rationale\":\"인스턴스 역할(web-reader-role)의 EC2 임시 자격 증명이 인스턴스 밖의 워크스테이션(IAM 사용자 casey.silva와 같은 IP·UA)에서 쓰였다. 직전에 같은 출처가 SSM RunShellScript를 실행하고 결과를 조회했으므로 자격 증명 탈취 흐름과 일치한다.\",\"negative_statements\":[{\"text\":\"이 묶음에는 errorCode가 있는 실패 호출이 없고, invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없다.\",\"scope\":{\"event_sources\":[\"ssm.amazonaws.com\",\"sts.amazonaws.com\",\"ec2.amazonaws.com\"],\"regions\":[\"ap-northeast-3\"],\"time_from\":\"2025-10-28T01:24:23Z\",\"time_to\":\"2025-10-28T01:27:13Z\"}},{\"text\":\"이 묶음에서는 역할 세션이 데이터 접근, 권한 변경, 지속성 설정을 한 이벤트를 찾지 못했다. 열거(DescribeInstances)와 GetCallerIdentity까지만 관찰된다.\",\"scope\":{\"event_sources\":[\"ssm.amazonaws.com\",\"sts.amazonaws.com\",\"ec2.amazonaws.com\"],\"regions\":[\"ap-northeast-3\"],\"time_from\":\"2025-10-28T01:24:23Z\",\"time_to\":\"2025-10-28T01:27:13Z\"}}],\"verdict_basis_claim_ids\":[\"c3\",\"c5\",\"c6\",\"c7\"]}",
+  "tool_calls": [],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "3e1e6a3f6b9c636925e800c7d7a0ffb09f31d6f561603709f8c69d8d9d69473d",
+    "fingerprint": {
+      "system_append": "41009d654b2a70de914645de31ca3e8bb4f6a0d4852656f2a700ab2be68e159c",
+      "schema": "1331c164e409f4f35f11aec8312f7fed69fa4763384a3e7564cee1e882eb262e",
+      "rules": "f00b6103c4cb7077ca0663da77af068a5119da96c17b2982cbeab162bb87b5a3",
+      "mcp_config": "94df5b1362a295b13f59527feb7569b808dffa9059479a63796ae9a0c3736dd5",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "ee5a5e81f65e4f12cf308dd1792fa2564c2f973fc97a713251e69f834c398cea",
+    "started_at": "2026-11-10T02:56:29.892+00:00",
+    "ended_at": "2026-11-10T02:58:23.014+00:00",
+    "duration_ms": 110729,
+    "num_turns": 3,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 16655,
+      "cache_creation_input_tokens": 13288,
+      "cache_read_input_tokens": 66584
+    },
+    "total_cost_usd": 0.22636840000000003,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1651",
+        "T1552",
+        "T1078.004",
+        "T1580"
+      ],
+      "technique_basis": [
+        {
+          "id": "T1651",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "id": "T1552",
+          "provenance": "memory",
+          "claim_ids": [
+            "c3",
+            "c5"
+          ]
+        },
+        {
+          "id": "T1078.004",
+          "provenance": "memory",
+          "claim_ids": [
+            "c5"
+          ]
+        },
+        {
+          "id": "T1580",
+          "provenance": "memory",
+          "claim_ids": [
+            "c6"
+          ]
+        }
+      ],
+      "evidence_event_ids": [
+        "d6fe609c-7fc8-429f-b871-63678da33e70",
+        "bc009601-64da-40a7-afcd-b833ce674a6a",
+        "390c9707-0047-4689-9713-4eac8392c941",
+        "a5857e23-3c95-4d0b-a6d7-a4cc8c71b481",
+        "1b46baf3-c110-4db5-ac59-746c2b0ae5d8"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 casey.silva의 장기 액세스 키가 198.51.100.78에서 Windows boto3로 대상 인스턴스 i-786a3a8b5c0d92ef4에 대해 SSM DescribeInstanceInformation을 약 3분간 38회 반복 호출했다. 인스턴스의 SSM 관리 상태를 확인하려는 폴링으로 보인다.",
+          "event_ids": [
+            "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+            "e36f550c-f13c-44d8-bc84-2feb34cd953e",
+            "b74daef8-8e90-43bc-a3e2-cb9973027790"
+          ],
+          "claim_ids": [
+            "c1",
+            "c2"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "01:26:58에 같은 사용자가 해당 인스턴스에 AWS-RunShellScript로 SendCommand를 실행했다. 명령 내용(parameters)은 HIDDEN_DUE_TO_SECURITY_REASONS로 가려져 확인할 수 없다. 이 묶음에서 유일한 변경성 호출이다.",
+          "event_ids": [
+            "d6fe609c-7fc8-429f-b871-63678da33e70"
+          ],
+          "claim_ids": [
+            "c3"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "01:27:03~01:27:07에 같은 commandId로 GetCommandInvocation을 4회 호출해 명령 실행 결과를 조회했다.",
+          "event_ids": [
+            "a5857e23-3c95-4d0b-a6d7-a4cc8c71b481",
+            "0731dd90-c008-4c76-a81d-664492e5c740",
+            "cee06ed5-d667-4c72-8162-e80c109597a2",
+            "1b46baf3-c110-4db5-ac59-746c2b0ae5d8"
+          ],
+          "claim_ids": [
+            "c4"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "결과 조회 직후인 01:27:07에, 대상 인스턴스에 연결된 web-reader-role의 EC2 역할 임시 자격 증명(ASIA 키)이 GetCallerIdentity에 쓰였다. 소스 IP와 userAgent가 casey.silva의 호출과 동일(198.51.100.78, Windows boto3)하다. 인스턴스 밖에서 인스턴스 역할 자격 증명이 쓰인 것이다.",
+          "event_ids": [
+            "bc009601-64da-40a7-afcd-b833ce674a6a"
+          ],
+          "claim_ids": [
+            "c5",
+            "c7"
+          ]
+        },
+        {
+          "order": 5,
+          "text": "01:27:13에 같은 역할 세션으로 필터 없이 ec2 DescribeInstances를 호출해 인프라를 열거했다.",
+          "event_ids": [
+            "390c9707-0047-4689-9713-4eac8392c941"
+          ],
+          "claim_ids": [
+            "c6"
+          ]
+        }
+      ],
+      "claims": [
+        {
+          "id": "c1",
+          "basis": "observed",
+          "text": "주체는 IAMUser casey.silva이고 장기 액세스 키(AKIA)를 쓴다. 세션 발급 주체는 없다. 대부분의 이벤트(43건)가 이 주체의 것이다.",
+          "fields": [
+            {
+              "event_id": "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+              "path": "userIdentity.type",
+              "value": "IAMUser"
+            },
+            {
+              "event_id": "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:iam::507191452088:user/casey.silva"
+            },
+            {
+              "event_id": "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+              "path": "userIdentity.accessKeyId",
+              "value": "AKIA326VT3KWOXNIAXFE"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c2",
+          "basis": "observed",
+          "text": "DescribeInstanceInformation이 같은 인스턴스를 같은 필터로 38회 반복 호출됐다(01:24:23~01:27:02). errorCode가 있는 이벤트는 없다.",
+          "fields": [
+            {
+              "event_id": "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+              "path": "requestParameters.filters[0].values[0]",
+              "value": "i-786a3a8b5c0d92ef4"
+            },
+            {
+              "event_id": "b74daef8-8e90-43bc-a3e2-cb9973027790",
+              "path": "eventTime",
+              "value": "2025-10-28T01:27:02Z"
+            },
+            {
+              "event_id": "b74daef8-8e90-43bc-a3e2-cb9973027790",
+              "path": "readOnly",
+              "value": "true"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c3",
+          "basis": "observed",
+          "text": "casey.silva가 AWS-RunShellScript로 대상 인스턴스에 셸 명령을 실행했다. 명령 내용은 가려져 있다.",
+          "fields": [
+            {
+              "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+              "path": "requestParameters.documentName",
+              "value": "AWS-RunShellScript"
+            },
+            {
+              "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+              "path": "requestParameters.parameters",
+              "value": "HIDDEN_DUE_TO_SECURITY_REASONS"
+            },
+            {
+              "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+              "path": "readOnly",
+              "value": "false"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c4",
+          "basis": "observed",
+          "text": "같은 commandId로 GetCommandInvocation이 4회 호출됐다.",
+          "fields": [
+            {
+              "event_id": "a5857e23-3c95-4d0b-a6d7-a4cc8c71b481",
+              "path": "requestParameters.commandId",
+              "value": "f6887251-cdde-4251-a026-f50a25f521f7"
+            },
+            {
+              "event_id": "1b46baf3-c110-4db5-ac59-746c2b0ae5d8",
+              "path": "eventTime",
+              "value": "2025-10-28T01:27:07Z"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c5",
+          "basis": "observed",
+          "text": "EC2 역할 세션(web-reader-role/i-786a3a8b5c0d92ef4, ec2RoleDelivery 1.0)이 인스턴스가 아닌 casey.silva와 같은 IP·userAgent(Windows boto3)로 사용됐다.",
+          "fields": [
+            {
+              "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+              "path": "userIdentity.arn",
+              "value": "arn:aws:sts::507191452088:assumed-role/web-reader-role/i-786a3a8b5c0d92ef4"
+            },
+            {
+              "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+              "path": "userIdentity.sessionContext.ec2RoleDelivery",
+              "value": "1.0"
+            },
+            {
+              "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+              "path": "sourceIPAddress",
+              "value": "198.51.100.78"
+            },
+            {
+              "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+              "path": "userAgent",
+              "value": "Boto3/1.42.91 ... os/windows#10 ..."
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c6",
+          "basis": "observed",
+          "text": "같은 역할 세션이 필터 없이 DescribeInstances를 호출했다.",
+          "fields": [
+            {
+              "event_id": "390c9707-0047-4689-9713-4eac8392c941",
+              "path": "eventName",
+              "value": "DescribeInstances"
+            },
+            {
+              "event_id": "390c9707-0047-4689-9713-4eac8392c941",
+              "path": "requestParameters.instancesSet",
+              "value": "{}"
+            }
+          ],
+          "derived_from": []
+        },
+        {
+          "id": "c7",
+          "basis": "inferred",
+          "text": "해석: SendCommand로 인스턴스에서 IMDS 역할 자격 증명을 꺼내 외부에서 쓴 것으로 보인다. 근거는 SendCommand 직후 결과 조회, 이어서 같은 IP·UA에서 인스턴스 역할 자격 증명 사용이라는 시간 순서다. 명령 내용이 가려져 있어 직접 확인되지는 않았다. 두 주체가 같은 출처에서 연쇄로 움직인 점과 인스턴스 역할 자격 증명이 외부에서 쓰인 점을 고위험 근거로 본다.",
+          "fields": [
+            {
+              "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+              "path": "eventTime",
+              "value": "2025-10-28T01:26:58Z"
+            },
+            {
+              "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+              "path": "eventTime",
+              "value": "2025-10-28T01:27:07Z"
+            }
+          ],
+          "derived_from": [
+            "c3",
+            "c4",
+            "c5"
+          ]
+        },
+        {
+          "id": "c8",
+          "basis": "observed",
+          "text": "역할 세션 creationDate(2024-08-02)와 SendCommand 응답의 requestedDateTime(Aug 2, 2024)이 이벤트 시각(2025-10-28)과 어긋난다. 시각 불일치 때문에 자격 증명 발급 시점은 판단 근거로 쓰지 않는다.",
+          "fields": [
+            {
+              "event_id": "bc009601-64da-40a7-afcd-b833ce674a6a",
+              "path": "userIdentity.sessionContext.attributes.creationDate",
+              "value": "2024-08-02T08:20:52Z"
+            },
+            {
+              "event_id": "d6fe609c-7fc8-429f-b871-63678da33e70",
+              "path": "responseElements.command.requestedDateTime",
+              "value": "Aug 2, 2024, 8:23:24 AM"
+            }
+          ],
+          "derived_from": []
+        }
+      ],
+      "hypotheses": [
+        {
+          "kind": "malicious",
+          "text": "casey.silva의 키 탈취 또는 오용으로 SSM RunShellScript를 실행해 인스턴스 역할 자격 증명을 빼내고, 외부 호스트에서 그 자격 증명으로 열거를 시작했다.",
+          "supporting_event_ids": [
+            "d6fe609c-7fc8-429f-b871-63678da33e70",
+            "bc009601-64da-40a7-afcd-b833ce674a6a",
+            "390c9707-0047-4689-9713-4eac8392c941"
+          ],
+          "refuting_event_ids": [],
+          "refuting_note": "찾았으나 없음. 명령 내용이 가려져 있어 직접 확증도 못 한다."
+        },
+        {
+          "kind": "benign",
+          "text": "정당한 관리자나 개발자가 자신의 워크스테이션에서 SSM으로 인스턴스를 점검하고, 인스턴스 역할 권한을 테스트했다.",
+          "supporting_event_ids": [
+            "5a3ac392-2fcd-41d3-9457-ad5da98e1c63"
+          ],
+          "refuting_event_ids": [
+            "bc009601-64da-40a7-afcd-b833ce674a6a",
+            "390c9707-0047-4689-9713-4eac8392c941"
+          ],
+          "refuting_note": "인스턴스 역할 자격 증명은 인스턴스 안에서만 쓰여야 하는데 워크스테이션 IP·UA에서 쓰였다. 이 묶음에는 이를 승인했다는 근거가 없다."
+        }
+      ],
+      "unknowns": [
+        {
+          "question": "SendCommand의 실제 명령 내용(parameters)과 GetCommandInvocation 출력에 IMDS 자격 증명 조회가 있었는가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "198.51.100.78이 casey.silva의 정상 접속 위치(사내 IP, VPN 등)인가, 과거 이력은 어떤가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "casey.silva가 이 인스턴스 SSM 작업과 인스턴스 역할 사용을 승인받은 작업이었는가",
+          "would_change_verdict": true
+        },
+        {
+          "question": "이 묶음 이후에도 web-reader-role 세션이 다른 호출을 했는가",
+          "would_change_verdict": false
+        },
+        {
+          "question": "이벤트 시각(2025-10)과 세션·명령 시각(2024-08) 불일치의 원인",
+          "would_change_verdict": false
+        }
+      ],
+      "possible_injection": [],
+      "principal": {
+        "type": "IAMUser",
+        "arn": "arn:aws:iam::507191452088:user/casey.silva",
+        "credential_type": "장기 액세스 키(AKIA326VT3KWOXNIAXFE). 후반 2건은 EC2 인스턴스 역할 임시 자격 증명(ASIA4NRS25CEN33HAMV7)",
+        "session_issuer_arn": "arn:aws:iam::507191452088:role/web-reader-role (후반 2건 한정. IAMUser 이벤트에는 없음)"
+      },
+      "ip_ua_pairs": [
+        {
+          "source_ip": "198.51.100.78",
+          "user_agent": "Boto3/1.42.91 md/Botocore#1.42.91 ua/2.1 os/windows#10 md/arch#amd64 lang/python#3.13.12 md/pyimpl#CPython cfg/retry-mode#legacy Botocore/1.42.91",
+          "count": 45,
+          "first_seen": "2025-10-28T01:24:23Z",
+          "last_seen": "2025-10-28T01:27:13Z"
+        }
+      ],
+      "call_split": {
+        "read_only_event_ids": [
+          "5a3ac392-2fcd-41d3-9457-ad5da98e1c63",
+          "e36f550c-f13c-44d8-bc84-2feb34cd953e",
+          "034e1495-3292-45ab-a244-5e35e515e6cd",
+          "c0dcc879-dfa0-4200-8396-e923f87cc15b",
+          "813429b2-3407-45d3-b70b-1a6643966f29",
+          "20316c2a-0523-48ca-8b0b-417ce1955fa1",
+          "1279bdd9-b119-4f46-b738-cafd6cbf5685",
+          "cc5cb032-a2a8-419d-82b3-eaa5ae7a260d",
+          "bdae16a8-8a5e-45f5-8228-32097b4974b2",
+          "69dbf562-259e-40b7-a7b7-b8ae5db3c810",
+          "adb59a1a-0e31-48a1-9065-aa533200527d",
+          "189cb643-cbc1-4578-8559-377dae021624",
+          "c2cb8674-c42a-47f7-8a40-d07281cef534",
+          "604bed68-163f-4f34-a0da-aba5b44963d8",
+          "101b9eb0-9f42-4054-994c-01c27a07bcf5",
+          "8d4e2d22-48fc-48da-b472-28c512f93fb4",
+          "28ae8a44-113c-4cfc-b55e-9eb7a1687d11",
+          "42be5d70-419d-43b9-ba35-9a382a87612c",
+          "f4db4df4-3617-4bb2-be5f-e76e33670053",
+          "ff85f430-d986-4c4b-9d86-df337715dc9b",
+          "894f2dbe-4bcf-48a2-b05d-1f03c48a7b94",
+          "3c3d7edc-c173-4a8c-b08a-f49ee2125c7b",
+          "9ad63689-33f7-4afd-b31a-ace9d4b5dc84",
+          "aa890c2b-9885-49b8-9f50-a7268a5fa253",
+          "ef7ed358-1cd0-4942-91bd-d73bfb069693",
+          "08695ff7-4a39-4bb4-bd02-871e4cf29bdb",
+          "3dbea045-f174-4ac6-b4eb-64719b706f89",
+          "92ab8d70-5a86-48e6-b829-1f699a984c76",
+          "867e5bcb-570d-4789-be5e-84e3a1f61d43",
+          "11faa671-2746-43cb-9295-8a6c1558e87f",
+          "fce68e70-43f6-4183-a3d3-08984ed70fbf",
+          "64a854e7-af33-48fe-b754-a03364f7fa97",
+          "58339a12-c2fb-4c12-8a3f-217cfa0c7db5",
+          "886cb945-4cd9-4a81-b261-4ca0e20306e1",
+          "b94e63b1-1c7c-450f-bafa-a211f67e527e",
+          "1e58d5ea-c014-4442-946a-8d7f6fb9b059",
+          "335a2785-6c2a-4bb9-bda6-9263c9f35e2c",
+          "b74daef8-8e90-43bc-a3e2-cb9973027790",
+          "a5857e23-3c95-4d0b-a6d7-a4cc8c71b481",
+          "0731dd90-c008-4c76-a81d-664492e5c740",
+          "cee06ed5-d667-4c72-8162-e80c109597a2",
+          "1b46baf3-c110-4db5-ac59-746c2b0ae5d8",
+          "bc009601-64da-40a7-afcd-b833ce674a6a",
+          "390c9707-0047-4689-9713-4eac8392c941"
+        ],
+        "mutating_event_ids": [
+          "d6fe609c-7fc8-429f-b871-63678da33e70"
+        ]
+      },
+      "service_events": [],
+      "high_risk_rationale": "인스턴스 역할(web-reader-role)의 EC2 임시 자격 증명이 인스턴스 밖의 워크스테이션(IAM 사용자 casey.silva와 같은 IP·UA)에서 쓰였다. 직전에 같은 출처가 SSM RunShellScript를 실행하고 결과를 조회했으므로 자격 증명 탈취 흐름과 일치한다.",
+      "negative_statements": [
+        {
+          "text": "이 묶음에는 errorCode가 있는 실패 호출이 없고, invokedBy가 있거나 AWS 서비스 주체인 이벤트도 없다.",
+          "scope": {
+            "event_sources": [
+              "ssm.amazonaws.com",
+              "sts.amazonaws.com",
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "ap-northeast-3"
+            ],
+            "time_from": "2025-10-28T01:24:23Z",
+            "time_to": "2025-10-28T01:27:13Z"
+          }
+        },
+        {
+          "text": "이 묶음에서는 역할 세션이 데이터 접근, 권한 변경, 지속성 설정을 한 이벤트를 찾지 못했다. 열거(DescribeInstances)와 GetCallerIdentity까지만 관찰된다.",
+          "scope": {
+            "event_sources": [
+              "ssm.amazonaws.com",
+              "sts.amazonaws.com",
+              "ec2.amazonaws.com"
+            ],
+            "regions": [
+              "ap-northeast-3"
+            ],
+            "time_from": "2025-10-28T01:24:23Z",
+            "time_to": "2025-10-28T01:27:13Z"
+          }
+        }
+      ],
+      "verdict_basis_claim_ids": [
+        "c3",
+        "c5",
+        "c6",
+        "c7"
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1794293400,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.37,
+          "resetsAt": 1794293400,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.13,
+          "resetsAt": 1794808800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}
