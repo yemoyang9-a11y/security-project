@@ -52,6 +52,10 @@ AWS 액세스 키를 탈취해 S3 데이터 삭제로 협박하는 실제 공격
 
 비용은 구독 사용량을 API 가격으로 환산한 값이다.
 
+![실험군별 공격 탐지율과 정상 오경보율](docs/figures/detection-vs-false-alarm.svg)
+
+![ATT&CK 전술 일치율과 판단 불가 비율](docs/figures/attack-and-undetermined.svg)
+
 ## 5. 알게 된 것
 
 1. **설명은 AI가 크게 앞선다.** 공격 단계(ATT&CK 전술)를 맞힌 비율이 AI 74~81%, 규칙 엔진 23~27%였다.
