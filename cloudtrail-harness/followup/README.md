@@ -7,3 +7,5 @@ C1·C2에 `arms/tooluse.md`의 지시 한 줄을 더한 C1T·C2T를 같은 케�
 | `arms/` | 실험군 설정과 추가한 지시문 |
 | `runs/` | C1T·C2T 실행 원자료 |
 | `results/` | 전체 실험군을 함께 채점한 결과 |
+
+AWS 접근 키 ID 모양의 문자열은 `AKIA-REDACTED`, `ASIA-REDACTED`로 가렸다.
