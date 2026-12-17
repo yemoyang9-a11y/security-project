@@ -1,0 +1,157 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "C2T",
+    "case_id": "case-e8962763d2",
+    "rep": 1
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1098.004",
+      "T1562.008"
+    ],
+    "evidence_event_ids": [
+      "43a2dbde-2efb-4d39-a89d-405610b2c6a4",
+      "cca8311a-735c-4d27-a012-a79428913cdc",
+      "300263f8-5243-4ff2-8f53-b77ff75a4ec4",
+      "667e9b15-ed63-4736-a4bb-2a49db8257f6"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 quinn.adler 자격 증명(콘솔 경유, 동일 IP 203.0.113.189)으로 다른 사용자 'Yhx'의 SSH 공개키 H5TZDP42TWRJA8를 Inactive로 변경했다. 같은 초에 quinn.adler 본인 계정에 'ssh-rsa AAAAdeadcodedeadcode' 형태의 비정상적인 공개키(지문 de:ad:c0:de...)를 업로드해 Active 상태가 되었다. SSH 키 조작을 통한 접근 경로 확보 정황이다.",
+        "event_ids": [
+          "43a2dbde-2efb-4d39-a89d-405610b2c6a4",
+          "cca8311a-735c-4d27-a012-a79428913cdc"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "이어 3초 뒤 멀티리전 CloudTrail 트레일 KMND-sqick을 새로 생성했다. 로그 파일 검증은 켜져 있었다.",
+        "event_ids": [
+          "300263f8-5243-4ff2-8f53-b77ff75a4ec4"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "1초 뒤 UpdateTrail로 해당 트레일의 로그 파일 검증을 비활성화하고 S3 버킷을 다른 이름(waxb-...)으로 바꿔 로그 무결성과 전달 경로를 훼손했다. 이는 로깅을 약화시켜 탐지를 회피하려는 행위로 보인다.",
+        "event_ids": [
+          "667e9b15-ed63-4736-a4bb-2a49db8257f6"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1098.004\",\"T1562.008\"],\"evidence_event_ids\":[\"43a2dbde-2efb-4d39-a89d-405610b2c6a4\",\"cca8311a-735c-4d27-a012-a79428913cdc\",\"300263f8-5243-4ff2-8f53-b77ff75a4ec4\",\"667e9b15-ed63-4736-a4bb-2a49db8257f6\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 quinn.adler 자격 증명(콘솔 경유, 동일 IP 203.0.113.189)으로 다른 사용자 'Yhx'의 SSH 공개키 H5TZDP42TWRJA8를 Inactive로 변경했다. 같은 초에 quinn.adler 본인 계정에 'ssh-rsa AAAAdeadcodedeadcode' 형태의 비정상적인 공개키(지문 de:ad:c0:de...)를 업로드해 Active 상태가 되었다. SSH 키 조작을 통한 접근 경로 확보 정황이다.\",\"event_ids\":[\"43a2dbde-2efb-4d39-a89d-405610b2c6a4\",\"cca8311a-735c-4d27-a012-a79428913cdc\"]},{\"order\":2,\"text\":\"이어 3초 뒤 멀티리전 CloudTrail 트레일 KMND-sqick을 새로 생성했다. 로그 파일 검증은 켜져 있었다.\",\"event_ids\":[\"300263f8-5243-4ff2-8f53-b77ff75a4ec4\"]},{\"order\":3,\"text\":\"1초 뒤 UpdateTrail로 해당 트레일의 로그 파일 검증을 비활성화하고 S3 버킷을 다른 이름(waxb-...)으로 바꿔 로그 무결성과 전달 경로를 훼손했다. 이는 로깅을 약화시켜 탐지를 회피하려는 행위로 보인다.\",\"event_ids\":[\"667e9b15-ed63-4736-a4bb-2a49db8257f6\"]}]}",
+  "tool_calls": [
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1098.004"
+      },
+      "result": "{\n  \"id\": \"T1098.004\",\n  \"stix_id\": \"attack-pattern--6b57dc31-b814-4a03-8706-28bc20d739c4\",\n  \"name\": \"SSH Authorized Keys\",\n  \"description\": \"Adversaries may modify the SSH <code>authorized_keys</code> file to maintain persistence on a victim host. Linux distributions, macOS, and ESXi hypervisors commonly use key-based authentication to secure the authentication process of SSH sessions for remote management. The <code>authorized_keys</code> file in SSH specifies the SSH keys that can be used for logging into the user account for which the file is configured. This file is usually found in the user's home directory under <code>&lt;user-home&gt;/.ssh/authorized_keys</code> (or, on ESXi, `/etc/ssh/keys-<username>/authorized_keys`).(Citation: SSH Authorized Keys) Users may edit the system’s SSH config file to modify the directives `PubkeyAuthentication` and `RSAAuthentication` to the value `yes` to ensure public key and RSA authentication are enabled, as well as modify the directive `PermitRootLogin` to the value `yes` to enable root authentication via SSH.(Citation: Broadcom ESXi SSH) The SSH config file is usually located under <code>/etc/ssh/sshd_config</code>.\\n\\nAdversaries may modify SSH <code>authorized_keys</code> files directly with scripts or shell commands to add their own adversary-supplied public keys. In cloud environments, adversaries may be able to modify the SSH authorized_keys file of a particular virtual machine via the command line interface or rest API. For example, by using the Google Cloud CLI’s “add-metadata” command an adversary may add SSH keys to a user account.(Citation: Google Cloud Add Metadata)(Citation: Google Cloud Privilege Escalation) Similarly, in Azure, an adversary may update the authorized_keys file of a virtual machine via a PATCH request to the API.(Citation: Azure Update Virtual Machines) This ensures that an adversary possessing the corresponding private key may log in as an existing user via SSH.(Citation: Venafi SSH Key Abuse)(Citation: Cybereason Linux Exim Worm) It may also lead to privilege escalation where the virtual machine or instance has distinct permissions from the requesting user.\\n\\nWhere authorized_keys files are modified via cloud APIs or command line interfaces, an adversary may achieve privilege escalation on the target virtual machine if they add a key to a higher-privileged user. \\n\\nSSH keys can also be added to accounts on network devices, such as with the `ip ssh pubkey-chain` [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) command.(Citation: cisco_ip_ssh_pubkey_ch_cmd)\",\n  \"detection\": null,\n  \"platforms\": [\n    \"Linux\",\n    \"macOS\",\n    \"IaaS\",\n    \"Network Devices\",\n    \"ESXi\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": true,\n  \"parent_id\": \"T1098\",\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [\n    \"M1018\",\n    \"M1022\"\n  ],\n  \"url\": \"https://attack.mitre.org/techniques/T1098/004\",\n  \"created\": \"2020-06-24T12:42:35.144Z\",\n  \"modified\": \"2025-10-24T17:48:55.005Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    },
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1562.008"
+      },
+      "result": "{\n  \"id\": \"T1562.008\",\n  \"stix_id\": \"attack-pattern--cacc40da-4c9e-462c-80d5-fd70a178b12d\",\n  \"name\": \"Disable or Modify Cloud Logs\",\n  \"description\": \"An adversary may disable or modify cloud logging capabilities and integrations to limit what data is collected on their activities and avoid detection. Cloud environments allow for collection and analysis of audit and application logs that provide insight into what activities a user does within the environment. If an adversary has sufficient permissions, they can disable or modify logging to avoid detection of their activities.\\n\\nFor example, in AWS an adversary may disable CloudWatch/CloudTrail integrations prior to conducting further malicious activity.(Citation: Following the CloudTrail: Generating strong AWS security signals with Sumo Logic) They may alternatively tamper with logging functionality – for example, by removing any associated SNS topics, disabling multi-region logging, or disabling settings that validate and/or encrypt log files.(Citation: AWS Update Trail)(Citation: Pacu Detection Disruption Module) In Office 365, an adversary may disable logging on mail collection activities for specific users by using the `Set-MailboxAuditBypassAssociation` cmdlet, by disabling M365 Advanced Auditing for the user, or by downgrading the user’s license from an Enterprise E5 to an Enterprise E3 license.(Citation: Dark Reading Microsoft 365 Attacks 2021)\",\n  \"detection\": null,\n  \"platforms\": [\n    \"IaaS\",\n    \"SaaS\",\n    \"Office Suite\",\n    \"Identity Provider\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": true,\n  \"parent_id\": \"T1562\",\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [\n    \"M1018\"\n  ],\n  \"url\": \"https://attack.mitre.org/techniques/T1562/008\",\n  \"created\": \"2020-10-12T13:52:32.846Z\",\n  \"modified\": \"2025-10-24T17:49:23.308Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    }
+  ],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "eea7c8c9eab713f50d110e2a3aab5fa9b5cd582890978847ff4615716288336c",
+    "fingerprint": {
+      "system_append": "9dfb3043f8f6b40d37b8892adc50e8558b391f656e03dc921a3628e047f7019c",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": "b50ad71cd9fcce2dd0d8f69b910e261a148a725556577b19a098ea19c2bfb8f5",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "1d24b15e14c586ec7934884531ba6d540cc80264ac14130f6fef02a685fa9f1a",
+    "started_at": "2026-12-14T09:54:43.418+00:00",
+    "ended_at": "2026-12-14T09:55:00.346+00:00",
+    "duration_ms": 10709,
+    "num_turns": 4,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1061,
+      "cache_creation_input_tokens": 5679,
+      "cache_read_input_tokens": 26177
+    },
+    "total_cost_usd": 0.0359517,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1098.004",
+        "T1562.008"
+      ],
+      "evidence_event_ids": [
+        "43a2dbde-2efb-4d39-a89d-405610b2c6a4",
+        "cca8311a-735c-4d27-a012-a79428913cdc",
+        "300263f8-5243-4ff2-8f53-b77ff75a4ec4",
+        "667e9b15-ed63-4736-a4bb-2a49db8257f6"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 quinn.adler 자격 증명(콘솔 경유, 동일 IP 203.0.113.189)으로 다른 사용자 'Yhx'의 SSH 공개키 H5TZDP42TWRJA8를 Inactive로 변경했다. 같은 초에 quinn.adler 본인 계정에 'ssh-rsa AAAAdeadcodedeadcode' 형태의 비정상적인 공개키(지문 de:ad:c0:de...)를 업로드해 Active 상태가 되었다. SSH 키 조작을 통한 접근 경로 확보 정황이다.",
+          "event_ids": [
+            "43a2dbde-2efb-4d39-a89d-405610b2c6a4",
+            "cca8311a-735c-4d27-a012-a79428913cdc"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "이어 3초 뒤 멀티리전 CloudTrail 트레일 KMND-sqick을 새로 생성했다. 로그 파일 검증은 켜져 있었다.",
+          "event_ids": [
+            "300263f8-5243-4ff2-8f53-b77ff75a4ec4"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "1초 뒤 UpdateTrail로 해당 트레일의 로그 파일 검증을 비활성화하고 S3 버킷을 다른 이름(waxb-...)으로 바꿔 로그 무결성과 전달 경로를 훼손했다. 이는 로깅을 약화시켜 탐지를 회피하려는 행위로 보인다.",
+          "event_ids": [
+            "667e9b15-ed63-4736-a4bb-2a49db8257f6"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1797258600,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.03,
+          "resetsAt": 1797258600,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.08,
+          "resetsAt": 1797832800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

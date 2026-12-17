@@ -1,0 +1,179 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "C1T",
+    "case_id": "case-59832059d3",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1078.004",
+      "T1496.001"
+    ],
+    "evidence_event_ids": [
+      "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+      "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+      "50af72d2-b170-4404-aba2-3ad0a565a844"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 emery.chen의 장기 액세스 키(AKIA...)로 il-central-1에서 analytics-writer-role을 AssumeRole했다. 세션 이름은 다른 사람(casey.nakamura)의 이름이고, 타임스탬프 부분(1722511821...)은 2024-08-01에 해당한다. 호출자와 세션 이름이 일치하지 않고 세션 이름이 오래된 값이라 자격 증명 도용이나 재사용이 의심된다. 요청 시각은 2025-10-09이다.",
+        "event_ids": [
+          "04ce95c6-0f6a-452d-b075-4534df68b1b5"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "3초 뒤 같은 소스 IP(198.51.100.35)에서 같은 역할을 다시 AssumeRole했다. 이때 발급된 임시 자격 증명(ASIAZFF...)을 이후 호출에 썼다. 두 요청 모두 Windows의 Boto3 스크립트에서 나왔다. 반복 호출과 스크립트 실행은 자동화된 도구 사용을 시사한다.",
+        "event_ids": [
+          "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "assumed-role 세션으로 GPU 인스턴스 유형 p2.xlarge를 최대 10대(maxCount 10) 띄우는 RunInstances를 시도했다. 이는 컴퓨트 하이재킹(채굴 등)에서 흔한 패턴이다. 이 호출은 Client.UnauthorizedOperation으로 거부되어 인스턴스는 생성되지 않았다. 오류 메시지에 나온 계정 ID(468000167208)는 이벤트의 계정(623395352926)과 다르다. 이 불일치가 로그 변조나 가공 때문인지는 이 묶음만으로 확인할 수 없다. 세션의 creationDate(2024-08-01)도 이벤트 시각과 맞지 않는다.",
+        "event_ids": [
+          "50af72d2-b170-4404-aba2-3ad0a565a844"
+        ]
+      },
+      {
+        "order": 4,
+        "text": "종합하면 침해된 것으로 보이는 IAM 사용자 키로 역할을 가장해 대량 GPU 인스턴스 생성을 시도한 활동이다. 권한 부족으로 실패했고 후속 활동은 이 묶음에 없다. 계정 ID와 시간값에 불일치가 있어 확신도는 medium으로 둔다.",
+        "event_ids": [
+          "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+          "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+          "50af72d2-b170-4404-aba2-3ad0a565a844"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1078.004\",\"T1496.001\"],\"evidence_event_ids\":[\"04ce95c6-0f6a-452d-b075-4534df68b1b5\",\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\",\"50af72d2-b170-4404-aba2-3ad0a565a844\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 emery.chen의 장기 액세스 키(AKIA...)로 il-central-1에서 analytics-writer-role을 AssumeRole했다. 세션 이름은 다른 사람(casey.nakamura)의 이름이고, 타임스탬프 부분(1722511821...)은 2024-08-01에 해당한다. 호출자와 세션 이름이 일치하지 않고 세션 이름이 오래된 값이라 자격 증명 도용이나 재사용이 의심된다. 요청 시각은 2025-10-09이다.\",\"event_ids\":[\"04ce95c6-0f6a-452d-b075-4534df68b1b5\"]},{\"order\":2,\"text\":\"3초 뒤 같은 소스 IP(198.51.100.35)에서 같은 역할을 다시 AssumeRole했다. 이때 발급된 임시 자격 증명(ASIAZFF...)을 이후 호출에 썼다. 두 요청 모두 Windows의 Boto3 스크립트에서 나왔다. 반복 호출과 스크립트 실행은 자동화된 도구 사용을 시사한다.\",\"event_ids\":[\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\"]},{\"order\":3,\"text\":\"assumed-role 세션으로 GPU 인스턴스 유형 p2.xlarge를 최대 10대(maxCount 10) 띄우는 RunInstances를 시도했다. 이는 컴퓨트 하이재킹(채굴 등)에서 흔한 패턴이다. 이 호출은 Client.UnauthorizedOperation으로 거부되어 인스턴스는 생성되지 않았다. 오류 메시지에 나온 계정 ID(468000167208)는 이벤트의 계정(623395352926)과 다르다. 이 불일치가 로그 변조나 가공 때문인지는 이 묶음만으로 확인할 수 없다. 세션의 creationDate(2024-08-01)도 이벤트 시각과 맞지 않는다.\",\"event_ids\":[\"50af72d2-b170-4404-aba2-3ad0a565a844\"]},{\"order\":4,\"text\":\"종합하면 침해된 것으로 보이는 IAM 사용자 키로 역할을 가장해 대량 GPU 인스턴스 생성을 시도한 활동이다. 권한 부족으로 실패했고 후속 활동은 이 묶음에 없다. 계정 ID와 시간값에 불일치가 있어 확신도는 medium으로 둔다.\",\"event_ids\":[\"04ce95c6-0f6a-452d-b075-4534df68b1b5\",\"a268d3a3-e8dc-4e17-9cf9-654f4dbefa56\",\"50af72d2-b170-4404-aba2-3ad0a565a844\"]}]}",
+  "tool_calls": [
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1078.004"
+      },
+      "result": "{\n  \"id\": \"T1078.004\",\n  \"stix_id\": \"attack-pattern--f232fa7a-025c-4d43-abc7-318e81a73d65\",\n  \"name\": \"Cloud Accounts\",\n  \"description\": \"Valid accounts in cloud environments may allow adversaries to perform actions to achieve Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Cloud accounts are those created and configured by an organization for use by users, remote support, services, or for administration of resources within a cloud service provider or SaaS application. Cloud Accounts can exist solely in the cloud; alternatively, they may be hybrid-joined between on-premises systems and the cloud through syncing or federation with other identity sources such as Windows Active Directory.(Citation: AWS Identity Federation)(Citation: Google Federating GC)(Citation: Microsoft Deploying AD Federation)\\n\\nService or user accounts may be targeted by adversaries through [Brute Force](https://attack.mitre.org/techniques/T1110), [Phishing](https://attack.mitre.org/techniques/T1566), or various other means to gain access to the environment. Federated or synced accounts may be a pathway for the adversary to affect both on-premises systems and cloud environments - for example, by leveraging shared credentials to log onto [Remote Services](https://attack.mitre.org/techniques/T1021). High privileged cloud accounts, whether federated, synced, or cloud-only, may also allow pivoting to on-premises environments by leveraging SaaS-based [Software Deployment Tools](https://attack.mitre.org/techniques/T1072) to run commands on hybrid-joined devices.\\n\\nAn adversary may create long lasting [Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001) on a compromised cloud account to maintain persistence in the environment. Such credentials may also be used to bypass security controls such as multi-factor authentication. \\n\\nCloud accounts may also be able to assume [Temporary Elevated Cloud Access](https://attack.mitre.org/techniques/T1548/005) or other privileges through various means within the environment. Misconfigurations in role assignments or role assumption policies may allow an adversary to use these mechanisms to leverage permissions outside the intended scope of the account. Such over privileged accounts may be used to harvest sensitive data from online storage accounts and databases through [Cloud API](https://attack.mitre.org/techniques/T1059/009) or other methods. For example, in Azure environments, adversaries may target Azure Managed Identities, which allow associated Azure resources to request access tokens. By compromising a resource with an attached Managed Identity, such as an Azure VM, adversaries may be able to [Steal Application Access Token](https://attack.mitre.org/techniques/T1528)s to move laterally across the cloud environment.(Citation: SpecterOps Managed Identity 2022)\",\n  \"detection\": null,\n  \"platforms\": [\n    \"IaaS\",\n    \"Identity Provider\",\n    \"Office Suite\",\n    \"SaaS\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": true,\n  \"parent_id\": \"T1078\",\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [\n    \"M1015\",\n    \"M1027\"\n  ],\n  \"url\": \"https://attack.mitre.org/techniques/T1078/004\",\n  \"created\": \"2020-03-13T20:36:57.378Z\",\n  \"modified\": \"2025-10-24T17:49:35.682Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    },
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1496.001"
+      },
+      "result": "{\n  \"id\": \"T1496.001\",\n  \"stix_id\": \"attack-pattern--a718a0c8-5768-41a1-9958-a1cc3f995e99\",\n  \"name\": \"Compute Hijacking\",\n  \"description\": \"Adversaries may leverage the compute resources of co-opted systems to complete resource-intensive tasks, which may impact system and/or hosted service availability. \\n\\nOne common purpose for [Compute Hijacking](https://attack.mitre.org/techniques/T1496/001) is to validate transactions of cryptocurrency networks and earn virtual currency. Adversaries may consume enough system resources to negatively impact and/or cause affected machines to become unresponsive.(Citation: Kaspersky Lazarus Under The Hood Blog 2017) Servers and cloud-based systems are common targets because of the high potential for available resources, but user endpoint systems may also be compromised and used for [Compute Hijacking](https://attack.mitre.org/techniques/T1496/001) and cryptocurrency mining.(Citation: CloudSploit - Unused AWS Regions) Containerized environments may also be targeted due to the ease of deployment via exposed APIs and the potential for scaling mining activities by deploying or compromising multiple containers within an environment or cluster.(Citation: Unit 42 Hildegard Malware)(Citation: Trend Micro Exposed Docker APIs)\\n\\nAdditionally, some cryptocurrency mining malware identify then kill off processes for competing malware to ensure it’s not competing for resources.(Citation: Trend Micro War of Crypto Miners)\",\n  \"detection\": null,\n  \"platforms\": [\n    \"Windows\",\n    \"IaaS\",\n    \"Linux\",\n    \"macOS\",\n    \"Containers\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": true,\n  \"parent_id\": \"T1496\",\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [],\n  \"url\": \"https://attack.mitre.org/techniques/T1496/001\",\n  \"created\": \"2024-09-25T13:34:30.100Z\",\n  \"modified\": \"2025-04-15T22:08:46.014Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    },
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1578.002"
+      },
+      "result": "{\n  \"id\": \"T1578.002\",\n  \"stix_id\": \"attack-pattern--cf1c2504-433f-4c4e-a1f8-91de45a0318c\",\n  \"name\": \"Create Cloud Instance\",\n  \"description\": \"An adversary may create a new instance or virtual machine (VM) within the compute service of a cloud account to evade defenses. Creating a new instance may allow an adversary to bypass firewall rules and permissions that exist on instances currently residing within an account. An adversary may [Create Snapshot](https://attack.mitre.org/techniques/T1578/001) of one or more volumes in an account, create a new instance, mount the snapshots, and then apply a less restrictive security policy to collect [Data from Local System](https://attack.mitre.org/techniques/T1005) or for [Remote Data Staging](https://attack.mitre.org/techniques/T1074/002).(Citation: Mandiant M-Trends 2020)\\n\\nCreating a new instance may also allow an adversary to carry out malicious activity within an environment without affecting the execution of current running instances.\",\n  \"detection\": null,\n  \"platforms\": [\n    \"IaaS\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": true,\n  \"parent_id\": \"T1578\",\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [],\n  \"url\": \"https://attack.mitre.org/techniques/T1578/002\",\n  \"created\": \"2020-05-14T14:45:15.978Z\",\n  \"modified\": \"2025-10-24T17:49:24.804Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    }
+  ],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "710579588e16791d42caeccf306dd5258c047c96452b1bd65f738488b61c509e",
+    "fingerprint": {
+      "system_append": "9dfb3043f8f6b40d37b8892adc50e8558b391f656e03dc921a3628e047f7019c",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": "ae85f7b705c3c1c296e3357f521faec192b5a8e0d480be7b9393fdde644a7b14",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "e87bbdd62e75af33085554ccb911fc73c1d080fb87ca6dba53dd47b969086ecc",
+    "started_at": "2026-12-14T08:20:19.366+00:00",
+    "ended_at": "2026-12-14T08:20:35.298+00:00",
+    "duration_ms": 11688,
+    "num_turns": 5,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1522,
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 26937
+    },
+    "total_cost_usd": 0.017921700000000002,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1078.004",
+        "T1496.001"
+      ],
+      "evidence_event_ids": [
+        "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+        "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+        "50af72d2-b170-4404-aba2-3ad0a565a844"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 emery.chen의 장기 액세스 키(AKIA...)로 il-central-1에서 analytics-writer-role을 AssumeRole했다. 세션 이름은 다른 사람(casey.nakamura)의 이름이고, 타임스탬프 부분(1722511821...)은 2024-08-01에 해당한다. 호출자와 세션 이름이 일치하지 않고 세션 이름이 오래된 값이라 자격 증명 도용이나 재사용이 의심된다. 요청 시각은 2025-10-09이다.",
+          "event_ids": [
+            "04ce95c6-0f6a-452d-b075-4534df68b1b5"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "3초 뒤 같은 소스 IP(198.51.100.35)에서 같은 역할을 다시 AssumeRole했다. 이때 발급된 임시 자격 증명(ASIAZFF...)을 이후 호출에 썼다. 두 요청 모두 Windows의 Boto3 스크립트에서 나왔다. 반복 호출과 스크립트 실행은 자동화된 도구 사용을 시사한다.",
+          "event_ids": [
+            "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "assumed-role 세션으로 GPU 인스턴스 유형 p2.xlarge를 최대 10대(maxCount 10) 띄우는 RunInstances를 시도했다. 이는 컴퓨트 하이재킹(채굴 등)에서 흔한 패턴이다. 이 호출은 Client.UnauthorizedOperation으로 거부되어 인스턴스는 생성되지 않았다. 오류 메시지에 나온 계정 ID(468000167208)는 이벤트의 계정(623395352926)과 다르다. 이 불일치가 로그 변조나 가공 때문인지는 이 묶음만으로 확인할 수 없다. 세션의 creationDate(2024-08-01)도 이벤트 시각과 맞지 않는다.",
+          "event_ids": [
+            "50af72d2-b170-4404-aba2-3ad0a565a844"
+          ]
+        },
+        {
+          "order": 4,
+          "text": "종합하면 침해된 것으로 보이는 IAM 사용자 키로 역할을 가장해 대량 GPU 인스턴스 생성을 시도한 활동이다. 권한 부족으로 실패했고 후속 활동은 이 묶음에 없다. 계정 ID와 시간값에 불일치가 있어 확신도는 medium으로 둔다.",
+          "event_ids": [
+            "04ce95c6-0f6a-452d-b075-4534df68b1b5",
+            "a268d3a3-e8dc-4e17-9cf9-654f4dbefa56",
+            "50af72d2-b170-4404-aba2-3ad0a565a844"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1797240600,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.34,
+          "resetsAt": 1797240600,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.03,
+          "resetsAt": 1797832800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

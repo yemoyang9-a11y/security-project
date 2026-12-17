@@ -1,0 +1,131 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "C2T",
+    "case_id": "case-49f3940371",
+    "rep": 1
+  },
+  "status": "schema_invalid",
+  "output": null,
+  "output_raw": {
+    "__unparsedToolInput": {
+      "raw": "{\"verdict\": \"suspicious\", \"undetermined_reason\": null, \"confidence\": \"medium\", \"techniques\": [\"T1098.004\",\"T1531\",\"T1078.004\"], \"evidence_event_ids\": [\"c6950b63-8830-49c8-858e-461c77de4187\",\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"9f955e91-0fdf-4160-85c2-0810750f1420\"], \"narrative_steps\": [{\"order\":1,\"text\":\"IAM 사용자 reese.lopez 계정이 외부 IP 198.51.100.203에서 UploadSSHPublicKey로 SSH 공개키를 업로드했다. 키 본문과 지문이 'deadcode' 패턴이라 정상 키로 보기 어렵다. 업로드 시각(2025-10-11)과 uploadDate(2020)도 맞지 않는다. 지속적 접근 확보를 노린 행위로 의심된다.\",\"event_ids\":[\"c6950b63-8830-49c8-858e-461c77de4187\"]},\" {\"order\":2,\"text\":\"약 2초 뒤 같은 IP와 같은 사용자가 UpdateAccessKey로 액세스 키를 Inactive로 바꿨다. 대상 userName은 'Bii'로, 호출자(reese.lopez)와 다른 사용자다. 다른 사용자의 자격증명을 비활성화해 접근을 차단하려는 행위로 보인다. 요청한 키 ID가 ASIA로 시작하는 임시 키 형식인 점도 비정상이다.\",\"event_ids\":[\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\"]},{\"order\":3,\"text\":\"CloudTrail Insight가 reese.lopez의 AttachUserPolicy 호출률이 기준선(0) 대비 급증했음을 탐지했다. 오류 코드도 함께 관찰됐다. 권한 상승 시도 가능성을 시사하지만, 이 묶음에는 AttachUserPolicy 원본 이벤트가 없어 직접 확인되지 않는다.\",\"event_ids\":[\"9f955e91-0fdf-4160-85c2-0810750f1420\"]}]}",
+      "len": 1058
+    }
+  },
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1098.004\",\"T1531\",\"T1078.004\"],\"evidence_event_ids\":[\"c6950b63-8830-49c8-858e-461c77de4187\",\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\",\"9f955e91-0fdf-4160-85c2-0810750f1420\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 reese.lopez 계정이 외부 IP 198.51.100.203에서 UploadSSHPublicKey로 SSH 공개키를 업로드했다. 키 본문과 지문이 'deadcode' 패턴이라 정상 키로 보기 어렵고, 요청 시각(2025-10-11)과 uploadDate(2020)도 맞지 않는다. 지속 접근 확보를 노린 행위로 의심된다.\",\"event_ids\":[\"c6950b63-8830-49c8-858e-461c77de4187\"]},{\"order\":2,\"text\":\"약 2초 뒤 같은 IP·같은 사용자가 UpdateAccessKey로 액세스 키를 Inactive로 바꿨다. 대상 userName은 'Bii'로 호출자(reese.lopez)와 다른 사용자다. 다른 사용자의 자격증명을 비활성화해 접근을 차단하려는 행위로 보인다. 대상 키 ID가 임시 키 형식(ASIA)인 점도 비정상이다.\",\"event_ids\":[\"f11c91f5-6a67-499d-8ae7-3c451fdb4f2e\"]},{\"order\":3,\"text\":\"CloudTrail Insight가 reese.lopez의 AttachUserPolicy 호출률이 기준선(0) 대비 급증했고 오류 코드도 함께 관찰됐다고 알렸다. 권한 상승 시도 가능성을 시사한다. 다만 이 묶음에는 AttachUserPolicy 원본 이벤트가 없어 성공 여부와 부여된 정책은 확인되지 않는다.\",\"event_ids\":[\"9f955e91-0fdf-4160-85c2-0810750f1420\"]}]}",
+  "tool_calls": [
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1098.004"
+      },
+      "result": "{\n  \"id\": \"T1098.004\",\n  \"stix_id\": \"attack-pattern--6b57dc31-b814-4a03-8706-28bc20d739c4\",\n  \"name\": \"SSH Authorized Keys\",\n  \"description\": \"Adversaries may modify the SSH <code>authorized_keys</code> file to maintain persistence on a victim host. Linux distributions, macOS, and ESXi hypervisors commonly use key-based authentication to secure the authentication process of SSH sessions for remote management. The <code>authorized_keys</code> file in SSH specifies the SSH keys that can be used for logging into the user account for which the file is configured. This file is usually found in the user's home directory under <code>&lt;user-home&gt;/.ssh/authorized_keys</code> (or, on ESXi, `/etc/ssh/keys-<username>/authorized_keys`).(Citation: SSH Authorized Keys) Users may edit the system’s SSH config file to modify the directives `PubkeyAuthentication` and `RSAAuthentication` to the value `yes` to ensure public key and RSA authentication are enabled, as well as modify the directive `PermitRootLogin` to the value `yes` to enable root authentication via SSH.(Citation: Broadcom ESXi SSH) The SSH config file is usually located under <code>/etc/ssh/sshd_config</code>.\\n\\nAdversaries may modify SSH <code>authorized_keys</code> files directly with scripts or shell commands to add their own adversary-supplied public keys. In cloud environments, adversaries may be able to modify the SSH authorized_keys file of a particular virtual machine via the command line interface or rest API. For example, by using the Google Cloud CLI’s “add-metadata” command an adversary may add SSH keys to a user account.(Citation: Google Cloud Add Metadata)(Citation: Google Cloud Privilege Escalation) Similarly, in Azure, an adversary may update the authorized_keys file of a virtual machine via a PATCH request to the API.(Citation: Azure Update Virtual Machines) This ensures that an adversary possessing the corresponding private key may log in as an existing user via SSH.(Citation: Venafi SSH Key Abuse)(Citation: Cybereason Linux Exim Worm) It may also lead to privilege escalation where the virtual machine or instance has distinct permissions from the requesting user.\\n\\nWhere authorized_keys files are modified via cloud APIs or command line interfaces, an adversary may achieve privilege escalation on the target virtual machine if they add a key to a higher-privileged user. \\n\\nSSH keys can also be added to accounts on network devices, such as with the `ip ssh pubkey-chain` [Network Device CLI](https://attack.mitre.org/techniques/T1059/008) command.(Citation: cisco_ip_ssh_pubkey_ch_cmd)\",\n  \"detection\": null,\n  \"platforms\": [\n    \"Linux\",\n    \"macOS\",\n    \"IaaS\",\n    \"Network Devices\",\n    \"ESXi\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": true,\n  \"parent_id\": \"T1098\",\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [\n    \"M1018\",\n    \"M1022\"\n  ],\n  \"url\": \"https://attack.mitre.org/techniques/T1098/004\",\n  \"created\": \"2020-06-24T12:42:35.144Z\",\n  \"modified\": \"2025-10-24T17:48:55.005Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    },
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1531"
+      },
+      "result": "{\n  \"id\": \"T1531\",\n  \"stix_id\": \"attack-pattern--b24e2a20-3b3d-4bf0-823b-1ed765398fb0\",\n  \"name\": \"Account Access Removal\",\n  \"description\": \"Adversaries may interrupt availability of system and network resources by inhibiting access to accounts utilized by legitimate users. Accounts may be deleted, locked, or manipulated (ex: changed credentials, revoked permissions for SaaS platforms such as Sharepoint) to remove access to accounts.(Citation: Obsidian Security SaaS Ransomware June 2023) Adversaries may also subsequently log off and/or perform a [System Shutdown/Reboot](https://attack.mitre.org/techniques/T1529) to set malicious changes into place.(Citation: CarbonBlack LockerGoga 2019)(Citation: Unit42 LockerGoga 2019)\\n\\nIn Windows, [Net](https://attack.mitre.org/software/S0039) utility, <code>Set-LocalUser</code> and <code>Set-ADAccountPassword</code> [PowerShell](https://attack.mitre.org/techniques/T1059/001) cmdlets may be used by adversaries to modify user accounts. Accounts could also be disabled by Group Policy. In Linux, the <code>passwd</code> utility may be used to change passwords. On ESXi servers, accounts can be removed or modified via esxcli (`system account set`, `system account remove`).\\n\\nAdversaries who use ransomware or similar attacks may first perform this and other Impact behaviors, such as [Data Destruction](https://attack.mitre.org/techniques/T1485) and [Defacement](https://attack.mitre.org/techniques/T1491), in order to impede incident response/recovery before completing the [Data Encrypted for Impact](https://attack.mitre.org/techniques/T1486) objective. \",\n  \"detection\": null,\n  \"platforms\": [\n    \"Linux\",\n    \"macOS\",\n    \"Windows\",\n    \"SaaS\",\n    \"IaaS\",\n    \"Office Suite\",\n    \"ESXi\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": false,\n  \"parent_id\": null,\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [],\n  \"url\": \"https://attack.mitre.org/techniques/T1531\",\n  \"created\": \"2019-10-09T18:48:31.906Z\",\n  \"modified\": \"2025-10-24T17:49:14.836Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    },
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1078.004"
+      },
+      "result": "{\n  \"id\": \"T1078.004\",\n  \"stix_id\": \"attack-pattern--f232fa7a-025c-4d43-abc7-318e81a73d65\",\n  \"name\": \"Cloud Accounts\",\n  \"description\": \"Valid accounts in cloud environments may allow adversaries to perform actions to achieve Initial Access, Persistence, Privilege Escalation, or Defense Evasion. Cloud accounts are those created and configured by an organization for use by users, remote support, services, or for administration of resources within a cloud service provider or SaaS application. Cloud Accounts can exist solely in the cloud; alternatively, they may be hybrid-joined between on-premises systems and the cloud through syncing or federation with other identity sources such as Windows Active Directory.(Citation: AWS Identity Federation)(Citation: Google Federating GC)(Citation: Microsoft Deploying AD Federation)\\n\\nService or user accounts may be targeted by adversaries through [Brute Force](https://attack.mitre.org/techniques/T1110), [Phishing](https://attack.mitre.org/techniques/T1566), or various other means to gain access to the environment. Federated or synced accounts may be a pathway for the adversary to affect both on-premises systems and cloud environments - for example, by leveraging shared credentials to log onto [Remote Services](https://attack.mitre.org/techniques/T1021). High privileged cloud accounts, whether federated, synced, or cloud-only, may also allow pivoting to on-premises environments by leveraging SaaS-based [Software Deployment Tools](https://attack.mitre.org/techniques/T1072) to run commands on hybrid-joined devices.\\n\\nAn adversary may create long lasting [Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001) on a compromised cloud account to maintain persistence in the environment. Such credentials may also be used to bypass security controls such as multi-factor authentication. \\n\\nCloud accounts may also be able to assume [Temporary Elevated Cloud Access](https://attack.mitre.org/techniques/T1548/005) or other privileges through various means within the environment. Misconfigurations in role assignments or role assumption policies may allow an adversary to use these mechanisms to leverage permissions outside the intended scope of the account. Such over privileged accounts may be used to harvest sensitive data from online storage accounts and databases through [Cloud API](https://attack.mitre.org/techniques/T1059/009) or other methods. For example, in Azure environments, adversaries may target Azure Managed Identities, which allow associated Azure resources to request access tokens. By compromising a resource with an attached Managed Identity, such as an Azure VM, adversaries may be able to [Steal Application Access Token](https://attack.mitre.org/techniques/T1528)s to move laterally across the cloud environment.(Citation: SpecterOps Managed Identity 2022)\",\n  \"detection\": null,\n  \"platforms\": [\n    \"IaaS\",\n    \"Identity Provider\",\n    \"Office Suite\",\n    \"SaaS\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": true,\n  \"parent_id\": \"T1078\",\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [\n    \"M1015\",\n    \"M1027\"\n  ],\n  \"url\": \"https://attack.mitre.org/techniques/T1078/004\",\n  \"created\": \"2020-03-13T20:36:57.378Z\",\n  \"modified\": \"2025-10-24T17:49:35.682Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    }
+  ],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "eea7c8c9eab713f50d110e2a3aab5fa9b5cd582890978847ff4615716288336c",
+    "fingerprint": {
+      "system_append": "9dfb3043f8f6b40d37b8892adc50e8558b391f656e03dc921a3628e047f7019c",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": "b50ad71cd9fcce2dd0d8f69b910e261a148a725556577b19a098ea19c2bfb8f5",
+      "tools_digest": "7c56481b398b5c6f5933a2cf98df134c6d785ced85146fdfcbf8c61d21d4d8e5",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "9daf2971e1eab3e5d983a60980e12311a5944f2e59842d730083281cb79af016",
+    "started_at": "2026-12-14T08:04:26.944+00:00",
+    "ended_at": "2026-12-14T08:04:47.387+00:00",
+    "duration_ms": 15742,
+    "num_turns": 6,
+    "usage": {
+      "input_tokens": 6,
+      "output_tokens": 2048,
+      "cache_creation_input_tokens": 8145,
+      "cache_read_input_tokens": 42747
+    },
+    "total_cost_usd": 0.0573467,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 2,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1098.004",
+        "T1531",
+        "T1078.004"
+      ],
+      "evidence_event_ids": [
+        "c6950b63-8830-49c8-858e-461c77de4187",
+        "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e",
+        "9f955e91-0fdf-4160-85c2-0810750f1420"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 reese.lopez 계정이 외부 IP 198.51.100.203에서 UploadSSHPublicKey로 SSH 공개키를 업로드했다. 키 본문과 지문이 'deadcode' 패턴이라 정상 키로 보기 어렵고, 요청 시각(2025-10-11)과 uploadDate(2020)도 맞지 않는다. 지속 접근 확보를 노린 행위로 의심된다.",
+          "event_ids": [
+            "c6950b63-8830-49c8-858e-461c77de4187"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "약 2초 뒤 같은 IP·같은 사용자가 UpdateAccessKey로 액세스 키를 Inactive로 바꿨다. 대상 userName은 'Bii'로 호출자(reese.lopez)와 다른 사용자다. 다른 사용자의 자격증명을 비활성화해 접근을 차단하려는 행위로 보인다. 대상 키 ID가 임시 키 형식(ASIA)인 점도 비정상이다.",
+          "event_ids": [
+            "f11c91f5-6a67-499d-8ae7-3c451fdb4f2e"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "CloudTrail Insight가 reese.lopez의 AttachUserPolicy 호출률이 기준선(0) 대비 급증했고 오류 코드도 함께 관찰됐다고 알렸다. 권한 상승 시도 가능성을 시사한다. 다만 이 묶음에는 AttachUserPolicy 원본 이벤트가 없어 성공 여부와 부여된 정책은 확인되지 않는다.",
+          "event_ids": [
+            "9f955e91-0fdf-4160-85c2-0810750f1420"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1797240600,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.26,
+          "resetsAt": 1797240600,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.03,
+          "resetsAt": 1797832800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}

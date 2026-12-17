@@ -1,0 +1,153 @@
+{
+  "key": {
+    "split": "test",
+    "arm": "C1T",
+    "case_id": "case-00c38db363",
+    "rep": 3
+  },
+  "status": "ok",
+  "output": {
+    "verdict": "suspicious",
+    "undetermined_reason": null,
+    "confidence": "medium",
+    "techniques": [
+      "T1136.003",
+      "T1098.003"
+    ],
+    "evidence_event_ids": [
+      "4e0be95d-662d-4dcc-974a-c200753efc22",
+      "de90cf73-0213-453d-99cf-2fdb21366676"
+    ],
+    "narrative_steps": [
+      {
+        "order": 1,
+        "text": "IAM 사용자 noel.foster의 액세스 키(AKIA...)로 us-east-2에서 IAM 역할 qcgjnaduj-teo-uuyj에 AWSAdministratorAccess가 아닌 AWS 관리형 AdministratorAccess 정책을 연결(AttachRolePolicy)했다. 역할 이름이 무작위 문자열처럼 보인다.",
+        "event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676"
+        ]
+      },
+      {
+        "order": 2,
+        "text": "5초 뒤 같은 사용자가 같은 이름의 역할을 생성(CreateRole)했다. 신뢰 정책이 외부 계정 875384665546의 루트 전체를 신뢰하므로, 외부 계정이 이 계정에 접근할 수 있는 백도어 경로가 된다. 이벤트 순서는 정책 연결, 역할 생성 순이라 비정상이다. 응답의 createDate(2024-08-01)도 이벤트 시각과 맞지 않아 로그 일관성에 의문이 있다.",
+        "event_ids": [
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ]
+      },
+      {
+        "order": 3,
+        "text": "역할에는 AWSDenyAll 권한 경계가 걸려 있어 실제 권한은 무력화된다. 그래서 실제 피해 가능성은 낮을 수 있다. 그래도 외부 계정 신뢰 역할과 관리자 권한 연결을 함께 시도한 것은 지속성과 권한 상승을 노린 전형적인 패턴이다. User-Agent는 Windows의 Boto3 스크립트이고, 이 사용자의 평소 행위 기준선은 주어지지 않았다. 따라서 의심으로 판정하되 확신은 중간으로 둔다.",
+        "event_ids": [
+          "de90cf73-0213-453d-99cf-2fdb21366676",
+          "4e0be95d-662d-4dcc-974a-c200753efc22"
+        ]
+      }
+    ]
+  },
+  "output_raw": null,
+  "result_text": "{\"verdict\":\"suspicious\",\"undetermined_reason\":null,\"confidence\":\"medium\",\"techniques\":[\"T1136.003\",\"T1098.003\"],\"evidence_event_ids\":[\"4e0be95d-662d-4dcc-974a-c200753efc22\",\"de90cf73-0213-453d-99cf-2fdb21366676\"],\"narrative_steps\":[{\"order\":1,\"text\":\"IAM 사용자 noel.foster의 액세스 키(AKIA...)로 us-east-2에서 IAM 역할 qcgjnaduj-teo-uuyj에 AWSAdministratorAccess가 아닌 AWS 관리형 AdministratorAccess 정책을 연결(AttachRolePolicy)했다. 역할 이름이 무작위 문자열처럼 보인다.\",\"event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\"]},{\"order\":2,\"text\":\"5초 뒤 같은 사용자가 같은 이름의 역할을 생성(CreateRole)했다. 신뢰 정책이 외부 계정 875384665546의 루트 전체를 신뢰하므로, 외부 계정이 이 계정에 접근할 수 있는 백도어 경로가 된다. 이벤트 순서는 정책 연결, 역할 생성 순이라 비정상이다. 응답의 createDate(2024-08-01)도 이벤트 시각과 맞지 않아 로그 일관성에 의문이 있다.\",\"event_ids\":[\"4e0be95d-662d-4dcc-974a-c200753efc22\"]},{\"order\":3,\"text\":\"역할에는 AWSDenyAll 권한 경계가 걸려 있어 실제 권한은 무력화된다. 그래서 실제 피해 가능성은 낮을 수 있다. 그래도 외부 계정 신뢰 역할과 관리자 권한 연결을 함께 시도한 것은 지속성과 권한 상승을 노린 전형적인 패턴이다. User-Agent는 Windows의 Boto3 스크립트이고, 이 사용자의 평소 행위 기준선은 주어지지 않았다. 따라서 의심으로 판정하되 확신은 중간으로 둔다.\",\"event_ids\":[\"de90cf73-0213-453d-99cf-2fdb21366676\",\"4e0be95d-662d-4dcc-974a-c200753efc22\"]}]}",
+  "tool_calls": [
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1098.003"
+      },
+      "result": "{\n  \"id\": \"T1098.003\",\n  \"stix_id\": \"attack-pattern--2dbbdcd5-92cf-44c0-aea2-fe24783a6bc3\",\n  \"name\": \"Additional Cloud Roles\",\n  \"description\": \"An adversary may add additional roles or permissions to an adversary-controlled cloud account to maintain persistent access to a tenant. For example, adversaries may update IAM policies in cloud-based environments or add a new global administrator in Office 365 environments.(Citation: AWS IAM Policies and Permissions)(Citation: Google Cloud IAM Policies)(Citation: Microsoft Support O365 Add Another Admin, October 2019)(Citation: Microsoft O365 Admin Roles) With sufficient permissions, a compromised account can gain almost unlimited access to data and settings (including the ability to reset the passwords of other admins).(Citation: Expel AWS Attacker)\\n(Citation: Microsoft O365 Admin Roles) \\n\\nThis account modification may immediately follow [Create Account](https://attack.mitre.org/techniques/T1136) or other malicious account activity. Adversaries may also modify existing [Valid Accounts](https://attack.mitre.org/techniques/T1078) that they have compromised. This could lead to privilege escalation, particularly if the roles added allow for lateral movement to additional accounts.\\n\\nFor example, in AWS environments, an adversary with appropriate permissions may be able to use the <code>CreatePolicyVersion</code> API to define a new version of an IAM policy or the <code>AttachUserPolicy</code> API to attach an IAM policy with additional or distinct permissions to a compromised user account.(Citation: Rhino Security Labs AWS Privilege Escalation)\\n\\nIn some cases, adversaries may add roles to adversary-controlled accounts outside the victim cloud tenant. This allows these external accounts to perform actions inside the victim tenant without requiring the adversary to [Create Account](https://attack.mitre.org/techniques/T1136) or modify a victim-owned account.(Citation: Invictus IR DangerDev 2024)\",\n  \"detection\": null,\n  \"platforms\": [\n    \"IaaS\",\n    \"Identity Provider\",\n    \"Office Suite\",\n    \"SaaS\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": true,\n  \"parent_id\": \"T1098\",\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [\n    \"M1026\"\n  ],\n  \"url\": \"https://attack.mitre.org/techniques/T1098/003\",\n  \"created\": \"2020-01-19T16:59:45.362Z\",\n  \"modified\": \"2025-10-24T17:48:35.082Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    },
+    {
+      "name": "mcp__attack__get_technique",
+      "input": {
+        "id": "T1136.003"
+      },
+      "result": "{\n  \"id\": \"T1136.003\",\n  \"stix_id\": \"attack-pattern--a009cb25-4801-4116-9105-80a91cf15c1b\",\n  \"name\": \"Cloud Account\",\n  \"description\": \"Adversaries may create a cloud account to maintain access to victim systems. With a sufficient level of access, such accounts may be used to establish secondary credentialed access that does not require persistent remote access tools to be deployed on the system.(Citation: Microsoft O365 Admin Roles)(Citation: Microsoft Support O365 Add Another Admin, October 2019)(Citation: AWS Create IAM User)(Citation: GCP Create Cloud Identity Users)(Citation: Microsoft Azure AD Users)\\n\\nIn addition to user accounts, cloud accounts may be associated with services. Cloud providers handle the concept of service accounts in different ways. In Azure, service accounts include service principals and managed identities, which can be linked to various resources such as OAuth applications, serverless functions, and virtual machines in order to grant those resources permissions to perform various activities in the environment.(Citation: Microsoft Entra ID Service Principals) In GCP, service accounts can also be linked to specific resources, as well as be impersonated by other accounts for [Temporary Elevated Cloud Access](https://attack.mitre.org/techniques/T1548/005).(Citation: GCP Service Accounts) While AWS has no specific concept of service accounts, resources can be directly granted permission to assume roles.(Citation: AWS Instance Profiles)(Citation: AWS Lambda Execution Role)\\n\\nAdversaries may create accounts that only have access to specific cloud services, which can reduce the chance of detection.\\n\\nOnce an adversary has created a cloud account, they can then manipulate that account to ensure persistence and allow access to additional resources - for example, by adding [Additional Cloud Credentials](https://attack.mitre.org/techniques/T1098/001) or assigning [Additional Cloud Roles](https://attack.mitre.org/techniques/T1098/003).\",\n  \"detection\": null,\n  \"platforms\": [\n    \"IaaS\",\n    \"SaaS\",\n    \"Office Suite\",\n    \"Identity Provider\"\n  ],\n  \"tactics\": [],\n  \"is_subtechnique\": true,\n  \"parent_id\": \"T1136\",\n  \"data_sources\": [],\n  \"permissions_required\": [],\n  \"mitigations\": [],\n  \"url\": \"https://attack.mitre.org/techniques/T1136/003\",\n  \"created\": \"2020-01-29T17:32:30.711Z\",\n  \"modified\": \"2025-10-24T17:49:09.917Z\",\n  \"deprecated\": false,\n  \"revoked\": false\n}",
+      "is_error": false
+    }
+  ],
+  "meta": {
+    "cli_version": "2.1.316",
+    "model_requested": "claude-sonnet-5-5",
+    "model_actual": "claude-sonnet-5-5",
+    "argv_sha256": "710579588e16791d42caeccf306dd5258c047c96452b1bd65f738488b61c509e",
+    "fingerprint": {
+      "system_append": "9dfb3043f8f6b40d37b8892adc50e8558b391f656e03dc921a3628e047f7019c",
+      "schema": "572e40ac2bd89a6484461581b46208d0e9277ba497ea7ba1ebb8da3c4a6a5a1c",
+      "rules": null,
+      "mcp_config": "ae85f7b705c3c1c296e3357f521faec192b5a8e0d480be7b9393fdde644a7b14",
+      "tools_digest": "3886fa167fda4b8e136dad51f778af044e4862df33cc3d26734a7fa1cf810568",
+      "cli_version": "2.1.316",
+      "model": "claude-sonnet-5-5"
+    },
+    "case_sha256": "227cffed325626e2d8213e2465f4c9b72abd1e4cb78f9a12a4985743a0198ca1",
+    "started_at": "2026-12-14T07:16:01.020+00:00",
+    "ended_at": "2026-12-14T07:16:14.692+00:00",
+    "duration_ms": 10776,
+    "num_turns": 4,
+    "usage": {
+      "input_tokens": 4,
+      "output_tokens": 1360,
+      "cache_creation_input_tokens": 2349,
+      "cache_read_input_tokens": 18266
+    },
+    "total_cost_usd": 0.0248306,
+    "returncode": 0,
+    "attempts": 1,
+    "structured_output_calls": 1,
+    "final_structured_output": {
+      "verdict": "suspicious",
+      "undetermined_reason": null,
+      "confidence": "medium",
+      "techniques": [
+        "T1136.003",
+        "T1098.003"
+      ],
+      "evidence_event_ids": [
+        "4e0be95d-662d-4dcc-974a-c200753efc22",
+        "de90cf73-0213-453d-99cf-2fdb21366676"
+      ],
+      "narrative_steps": [
+        {
+          "order": 1,
+          "text": "IAM 사용자 noel.foster의 액세스 키(AKIA...)로 us-east-2에서 IAM 역할 qcgjnaduj-teo-uuyj에 AWSAdministratorAccess가 아닌 AWS 관리형 AdministratorAccess 정책을 연결(AttachRolePolicy)했다. 역할 이름이 무작위 문자열처럼 보인다.",
+          "event_ids": [
+            "de90cf73-0213-453d-99cf-2fdb21366676"
+          ]
+        },
+        {
+          "order": 2,
+          "text": "5초 뒤 같은 사용자가 같은 이름의 역할을 생성(CreateRole)했다. 신뢰 정책이 외부 계정 875384665546의 루트 전체를 신뢰하므로, 외부 계정이 이 계정에 접근할 수 있는 백도어 경로가 된다. 이벤트 순서는 정책 연결, 역할 생성 순이라 비정상이다. 응답의 createDate(2024-08-01)도 이벤트 시각과 맞지 않아 로그 일관성에 의문이 있다.",
+          "event_ids": [
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ]
+        },
+        {
+          "order": 3,
+          "text": "역할에는 AWSDenyAll 권한 경계가 걸려 있어 실제 권한은 무력화된다. 그래서 실제 피해 가능성은 낮을 수 있다. 그래도 외부 계정 신뢰 역할과 관리자 권한 연결을 함께 시도한 것은 지속성과 권한 상승을 노린 전형적인 패턴이다. User-Agent는 Windows의 Boto3 스크립트이고, 이 사용자의 평소 행위 기준선은 주어지지 않았다. 따라서 의심으로 판정하되 확신은 중간으로 둔다.",
+          "event_ids": [
+            "de90cf73-0213-453d-99cf-2fdb21366676",
+            "4e0be95d-662d-4dcc-974a-c200753efc22"
+          ]
+        }
+      ]
+    },
+    "rate_limit": {
+      "status": "allowed",
+      "resetsAt": 1797240600,
+      "rateLimitType": "five_hour",
+      "overageStatus": "rejected",
+      "overageDisabledReason": "org_level_disabled",
+      "isUsingOverage": false,
+      "unifiedWindows": {
+        "five_hour": {
+          "utilization": 0.09,
+          "resetsAt": 1797240600,
+          "status": "allowed"
+        },
+        "seven_day": {
+          "utilization": 0.01,
+          "resetsAt": 1797832800,
+          "status": "allowed"
+        }
+      }
+    }
+  }
+}
